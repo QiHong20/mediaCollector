@@ -1,0 +1,50 @@
+$background: rgb(52, 52, 52);
+$background-img-default: url("~@/assets/default.png") repeat;
+$background-img-blue: url("~@/assets/blue.png") repeat;
+$background-img-brown: url("~@/assets/brown.png") repeat;
+//
+$labelColor: #fff;
+
+//$--color-text-primary: #fff;
+///////////////////////////////////////////////////////////////////////////////////////////////
+/* 改变主题色变量 */
+$--color-primary: teal;
+$--color-white: $background;
+$--color-black: #fff;
+//输入框文字颜色
+$--input-font-color: #e8e8e8;
+//按钮颜色
+$--button-default-font-color: #fff;
+
+$--color-text-regular: #fff;
+
+$--color-text-secondary: #fff;
+
+$--popup-modal-background-color: #000;
+$--collapse-header-font-color: #fff;
+
+
+$--descriptions-item-bordered-label-background: $background;
+
+
+// 修改样式变量
+$vxe-font-size: 14px;
+$vxe-font-color: #e3e3e3;
+$vxe-primary-color: #409eff;
+$vxe-table-font-color: $vxe-font-color;
+$vxe-table-border-color: #e3e3e3;
+$vxe-table-border-radius: 4px;
+$vxe-table-header-background-color: rgba(0, 0, 0, 0.33);
+$vxe-table-body-background-color: rgba(66, 66, 66, 0);
+$vxe-pager-background-color: rgba(66, 66, 66, 0);
+
+$vxe-pager-perfect-background-color: rgba(0, 0, 0, 0);
+$vxe-pager-perfect-button-background-color: rgba(0, 0, 0, 0.33);
+
+$vxe-input-background-color: rgba(0, 0, 0, 0.33);
+$vxe-select-panel-background-color: rgba(0, 0, 0, 0.33);
+
+$vxe-loading-background-color: rgba(0, 0, 0, 0.33);
+
+// ...
+

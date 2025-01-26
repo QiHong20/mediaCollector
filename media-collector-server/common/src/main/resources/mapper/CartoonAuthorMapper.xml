@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qihong.model.mapper.CartoonAuthorMapper">
+
+    <resultMap id="BaseResultMap" type="com.qihong.model.entity.CartoonAuthor">
+        <id property="id" column="ID" jdbcType="INTEGER"/>
+        <result property="cartoonId" column="cartoon_ID" jdbcType="INTEGER"/>
+        <result property="authorId" column="author_id" jdbcType="INTEGER"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        ID
+        ,cartoon_ID,author_id
+    </sql>
+    <select id="selectAllList" resultType="com.qihong.model.entity.CartoonAuthor">
+        SELECT
+        `cartoon_author`.*,
+        `author`.name
+        FROM
+        `cartoon_author`
+        LEFT JOIN `author` ON `author`.id =`cartoon_author`.author_id
+        <if test="ew.sqlSegment != '' and ew.sqlSegment != null">
+            <where>
+                ${ew.sqlSegment}
+            </where>
+        </if>
+
+
+    </select>
+</mapper>

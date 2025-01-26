@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qihong.model.mapper.GenreMapper">
+
+    <resultMap id="BaseResultMap" type="com.qihong.model.entity.Genre">
+        <id property="id" column="ID" jdbcType="INTEGER"/>
+        <result property="genre" column="genre" jdbcType="VARCHAR"/>
+        <result property="tmdbId" column="tmdb_id" jdbcType="INTEGER"/>
+        <result property="scraperType" column="scraper_type" jdbcType="INTEGER"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        ID
+        ,genre,tmdb_id,
+        scraper_type
+    </sql>
+    <select id="search" resultType="com.qihong.model.entity.Genre">
+        SELECT
+        genre.*,
+        CONCAT(IFNULL(group_concat( DISTINCT movie.library_id ),'') ,',',IFNULL(group_concat( DISTINCT tv.library_id ),'') )AS library_ids
+        FROM
+        genre
+        LEFT JOIN movie_genre ON genre.id = movie_genre.genre_id
+        LEFT JOIN movie ON movie.id = movie_genre.movie_id
+        LEFT JOIN tv_genre ON genre.id = tv_genre.genre_id
+        LEFT JOIN tv ON tv.id = tv_genre.tv_id
+        <if test="ew.sqlSegment != '' and ew.sqlSegment != null">
+            <where>
+                ${ew.sqlSegment}
+            </where>
+        </if>
+
+    </select>
+</mapper>

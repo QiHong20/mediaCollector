@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qihong.model.mapper.TvGenreMapper">
+
+    <resultMap id="BaseResultMap" type="com.qihong.model.entity.TvGenre">
+        <id property="id" column="ID" jdbcType="INTEGER"/>
+        <result property="tvId" column="tv_id" jdbcType="INTEGER"/>
+        <result property="genreId" column="genre_id" jdbcType="INTEGER"/>
+        <result property="type" column="type" jdbcType="INTEGER"/>
+        <result property="sourceType" column="source_type" jdbcType="INTEGER"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        ID
+        ,tv_id,genre_id,
+        type,source_type
+    </sql>
+
+    <select id="selectAllList" resultType="com.qihong.model.entity.TvGenre">
+        SELECT
+        `tv_genre`.*,
+        `genre`.genre
+        FROM
+        `tv_genre`
+        LEFT JOIN `genre` ON `genre`.id =`tv_genre`.genre_id
+        <if test="ew.sqlSegment != '' and ew.sqlSegment != null">
+            <where>
+                ${ew.sqlSegment}
+            </where>
+        </if>
+
+    </select>
+</mapper>

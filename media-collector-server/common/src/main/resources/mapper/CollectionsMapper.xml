@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qihong.model.mapper.CollectionsMapper">
+
+    <resultMap id="BaseResultMap" type="com.qihong.model.entity.Collections">
+        <id property="id" column="id" jdbcType="INTEGER"/>
+        <result property="name" column="name" jdbcType="INTEGER"/>
+        <result property="libraryId" column="library_id" jdbcType="INTEGER"/>
+        <result property="type" column="type" jdbcType="INTEGER"/>
+        <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
+        <result property="updateTime" column="update_time" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id
+        ,name,library_id,
+        type,create_time,update_time
+    </sql>
+    <select id="selectCollectionList" resultType="com.qihong.model.entity.Collections">
+        SELECT
+        `collections`.*,
+        IFNULL(`user_entity`.view_count,0) as view_count,
+        IFNULL(`user_entity`.rate,0) as user_rate,
+        `user_entity`.last_view_point as last_view_point,
+        `user_entity`.viewed_percent as viewed_percent,
+        `user_entity`.last_view_time as last_view_time,
+        IFNULL(`user_entity`.viewed,0) as viewed
+        FROM
+        `collections`
+        left join `user_entity` on `collections`.library_id=`user_entity`.library_id and
+        `collections`.id=`user_entity`.entity_id and `user_entity`.type=8
+        <if test="ew.sqlSegment != '' and ew.sqlSegment != null">
+            <where>
+                ${ew.sqlSegment}
+            </where>
+        </if>
+
+
+    </select>
+    <select id="search" resultType="com.qihong.model.entity.Collections">
+        SELECT
+        collections.*
+        FROM
+        collections
+        <if test="ew.sqlSegment != '' and ew.sqlSegment != null">
+            <where>
+                ${ew.sqlSegment}
+            </where>
+        </if>
+    </select>
+</mapper>

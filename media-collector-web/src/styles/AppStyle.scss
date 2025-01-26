@@ -1,0 +1,348 @@
+@import "./Var";
+/* 改变 icon 字体路径变量，必需 */
+$--font-path: '~element-ui/lib/theme-chalk/fonts';
+@import "~element-ui/packages/theme-chalk/src/index";
+
+@import 'vxe-table/styles/index.scss';
+
+.el-picker-panel__icon-btn {
+  color: teal !important;
+}
+
+
+img:not([src]) {
+  opacity: 0;
+}
+
+
+.preview-time {
+  position: absolute;
+  color: #fff;
+  text-align: right;
+  bottom: 9px;
+  right: 9px;
+  background: #00000099;
+  font-size: 9pt;
+}
+
+.user-rate-box {
+  display: inline-flex;
+  align-items: center;
+}
+
+.tooltip-box {
+  pointer-events: none; /* 允许右键穿透 */
+}
+
+.text {
+  color: #ffffff;
+}
+
+.el-form-item {
+  margin-bottom: 0px;
+}
+
+.rate-box {
+  .el-progress__text {
+    color: #dedede !important;
+  }
+}
+
+#config-list {
+  .title {
+    color: #fff
+  }
+}
+
+
+.virtual-line-box {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-around;
+
+  &.vertical {
+  }
+
+  &.horizontal {
+    flex-direction: column;
+  }
+}
+
+
+[class^="el-icon"], .user-dropdown, .no-caret, .page-index, .info-box, .video-box, .header, .content, .footer, .indicator, .progress-text, .progress-total, .progress-box {
+  caret-color: transparent;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+
+.no-caret-can-select::selection {
+  text-decoration: none;
+}
+
+
+.el-tabs__item {
+  color: #ffffff;
+
+}
+
+.el-upload-list__item-name {
+  background: #ffffffbb;
+  color: #000;
+  font-weight: bold;
+  font-size: 9pt;
+}
+
+.el-autocomplete-suggestion__list li:hover {
+  color: #000000;
+}
+
+.el-upload-list__item {
+  .el-icon-close {
+    color: #000000;
+  }
+}
+
+.el-upload-dragger {
+  background-color: transparent;
+}
+
+.el-select-dropdown__item:hover {
+  color: #fff !important;
+}
+
+.el-upload {
+  width: 100%;
+}
+
+.el-upload-dragger {
+  width: unset;
+  height: unset;
+
+  .el-icon-upload {
+    margin: unset;
+  }
+}
+
+.el-dialog__title {
+  color: #ffffff;
+}
+
+#app, body, html {
+  background: transparent;
+  height: 100%;
+  width: 100%;
+}
+
+.el-loading-mask {
+  background-color: rgb(24 24 24 / 90%);
+}
+
+
+* {
+  background: transparent;
+}
+
+.tab-list-container {
+  padding: 0 !important;
+  margin: 0 !important;
+  margin-top: 10px !important;
+  flex-grow: 1;
+  overflow-y: auto;
+}
+
+
+.el-divider--horizontal {
+  margin: 12px 0;
+}
+
+@for $i from 1 through 1000 {
+  .padding-bottom-#{$i} {
+    padding-bottom: $i * 1%;
+  }
+}
+
+
+html {
+  box-sizing: border-box;
+
+  ::-webkit-scrollbar {
+    width: 6px; /* 滚动条宽度， width：对应竖滚动条的宽度  height：对应横滚动条的高度*/
+    background: #b0b0b000;
+    height: 0;
+  }
+
+  /*定义滚动条轨道（凹槽）样式*/
+  ::-webkit-scrollbar-track {
+    -webkit-box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.3); /* 较少使用 */
+    border-radius: 3px;
+  }
+
+  /*定义滑块 样式*/
+  ::-webkit-scrollbar-thumb {
+    border-radius: 3px;
+    height: 100px; /* 滚动条滑块长度 */
+    background-color: #767676;
+  }
+
+}
+
+
+.list-complete-item {
+  transition: all 1s;
+  display: inline-block;
+}
+
+.list-complete-enter, .list-complete-leave-to
+  /* .list-complete-leave-active for below version 2.1.8 */
+{
+  opacity: 0;
+  transform: translateY(30px);
+}
+
+.list-complete-leave-active {
+  position: absolute;
+}
+
+
+.el-dialog.is-fullscreen {
+  height: 100vh;
+
+  .el-dialog__header {
+    padding: 0;
+  }
+
+  .el-dialog__body {
+    padding: 0;
+    height: 100vh;
+  }
+}
+
+
+.tooltip-box {
+  color: #ffffff !important;
+}
+
+
+.el-select-dropdown {
+  max-width: 50vw;
+}
+
+.el-tag + .el-tag {
+  margin-left: 10px;
+}
+
+
+.info-box {
+  padding: 0 20px 0 20px;
+}
+
+
+.input-new-tag, .button-new-tag {
+  margin-left: 5px;
+}
+
+
+.config-box {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 5px;
+  flex-grow: 1;
+}
+
+@media only screen and (min-width: 500px) {
+  .el-icon-video-play.play {
+    font-size: 20pt;
+  }
+}
+
+@media only screen and (min-width: 768px) {
+  .el-icon-video-play.play {
+    font-size: 20pt;
+  }
+}
+
+@media only screen and (min-width: 992px) {
+  .el-icon-video-play.play {
+    font-size: 30pt;
+  }
+}
+
+@media only screen and (min-width: 1200px) {
+  .el-icon-video-play.play {
+    font-size: 30pt;
+  }
+}
+
+@media only screen and (min-width: 1920px) {
+  .el-icon-video-play.play {
+    font-size: 30pt;
+  }
+}
+
+.el-descriptions__title {
+  color: #fff;
+}
+
+.el-collapse-item__header {
+  height: auto;
+}
+
+.context-menu-container, .library-menu-contextmenu {
+  background: #252525 !important;
+  box-shadow: 5px 5px 10px 0 rgba(0, 0, 0, 0.5);
+
+  .contextmenu_menu_item {
+    color: #dfdfdf !important;
+
+    .menu_item_expand_icon {
+      font-size: 11px !important;
+    }
+
+    &.menu_item_expand {
+      background: #565656 !important;
+      color: #ffffff !important;
+    }
+
+    &:hover {
+      background: #565656 !important;
+      color: #ffffff !important;
+    }
+
+  }
+}
+
+.library-menu-contextmenu {
+  z-index: 99999 !important;
+}
+
+
+.el-dropdown-menu {
+  max-height: 50%;
+  overflow-y: auto;
+  overflow-x: hidden;
+
+}
+
+
+.entity-progress-box {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #aaa;
+  border-radius: 2px;
+  height: 4px;
+
+  .entity-progress {
+    position: absolute;
+    bottom: 0;
+    top: 0;
+    left: 0;
+    background: #ffa500;
+    border-radius: 2px;
+  }
+}

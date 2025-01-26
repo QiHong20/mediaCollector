@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qihong.model.mapper.TvProducerMapper">
+
+    <resultMap id="BaseResultMap" type="com.qihong.model.entity.TvProducer">
+        <id property="id" column="ID" jdbcType="INTEGER"/>
+        <result property="tvId" column="tv_id" jdbcType="INTEGER"/>
+        <result property="producerId" column="producer_id" jdbcType="INTEGER"/>
+        <result property="role" column="role" jdbcType="VARCHAR"/>
+        <result property="type" column="type" jdbcType="INTEGER"/>
+        <result property="sourceType" column="source_type" jdbcType="INTEGER"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        ID
+        ,tv_id,producer_id,
+        role,type,source_type
+    </sql>
+
+    <select id="selectAllList" resultType="com.qihong.model.entity.TvProducer">
+
+        SELECT
+        `tv_producer`.*,
+        `actor`.name,
+        `actor`.alias,
+        `actor`.birthday,
+        `actor`.deathday,
+        `actor`.original_name,
+        `actor`.sex,
+        `actor`.plot,
+        `actor`.deathday,
+        `actor`.birthday,
+        `actor`.place_of_birth,
+        `actor`.thumb_resource_uuid
+        FROM
+        `tv_producer`
+        LEFT JOIN `actor` ON `actor`.id =`tv_producer`.producer_id
+        <if test="ew.sqlSegment != '' and ew.sqlSegment != null">
+            <where>
+                ${ew.sqlSegment}
+            </where>
+        </if>
+
+    </select>
+</mapper>

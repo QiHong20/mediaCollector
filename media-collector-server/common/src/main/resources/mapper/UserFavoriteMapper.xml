@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qihong.model.mapper.UserFavoriteMapper">
+
+    <resultMap id="BaseResultMap" type="com.qihong.model.entity.UserFavorite">
+        <id property="id" column="id" jdbcType="INTEGER"/>
+        <result property="libraryId" column="library_id" jdbcType="INTEGER"/>
+        <result property="entityId" column="entity_id" jdbcType="INTEGER"/>
+        <result property="userId" column="user_id" jdbcType="INTEGER"/>
+        <result property="type" column="type" jdbcType="INTEGER"/>
+        <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
+        <result property="updateTime" column="update_time" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id
+        ,library_id,entity_id,
+        user_id,type,create_time,
+        update_time
+    </sql>
+    <select id="selectUserFavoriteList" resultType="com.qihong.model.entity.UserFavorite">
+        select
+        `user_favorite`.*
+        <if test="param.type==3">
+            ,cartoon_page.cartoon_id
+            ,cartoon_page.file_name
+            ,cartoon_page.uuid
+            ,cartoon_page.sort
+            ,cartoon_page.width
+            ,cartoon_page.height
+            ,cartoon_page.file_path
+        </if>
+        <if test="param.type==4">
+            ,movie_preview.movie_file_id
+            ,movie_preview.role
+            ,movie_preview.start_time
+            ,movie_preview.duration
+            ,movie_preview.width
+            ,movie_preview.height
+            ,movie_file.movie_id
+            ,movie_file.tv_episode_id
+        </if>
+        from user_favorite
+        <if test="param.type==3">
+            left join cartoon_page on user_favorite.entity_id=cartoon_page.id
+        </if>
+        <if test="param.type==4">
+            left join movie_preview on user_favorite.entity_id=movie_preview.id
+            left join movie_file on movie_preview.movie_file_id=movie_file.id
+        </if>
+
+
+        <if test="ew.sqlSegment != '' and ew.sqlSegment != null">
+            <where>
+                ${ew.sqlSegment}
+            </where>
+        </if>
+
+
+    </select>
+</mapper>

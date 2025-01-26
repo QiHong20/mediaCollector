@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qihong.model.mapper.LibraryReportMapper">
+
+    <resultMap id="BaseResultMap" type="com.qihong.model.entity.LibraryReport">
+        <id property="id" column="id" jdbcType="INTEGER"/>
+        <result property="libraryId" column="library_id" jdbcType="INTEGER"/>
+        <result property="reportTime" column="report_time" jdbcType="VARCHAR"/>
+        <result property="libraryUsed" column="library_used" jdbcType="INTEGER"/>
+        <result property="libraryRealUsed" column="library_real_used" jdbcType="INTEGER"/>
+        <result property="mountTotal" column="mount_total" jdbcType="INTEGER"/>
+        <result property="diskTotal" column="disk_total" jdbcType="INTEGER"/>
+        <result property="diskUsed" column="disk_used" jdbcType="INTEGER"/>
+        <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
+        <result property="updateTime" column="update_time" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id
+        ,library_id,report_time,
+        library_used,library_real_used,mount_total,
+        disk_total,disk_used,create_time,
+        update_time
+    </sql>
+</mapper>

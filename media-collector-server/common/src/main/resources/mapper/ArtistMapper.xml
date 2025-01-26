@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qihong.model.mapper.ArtistMapper">
+
+    <resultMap id="BaseResultMap" type="com.qihong.model.entity.Artist">
+        <id property="id" column="id" jdbcType="INTEGER"/>
+        <result property="scraperType" column="scraper_type" jdbcType="INTEGER"/>
+        <result property="placeOfBirth" column="place_of_birth" jdbcType="VARCHAR"/>
+        <result property="thirdId" column="third_id" jdbcType="VARCHAR"/>
+        <result property="originalName" column="original_name" jdbcType="VARCHAR"/>
+        <result property="name" column="name" jdbcType="VARCHAR"/>
+        <result property="nameReading" column="name_reading" jdbcType="VARCHAR"/>
+        <result property="constellation" column="constellation" jdbcType="VARCHAR"/>
+        <result property="thumbResourceUuid" column="thumb_resource_uuid" jdbcType="VARCHAR"/>
+        <result property="needDownloadThumb" column="need_download_thumb" jdbcType="INTEGER"/>
+        <result property="thumbVersion" column="thumb_version" jdbcType="INTEGER"/>
+        <result property="thumbUrl" column="thumb_url" jdbcType="VARCHAR"/>
+        <result property="deathday" column="deathday" jdbcType="VARCHAR"/>
+        <result property="birthday" column="birthday" jdbcType="VARCHAR"/>
+        <result property="sex" column="sex" jdbcType="VARCHAR"/>
+        <result property="plot" column="plot" jdbcType="VARCHAR"/>
+        <result property="updateTime" column="update_time" jdbcType="TIMESTAMP"/>
+        <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id
+        ,scraper_type,place_of_birth,
+        third_id,original_name,name,
+        name_reading,constellation,thumb_resource_uuid,
+        need_download_thumb,thumb_version,thumb_url,
+        deathday,birthday,sex,
+        plot,update_time,create_time
+    </sql>
+</mapper>

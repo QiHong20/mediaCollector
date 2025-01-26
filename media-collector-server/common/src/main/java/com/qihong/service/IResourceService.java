@@ -1,0 +1,39 @@
+package com.qihong.service;
+
+import com.baomidou.mybatisplus.extension.service.IService;
+import com.qihong.model.entity.Resource;
+import com.qihong.model.enums.ResourceSourceTypeEnum;
+import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.io.File;
+
+/**
+ *
+ */
+public interface IResourceService extends IService<Resource> {
+
+    ResponseEntity<byte[]> getVideoPreviewByteData(String uuid);
+
+    ResponseEntity<byte[]> getVideoPreviewGifByteData(String gifUuid, Integer width, Double duration);
+
+    ResponseEntity<byte[]> getImageByteData(String uuid, Integer width, Double quality);
+
+    @Transactional
+    Resource newResource(ResourceSourceTypeEnum resourceSourceTypeEnum, String uuid, byte[] movieImageData, String suffixName);
+
+    void newResource(ResourceSourceTypeEnum resourceSourceTypeEnum, String uuid);
+
+    @Transactional
+    Resource newResource(ResourceSourceTypeEnum resourceSourceTypeEnum, String uuid, File file);
+
+    Resource getByUuid(String uuid);
+
+    void removeByUuid(String thumbResourceUuid);
+
+    File getTempFile(Integer libraryId, String uuid, String suffix);
+
+    long countByUuid(String backgroundResourceUuid);
+
+    ResponseEntity<byte[]> getVideoPreviewMp4ByteData(String gifUuid, Double duration);
+}

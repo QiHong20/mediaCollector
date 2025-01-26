@@ -1,0 +1,71 @@
+.application-header {
+  flex-grow: 0;
+  background: #00000077;
+  height: 50px;
+  line-height: 50px;
+  margin-top: 6px;
+  margin-left: 6px;
+  margin-right: 6px;
+  border-radius: 5px;
+  padding: 6px 6px 6px 15px;
+  display: flex;
+
+  flex-direction: row;
+  justify-content: space-between;
+
+}
+
+.header-search {
+  align-content: center;
+
+  input {
+    border-radius: 20px;
+    margin-left: 15px;
+
+  }
+}
+
+.user-dropdown {
+  cursor: pointer;
+}
+
+
+.task-box {
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+
+.user-dropdown {
+  align-items: center;
+  align-content: center;
+
+  .image-item {
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .el-dropdown-link {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    width: 60px;
+    outline: none;
+    cursor: pointer;
+
+  }
+}
+
+.user-head-box {
+  width: 160px;
+  padding-right: 50px;
+  padding-left: 50px;
+
+  .image-item {
+    overflow: hidden;
+    cursor: pointer;
+
+
+  }
+
+}

@@ -1,0 +1,28 @@
+FROM alqutami/rtmp-hls
+#FROM nginx
+
+RUN mkdir /usr/local/java
+RUN mkdir /data
+RUN mkdir /data/java
+#ADD ./jdk-17_linux-x64_bin.tar.gz /usr/local/java/
+ADD ./jdk-17_linux-aarch64_bin.tar.gz /usr/local/java/
+#ADD ./ffmpeg-release-amd64-static.tar.xz /data/ffmpeg
+#前端文件，可以直接映射
+COPY ./dist /data/media-collector
+RUN chmod -R 777 /data/media-collector
+COPY ./nginx.conf /etc/nginx/nginx.conf
+COPY ./startup.sh /data/java/startup.sh
+RUN chmod -R 777 /data/java/startup.sh
+#后端文件
+COPY ./media-collector.jar /data/java/media-collector.jar
+ENV JAVA_HOME /usr/local/java/jdk-17.0.4
+#ENV FFMPEG_HOME /data/ffmpeg/ffmpeg-5.0.1-amd64-static
+ENV PATH $JAVA_HOME/bin:$PATH
+#ENV PATH $FFMPEG_HOME:$PATH
+ENV LANG C.UTF-8
+EXPOSE 9090 1935 8080
+
+
+ENTRYPOINT ["/data/java/startup.sh"]
+#ENTRYPOINT ["nginx;java -Dfile.encoding=utf-8 --add-opens java.base/java.lang=ALL-UNNAMED -jar /data/java/media-collector.jar"]
+

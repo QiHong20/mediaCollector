@@ -1,0 +1,83 @@
+@import '@/styles/Var.scss';
+
+.detail-box {
+  height: 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+
+  .info-item {
+    .title {
+      font-size: 14pt;
+      margin: 7px 0 7px 0;
+      padding: 10px;
+      color: $labelColor;
+    }
+  }
+
+  .content {
+    flex-grow: 1;
+    overflow-y: auto;
+  }
+}
+
+
+.info-box {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  flex-direction: column;
+  color: $labelColor;
+
+  .file-path {
+    font-size: 7pt;
+    color: #cbcbcb;
+    word-break: break-all;
+  }
+
+  .title-line {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    max-width: 900px;
+    word-break: break-all;
+  }
+}
+
+//INFO页面
+.info-p-box {
+  display: flex;
+  flex-wrap: wrap;
+  margin-bottom: 15px;
+  padding: 30px;
+
+  .info-column {
+    padding: 5px 0 5px 0;
+    overflow-x: scroll;
+    flex: 0 1 auto;
+
+    &.info-operate-box {
+      display: flex;
+      flex-wrap: wrap;
+      margin-top: 5px;
+    }
+
+    &.title {
+      font-size: 24pt
+    }
+
+    &.desc {
+      font-size: 12pt;
+      line-height: 26px;
+      max-width: 900px;
+      margin-top: 20px;
+      max-height: 200px;
+      overflow-y: hidden;
+      cursor: pointer;
+
+      transition: height 0.3s ease-in-out 0.3s;
+      transition: max-height 0.3s ease-in-out 0.3s;
+    }
+  }
+
+}

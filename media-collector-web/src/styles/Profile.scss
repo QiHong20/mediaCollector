@@ -1,0 +1,81 @@
+@import "./Var";
+
+.view-history-box {
+  .title {
+    padding: 20px;
+    font-size: 14pt;
+    margin: 7px 0 7px 0;
+    padding: 10px;
+    color: $labelColor;
+  }
+}
+.profile-container {
+  display: flex;
+  flex-direction: column;
+  padding: 30px;
+  box-sizing: border-box;
+
+  .user-info {
+    display: flex;
+    flex-direction: row;
+
+    background: rgba(0, 0, 0, 0.29);
+    border-radius: 10px;
+    padding: 40px 25px 40px 25px;
+    flex-wrap: wrap;
+
+
+    .user-info-head {
+      display: flex;
+      flex-grow: 0;
+      flex-direction: column;
+      padding: 10px;
+    }
+
+    .user-info-desc {
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      color: #b6b6b6;
+      padding: 10px;
+
+      .user-name {
+        font-size: 23pt;
+
+        font-weight: bold;
+        color: #ffffff;
+      }
+
+    }
+
+    .user-info-history {
+      display: flex;
+      color: #b6b6b6;
+      flex-grow: 0;
+      flex-direction: column;
+      justify-content: center;
+      padding: 20px 45px 20px 45px;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.29);
+
+      .user-info-history-item {
+        line-height: 1.5rem;
+
+        .amount {
+          font-size: 20pt;
+          color: #ffffff;
+          font-weight: bold;
+          padding: 5px;
+
+        }
+
+        .amount-title {
+          color: #b6b6b6;
+
+        }
+
+      }
+    }
+  }
+}

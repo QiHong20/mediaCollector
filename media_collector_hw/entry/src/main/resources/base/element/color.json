@@ -1,0 +1,69 @@
+{
+  "color": [
+    {
+      "name": "start_window_background",
+      "value": "#FFFFFF"
+    },
+    {
+      "name": "window_background",
+      "value": "#161616"
+    },
+    {
+      "name": "text_color1",
+      "value": "#FFFFFF"
+    },
+    {
+      "name": "text_color2",
+      "value": "#BABABA"
+    },
+    {
+      "name": "text_color3",
+      "value": "#8B8B8B"
+    },
+    {
+      "name": "text_color_unselected",
+      "value": "#8B8B8B"
+    },
+    {
+      "name": "text_color_selected",
+      "value": "#FFFFFF"
+    },
+
+    {
+      "name": "text_color_main",
+      "value": "#BABABA"
+    },
+    {
+      "name": "text_color_remark",
+      "value": "#8B8B8B"
+    },
+    {
+      "name": "background_color1",
+      "value": "#090909"
+    },
+    {
+      "name": "background_color2",
+      "value": "#0e0e0e"
+    },
+    {
+      "name": "background_color3",
+      "value": "#161616"
+    },
+    {
+      "name": "point_color",
+      "value": "#d0021b"
+    },
+    {
+      "name": "login_code_point_color",
+      "value": "#696969"
+    },
+    {
+      "name": "login_code_point_error_color",
+      "value": "#d0021b"
+    },
+    {
+      "name": "slide_color",
+      "value": "#FF198BB8"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+.bind-collection-container {
+  height: 450px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+
+  .filter-collection {
+
+  }
+
+  .collection-box {
+    display: flex;
+    box-sizing: border-box;
+    flex-direction: column;
+    overflow-y: auto;
+    flex-grow: 1;
+
+    .collection-bind-item {
+      display: flex;
+      box-sizing: border-box;
+      flex-direction: row;
+      padding: 10px;
+      cursor: pointer;
+
+      &:hover {
+        color: #fff;
+        background: #969696;
+      }
+
+      .collection-header {
+
+      }
+
+      .collection-name {
+        align-content: center;
+        padding: 5px;
+        margin-left: 10px;
+      }
+    }
+
+  }
+}

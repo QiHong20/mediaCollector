@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qihong.model.mapper.MovieProducerMapper">
+
+
+    <select id="selectAllList" resultType="com.qihong.model.entity.MovieProducer">
+
+        SELECT
+        `movie_producer`.*,
+        `actor`.name,
+        `actor`.alias,
+        `actor`.birthday,
+        `actor`.deathday,
+        `actor`.sex,
+        `actor`.original_name,
+        `actor`.plot,
+        `actor`.deathday,
+        `actor`.tmdb_id,
+        `actor`.birthday,
+        `actor`.place_of_birth,
+        `actor`.thumb_resource_uuid,
+        `actor`.thumb_version
+        FROM
+        `movie_producer`
+        LEFT JOIN `actor` ON `actor`.id =`movie_producer`.producer_id
+        <if test="ew.sqlSegment != '' and ew.sqlSegment != null">
+            <where>
+                ${ew.sqlSegment}
+            </where>
+        </if>
+
+    </select>
+</mapper>

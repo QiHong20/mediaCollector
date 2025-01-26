@@ -1,0 +1,14 @@
+build-native
+build-jar
+build-web
+build-keystore
+
+window64：mvn -DskipTests=true com.zenjava:javafx-maven-plugin:8.8.3:build-jar -Djavacpp.platform=windows-x86_64
+window64：mvn -DskipTests=true com.zenjava:javafx-maven-plugin:8.8.3:build-web -Djavacpp.platform=windows-x86_64
+window32：mvn -DskipTests=true com.zenjava:javafx-maven-plugin:8.8.3:build-jar -Djavacpp.platform=windows-x86
+macosx-x86_64：mvn -DskipTests=true com.zenjava:javafx-maven-plugin:8.8.3:build-jar -Djavacpp.platform=macosx-x86_64
+linux-ppc64le：mvn -DskipTests=true com.zenjava:javafx-maven-plugin:8.8.3:build-jar -Djavacpp.platform=linux-ppc64le
+linux-arm64：mvn -DskipTests=true com.zenjava:javafx-maven-plugin:8.8.3:build-jar -Djavacpp.platform=linux-arm64
+linux-armhf：mvn -DskipTests=true com.zenjava:javafx-maven-plugin:8.8.3:build-jar -Djavacpp.platform=linux-armhf
+linux-x86_64：mvn -DskipTests=true com.zenjava:javafx-maven-plugin:8.8.3:build-jar -Djavacpp.platform=linux-x86_64
+linux-x86：mvn -DskipTests=true com.zenjava:javafx-maven-plugin:8.8.3:build-jar -Djavacpp.platform=linux-x86

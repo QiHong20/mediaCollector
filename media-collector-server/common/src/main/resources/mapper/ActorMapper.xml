@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qihong.model.mapper.ActorMapper">
+
+    <resultMap id="BaseResultMap" type="com.qihong.model.entity.Actor">
+        <id property="id" column="id" jdbcType="INTEGER"/>
+        <result property="scraperType" column="scraper_type" jdbcType="INTEGER"/>
+        <result property="creditId" column="credit_id" jdbcType="INTEGER"/>
+        <result property="castId" column="cast_Id" jdbcType="INTEGER"/>
+        <result property="originalName" column="original_name" jdbcType="VARCHAR"/>
+        <result property="name" column="name" jdbcType="VARCHAR"/>
+        <result property="thumb" column="thumb" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id
+        ,scraper_type,credit_id,
+        cast_Id,original_name,name,
+        thumb
+    </sql>
+    <select id="search" resultType="com.qihong.model.entity.Actor">
+        SELECT actor.*,
+        CONCAT(IFNULL(group_concat( DISTINCT movie.library_id ),'') ,',',IFNULL(group_concat( DISTINCT tv.library_id ),'') )AS library_ids
+        FROM actor
+        LEFT JOIN movie_actor ON actor.id = movie_actor.actor_id
+        LEFT JOIN movie ON movie.id = movie_actor.movie_id
+
+        LEFT JOIN tv_actor ON actor.id = tv_actor.actor_id
+        LEFT JOIN tv ON tv.id = tv_actor.tv_id
+        <if test="ew.sqlSegment != '' and ew.sqlSegment != null">
+            <where>
+                ${ew.sqlSegment}
+            </where>
+        </if>
+    </select>
+    <select id="selectActiveList" resultType="com.qihong.model.entity.Actor">
+        SELECT actor.*,
+        IFNULL(`user_entity`.rate,0) as user_rate
+        <if test="param.orderType=='movieAmount'">
+            ,( select count(1) FROM `movie_actor` WHERE `movie_actor`.`actor_id` = `actor`.`id` and
+            `movie_actor`.library_id=#{param.libraryId} ) as movie_amount
+        </if>
+        <if test="param.orderType=='userAvgRate'">
+            ,(SELECT avg(`u2`.rate) FROM `user_entity` u2 WHERE
+            `actor`.id=`u2`.entity_id and `u2`.type=9)
+            as user_avg_rate
+        </if>
+        FROM actor
+        left join `user_entity` on `actor`.id=`user_entity`.entity_id
+        and `user_entity`.type=9
+        and `user_entity`.user_id=#{param.userId}
+        <if test="ew.sqlSegment != '' and ew.sqlSegment != null">
+            <where>
+                ${ew.sqlSegment}
+            </where>
+        </if>
+
+
+    </select>
+</mapper>

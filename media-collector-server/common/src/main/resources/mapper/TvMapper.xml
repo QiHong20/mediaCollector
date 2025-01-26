@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qihong.model.mapper.TvMapper">
+
+    <resultMap id="BaseResultMap" type="com.qihong.model.entity.Tv">
+        <id property="id" column="id" jdbcType="INTEGER"/>
+        <result property="libraryId" column="library_id" jdbcType="INTEGER"/>
+        <result property="title" column="title" jdbcType="VARCHAR"/>
+        <result property="originalTitle" column="original_title" jdbcType="VARCHAR"/>
+        <result property="matched" column="matched" jdbcType="INTEGER"/>
+        <result property="matchedId" column="matched_id" jdbcType="VARCHAR"/>
+        <result property="scraperType" column="scraper_type" jdbcType="INTEGER"/>
+        <result property="year" column="year" jdbcType="VARCHAR"/>
+        <result property="rate" column="rate" jdbcType="DECIMAL"/>
+        <result property="tryMatched" column="try_matched" jdbcType="INTEGER"/>
+        <result property="sortTitle" column="sort_title" jdbcType="VARCHAR"/>
+        <result property="userRating" column="user_rating" jdbcType="VARCHAR"/>
+        <result property="top250" column="top250" jdbcType="INTEGER"/>
+        <result property="outline" column="outline" jdbcType="VARCHAR"/>
+        <result property="plot" column="plot" jdbcType="VARCHAR"/>
+        <result property="tagline" column="tagline" jdbcType="VARCHAR"/>
+        <result property="runtime" column="runtime" jdbcType="INTEGER"/>
+        <result property="tvdbid" column="tvdbid" jdbcType="INTEGER"/>
+        <result property="status" column="status" jdbcType="VARCHAR"/>
+        <result property="code" column="code" jdbcType="VARCHAR"/>
+        <result property="premiered" column="premiered" jdbcType="VARCHAR"/>
+        <result property="release" column="release" jdbcType="VARCHAR"/>
+        <result property="filePath" column="file_path" jdbcType="VARCHAR"/>
+        <result property="fileName" column="file_name" jdbcType="VARCHAR"/>
+        <result property="fileSize" column="file_size" jdbcType="BIGINT"/>
+        <result property="parentFilePath" column="parent_file_path" jdbcType="VARCHAR"/>
+        <result property="newParentFilePath" column="new_parent_file_path" jdbcType="VARCHAR"/>
+        <result property="originalFileName" column="ORIGINAL_FILE_NAME" jdbcType="VARCHAR"/>
+        <result property="originalFilePath" column="original_file_path" jdbcType="VARCHAR"/>
+        <result property="needAnalysisSimilarity" column="need_analysis_similarity" jdbcType="INTEGER"/>
+        <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
+        <result property="updateTime" column="update_time" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <select id="selectTvList" resultType="com.qihong.model.entity.Tv">
+        SELECT
+        <if test='param.isSimpleData'>
+            `tv`.id,
+            `tv`.title,
+            `tv`.year,
+            `tv`.imdb_rate,
+            `tv`.tmdb_rate,
+            `tv`.douban_rate,
+            `tv`.create_time,
+            `tv`.update_time,
+            `tv`.premiered,
+            `tv`.`release`,
+            `tv`.library_id,
+            `tv`.poster_version,
+            `tv`.background_version,
+            (select count(1) from tv_season where tv_season.tv_id=tv.id) as season_amount,
+        </if>
+        <if test='!param.isSimpleData'>
+            `tv`.*,
+        </if>
+        IFNULL(`user_entity`.view_count,0) as view_count,
+        IFNULL(`user_entity`.rate,0) as user_rate,
+        `user_entity`.last_view_point as last_view_point,
+        `user_entity`.last_view_time as last_view_time,
+        IFNULL(`user_entity`.viewed,0) as viewed
+        <if test="param.orderType=='userAvgRate'">
+            ,(SELECT avg(`u2`.rate) FROM `user_entity` u2 WHERE `tv`.library_id=`u2`.library_id and
+            `tv`.id=`u2`.entity_id and `u2`.type=3)
+            as user_avg_rate
+        </if>
+
+        FROM
+        `tv`
+        left join `user_entity` on `tv`.library_id=`user_entity`.library_id
+        and `tv`.id=`user_entity`.entity_id
+        and `user_entity`.type=3
+        and `user_entity`.user_id=#{param.userId}
+        <if test="ew.sqlSegment != '' and ew.sqlSegment != null">
+            <where>
+                ${ew.sqlSegment}
+            </where>
+        </if>
+
+    </select>
+</mapper>

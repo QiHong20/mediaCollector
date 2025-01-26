@@ -1,0 +1,70 @@
+@import "./Var";
+
+.multiple-operate {
+  width: 100%;
+  height: 40px;
+  align-content: center;
+  border-radius: 5px;
+  border: 1px #ff8600 solid;
+
+  align-items: center;
+  display: flex;
+  background: rgb(27, 27, 27);
+
+  justify-content: space-between;
+  box-sizing: border-box;
+  left: 0;
+  color: #fff;
+  top: 0;
+  padding-left: 5px;
+  padding-right: 5px;
+
+  .left-box {
+    display: flex;
+    flex-direction: row;
+    flex-grow: 0;
+    padding-right: 10px;
+    padding-left: 15px;
+  }
+
+  .center-box {
+    display: flex;
+    flex-direction: row;
+    flex-grow: 1;
+    justify-content: center;
+
+    .operate-item {
+      font-size: 18pt;
+      line-height: 1;
+      padding: 1px;
+      padding-right: 10px;
+      padding-left: 10px;
+      cursor: pointer;
+    }
+
+    .edit {
+      font-size: 18pt;
+    }
+  }
+
+  .right-box {
+    display: flex;
+    flex-direction: row;
+    flex-grow: 0;
+
+    justify-content: space-between;
+
+    .right-btn {
+      cursor: pointer;
+      color: #d2d2d2;
+      padding-right: 10px;
+      padding-left: 10px;
+
+      &:hover {
+        color: #fff;
+      }
+    }
+  }
+
+
+}

@@ -1,0 +1,84 @@
+{
+  "app": {
+    "signingConfigs": [],
+    "products": [
+      {
+        "name": "default",
+        "signingConfig": "default",
+        "compatibleSdkVersion": "5.0.0(12)",
+        "runtimeOS": "HarmonyOS",
+        "buildOption": {
+          "strictMode": {
+            "caseSensitiveCheck": true,
+            "useNormalizedOHMUrl": true
+          },
+          "arkOptions": {
+            // 工程级自定义参数
+            "buildProfileFields": {
+              "baseUrl": "172.25.192.1:9099/api"
+            }
+          }
+        }
+      },
+      {
+        "name": "home",
+        "signingConfig": "default",
+        "compatibleSdkVersion": "5.0.0(12)",
+        "runtimeOS": "HarmonyOS",
+        "buildOption": {
+          "strictMode": {
+            "caseSensitiveCheck": true,
+            "useNormalizedOHMUrl": true
+          },
+          "arkOptions": {
+            // 工程级自定义参数
+            "buildProfileFields": {
+              "baseUrl": "192.168.1.53:9099/api"
+            }
+          }
+        }
+      },
+      {
+        "name": "office",
+        "signingConfig": "default",
+        "compatibleSdkVersion": "5.0.0(12)",
+        "runtimeOS": "HarmonyOS",
+        "buildOption": {
+          "strictMode": {
+            "caseSensitiveCheck": true,
+            "useNormalizedOHMUrl": true
+          },
+          "arkOptions": {
+            // 工程级自定义参数
+            "buildProfileFields": {
+              "baseUrl": "172.21.224.1:9099/api"
+            }
+          }
+        }
+      }
+    ],
+
+    "buildModeSet": [
+      {
+        "name": "debug",
+      },
+      {
+        "name": "release"
+      }
+    ]
+  },
+  "modules": [
+    {
+      "name": "entry",
+      "srcPath": "./entry",
+      "targets": [
+        {
+          "name": "default",
+          "applyToProducts": [
+            "default","home","office"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qihong.model.mapper.TvActorMapper">
+
+    <resultMap id="BaseResultMap" type="com.qihong.model.entity.TvActor">
+        <id property="id" column="ID" jdbcType="INTEGER"/>
+        <result property="tvId" column="tv_id" jdbcType="INTEGER"/>
+        <result property="actorId" column="actor_id" jdbcType="INTEGER"/>
+        <result property="role" column="role" jdbcType="VARCHAR"/>
+        <result property="thumb" column="thumb" jdbcType="VARCHAR"/>
+        <result property="type" column="type" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        ID
+        ,tv_id,actor_id,
+        role,thumb,type
+    </sql>
+    <select id="selectAllList" resultType="com.qihong.model.entity.TvActor">
+        SELECT
+        `tv_actor`.*,
+        `actor`.name,
+        `actor`.alias,
+        `actor`.birthday,
+        `actor`.deathday,
+        `actor`.original_name,
+        `actor`.sex,
+        `actor`.plot,
+        `actor`.deathday,
+        `actor`.birthday,
+        `actor`.place_of_birth,
+        `actor`.height,
+        `actor`.bust,
+        `actor`.waist,
+        `actor`.hips,
+        `actor`.cup,
+        `actor`.height,
+        `actor`.hobby,
+        `actor`.thumb_resource_uuid
+        FROM
+        `tv_actor`
+        LEFT JOIN `actor` ON `actor`.id =`tv_actor`.actor_id
+        <if test="ew.sqlSegment != '' and ew.sqlSegment != null">
+            <where>
+                ${ew.sqlSegment}
+            </where>
+        </if>
+
+    </select>
+</mapper>

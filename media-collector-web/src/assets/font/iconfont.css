@@ -1,0 +1,67 @@
+@font-face {
+  font-family: "iconfont"; /* Project id 4393335 */
+  src: url('iconfont.woff2?t=1714982466799') format('woff2'),
+  url('iconfont.woff?t=1714982466799') format('woff'),
+  url('iconfont.ttf?t=1714982466799') format('truetype');
+}
+
+.iconfont {
+  font-family: "iconfont" !important;
+  font-size: 16px;
+  font-style: normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.icon-kuaijin:before {
+  content: "\e878";
+}
+
+.icon-shangyiji:before {
+  content: "\e606";
+}
+
+.icon-xiayiji:before {
+  content: "\e607";
+}
+
+.icon-a-zhengzaizhibozhengzaibofang:before {
+  content: "\e6e1";
+}
+
+.icon-vip-:before {
+  content: "\e68e";
+}
+
+.icon-dianshiju1:before {
+  content: "\e604";
+}
+
+.icon-dianshiju:before {
+  content: "\e602";
+}
+
+.icon-dianying:before {
+  content: "\e8ae";
+}
+
+.icon-piliangzhongmingming:before {
+  content: "\e6cb";
+}
+
+.icon-icon_piliangzhongmingming:before {
+  content: "\e60f";
+}
+
+.icon-album:before {
+  content: "\e734";
+}
+
+.icon-shengyinguan:before {
+  content: "\e635";
+}
+
+.icon-shengyinkai:before {
+  content: "\e636";
+}
+

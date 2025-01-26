@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qihong.model.mapper.ResourceBackupLogMapper">
+
+    <resultMap id="BaseResultMap" type="com.qihong.model.entity.ResourceBackupLog">
+        <id property="id" column="id" jdbcType="BIGINT"/>
+        <result property="uuid" column="uuid" jdbcType="VARCHAR"/>
+        <result property="fileType" column="file_type" jdbcType="INTEGER"/>
+        <result property="fileSize" column="file_size" jdbcType="BIGINT"/>
+        <result property="filePath" column="file_path" jdbcType="VARCHAR"/>
+        <result property="backupFilePath" column="backup_file_path" jdbcType="VARCHAR"/>
+        <result property="backupTaskId" column="backup_task_id" jdbcType="VARCHAR"/>
+        <result property="backupFileId" column="backup_file_id" jdbcType="VARCHAR"/>
+        <result property="backupData" column="backup_data" jdbcType="VARCHAR"/>
+        <result property="backupDetail" column="backup_detail" jdbcType="VARCHAR"/>
+        <result property="operateType" column="operate_type" jdbcType="INTEGER"/>
+        <result property="status" column="status" jdbcType="INTEGER"/>
+        <result property="backupSource" column="backup_source" jdbcType="VARCHAR"/>
+        <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
+        <result property="updateTime" column="update_time" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id
+        ,uuid,file_type,
+        file_size,file_path,backup_file_path,
+        backup_task_id,backup_file_id,backup_data,
+        backup_detail,operate_type,status,
+        backup_source,create_time,update_time
+    </sql>
+</mapper>

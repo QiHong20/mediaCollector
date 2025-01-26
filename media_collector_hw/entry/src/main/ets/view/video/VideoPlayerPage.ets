@@ -1,0 +1,914 @@
+import { HMRouter, HMRouterMgr } from '@hadss/hmrouter';
+
+import { PageConstant } from '../../constant/PageConstant';
+import { common } from '@kit.AbilityKit';
+import { display } from '@kit.ArkUI';
+import { VideoPlayerViewModel } from '../../viewmodel/VideoPlayerViewModel';
+
+import { LogConstants } from '../../common/LogConstants';
+import { logInfo } from '../../utils/LogUtils';
+import { secondToTime } from '../../utils/TimeUtils';
+import { CommonConstants } from '../../common/CommonConstants';
+import { CoverImage } from '../../components/CoverImage';
+import { ResourceService } from '../../service/ResourceService';
+import { DialogUtils } from '../../utils/DialogUtils';
+import { CustomDrawerDialogParam, DrawerDirection } from '../../utils/dialog/Drawer';
+import { CustomDialogParam } from '../../utils/dialog/CustomDialog';
+import { MovieFileShowVO } from '../../model/MovieData';
+import { byteAmountToPretty } from '../../utils/FileUtils';
+import { ConfirmDialogParam } from '../../utils/dialog/Confirm';
+import { MovieFileService } from '../../service/MovieFileService';
+
+const context: Context = getContext(this);
+
+export interface PlayListItem {
+  title: string;
+  movieFileId?: number;
+  movieId?: number;
+  tvId?: number;
+}
+
+export interface PlayerParam {
+  title?: string;
+  movieFileId?: number;
+  movieId?: number;
+  tvId?: number;
+  tvSeasonId?: number;
+  tvEpisodeId?: number;
+  time?: number;
+  playList?: Array<PlayListItem>
+}
+
+@Component
+@Preview
+@HMRouter({ pageUrl: PageConstant.VideoPlayerPage, singleton: true })
+export struct VideoPlayerPage {
+  @State isVideoLock: boolean = false;
+  @State previewUri: string = 'common/videoIcon.png'
+  @StorageProp("statusHeight") statusHeight: number = 0;
+  @StorageProp("navHeight") navHeight: number = 0;
+  @State curRate: PlaybackSpeed = PlaybackSpeed.Speed_Forward_1_00_X
+  @StorageLink("videoPlayer") videoPlayerViewModel: VideoPlayerViewModel = new VideoPlayerViewModel(2);
+  // @StorageLink("videoPlayer") videoPlayerViewModel: VideoPlayerViewModel = new VideoPlayerViewModel(1);
+  private windowClass = (context as common.UIAbilityContext).windowStage.getMainWindowSync();
+
+  aboutToDisappear(): void {
+    this.videoPlayerViewModel.destroy();
+  }
+
+  async aboutToAppear(): Promise<void> {
+    let data = HMRouterMgr.getCurrentParam() as PlayerParam
+    this.videoPlayerViewModel.init(data)
+
+
+    // 窗口监听
+    this.windowClass.on('windowSizeChange', (size) => {
+      this.videoPlayerViewModel.initPlayerSize()
+    });
+  }
+
+  /**
+   * 隐藏loading
+   */
+  hideLoadIng() {
+
+  }
+
+  startPlayOrResumePlay() {
+
+  }
+
+  stop() {
+    this.videoPlayerViewModel.stop();
+
+  }
+
+  isExpandedOrHalfFolded(): boolean {
+    return display.getFoldStatus() === display.FoldStatus.FOLD_STATUS_EXPANDED ||
+      display.getFoldStatus() == display.FoldStatus.FOLD_STATUS_HALF_FOLDED
+  }
+
+  @Builder
+  operateBox() {
+    Column() {
+      //顶部区域
+      Row({ space: 10 }) {
+
+        if (!this.videoPlayerViewModel.isSeek && !this.videoPlayerViewModel.lock) {
+          Column() {
+            Image($r("app.media.back"))
+              .height(CommonConstants.header_icon_width)
+              .width(CommonConstants.header_icon_width)
+              .fillColor($r("app.color.point_color"))
+          }
+          .justifyContent(FlexAlign.Center)
+          .height(CommonConstants.header_height)
+          .width(CommonConstants.header_height)
+          .onClick(() => {
+            HMRouterMgr.pop()
+          })
+
+          Text(this.videoPlayerViewModel.title)
+            .fontColor("#fff")
+            .fontSize(14)
+            .maxLines(1)
+            .layoutWeight(1)
+        }
+      }
+      .alignItems(VerticalAlign.Center)
+      .width('100%')
+      .height(60)
+
+      //中间区域
+      Stack() {
+        Row() {
+          Image(this.videoPlayerViewModel.lock ? $r("app.media.lock") : $r("app.media.unlock"))
+            .fillColor($r("app.color.point_color"))
+            .width(30)
+            .height(30)
+            .onClick(() => {
+              this.videoPlayerViewModel.toggleLock()
+            })
+          Blank()
+        }
+        .width("100%")
+        .height("100%")
+
+        Stack() {
+          if (!this.videoPlayerViewModel.lock) {
+            this.createPreviewBtn();
+          }
+        }
+        .alignContent(Alignment.BottomEnd)
+        .width("100%")
+        .height("100%")
+        .hitTestBehavior(HitTestMode.None)
+
+      }
+      .padding(15)
+      .layoutWeight(1)
+      .width('100%') // .backgroundColor("#80acfa90")
+      .hitTestBehavior(HitTestMode.None)
+
+
+      //底部区域
+      Row() {
+        if (!this.videoPlayerViewModel.lock) {
+          this.bottomOperateBox()
+        }
+      }
+      .width('100%')
+      .height(70)
+
+      // .backgroundColor("#8093b1ff")
+
+      // .backgroundColor("#80161616")
+    }
+    .justifyContent(FlexAlign.SpaceBetween)
+    .width('100%')
+    .height("100%")
+    .hitTestBehavior(HitTestMode.None)
+
+  }
+
+  @Builder
+  createPreviewBtn() {
+    Stack() {
+      Stack() {
+        Row()
+          .width(5)
+          .height(5)
+          .borderRadius("50%")
+          .backgroundColor($r("app.color.background_color1"))
+      }
+      .width(15)
+      .height(15)
+      .borderRadius("50%")
+
+      .backgroundColor($r("app.color.point_color"))
+
+    }
+    // .backgroundColor("#ff0")
+    .width(30)
+    .height(30)
+    .onClick(() => {
+      this.videoPlayerViewModel.pause()
+      let param: ConfirmDialogParam = {
+        title: '是否创建预览',
+        onConfirm: async (): Promise<void> => {
+          await MovieFileService.getInstance().createPreview({
+            movieFileId: this.videoPlayerViewModel.movieFileId,
+            time: this.videoPlayerViewModel.time / 1000,
+            duration: 10
+          }, { httpCancel: this.videoPlayerViewModel.httpCancel })
+          this.videoPlayerViewModel.resume()
+        },
+        onCancel: (): void => {
+          this.videoPlayerViewModel.resume()
+        }
+      }
+      DialogUtils.openConfirmDialog(this.getUIContext(), param)
+    })
+  }
+
+  @Builder
+  bottomOperateBox() {
+    Column() {
+      //进度条
+      Stack() {
+        Stack() {
+          Row()
+            .width(this.videoPlayerViewModel.isSeek ? (this.videoPlayerViewModel.willSeekProgress + "%") :
+              (this.videoPlayerViewModel.progress + "%"))// .animation({duration:100})
+            .height(3)
+            .backgroundColor($r("app.color.point_color"))
+        }
+        .alignContent(Alignment.TopStart)
+        .height(3)
+        .width("100%")
+        .backgroundColor("#fff")
+      }
+      .padding({ top: 5, bottom: 5 })
+      .width("100%")
+      .backgroundColor("#00ffffff")
+      .alignContent(Alignment.Center)
+      .height(13)
+      .gesture(
+        GestureGroup(
+          GestureMode.Exclusive,
+          TapGesture({ count: 1 }).onAction((event: GestureEvent) => {
+            logInfo(LogConstants.component, `event is ${JSON.stringify(event)}`)
+            let windowWidth = AppStorage.get("windowWidth") as number
+
+            this.videoPlayerViewModel.willSeekPercentage(event.fingerList[0].globalX / windowWidth)
+          }),
+          PanGesture({ direction: PanDirection.Horizontal })
+            .onActionStart((event: GestureEvent | undefined) => {
+              if (this.videoPlayerViewModel.lock) {
+                return;
+              }
+              console.info('Pan start');
+              this.videoPlayerViewModel.startSeek()
+            })// 当触发拖动手势时，根据回调函数修改组件的布局位置信息
+            .onActionUpdate((event: GestureEvent | undefined) => {
+              if (this.videoPlayerViewModel.lock) {
+                return;
+              }
+              if (event) {
+                // this.offsetX = this.positionX + event.offsetX;
+                // this.offsetY = this.positionY + event.offsetY;
+                logInfo(LogConstants.player, " Horizontal event.offsetX" + event.offsetX)
+                this.videoPlayerViewModel.willSeek(event.offsetX, 1)
+              }
+            })
+            .onActionEnd(() => {
+              if (this.videoPlayerViewModel.lock) {
+                return;
+              }
+              this.videoPlayerViewModel.endSeek()
+            }),
+        )
+      )
+
+      if (!this.videoPlayerViewModel.isSeek) {
+
+
+        RelativeContainer() {
+          Row({ space: 5 }) {
+            Text(secondToTime(this.videoPlayerViewModel.isSeek ? this.videoPlayerViewModel.willSeekTime / 1000 :
+              this.videoPlayerViewModel.time / 1000))
+              .fontColor("#fff")
+              .fontSize(12)
+            Text("/")
+              .fontColor("#fff")
+              .fontSize(12)
+            Text(secondToTime(this.videoPlayerViewModel.duration / 1000))
+              .fontColor("#fff")
+              .fontSize(12)
+
+
+          }
+          .alignItems(VerticalAlign.Center)
+          .alignRules(
+            {
+              left: { anchor: "__container__", align: HorizontalAlign.Start },
+              center: { anchor: "__container__", align: VerticalAlign.Center },
+            })
+
+          Row({ space: 10 }) {
+            Column() {
+              Image($r("app.media.pre"))
+                .fillColor(this.videoPlayerViewModel.preBtnStatus === 1 ? "#fff" : "#ff4c4c4c")
+                .fillColor("#fff").width(20).height(20)
+            }
+            .visibility(this.videoPlayerViewModel.preBtnStatus === 0 ? Visibility.None : Visibility.Visible)
+            .alignSelf(ItemAlign.Center)
+            .align(Alignment.Center)
+            .alignItems(HorizontalAlign.Center)
+            .height(40)
+            .width(40)
+            .padding(10)
+            .onClick(() => {
+              this.videoPlayerViewModel.playPre()
+
+            })
+
+            Stack() {
+              if (this.videoPlayerViewModel.playing) {
+                Image($r("app.media.download_pause")).fillColor("#fff")
+                  .width(20)
+                  .height(20)
+              } else {
+                Image($r("app.media.play_icon_mid"))
+                  .fillColor("#fff").width(20).height(20)
+              }
+            }
+            .onClick(() => {
+              this.videoPlayerViewModel.togglePause()
+            })
+            .alignContent(Alignment.Center)
+            .alignSelf(ItemAlign.Center)
+            .align(Alignment.Center)
+            .borderRadius(50)
+            .clip(true)
+            .backgroundColor($r("app.color.point_color"))
+            .height(40)
+            .width(40)
+
+            Column() {
+              Image($r("app.media.next"))
+                .fillColor(this.videoPlayerViewModel.nextBtnStatus === 1 ? "#fff" : "#ff4c4c4c")
+                .width(20)
+                .height(20)
+            }
+            .visibility(this.videoPlayerViewModel.nextBtnStatus === 0 ? Visibility.None : Visibility.Visible)
+            .alignSelf(ItemAlign.Center)
+            .align(Alignment.Center)
+            .alignItems(HorizontalAlign.Center)
+            .padding(10)
+            .height(40)
+            .width(40)
+            .onClick(() => {
+              this.videoPlayerViewModel.playNext()
+            })
+
+          }.alignRules(
+            {
+              center: { anchor: "__container__", align: VerticalAlign.Center },
+              middle: { anchor: "__container__", align: HorizontalAlign.Center },
+            })
+
+          Row({ space: 10 }) {
+            if (this.videoPlayerViewModel.versionMovieFileLength > 1) {
+              Row() {
+                Text("版本")
+                  .fontColor("#fff")
+                  .fontSize(14)
+              }
+              .alignItems(VerticalAlign.Center)
+              .height(40)
+              .onClick(() => {
+                let param = new CustomDrawerDialogParam()
+                param.direction = DrawerDirection.rightToLeft
+                DialogUtils.openCustomDrawerDialog(this.getUIContext(), () => {
+                  this.versionFileList()
+                }, param)
+              })
+            }
+
+            if (this.videoPlayerViewModel.playListOrigin && this.videoPlayerViewModel.playListOrigin.length > 0) {
+              Row() {
+                Text("选集")
+                  .fontColor("#fff")
+                  .fontSize(14)
+              }
+              .alignItems(VerticalAlign.Center)
+              .height(40)
+              // Image($r("app.media.more"))
+              //   .fillColor("#fff").width(20)
+
+              .onClick(() => {
+                let param = new CustomDrawerDialogParam()
+                param.direction = DrawerDirection.rightToLeft
+                DialogUtils.openCustomDrawerDialog(this.getUIContext(), () => {
+                  this.playList()
+                }, param)
+              })
+            }
+          }
+          .alignRules(
+            {
+              center: { anchor: "__container__", align: VerticalAlign.Center },
+              right: { anchor: "__container__", align: HorizontalAlign.End },
+            })
+
+        }
+        .padding(10)
+        .width('100%')
+      }
+    }
+    .width('100%')
+    .height(70)
+    .alignSelf(ItemAlign.Start)
+  }
+
+  @Builder
+  versionFileList() {
+    List({ initialIndex: this.videoPlayerViewModel.versionListInitIndex, space: 10 }) {
+      LazyForEach(this.videoPlayerViewModel.versionMovieFileList, (item: MovieFileShowVO) => {
+        ListItem() {
+          GridRow({
+            columns: 12,
+            gutter: { x: 5, y: 10 },
+            breakpoints: {
+              value: ["400vp", "600vp", "800vp"],
+              reference: BreakpointsReference.WindowSize
+            },
+            direction: GridRowDirection.Row
+          }) {
+            GridCol({
+              span: {
+                xs: 12,
+                sm: 12,
+                md: 12,
+                lg: 12
+              },
+              offset: 0,
+              order: 0
+            }) {
+              Text(item.fileName)
+                .maxLines(1)
+                .width("100%")
+                .textAlign(TextAlign.Start)
+                .textOverflow({ overflow: TextOverflow.Ellipsis })
+                .wordBreak(WordBreak.BREAK_ALL)
+                .textAlign(TextAlign.Start)
+                .fontColor((item.id === this.videoPlayerViewModel.movieFileId) ? $r("app.color.point_color") :
+                  "#fff")
+                .fontSize(14)
+            }
+
+            GridCol({
+              span: {
+                xs: 6,
+                sm: 6,
+                md: 4,
+                lg: 4
+              },
+              offset: 0,
+              order: 0
+            }) {
+              Row({ space: 5 }) {
+                Text("分辨率：")
+                  .maxLines(1)
+                  .textAlign(TextAlign.Start)
+                  .textOverflow({ overflow: TextOverflow.Ellipsis })
+                  .wordBreak(WordBreak.BREAK_ALL)
+                  .textAlign(TextAlign.Start)
+                  .fontColor((item.id === this.videoPlayerViewModel.movieFileId) ? $r("app.color.point_color") :
+                    "#fff")
+                  .fontSize(12)
+                Text(item.resolution)
+                  .maxLines(1)
+                  .textAlign(TextAlign.Start)
+                  .textOverflow({ overflow: TextOverflow.Ellipsis })
+                  .wordBreak(WordBreak.BREAK_ALL)
+                  .textAlign(TextAlign.Start)
+                  .fontColor((item.id === this.videoPlayerViewModel.movieFileId) ? $r("app.color.point_color") :
+                    "#fff")
+                  .fontSize(12)
+              }
+              .width("100%")
+              .justifyContent(FlexAlign.Start)
+
+            }
+
+            GridCol({
+              span: {
+                xs: 6,
+                sm: 6,
+                md: 4,
+                lg: 4
+              },
+              offset: 0,
+              order: 0
+            }) {
+              Row({ space: 5 }) {
+                Text("文件大小：")
+                  .maxLines(1)
+                  .textAlign(TextAlign.Start)
+                  .textOverflow({ overflow: TextOverflow.Ellipsis })
+                  .wordBreak(WordBreak.BREAK_ALL)
+                  .textAlign(TextAlign.Start)
+                  .fontColor((item.id === this.videoPlayerViewModel.movieFileId) ? $r("app.color.point_color") :
+                    "#fff")
+                  .fontSize(12)
+                Text(byteAmountToPretty(item.fileSize))
+                  .maxLines(1)
+                  .textAlign(TextAlign.Start)
+                  .textOverflow({ overflow: TextOverflow.Ellipsis })
+                  .wordBreak(WordBreak.BREAK_ALL)
+                  .textAlign(TextAlign.Start)
+                  .fontColor((item.id === this.videoPlayerViewModel.movieFileId) ? $r("app.color.point_color") :
+                    "#fff")
+                  .fontSize(12)
+              }.width("100%")
+              .justifyContent(FlexAlign.Start)
+
+            }
+
+            GridCol({
+              span: {
+                xs: 6,
+                sm: 6,
+                md: 4,
+                lg: 4
+              },
+              offset: 0,
+              order: 0
+            }) {
+              Row({ space: 5 }) {
+                Text("影片时长：")
+                  .maxLines(1)
+                  .textAlign(TextAlign.Start)
+                  .textOverflow({ overflow: TextOverflow.Ellipsis })
+                  .wordBreak(WordBreak.BREAK_ALL)
+                  .textAlign(TextAlign.Start)
+                  .fontColor((item.id === this.videoPlayerViewModel.movieFileId) ? $r("app.color.point_color") :
+                    "#fff")
+                  .fontSize(12)
+                Text(secondToTime(item.runtime))
+                  .maxLines(1)
+                  .textAlign(TextAlign.Start)
+                  .textOverflow({ overflow: TextOverflow.Ellipsis })
+                  .wordBreak(WordBreak.BREAK_ALL)
+                  .textAlign(TextAlign.Start)
+                  .fontColor((item.id === this.videoPlayerViewModel.movieFileId) ? $r("app.color.point_color") :
+                    "#fff")
+                  .fontSize(12)
+              }.width("100%")
+              .justifyContent(FlexAlign.Start)
+
+            }
+          }
+
+        }
+        .onClick(() => {
+          this.videoPlayerViewModel.init({
+            title: this.videoPlayerViewModel.title,
+            movieFileId: item.id,
+            movieId: item.movieId,
+            playList: this.videoPlayerViewModel.playListOrigin
+          }, true)
+        })
+        .width("100%")
+        .padding(10)
+        .backgroundColor($r("app.color.background_color1"))
+        .alignSelf(ItemAlign.Center)
+      }, (item: MovieFileShowVO) => {
+        return JSON.stringify(item)
+      })
+
+
+    }
+    .onScrollIndex((start: number) => {
+      this.videoPlayerViewModel.versionListInitIndex = start
+    })
+    .align(Alignment.TopStart)
+    .padding(10)
+    .constraintSize({
+      maxWidth: "50%",
+      minWidth: 100
+    })
+    .height("100%")
+  }
+
+  @Builder
+  playList() {
+    List({ initialIndex: this.videoPlayerViewModel.playListInitIndex, space: 10 }) {
+      LazyForEach(this.videoPlayerViewModel.playList, (item: PlayListItem) => {
+        ListItem() {
+          Text(item.title)
+            .maxLines(1)
+            .width("100%")
+            .textAlign(TextAlign.Start)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+            .wordBreak(WordBreak.BREAK_ALL)
+            .textAlign(TextAlign.Start)
+            .fontColor((item.movieFileId === this.videoPlayerViewModel.movieFileId
+              || item.movieId === this.videoPlayerViewModel.movieId) ? $r("app.color.point_color") :
+              "#fff")
+            .fontSize(14)
+        }
+        .onClick(() => {
+          this.videoPlayerViewModel.init({
+            title: item.title,
+            movieFileId: item.movieFileId,
+            movieId: item.movieId,
+            playList: this.videoPlayerViewModel.playListOrigin
+          }, true)
+        })
+        .height(35)
+        .width("100%")
+        .padding(10)
+        .backgroundColor($r("app.color.background_color1"))
+        .alignSelf(ItemAlign.Center)
+      }, (item: PlayListItem) => {
+        return JSON.stringify(item)
+      })
+
+
+    }
+    .onScrollIndex((start: number) => {
+      this.videoPlayerViewModel.playListInitIndex = start
+    })
+    .align(Alignment.TopStart)
+    .padding(10)
+    .constraintSize({
+      maxWidth: "50%",
+      minWidth: 100
+    })
+    .height("100%")
+  }
+
+  @Builder
+  infoBox() {
+    Column() {
+      Text(`屏幕宽度:${this.videoPlayerViewModel.screenWidth}`)
+        .fontColor("#ffffff")
+      Text(`屏幕高度:${this.videoPlayerViewModel.screenHeight}`)
+        .fontColor("#ffffff")
+      Text(`组件宽度:${this.videoPlayerViewModel.xComponentWidth}`)
+        .fontColor("#ffffff")
+      Text(`组件高度:${this.videoPlayerViewModel.xComponentHeight}`)
+        .fontColor("#ffffff")
+
+      Text(`视频宽度:${this.videoPlayerViewModel.videoWidth}`)
+        .fontColor("#ffffff")
+      Text(`视频高度:${this.videoPlayerViewModel.videoHeight}`)
+        .fontColor("#ffffff")
+      Text(`视频长度:${secondToTime(this.videoPlayerViewModel.duration / 1000)}`)
+        .fontColor("#ffffff")
+      Text(`当前进度:${this.videoPlayerViewModel.progress}`)
+        .fontColor("#ffffff")
+      Text(`视频地址:${this.videoPlayerViewModel.url}`)
+        .fontColor("#ffffff")
+      Text(`当前时间:${secondToTime(this.videoPlayerViewModel.time / 1000)}`)
+        .fontColor("#ffffff")
+      Text(`即将seek:${this.videoPlayerViewModel.willSeekProgress}`)
+        .fontColor("#ffffff")
+    }
+    .hitTestBehavior(HitTestMode.None)
+    .alignItems(HorizontalAlign.Start)
+    .width('100%')
+    .height("100%")
+    .hitTestBehavior(HitTestMode.None)
+  }
+
+  @Builder
+  completeWaitBox() {
+    Column({ space: 20 }) {
+      Row({ space: 10 }) {
+        Text("即将播放下一集")
+          .fontColor("#fff")
+          .fontSize(16)
+          .textAlign(TextAlign.Start)
+
+        Text(`${this.videoPlayerViewModel.nextRestSeconds}`)
+          .fontColor("#ff9f9f9f")
+          .fontSize(16)
+          .layoutWeight(1)
+          .textAlign(TextAlign.Start)
+      }
+
+      Row() {
+        Text(`${this.videoPlayerViewModel.nextVideo?.title}`)
+          .fontColor($r("app.color.point_color"))
+          .fontSize(14)
+          .layoutWeight(1)
+          .textAlign(TextAlign.End)
+      }
+    }
+    .constraintSize({
+      maxWidth: "50%",
+      minWidth: 10
+    })
+    .padding(20)
+    .backgroundColor($r("app.color.background_color3"))
+    .borderWidth(1)
+    // .borderColor($r("app.color.point_color"))
+    .backgroundColor($r("app.color.background_color1"))
+
+  }
+
+  @Builder
+  videoBox() {
+
+    RelativeContainer() {
+      if (this.videoPlayerViewModel.videoEngineType === 1) {
+        Video({
+          controller: this.videoPlayerViewModel.videoController,
+          src: this.videoPlayerViewModel.url
+        })
+          .width(this.videoPlayerViewModel.xComponentWidth)
+          .height(this.videoPlayerViewModel.xComponentHeight)
+          .autoPlay(true)
+          .controls(false)
+          .onUpdate((event) => {
+            this.videoPlayerViewModel.progress = event.time / this.videoPlayerViewModel.duration * 100
+            this.videoPlayerViewModel.time = event.time
+          })
+          .onStart(() => {
+            this.videoPlayerViewModel.videoControllerPlaying = true
+
+          })
+          .onPause(() => {
+            this.videoPlayerViewModel.videoControllerPlaying = false
+          })
+          .onFinish(() => {
+            this.videoPlayerViewModel.videoControllerPlaying = false
+          })
+          .onPrepared((event) => {
+            this.videoPlayerViewModel.duration = event.duration
+            this.videoPlayerViewModel.initPlayerSize()
+          })
+          .onError(() => {
+            logInfo(LogConstants.player, `播放器发生异常,${this.videoPlayerViewModel.url}`)
+          })
+          .alignRules(
+            {
+              middle: { anchor: "__container__", align: HorizontalAlign.Center },
+              center: { anchor: "__container__", align: VerticalAlign.Center },
+            })
+      } else {
+        XComponent({
+          id: 'xcomponentId',
+          type: 'surface',
+          libraryname: 'ijkplayer_napi'
+        })
+          .width(this.videoPlayerViewModel.xComponentWidth)
+          .height(this.videoPlayerViewModel.xComponentHeight)// .width(614.4)
+          .onLoad((context: object) => {
+            this.videoPlayerViewModel.initFfmpegDelayPlay(context);
+
+            this.videoPlayerViewModel.onComplete = () => {
+              if (this.videoPlayerViewModel.nextBtnStatus === 1) {
+                let param = new CustomDialogParam()
+                param.onClose = () => {
+                  logInfo(LogConstants.component, `this.videoPlayerViewModel.stopNextCountDown()`)
+                  this.videoPlayerViewModel.stopNextCountDown();
+                }
+                this.videoPlayerViewModel.startCompleteCountDown()
+                this.videoPlayerViewModel.nextDialogController =
+                  DialogUtils.openCustomDialog(this.getUIContext(), () => {
+                    this.completeWaitBox()
+                  }, param)
+              }
+
+            }
+
+          })
+          .onDestroy(() => {
+          })
+          .alignRules(
+            {
+              middle: { anchor: "__container__", align: HorizontalAlign.Center },
+              center: { anchor: "__container__", align: VerticalAlign.Center },
+            })
+
+      }
+
+    }
+    .width("100%")
+    .height("100%")
+    .gesture(
+      GestureGroup(
+        GestureMode.Exclusive,
+        TapGesture({ count: 2 }).onAction((event: GestureEvent) => {
+          if (this.videoPlayerViewModel.lock) {
+            return;
+          }
+          this.videoPlayerViewModel.togglePause()
+        }),
+        TapGesture({ count: 1 }).onAction((event: GestureEvent) => {
+          this.videoPlayerViewModel.toggleOperateBox()
+        }),
+        LongPressGesture({ repeat: false })// 由于repeat设置为true，长按动作存在时会连续触发，触发间隔为duration（默认值500ms）
+          .onAction((event: GestureEvent) => {
+            if (this.videoPlayerViewModel.lock) {
+              return;
+            }
+            this.videoPlayerViewModel.rate(3.0)
+          })// 长按动作一结束触发
+          .onActionEnd((event: GestureEvent) => {
+            if (this.videoPlayerViewModel.lock) {
+              return;
+            }
+            this.videoPlayerViewModel.rate(1.0)
+          }),
+        PanGesture({ direction: PanDirection.Horizontal })
+          .onActionStart((event: GestureEvent | undefined) => {
+            if (this.videoPlayerViewModel.lock) {
+              return;
+            }
+            console.info('Pan start');
+            this.videoPlayerViewModel.startSeek()
+          })// 当触发拖动手势时，根据回调函数修改组件的布局位置信息
+          .onActionUpdate((event: GestureEvent | undefined) => {
+            if (this.videoPlayerViewModel.lock) {
+              return;
+            }
+            if (event) {
+              // this.offsetX = this.positionX + event.offsetX;
+              // this.offsetY = this.positionY + event.offsetY;
+              logInfo(LogConstants.player, " Horizontal event.offsetX" + event.offsetX)
+              this.videoPlayerViewModel.willSeek(event.offsetX)
+            }
+          })
+          .onActionEnd(() => {
+            if (this.videoPlayerViewModel.lock) {
+              return;
+            }
+            this.videoPlayerViewModel.endSeek()
+          }),
+        PanGesture({ direction: PanDirection.Vertical })
+          .onActionStart((event: GestureEvent | undefined) => {
+            if (this.videoPlayerViewModel.lock) {
+              return;
+            }
+            console.info('Pan start');
+          })// 当触发拖动手势时，根据回调函数修改组件的布局位置信息
+          .onActionUpdate((event: GestureEvent | undefined) => {
+            if (this.videoPlayerViewModel.lock) {
+              return;
+            }
+            if (event) {
+              // this.offsetX = this.positionX + event.offsetX;
+              // this.offsetY = this.positionY + event.offsetY;
+              logInfo(LogConstants.player, " Vertical event.offsetY" + event.offsetY)
+
+            }
+          })
+          .onActionEnd(() => {
+            if (this.videoPlayerViewModel.lock) {
+              return;
+            }
+            // this.positionX = this.offsetX;
+            // this.positionY = this.offsetY;
+          })
+      )
+    )
+
+  }
+
+  build() {
+    Stack() {
+      if (this.videoPlayerViewModel.url) {
+        this.videoBox()
+      }
+      if (this.videoPlayerViewModel.showControl || this.videoPlayerViewModel.isSeek) {
+        this.operateBox();
+      }
+      if (this.videoPlayerViewModel.isDebug) {
+        this.infoBox()
+      }
+
+      if (this.videoPlayerViewModel.isSeek) {
+        Column({ space: 10 }) {
+          CoverImage({
+            customBackgroundColor: "#00ffffff",
+            imageUrl: ResourceService.getInstance()
+              .getMovieFilePreviewSecondUrl({ id: this.videoPlayerViewModel.movieFileId },
+                Math.floor(this.videoPlayerViewModel.willPreviewTime / 1000))
+
+          })
+            .width(200)
+            .height(150)
+          Row({ space: 5 }) {
+            Text(secondToTime(this.videoPlayerViewModel.isSeek ? this.videoPlayerViewModel.willSeekTime / 1000 :
+              this.videoPlayerViewModel.time / 1000))
+              .fontColor("#fff")
+              .fontSize(12)
+            Text("/")
+              .fontColor("#fff")
+              .fontSize(12)
+            Text(secondToTime(this.videoPlayerViewModel.duration / 1000))
+              .fontColor("#fff")
+              .fontSize(12)
+          }.alignRules(
+            {
+              left: { anchor: "__container__", align: HorizontalAlign.Start },
+              center: { anchor: "__container__", align: VerticalAlign.Center },
+            })
+        }
+
+      }
+    }
+    .backgroundColor($r("app.color.background_color1"))
+    // .backgroundColor("#ff0000")
+    .height("100%")
+    .width("100%")
+    .padding({ top: this.statusHeight, bottom: this.navHeight })
+
+  }
+}

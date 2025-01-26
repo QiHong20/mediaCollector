@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qihong.model.mapper.MusicFileMapper">
+
+    <resultMap id="BaseResultMap" type="com.qihong.model.entity.MusicFile">
+        <id property="id" column="ID" jdbcType="INTEGER"/>
+        <result property="uuid" column="uuid" jdbcType="VARCHAR"/>
+        <result property="artistId" column="artist_id" jdbcType="INTEGER"/>
+        <result property="tvId" column="tv_id" jdbcType="INTEGER"/>
+        <result property="libraryId" column="library_id" jdbcType="INTEGER"/>
+        <result property="source" column="source" jdbcType="INTEGER"/>
+        <result property="url" column="url" jdbcType="VARCHAR"/>
+        <result property="downloaded" column="downloaded" jdbcType="INTEGER"/>
+        <result property="type" column="type" jdbcType="INTEGER"/>
+        <result property="parentFilePath" column="parent_file_path" jdbcType="VARCHAR"/>
+        <result property="filePath" column="file_path" jdbcType="VARCHAR"/>
+        <result property="fileName" column="file_name" jdbcType="VARCHAR"/>
+        <result property="oldFilePath" column="old_file_path" jdbcType="VARCHAR"/>
+        <result property="height" column="height" jdbcType="INTEGER"/>
+        <result property="width" column="width" jdbcType="INTEGER"/>
+        <result property="sort" column="sort" jdbcType="INTEGER"/>
+        <result property="isNew" column="is_new" jdbcType="INTEGER"/>
+        <result property="md5" column="md5" jdbcType="VARCHAR"/>
+        <result property="encode" column="encode" jdbcType="VARCHAR"/>
+        <result property="runtime" column="runtime" jdbcType="BIGINT"/>
+        <result property="fileSize" column="file_size" jdbcType="BIGINT"/>
+        <result property="needUploadBd" column="need_upload_bd" jdbcType="INTEGER"/>
+        <result property="lastUploadPath" column="last_upload_path" jdbcType="VARCHAR"/>
+        <result property="originFilePath" column="origin_file_path" jdbcType="VARCHAR"/>
+        <result property="originFileName" column="origin_file_name" jdbcType="VARCHAR"/>
+        <result property="bdUploadId" column="bd_upload_id" jdbcType="VARCHAR"/>
+        <result property="bdFsId" column="bd_fs_id" jdbcType="BIGINT"/>
+        <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
+        <result property="updateTime" column="update_time" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        ID
+        ,uuid,artist_id,
+        tv_id,library_id,source,
+        url,downloaded,type,
+        parent_file_path,file_path,file_name,
+        old_file_path,height,width,
+        sort,is_new,md5,
+        encode,runtime,file_size,
+        need_upload_bd,last_upload_path,origin_file_path,
+        origin_file_name,bd_upload_id,bd_fs_id,
+        create_time,update_time
+    </sql>
+</mapper>

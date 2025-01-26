@@ -1,0 +1,51 @@
+HELP.md
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**
+!**/src/test/**
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+
+### VS Code ###
+.vscode/
+/out
+/*.log
+/config.ini
+/nas-tool-config.ini
+/db
+/temp
+/logs/media-collector-server.log/*.log
+/.temp/
+/.tmp/
+/db.zip
+/nas-tool-config.zip
+/ArcFace64.dat
+/img2char/logs/
+/img-handler/logs/
+/docker/dist/
+/docker/media-collector.jar
+/docker/jdk-17_linux-x64_bin.tar.gz
+/docker/ffmpeg-release-amd64-static.tar.xz
+/web-service/src/test/test.html
+/common/src/main/resources/config/application-qihong.properties

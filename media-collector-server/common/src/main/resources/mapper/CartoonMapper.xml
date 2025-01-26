@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qihong.model.mapper.CartoonMapper">
+
+    <!-- 通用查询映射结果 -->
+
+
+
+    <select id="selectCartoonList" resultType="com.qihong.model.entity.Cartoon">
+
+        SELECT
+        <if test='param.isSimpleData'>
+            `cartoon`.id,
+            `cartoon`.title,
+            `cartoon`.library_id,
+            `cartoon`.downloaded,
+            `cartoon`.source,
+            `cartoon`.type,
+            `cartoon`.cover_version,
+            `cartoon`.create_time,
+            `cartoon`.update_time,
+            (select count(1) from cartoon_page where cartoon_page.cartoon_id=cartoon.id) as page_amount,
+        </if>
+        <if test='!param.isSimpleData'>
+            `cartoon`.*,
+        </if>
+        IFNULL(`user_entity`.view_count,0) as view_count,
+        IFNULL(`user_entity`.rate,0) as user_rate,
+        `user_entity`.last_view_point as last_view_point,
+        `user_entity`.last_view_time as last_view_time,
+        `user_entity`.viewed_percent as viewed_percent,
+        IFNULL(`user_entity`.viewed,0) as viewed
+        <if test="param.orderType=='author'">
+            ,( select author.name from cartoon_author left join author on author.id=cartoon_author.author_id where
+            cartoon_author.cartoon_id=cartoon.id limit 1 ) as author_name
+        </if>
+        <if test="param.orderType=='authorAmount'">
+            ,( select author.name from cartoon_author left join author on author.id=cartoon_author.author_id where
+            cartoon_author.cartoon_id=cartoon.id limit 1 ) as author_name
+            ,( select a.amount from ( SELECT count(1) as amount,author_id FROM `cartoon_author` group by author_id)a
+            where a.author_id=(select author_id from cartoon_author where cartoon_author.cartoon_ID =cartoon.id limit 1
+            )) as author_amount
+        </if>
+        <if test="param.orderType=='userAvgRate'">
+            ,(SELECT avg(`u2`.rate) FROM `user_entity` u2 WHERE `cartoon`.library_id=`u2`.library_id and
+            `cartoon`.id=`u2`.entity_id and `u2`.type=7)
+            as user_avg_rate
+        </if>
+
+        <if test="param.orderType=='cartoonSize'">
+            ,(select sum(`cartoon_page`.file_size) FROM `cartoon_page` WHERE `cartoon_page`.`cartoon_id` =
+            `cartoon`.`id` )
+            as cartoon_size
+        </if>
+
+        <if test="param.orderType=='quality'">
+
+            ,( select avg(`cartoon_page`.width * `cartoon_page`.height) FROM `cartoon_page` WHERE
+            `cartoon_page`.`cartoon_id` = `cartoon`.`id` )
+            as quality
+        </if>
+
+
+        FROM
+        `cartoon`
+        left join `user_entity` on `cartoon`.library_id=`user_entity`.library_id
+        and`cartoon`.id=`user_entity`.entity_id
+        and `user_entity`.type=7
+        and `user_entity`.user_id=#{param.userId}
+        <if test="ew.sqlSegment != '' and ew.sqlSegment != null">
+            <where>
+                ${ew.sqlSegment}
+            </where>
+        </if>
+
+    </select>
+
+</mapper>

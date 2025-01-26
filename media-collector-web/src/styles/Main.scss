@@ -1,0 +1,60 @@
+.application {
+  display: flex;
+  flex-direction: column;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+}
+
+.application-content {
+  display: flex;
+  flex-direction: row;
+  overflow-y: hidden;
+  flex-grow: 1;
+  margin-top: 6px;
+  margin-left: 6px;
+  border-radius: 5px;
+
+
+
+}
+
+
+#main {
+  overflow-x: hidden;
+  padding-bottom: 0 !important;
+  display: flex;
+
+
+}
+
+.main-box {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+
+  .tab-title {
+    &.active {
+      color: #fac7ac;
+    }
+  }
+
+}
+
+.main-header {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  justify-content: center;
+  flex-grow: 0;
+
+  .tab-title {
+    font-size: 10pt;
+    font-weight: bold;
+    padding-left: 15px;
+    padding-right: 15px;
+  }
+}

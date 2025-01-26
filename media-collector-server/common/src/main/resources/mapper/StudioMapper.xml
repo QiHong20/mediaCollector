@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qihong.model.mapper.StudioMapper">
+
+    <resultMap id="BaseResultMap" type="com.qihong.model.entity.Studio">
+        <id property="id" column="ID" jdbcType="INTEGER"/>
+        <result property="studio" column="studio" jdbcType="VARCHAR"/>
+        <result property="scraperType" column="scraper_type" jdbcType="INTEGER"/>
+        <result property="tmdbId" column="tmdb_Id" jdbcType="INTEGER"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        ID
+        ,studio,scraper_type,
+        tmdb_Id
+    </sql>
+</mapper>

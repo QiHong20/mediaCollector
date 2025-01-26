@@ -1,0 +1,69 @@
+{
+  "property1": [
+    {
+      "name": "全部",
+      "property": "all"
+    },
+    {
+      "name": "未播放",
+      "property": "unViewed"
+    },
+    {
+      "name": "未匹配",
+      "property": "notMatched"
+    }
+  ],
+  "property2": [
+    {
+      "name": "流派",
+      "property": "genre",
+      "queryUrl": "/library/property/genre",
+      "queryKey": "keyword"
+    },
+    {
+      "name": "内容分级",
+      "property": "mpaa",
+      "queryUrl": "/library/property/mpaa"
+    },
+    {
+      "name": "选集",
+      "property": "collection",
+      "queryUrl": "/library/property/collection"
+    },
+    {
+      "name": "导演",
+      "property": "director",
+      "queryUrl": "/library/property/director"
+    },
+    {
+      "name": "演员",
+      "property": "actor",
+      "queryUrl": "/library/property/actor"
+    },
+    {
+      "name": "编剧",
+      "property": "writer",
+      "queryUrl": "/library/property/writer"
+    },
+    {
+      "name": "制片人",
+      "property": "producer",
+      "queryUrl": "/library/property/producer"
+    },
+    {
+      "name": "国家",
+      "property": "country",
+      "queryUrl": "/library/property/country"
+    },
+    {
+      "name": "演播室",
+      "property": "studio",
+      "queryUrl": "/library/property/studio"
+    },
+    {
+      "name": "标签",
+      "property": "tag",
+      "queryUrl": "/library/property/tag"
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qihong.model.mapper.UserEntityMapper">
+
+    <resultMap id="BaseResultMap" type="com.qihong.model.entity.UserEntity">
+        <id property="id" column="id" jdbcType="INTEGER"/>
+        <result property="libraryId" column="library_id" jdbcType="INTEGER"/>
+        <result property="entityId" column="entity_id" jdbcType="INTEGER"/>
+        <result property="userId" column="user_id" jdbcType="INTEGER"/>
+        <result property="viewCount" column="view_count" jdbcType="INTEGER"/>
+        <result property="remark" column="remark" jdbcType="VARCHAR"/>
+        <result property="rate" column="rate" jdbcType="DECIMAL"/>
+        <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
+        <result property="updateTime" column="update_time" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id
+        ,library_id,entity_id,
+        user_id,view_count,remark,
+        rate,create_time,update_time
+    </sql>
+    <select id="getUserViewHistory" resultType="com.qihong.model.entity.UserEntity">
+        SELECT
+        CASE
+        user_entity.type
+        WHEN 1 THEN
+        movie.title
+        WHEN 3 THEN
+        tv.title
+        WHEN 4 THEN
+        tv.title
+        WHEN 5 THEN
+        tv.title
+        WHEN 7 THEN
+        cartoon.title
+        END AS title,
+        movie.`year` AS `year`,
+        tv.title AS tv_title,
+        tv_episode.title AS tv_episode_title,
+        tv_season.number AS tv_season_number,
+        tv_episode.number AS tv_episode_number,
+        CASE
+        user_entity.type
+        WHEN 3 THEN
+        ( SELECT count( 1 ) FROM tv_season WHERE tv_season.tv_id = tv.id )
+        END AS season_amount,
+        CASE
+        user_entity.type
+        WHEN 4 THEN
+        ( SELECT count( 1 ) FROM tv_episode WHERE tv_episode.season_id = tv_season.id )
+        END AS episode_amount,
+        CASE
+        user_entity.type
+        WHEN 7 THEN
+        ( SELECT count( 1 ) FROM cartoon_page WHERE cartoon_page.cartoon_id = cartoon.id )
+        END AS page_amount,
+        user_entity.*
+        FROM
+        user_entity
+        LEFT JOIN movie ON movie.id = user_entity.entity_id
+        AND user_entity.type = 1
+        LEFT JOIN tv_episode ON tv_episode.id = user_entity.entity_id
+        AND user_entity.type = 5
+        LEFT JOIN tv_season ON ((
+        tv_season.id = tv_episode.season_id
+        AND user_entity.type = 5
+        )
+        OR ( tv_season.id = user_entity.entity_id AND user_entity.type = 4 ))
+        LEFT JOIN tv ON ((
+        tv.id = tv_season.tv_id
+        AND user_entity.type = 4
+        )
+        OR ( tv.id = tv_episode.tv_id AND user_entity.type = 5 )
+        OR ( tv.id = user_entity.entity_id AND user_entity.type = 3 ))
+        LEFT JOIN cartoon ON cartoon.id = user_entity.entity_id
+        AND user_entity.type = 7
+
+        <if test="ew.sqlSegment != '' and ew.sqlSegment != null">
+            <where>
+                ${ew.sqlSegment}
+            </where>
+        </if>
+
+
+    </select>
+    <select id="getUserStatistics" resultType="com.qihong.model.vo.UserStatisticsVO">
+        SELECT
+        user_id AS user_id,
+        count( IF ( type = 1, 1, NULL ) ) AS movie_amount,
+        count( IF ( type = 3, 1, NULL ) ) AS tv_amount,
+        count( IF ( type = 5, 1, NULL ) ) AS tv_episode_amount,
+        count( IF ( type = 7, 1, NULL ) ) AS cartoon_amount
+        FROM
+        user_entity
+        <if test="ew.sqlSegment != '' and ew.sqlSegment != null">
+            <where>
+                ${ew.sqlSegment}
+            </where>
+        </if>
+
+        GROUP BY
+        user_id
+    </select>
+</mapper>

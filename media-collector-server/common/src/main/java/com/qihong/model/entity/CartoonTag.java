@@ -1,0 +1,58 @@
+package com.qihong.model.entity;
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+import com.qihong.model.enums.BindTypeEnum;
+import com.qihong.model.enums.CartoonScraperTypeEnum;
+import com.qihong.model.vo.SelectItem;
+import lombok.Data;
+
+/**
+ * @TableName cartoon_tag
+ */
+@TableName(value = "cartoon_tag")
+@Data
+public class CartoonTag implements RetainItem, SelectItem<Integer> {
+    /**
+     *
+     */
+    @TableId(type = IdType.AUTO)
+    private Integer id;
+
+    private Integer cartoonId;
+
+    private Integer tagId;
+
+    /**
+     * @see BindTypeEnum#getType()
+     */
+    private Integer type;
+
+    /**
+     * @see CartoonScraperTypeEnum#getType()
+     */
+    private Integer sourceType;
+
+    @TableField(exist = false)
+    private String tag;
+
+    @TableField(exist = false)
+    private static final long serialVersionUID = 1L;
+
+    @Override
+    public Integer getRetainId() {
+        return tagId;
+    }
+
+    @Override
+    public String getItemLabel() {
+        return tag;
+    }
+
+    @Override
+    public Integer getItemId() {
+        return tagId;
+    }
+}

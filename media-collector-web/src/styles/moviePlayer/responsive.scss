@@ -1,0 +1,55 @@
+.movie-player {
+  &.thumb {
+    height: 85px;
+    top: auto;
+    display: flex;
+    background: #00000000;
+    flex-direction: row;
+
+    .movie-player-control {
+      flex: 1 1;
+      position: relative;
+
+      .header {
+        display: none;
+
+      }
+
+      .footer {
+        top: 0;
+
+
+      }
+    }
+
+    .video-js.vjs-fluid,
+    .video-js.vjs-16-9,
+    .video-js.vjs-4-3,
+    video.video-js,
+    video.vjs-tech {
+      max-height: 85px;
+      width: auto;
+
+    }
+
+    .video-box {
+      &:hover {
+        .video-thumb-max-box {
+          display: block;
+        }
+      }
+
+
+    }
+
+    .vjs-control-bar {
+      display: none;
+    }
+
+    &.is-touch-mode {
+      .video-box .video-thumb-max-box {
+        display: block;
+      }
+    }
+  }
+}

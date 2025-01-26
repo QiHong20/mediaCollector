@@ -1,0 +1,289 @@
+package com.qihong.model.entity;
+
+import com.baomidou.mybatisplus.annotation.FieldFill;
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.qihong.exception.ServiceException;
+import com.qihong.model.enums.MovieFileSourceEnum;
+import com.qihong.model.enums.MovieFileTypeEnum;
+import com.qihong.utils.FileUtils;
+import com.qihong.utils.UuidUtils;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
+import java.io.File;
+import java.util.Date;
+import java.util.List;
+
+/**
+ * 电影相关的文件 包括电影文件，字幕，海报等
+ */
+@Data
+@EqualsAndHashCode(callSuper = false)
+@NoArgsConstructor
+@Slf4j
+public class MovieFile {
+    @TableId(type = IdType.AUTO)
+    private Integer id;
+
+    /**
+     * uuid
+     */
+    private String uuid = UuidUtils.getStringUuid();
+    /**
+     * 电影id
+     */
+    private Integer movieId;
+
+    private Integer tvId;
+
+    private Integer tvSeasonId;
+
+    private Integer tvEpisodeId;
+
+    /**
+     * 库id
+     */
+    private Integer libraryId;
+    /**
+     * 类型
+     *
+     * @see MovieFileTypeEnum#getType()
+     */
+    private Integer type;
+
+    @JsonProperty("typeName")
+    public String getTypeName() {
+        return MovieFileTypeEnum.parse(type).getMessage();
+    }
+
+    @JsonProperty("isImage")
+    public Boolean isImage() {
+        MovieFileTypeEnum movieFileType = getMovieFileType();
+
+        return MovieFileTypeEnum.getImageTypes().contains(movieFileType);
+    }
+
+    @JsonProperty("isVideo")
+    public Boolean isVideo() {
+        MovieFileTypeEnum movieFileType = getMovieFileType();
+        return movieFileType == MovieFileTypeEnum.VIDEO;
+    }
+
+    @JsonIgnore
+    public MovieFileTypeEnum getMovieFileType() {
+        return MovieFileTypeEnum.parse(type);
+    }
+
+    /**
+     * 文件地址
+     */
+    private String filePath;
+    /**
+     * 是否新文件
+     */
+    private Integer isNew;
+
+    /**
+     * 原文件位置
+     */
+    private String oldFilePath;
+
+    private String originFileName;
+
+    private String originFilePath;
+
+    private String parentFilePath;
+
+    private String fileName;
+
+    private String md5;
+    /**
+     * 来源
+     *
+     * @see MovieFileSourceEnum#getType()
+     */
+    private Integer source;
+
+//    /**
+//     * 百度云预览图压缩包位置
+//     */
+//    private String baiduyunPreviewSetPath;
+//
+//    /**
+//     * 百度云预览图压缩包文件id
+//     */
+//    private Long baiduyunPreviewFsId;
+//
+//    /**
+//     * 百度云预览视频压缩包位置
+//     */
+//    private String baiduyunPreviewVideoSetPath;
+//
+//    /**
+//     * 百度云预览视频压缩包文件id
+//     */
+//    private Long baiduyunPreviewVideoFsId;
+
+    @JsonIgnore
+    public MovieFileSourceEnum getSourceTypeEnum() {
+        return MovieFileSourceEnum.parse(source);
+    }
+
+
+    /**
+     * 是否下载完成
+     */
+    private Integer downloaded;
+    /**
+     * 高度
+     */
+    private Integer height;
+    /**
+     * 宽度
+     */
+    private Integer width;
+
+    /**
+     * 分辨率
+     */
+    private Long resolution;
+    /**
+     * 编码
+     */
+    private String encode;
+    /**
+     * 优先级
+     */
+    private Integer sort;
+
+    private Long runtime;
+
+    private Long fileSize;
+    /**
+     * 下载地址
+     */
+    private String url;
+//    /**
+//     * 是否需要上传百度
+//     */
+//    private Integer needUploadBd;
+//    /**
+//     * 上一次上传位置
+//     */
+//    private String lastUploadPath;
+
+//    /**
+//     * 百度上传id
+//     */
+//    private String bdUploadId;
+//
+//    /**
+//     * 百度云文件唯一id
+//     */
+//    private Long bdFsId;
+
+    @TableField(fill = FieldFill.INSERT)
+    private Date createTime;
+
+    @TableField(fill = FieldFill.INSERT_UPDATE)
+    private Date updateTime;
+
+    @TableField(exist = false)
+    private VideoInfo videoInfo;
+    @TableField(exist = false)
+    private List<AudioInfo> audioInfoList;
+    @TableField(exist = false)
+    private List<SubtitleInfo> subtitleInfoList;
+
+    @TableField(exist = false)
+    private Double similarity;
+
+    /**
+     * 中间 文件地址
+     */
+    @TableField(exist = false)
+    private String tempFilePath;
+
+    /**
+     * 需要删除
+     */
+    @TableField(exist = false)
+    private Boolean needDelete = false;
+
+
+    public static MovieFile from(File file) {
+        MovieFile movieFile = new MovieFile();
+        try {
+            fillType(file, movieFile);
+        } catch (Exception e) {
+            log.error("error is ", e);
+            throw new ServiceException(e);
+        }
+        movieFile.setFilePath(file.getAbsolutePath());
+        movieFile.setParentFilePath(file.getParentFile().getAbsolutePath());
+        movieFile.setFileName(file.getName());
+        movieFile.setSource(MovieFileSourceEnum.LOCAL.getType());
+        movieFile.setOriginFileName(file.getName());
+        movieFile.setOriginFilePath(file.getAbsolutePath());
+        movieFile.setFileSize(file.length());
+        movieFile.setMd5(FileUtils.quickGenerateUuid(movieFile.getFilePath()));
+        return movieFile;
+    }
+
+    public static MovieFile from(String fileName, byte[] data) {
+        MovieFile movieFile = new MovieFile();
+        try {
+            fillType(new File(fileName), movieFile);
+        } catch (Exception e) {
+            log.error("error is ", e);
+            throw new ServiceException(e);
+        }
+        movieFile.setFileName(fileName);
+        movieFile.setSource(MovieFileSourceEnum.UPLOAD.getType());
+        movieFile.setOriginFileName(fileName);
+        movieFile.setFileSize((long) data.length);
+        return movieFile;
+    }
+
+    private static void fillType(File file, MovieFile movieFile) {
+        if (file.isDirectory()) {
+            throw new RuntimeException("文件夹无法收录");
+        }
+
+        if (FileUtils.isNfo(file)) {
+            movieFile.setType(MovieFileTypeEnum.NFO.getType());
+        } else if (FileUtils.isPoster(file)) {
+            movieFile.setType(MovieFileTypeEnum.POSTER.getType());
+        } else if (FileUtils.isFanart(file)) {
+            movieFile.setType(MovieFileTypeEnum.FANART.getType());
+        } else if (FileUtils.isBanner(file)) {
+            movieFile.setType(MovieFileTypeEnum.BANNER.getType());
+        } else if (FileUtils.isKeyart(file)) {
+            movieFile.setType(MovieFileTypeEnum.KEYART.getType());
+        } else if (FileUtils.isThumb(file)) {
+            movieFile.setType(MovieFileTypeEnum.THUMB.getType());
+        } else if (FileUtils.isDisc(file)) {
+            movieFile.setType(MovieFileTypeEnum.DISC.getType());
+        } else if (FileUtils.isClearLogo(file)) {
+            movieFile.setType(MovieFileTypeEnum.CLEAR_LOGO.getType());
+        } else if (FileUtils.isLogo(file)) {
+            movieFile.setType(MovieFileTypeEnum.LOGO.getType());
+        } else if (FileUtils.isSubtitle(file)) {
+            movieFile.setType(MovieFileTypeEnum.SUBTITLE.getType());
+        } else if (FileUtils.isImage(file)) {
+            movieFile.setType(MovieFileTypeEnum.MOVIE_IMAGE.getType());
+        } else if (FileUtils.isVideo(file)) {
+            movieFile.setType(MovieFileTypeEnum.VIDEO.getType());
+        } else {
+            movieFile.setType(MovieFileTypeEnum.UNKNOWN.getType());
+        }
+    }
+
+
+}

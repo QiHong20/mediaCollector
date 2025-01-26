@@ -1,0 +1,29 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "模块描述"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "description"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "仓鼠盒子"
+    },
+    {
+      "name": "http_error_message",
+      "value": "Network request failed, please try later!"
+    }
+  ,
+    {
+      "name": "CAMERA",
+      "value": "用于照片"
+    },
+    {
+      "name": "BACKGROUND_RUNNING",
+      "value": "用于下载"
+    }
+  ]
+}

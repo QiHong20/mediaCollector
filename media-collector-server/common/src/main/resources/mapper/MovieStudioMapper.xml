@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qihong.model.mapper.MovieStudioMapper">
+
+
+    <select id="selectAllList" resultType="com.qihong.model.entity.MovieStudio">
+        SELECT
+        `movie_studio`.*,
+        `studio`.studio
+        FROM
+        `movie_studio`
+        LEFT JOIN `studio` ON `studio`.id =`movie_studio`.studio_id
+        <if test="ew.sqlSegment != '' and ew.sqlSegment != null">
+            <where>
+                ${ew.sqlSegment}
+            </where>
+        </if>
+
+    </select>
+</mapper>

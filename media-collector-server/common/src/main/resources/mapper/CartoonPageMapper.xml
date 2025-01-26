@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qihong.model.mapper.CartoonPageMapper">
+
+    <select id="selectNotAnalyseHashList" resultType="com.qihong.model.entity.CartoonPage">
+        select cartoon_page.*
+        from cartoon_page
+        left join cartoon_page_hash on cartoon_page.id=cartoon_page_hash.cartoon_page_id
+        <if test="ew.sqlSegment != '' and ew.sqlSegment != null">
+            <where>
+                ${ew.sqlSegment}
+            </where>
+        </if>
+
+    </select>
+    <select id="selectCartoonPageList" resultType="com.qihong.model.entity.CartoonPage">
+        select cartoon_page.*
+        <if test="param.userId != null">
+            ,( SELECT count(1) FROM user_favorite WHERE user_favorite.entity_id = cartoon_page.id AND
+            user_favorite.type=3 and user_favorite.user_id=#{param.userId} ) as is_favorite
+        </if>
+        from cartoon_page
+        <if test="ew.sqlSegment != '' and ew.sqlSegment != null">
+            <where>
+                ${ew.sqlSegment}
+            </where>
+        </if>
+    </select>
+
+</mapper>

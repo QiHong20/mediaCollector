@@ -1,0 +1,160 @@
+$smallPadding: 5px;
+
+.is-small-screen {
+  &.application-content {
+    margin-top: 0;
+    margin-left: 0;
+
+    .profile-container .user-info-head {
+      display: none;
+    }
+
+
+    .container-box {
+      padding-left: $smallPadding;
+      padding-right: $smallPadding;
+
+      .query-box {
+        padding-left: $smallPadding*4;
+      }
+
+    }
+
+    .detail-box {
+      padding-left: $smallPadding;
+      padding-right: $smallPadding;
+    }
+
+    .info-p-box {
+      padding: $smallPadding;
+      flex-direction: column;
+    }
+
+    .recommend-item {
+      padding: $smallPadding;
+    }
+
+    .search-page-box {
+      padding: $smallPadding;
+
+      .search-result-box {
+        padding: $smallPadding;
+
+      }
+    }
+
+    .info-item {
+      padding: $smallPadding;
+    }
+
+    .info-p-box {
+      padding: $smallPadding;
+    }
+
+    .info-box {
+      padding: $smallPadding;
+    }
+
+    .header-container {
+      padding: $smallPadding*2;
+
+      .path {
+        font-size: 12pt;
+      }
+    }
+
+    .main-header {
+
+
+      .tab-title {
+        font-size: 10pt;
+        font-weight: bold;
+        padding-left: 4px;
+        padding-right: 4px;
+      }
+    }
+  }
+
+  &.application-header {
+    padding: $smallPadding;
+
+    .header-search {
+      width: 100%;
+
+      input {
+        margin-left: 5px;
+      }
+    }
+  }
+
+  &.el-header {
+    padding: 0 !important;
+  }
+
+  &#main {
+    padding: 0 !important;
+  }
+
+
+  &.cartoon-viewer {
+    .viewer-control .content .info-box {
+      //padding: 25px 107px 45px 5px;
+      padding: $smallPadding;
+
+      .info-p-box {
+        flex-direction: column;
+        padding: $smallPadding;
+      }
+    }
+
+    .footer {
+      //height: 175px;
+    }
+  }
+
+  &.movie-player {
+    .movie-player-control {
+
+      .playlist-extend-box {
+        .play-list-item {
+          padding: $smallPadding;
+
+          .play-list-item-title {
+            padding-left: $smallPadding;
+          }
+
+          .play-list-item-icon {
+            padding-right: $smallPadding;
+          }
+        }
+      }
+
+      .footer {
+        .info-operate-box {
+          .info-box {
+            padding: 0 $smallPadding;
+          }
+
+          .setting-box {
+            padding: 0 $smallPadding;
+          }
+        }
+      }
+
+      .content .info-box {
+        padding: $smallPadding;
+
+        .info-p-box {
+          flex-direction: column;
+          padding: $smallPadding;
+        }
+      }
+    }
+
+  }
+
+  &.search-result-box {
+    margin-left: $smallPadding;
+  }
+}
+

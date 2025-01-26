@@ -1,0 +1,2 @@
+cp /var/services/homes/lovecode/media-collector-server/server.media-collector-server.conf  /etc/nginx/app.d/
+nginx -s reload

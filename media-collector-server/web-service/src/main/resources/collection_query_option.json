@@ -1,0 +1,18 @@
+{
+  "property1": [
+    {
+      "name": "全部",
+      "property": "all"
+    },
+    {
+      "name": "刮削",
+      "property": "scaper"
+    },
+    {
+      "name": "用户",
+      "property": "user"
+    }
+  ],
+  "property2": [
+  ]
+}

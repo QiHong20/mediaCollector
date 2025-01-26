@@ -1,0 +1,20 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "module description"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "description"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "仓鼠盒子"
+    },
+    {
+      "name": "BACKGROUND_RUNNING",
+      "value": "用于下载"
+    }
+  ]
+}

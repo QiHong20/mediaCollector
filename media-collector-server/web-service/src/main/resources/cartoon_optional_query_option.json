@@ -1,0 +1,45 @@
+[
+  {
+    "fieldName": "标题",
+    "field": "title",
+    "operatorType": "String"
+  },
+  {
+    "fieldName": "年份",
+    "field": "year",
+    "operatorType": "Number"
+  },
+  {
+    "fieldName": "标签",
+    "field": "tagList.![tag]",
+    "operatorType": "List",
+    "queryUrl": "/library/tag/list",
+    "queryKey": "tag"
+  },
+  {
+    "fieldName": "合集",
+    "field": "collections.![name]",
+    "operatorType": "List",
+    "queryUrl": "/collection/list",
+    "queryKey": "name"
+  },
+  {
+    "fieldName": "作者",
+    "field": "authorList.![name]",
+    "operatorType": "List",
+    "queryUrl": "/cartoon/author/list",
+    "queryKey": "name"
+  },
+  {
+    "fieldName": "是否匹配",
+    "field": "matched",
+    "operatorType": "Boolean"
+  },
+  {
+    "fieldName": "目录",
+    "field": "parentFilePath",
+    "operatorType": "String",
+    "queryUrl": "/library/filePath/list",
+    "queryKey": "keyword"
+  }
+]

@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qihong.model.mapper.LibraryMapper">
+
+    <resultMap id="BaseResultMap" type="com.qihong.model.entity.Library">
+        <id property="id" column="id" jdbcType="INTEGER"/>
+        <result property="name" column="name" jdbcType="INTEGER"/>
+        <result property="type" column="type" jdbcType="INTEGER"/>
+        <result property="filePath" column="file_path" jdbcType="VARCHAR"/>
+        <result property="defaultScraperType" column="default_scraper_type" jdbcType="INTEGER"/>
+        <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
+        <result property="updateTime" column="update_time" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id
+        ,name,type,
+        file_path,default_scraper_type,create_time,
+        update_time
+    </sql>
+    <select id="actorNameCloud" resultType="com.qihong.model.vo.NameCloudReportVO">
+
+        SELECT
+        actor.name as name,
+        count( 1 ) as amount
+        FROM
+        actor
+        <if test="type == 1">
+            LEFT JOIN movie_actor ON actor.id = movie_actor.actor_id
+        </if>
+        <if test="type == 3">
+            LEFT JOIN tv_actor ON actor.id = tv_actor.actor_id
+        </if>
+
+        <if test="ew.sqlSegment != '' and ew.sqlSegment != null">
+            <where>
+                ${ew.sqlSegment}
+            </where>
+        </if>
+        GROUP BY
+        actor.id
+        ORDER BY
+        count( 1 ) desc
+        LIMIT 1000
+    </select>
+    <select id="genreNameCloud" resultType="com.qihong.model.vo.NameCloudReportVO">
+        SELECT
+        genre.genre as name,
+        count( 1 ) as amount
+        FROM
+        genre
+        <if test="type == 1">
+            LEFT JOIN movie_genre ON genre.id = movie_genre.genre_id
+            left join movie on movie_genre.movie_id=movie.id
+        </if>
+        <if test="type == 3">
+            LEFT JOIN tv_genre ON genre.id = tv_genre.genre_id
+            left join tv on tv_genre.tv_id=tv.id
+        </if>
+
+        <if test="ew.sqlSegment != '' and ew.sqlSegment != null">
+            <where>
+                ${ew.sqlSegment}
+            </where>
+        </if>
+        GROUP BY
+        genre.id
+        ORDER BY
+        count( 1 ) desc
+        LIMIT 1000
+    </select>
+    <select id="tagNameCloud" resultType="com.qihong.model.vo.NameCloudReportVO">
+
+        SELECT
+            tag.tag as name,
+            count( 1 ) as amount
+        FROM
+            tag
+        <if test="type == 1">
+            LEFT JOIN movie_tag ON tag.id = movie_tag.tag_id
+            left join movie on movie_tag.movie_id=movie.id
+        </if>
+        <if test="type == 2">
+            LEFT JOIN cartoon_tag ON tag.id = cartoon_tag.tag_id
+            left join cartoon on cartoon_tag.cartoon_id=cartoon.id
+        </if>
+        <if test="type == 3">
+            LEFT JOIN tv_tag ON tag.id = tv_tag.tag_id
+            left join tv on tv_tag.tv_id=tv.id
+        </if>
+
+        <if test="ew.sqlSegment != '' and ew.sqlSegment != null">
+            <where>
+                ${ew.sqlSegment}
+            </where>
+        </if>
+        GROUP BY
+            tag.id
+        ORDER BY
+            count( 1 )  desc
+            LIMIT 1000
+    </select>
+    <select id="authorNameCloud" resultType="com.qihong.model.vo.NameCloudReportVO">
+        SELECT
+        author.name as name,
+        count( 1 ) as amount
+        FROM
+        author
+
+        LEFT JOIN cartoon_author ON author.id = cartoon_author.author_id
+        left join cartoon on cartoon_author.cartoon_id=cartoon.id
+
+        <if test="ew.sqlSegment != '' and ew.sqlSegment != null">
+            <where>
+                ${ew.sqlSegment}
+            </where>
+        </if>
+        GROUP BY
+        author.id
+        ORDER BY
+        count( 1 )  desc
+        LIMIT 1000
+
+
+    </select>
+
+</mapper>

@@ -1,0 +1,34 @@
+{
+  "property1": [
+    {
+      "name": "全部",
+      "property": "all"
+    },
+    {
+      "name": "未播放",
+      "property": "unViewed"
+    }
+  ],
+  "property2": [
+    {
+      "name": "作者",
+      "property": "author",
+      "queryUrl": "/library/property/author"
+    },
+    {
+      "name": "标签",
+      "property": "tag",
+      "queryUrl": "/library/property/tag"
+    },
+    {
+      "name": "选集",
+      "property": "collection",
+      "queryUrl": "/library/property/collection"
+    },
+    {
+      "name": "目录",
+      "property": "filePath",
+      "queryUrl": "/library/property/filePath"
+    }
+  ]
+}

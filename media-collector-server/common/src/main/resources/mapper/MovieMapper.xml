@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qihong.model.mapper.MovieMapper">
+
+    <!-- 通用查询映射结果 -->
+
+
+    <select id="selectMovieList" resultType="com.qihong.model.entity.Movie">
+        SELECT
+        <if test='param.isSimpleData'>
+            `movie`.id,
+            `movie`.title,
+            `movie`.year,
+            `movie`.runtime,
+            `movie`.premiered,
+            `movie`.imdb_rate,
+            `movie`.tmdb_rate,
+            `movie`.douban_rate,
+            `movie`.dmm_rate,
+            `movie`.fc2_rate,
+            `movie`.`release`,
+            `movie`.`create_time`,
+            `movie`.`update_time`,
+            `movie`.library_id,
+            `movie`.poster_version,
+            `movie`.background_version,
+        </if>
+        <if test='!param.isSimpleData'>
+            `movie`.*,
+        </if>
+        IFNULL(`user_entity`.view_count,0) as view_count,
+        IFNULL(`user_entity`.rate,0) as user_rate,
+        `user_entity`.last_view_point as last_view_point,
+        `user_entity`.viewed_percent as viewed_percent,
+        `user_entity`.last_view_time as last_view_time,
+        `user_entity`.view_config_json as view_config_json,
+        IFNULL(`user_entity`.viewed,0) as viewed
+
+        <if test="param.orderType=='bitRate'">
+            ,( SELECT `video_info`.`BIT_RATE` FROM `video_info` WHERE `video_info`.`movie_id` = `movie`.`id` limit 1 )
+            as bit_rate
+        </if>
+
+        <if test="param.orderType=='movieSize'">
+            ,(SELECT `movie_file`.`file_size` FROM `movie_file` WHERE `movie_file`.`movie_id` = `movie`.`id` AND
+            `movie_file`.`type` = 0 limit 1 ) as movie_size
+        </if>
+
+        <if test="param.orderType=='frameRate'">
+            ,(SELECT `video_info`.`FRAME_RATE` FROM `video_info` WHERE `video_info`.`movie_id` = `movie`.`id` limit 1)
+            as frame_rate
+        </if>
+
+        <if test="param.orderType=='playAmount'">
+            ,( SELECT count(1) FROM `view_log` WHERE `view_log`.`movie_id` = `movie`.`id` and `view_log`.user_id=
+            #{param.userId} )
+            as play_amount
+        </if>
+        <if test="param.orderType=='userAvgRate'">
+            ,(SELECT avg(`u2`.rate) FROM `user_entity` u2 WHERE `movie`.library_id=`u2`.library_id and
+            `movie`.id=`u2`.entity_id and `u2`.type=1)
+            as user_avg_rate
+        </if>
+
+        <if test="param.orderType=='resolution'">
+            ,(SELECT `video_info`.`width` FROM `video_info` WHERE `video_info`.`movie_id` = `movie`.`id` limit 1) as
+            width
+            ,(SELECT `video_info`.`height` FROM `video_info` WHERE `video_info`.`movie_id` = `movie`.`id` limit 1) as
+            height
+        </if>
+
+        <if test="param.orderType=='duration'">
+            ,(SELECT `movie_file`.`runtime` FROM `movie_file` WHERE `movie_file`.`movie_id` = `movie`.`id` AND
+            `movie_file`.`type` = 0 limit 1 ) as duration
+        </if>
+        <if test="param.orderType=='viewedPercent'">
+            ,(SELECT `movie_file`.`runtime` FROM `movie_file` WHERE `movie_file`.`movie_id` = `movie`.`id` AND
+            `movie_file`.`type` = 0 limit 1 ) as duration
+        </if>
+
+        FROM
+        `movie`
+        left join `user_entity` on `movie`.library_id=`user_entity`.library_id
+        and`movie`.id=`user_entity`.entity_id
+        and `user_entity`.type=1
+        and `user_entity`.user_id=#{param.userId}
+        <if test="ew.sqlSegment != '' and ew.sqlSegment != null">
+            <where>
+                ${ew.sqlSegment}
+            </where>
+        </if>
+    </select>
+
+</mapper>

@@ -1,0 +1,80 @@
+[
+  {
+    "fieldName": "标题",
+    "field": "title",
+    "operatorType": "String"
+  },
+  {
+    "fieldName": "年份",
+    "field": "year",
+    "operatorType": "Number"
+  },
+  {
+    "fieldName": "原始语言",
+    "field": "originalLanguageName",
+    "operatorType": "String",
+    "queryUrl": "/baseData/language/list",
+    "queryKey": "keyword"
+  },
+  {
+    "fieldName": "发布日期",
+    "field": "premiered",
+    "operatorType": "Date"
+  },
+  {
+    "fieldName": "类型",
+    "field": "genres.![genre]",
+    "operatorType": "List",
+    "queryUrl": "/library/genre/list",
+    "queryKey": "keyword"
+  },
+  {
+    "fieldName": "分辨率",
+    "field": "T(com.qihong.utils.RuleUtils).get(#root,'Resolution')",
+    "operatorType": "Resolution",
+    "selectUrl": "/library/resolution/list"
+  },
+  {
+    "fieldName": "标签",
+    "field": "tags.![tag]",
+    "operatorType": "List",
+    "queryUrl": "/library/tag/list",
+    "queryKey": "tag"
+  },
+  {
+    "fieldName": "演员",
+    "field": "actor.![name]",
+    "operatorType": "List",
+    "queryUrl": "/actor/searchList",
+    "queryKey": "keyword"
+  },
+  {
+    "fieldName": "制作人",
+    "field": "producer.![name]",
+    "operatorType": "List",
+    "queryUrl": "/actor/searchList",
+    "queryKey": "keyword"
+  },
+  {
+    "fieldName": "豆瓣评分",
+    "field": "doubanRate",
+    "operatorType": "Number"
+  },
+  {
+    "fieldName": "TMDB评分",
+    "field": "tmdbRate",
+    "operatorType": "Number"
+  },
+  {
+    "fieldName": "是否匹配",
+    "field": "matched",
+    "operatorType": "Boolean"
+  },
+  {
+    "fieldName": "目录",
+    "field": "parentFilePath",
+    "operatorType": "String",
+    "queryUrl": "/library/filePath/list",
+    "queryKey": "keyword"
+  }
+]

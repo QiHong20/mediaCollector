@@ -1,0 +1,41 @@
+.collection-item {
+  width: 100%;
+  position: relative;
+  margin: 0;
+  box-sizing: border-box;
+
+
+  .image-item {
+    border-radius: 5px;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  /*  .poster {
+      &::before {
+        content: '';
+        position: absolute;
+        width: 19%;
+        height: 15%;
+        top: 0;
+        right: 0;
+        background: #ffa500;
+        z-index: 1;
+        clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); !*正方形*!
+        border-radius: 0px 0px 0px 9999px;
+      }
+    }*/
+  .movie-amount {
+    position: absolute;
+    top: 0;
+    right: 0;
+    padding-left: 5px;
+    padding-right: 5px;
+    z-index: 2;
+    color: #313131;
+    background: #ffa500;
+    font-weight: bold;
+    border-radius: 0 0 0 5px;
+
+  }
+}

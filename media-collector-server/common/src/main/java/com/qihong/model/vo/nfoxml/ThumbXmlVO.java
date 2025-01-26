@@ -1,0 +1,15 @@
+package com.qihong.model.vo.nfoxml;
+
+import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlProperty;
+import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlText;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+
+@Data
+@EqualsAndHashCode(callSuper = false)
+public class ThumbXmlVO {
+    @JacksonXmlProperty(isAttribute = true, localName = "aspect")
+    private String aspect;
+    @JacksonXmlText
+    private String value;
+}

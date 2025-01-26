@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qihong.model.mapper.MovieGenreMapper">
+
+
+    <select id="selectAllList" resultType="com.qihong.model.entity.MovieGenre">
+        SELECT
+        `movie_genre`.*,
+        `genre`.genre
+        FROM
+        `movie_genre`
+        LEFT JOIN `genre` ON `genre`.id =`movie_genre`.genre_id
+        <if test="ew.sqlSegment != '' and ew.sqlSegment != null">
+            <where>
+                ${ew.sqlSegment}
+            </where>
+        </if>
+
+    </select>
+</mapper>

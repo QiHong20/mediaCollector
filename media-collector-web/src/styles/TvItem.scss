@@ -1,0 +1,112 @@
+
+.tv-item {
+  width: 100%;
+  position: relative;
+  margin: 0;
+  box-sizing: border-box;
+
+  .image-item {
+    border-radius: 5px;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  &.new {
+    .poster {
+      //border:1px #ff0000;
+      //border-style:dotted;
+      //border-style:solid none none none;
+      //border-style:none none solid none;
+
+      &::before {
+        content: '';
+        position: absolute;
+        width: 10%;
+        height: 7%;
+        top: 0;
+        right: 0;
+        background: #ffa500;
+        z-index: 1;
+        clip-path: polygon(0 0, 100% 0, 100% 100%); /*三角*/
+      }
+    }
+  }
+
+
+  .mask {
+    background: rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    bottom: 0;
+    color: #b8fab0;
+
+    &:hover {
+      opacity: 1;
+      cursor: pointer;
+
+    }
+
+    &.selectMode {
+      opacity: 1;
+    }
+
+    .select {
+      top: 10px;
+      left: 10px;
+      cursor: default;
+      position: absolute;
+
+      &:hover {
+        color: #ff7147;
+      }
+
+      &.selected {
+        color: #ff7147;
+      }
+    }
+
+    .edit {
+      bottom: 10px;
+      left: 10px;
+
+      position: absolute;
+
+      &:hover {
+        color: #ff7147;
+      }
+    }
+
+    .play {
+      //top: 50%;
+      //bottom: 50%;
+      //left: 50%;
+      //right: 50%;
+      transform: translate(-50%, -50%);
+      left: 50%;
+      top: 50%;
+      position: absolute;
+
+      &:hover {
+        color: #ff7147;
+      }
+    }
+
+    .setting {
+      bottom: 10px;
+      right: 10px;
+
+      position: absolute;
+
+      &:hover {
+        color: #ff7147;
+      }
+    }
+
+
+  }
+
+
+}

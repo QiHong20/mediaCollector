@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qihong.model.mapper.TvSeasonMapper">
+
+    <resultMap id="BaseResultMap" type="com.qihong.model.entity.TvSeason">
+        <id property="id" column="id" jdbcType="INTEGER"/>
+        <result property="libraryId" column="library_id" jdbcType="INTEGER"/>
+        <result property="tvId" column="tv_id" jdbcType="INTEGER"/>
+        <result property="title" column="title" jdbcType="VARCHAR"/>
+        <result property="originalTitle" column="original_title" jdbcType="VARCHAR"/>
+        <result property="year" column="year" jdbcType="VARCHAR"/>
+        <result property="rate" column="rate" jdbcType="DECIMAL"/>
+        <result property="outline" column="outline" jdbcType="VARCHAR"/>
+        <result property="plot" column="plot" jdbcType="VARCHAR"/>
+        <result property="tagline" column="tagline" jdbcType="VARCHAR"/>
+        <result property="runtime" column="runtime" jdbcType="INTEGER"/>
+        <result property="tvdbSeasonId" column="tvdb_season_id" jdbcType="INTEGER"/>
+        <result property="premiered" column="premiered" jdbcType="VARCHAR"/>
+        <result property="release" column="release" jdbcType="VARCHAR"/>
+        <result property="filePath" column="file_path" jdbcType="VARCHAR"/>
+        <result property="fileName" column="file_name" jdbcType="VARCHAR"/>
+        <result property="fileSize" column="file_size" jdbcType="BIGINT"/>
+        <result property="parentFilePath" column="parent_file_path" jdbcType="VARCHAR"/>
+        <result property="newParentFilePath" column="new_parent_file_path" jdbcType="VARCHAR"/>
+        <result property="originalFileName" column="ORIGINAL_FILE_NAME" jdbcType="VARCHAR"/>
+        <result property="originalFilePath" column="original_file_path" jdbcType="VARCHAR"/>
+        <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
+        <result property="updateTime" column="update_time" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id
+        ,library_id,tv_id,
+        title,original_title,year,
+        rate,outline,plot,
+        tagline,runtime,tvdb_season_id,
+        premiered,release,file_path,
+        file_name,file_size,parent_file_path,
+        new_parent_file_path,ORIGINAL_FILE_NAME,original_file_path,
+        create_time,update_time
+    </sql>
+    <select id="selectTvSeasonList" resultType="com.qihong.model.entity.TvSeason">
+        SELECT
+        `tv_season`.*,
+        (select uuid from movie_file where movie_file.tv_season_id=tv_season.id
+        and movie_file.tv_episode_id is null
+        and movie_file.type=3 order by create_time desc limit 1 ) as poster_uuid,
+        (select uuid from movie_file where movie_file.tv_season_id=tv_season.id
+        and movie_file.tv_episode_id is null
+        and movie_file.type=12 order by create_time desc limit 1 ) as jacket_img_uuid,
+        (select uuid from movie_file where movie_file.tv_season_id=tv_season.id
+        and movie_file.tv_episode_id is null
+        and movie_file.type=14 order by create_time desc limit 1 ) as background_uuid,
+        IFNULL(`user_entity`.view_count,0) as view_count,
+        IFNULL(`user_entity`.rate,0) as user_rate,
+        `user_entity`.last_view_point as last_view_point,
+        `user_entity`.last_view_time as last_view_time,
+        IFNULL(`user_entity`.viewed,0) as viewed,
+        (select count(1) from tv_episode where tv_episode.season_id=`tv_season`.id) as episode_amount
+        FROM
+        `tv_season`
+        left join `user_entity` on `tv_season`.library_id=`user_entity`.library_id and
+        `tv_season`.id=`user_entity`.entity_id and `user_entity`.type=4
+        <if test="ew.sqlSegment != '' and ew.sqlSegment != null">
+            <where>
+                ${ew.sqlSegment}
+            </where>
+        </if>
+
+    </select>
+</mapper>

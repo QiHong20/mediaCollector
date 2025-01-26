@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qihong.model.mapper.MusicMapper">
+
+    <resultMap id="BaseResultMap" type="com.qihong.model.entity.Music">
+        <id property="id" column="ID" jdbcType="INTEGER"/>
+        <result property="uuid" column="uuid" jdbcType="VARCHAR"/>
+        <result property="title" column="title" jdbcType="VARCHAR"/>
+        <result property="trackNumber" column="track_number" jdbcType="VARCHAR"/>
+        <result property="date" column="date" jdbcType="VARCHAR"/>
+        <result property="genre" column="genre" jdbcType="VARCHAR"/>
+        <result property="comment" column="comment" jdbcType="VARCHAR"/>
+        <result property="lyrics" column="lyrics" jdbcType="VARCHAR"/>
+        <result property="artistId" column="artist_id" jdbcType="INTEGER"/>
+        <result property="albumId" column="album_id" jdbcType="INTEGER"/>
+        <result property="musicFileId" column="music_file_id" jdbcType="INTEGER"/>
+        <result property="libraryId" column="library_id" jdbcType="INTEGER"/>
+        <result property="md5" column="md5" jdbcType="VARCHAR"/>
+        <result property="runtime" column="runtime" jdbcType="BIGINT"/>
+        <result property="fileSize" column="file_size" jdbcType="BIGINT"/>
+        <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
+        <result property="updateTime" column="update_time" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        ID
+        ,uuid,title,
+        track_number,date,genre,
+        comment,lyrics,artist_id,
+        album_id,music_file_id,library_id,
+        md5,runtime,file_size,
+        create_time,update_time
+    </sql>
+</mapper>

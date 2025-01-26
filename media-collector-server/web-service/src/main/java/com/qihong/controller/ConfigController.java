@@ -1,0 +1,105 @@
+package com.qihong.controller;
+
+import com.qihong.annotations.ModifyData;
+import com.qihong.model.constant.SystemKeyEnum;
+import com.qihong.model.entity.SysConfig;
+import com.qihong.model.vo.ConfigVo;
+import com.qihong.model.vo.Result;
+import com.qihong.service.*;
+import com.qihong.utils.HttpClientUtil;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+@RestController
+@RequestMapping("/config")
+@Slf4j
+public class ConfigController extends BaseController {
+
+
+    @Autowired
+    private IMovieService movieService;
+
+    @Autowired
+    private IConfigService configService;
+
+    @Autowired
+    private EMailService eMailService;
+
+    @Autowired
+    private DnsService dnsService;
+
+    @Autowired
+    private List<FileCacheService> fileCacheServiceList;
+
+    @GetMapping("{section}")
+    public Result<Map<String, String>> get(@PathVariable String section) {
+        List<SysConfig> configList = configService.selectBySection(section);
+        Map<String, String> map = new HashMap<>();
+        for (SysConfig sysConfig : configList) {
+            map.put(sysConfig.getKey(), sysConfig.getValue());
+        }
+        return Result.success(map);
+    }
+
+    @GetMapping("{section}/{key}")
+    public Result<String> get(@PathVariable String section, @PathVariable String key) {
+        ConfigVo value = configService.getValue(section, key);
+        if (value != null) {
+            return success(value.getValue());
+        }
+        return success();
+    }
+
+    @ModifyData
+    @PostMapping("{section}")
+    public Result<Void> set(@PathVariable String section, @RequestBody Map<String, String> configMap) {
+        for (String key : configMap.keySet()) {
+            configService.setValue(section, key, configMap.get(key));
+            this.handle(section, key);
+        }
+        this.handle(section);
+        return success();
+    }
+
+    @ModifyData
+    @PostMapping("{section}/{key}")
+    public Result<Void> set(@PathVariable String section, @PathVariable String key, @RequestBody String body) {
+        configService.setValue(section, key, body);
+        this.handle(section, key);
+        this.handle(section);
+
+        return success();
+    }
+
+    private void handle(String section, String key) {
+        SystemKeyEnum keyEnum = SystemKeyEnum.parse(section);
+        switch (keyEnum) {
+            case SYSTEM -> {
+                switch (key) {
+                    case "cachePath":
+                        fileCacheServiceList.forEach(FileCacheService::changeCacheFile);
+                }
+            }
+            case SYSTEM_DDNS -> {
+                dnsService.sync();
+            }
+        }
+    }
+
+    private void handle(String section) {
+        SystemKeyEnum keyEnum = SystemKeyEnum.parse(section);
+        switch (keyEnum) {
+            case SYSTEM_PROXY ->//重置http
+                    HttpClientUtil.updateOkHttpClient();
+            case SYSTEM_EMAIL -> //重置email配置
+                    eMailService.init();
+        }
+    }
+
+
+}
