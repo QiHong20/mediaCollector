@@ -1,6 +1,7 @@
 package com.qihong.service;
 
 import com.google.common.cache.*;
+import com.qihong.exception.ServiceException;
 import com.qihong.model.constant.SystemKeyEnum;
 import com.qihong.model.vo.ConfigVo;
 import com.qihong.model.vo.FileCompareObj;
@@ -236,6 +237,10 @@ public abstract class FileCacheService {
                 File cacheFile = getCacheFile(key);
                 try (FileOutputStream fileOutputStream = new FileOutputStream(tempFile)) {
                     generator.apply(fileOutputStream);
+
+                    if (tempFile.length() <= 0) {
+                        throw new ServiceException("为获取到数据");
+                    }
                     log.info("添加一个文件缓存：{}", cacheFile.getAbsolutePath());
                     FileUtils.copy(tempFile, cacheFile);
                     return cacheFile;
@@ -280,7 +285,6 @@ public abstract class FileCacheService {
         }
 
     }
-
 
 
     private static void refreshLastTime(File file) {

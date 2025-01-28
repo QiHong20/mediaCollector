@@ -14,6 +14,7 @@ import com.qihong.model.vo.BaseBackupTaskInfoVO;
 import com.qihong.model.vo.ConfigVo;
 import com.qihong.model.vo.baiduyun.*;
 import com.qihong.utils.*;
+import jakarta.annotation.PostConstruct;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import okhttp3.MediaType;
@@ -88,7 +89,7 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
     @Autowired
     private BigFileCacheService bigFileCacheService;
 
-    @PostMapping
+    @PostConstruct
     public void init() {
         this.baiduyunAppKey = configService.getValue(SystemKeyEnum.BAIDUYUN.section, "appKey", "").getValue();
 
