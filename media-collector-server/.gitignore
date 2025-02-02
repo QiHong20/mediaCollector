@@ -43,9 +43,9 @@ build/
 /ArcFace64.dat
 /img2char/logs/
 /img-handler/logs/
-/docker/dist/
-/docker/media-collector.jar
-/docker/jdk-17_linux-x64_bin.tar.gz
-/docker/ffmpeg-release-amd64-static.tar.xz
+/dockerResource/dist/
+/dockerResource/media-collector.jar
+/dockerResource/jdk-17_linux-x64_bin.tar.gz
+/dockerResource/ffmpeg-release-amd64-static.tar.xz
 /web-service/src/test/test.html
 /common/src/main/resources/config/application-qihong.properties

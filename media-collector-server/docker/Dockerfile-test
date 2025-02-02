@@ -1,7 +1,0 @@
-#FROM alibaba-cloud-linux-3-registry.cn-hangzhou.cr.aliyuncs.com/alinux3/mysql_optimized:20240221-8.0.32-2.3.0
-FROM registry.openanolis.cn/openanolis/mysql:8.0.30-8.6
-ENV MYSQL_ROOT_PASSWORD root
-
-ENTRYPOINT ["/data/java/startup.sh"]
-#ENTRYPOINT ["nginx;java -Dfile.encoding=utf-8 --add-opens java.base/java.lang=ALL-UNNAMED -jar /data/java/media-collector.jar"]
-

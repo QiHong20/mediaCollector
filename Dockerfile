@@ -8,23 +8,29 @@ ENV DEBIAN_FRONTEND=noninteractive
 
 
 RUN yum -y install  java-17-openjdk-devel
+RUN yum -y install  nginx
 
 
 RUN mkdir /data
 RUN mkdir /data/java
+RUN mkdir /data/media-collector
 
 #数据库文件
-COPY init.sql /data/init.sql
+COPY dockerResource/init.sql /data/init.sql
+COPY dockerResource/nginx.conf /etc/nginx/nginx.conf
+
+COPY media-collector-web/dist /data/media-collector
+COPY media-collector-server/web-service/target/media-collector.jar /data/java/media-collector.jar
 
 #前端文件，可以直接映射
-COPY ./startup.sh /data/startup.sh
+COPY dockerResource/startup.sh /data/startup.sh
 RUN chmod -R 777 /data/startup.sh
 #后端文件
 #COPY ./media-collector.jar /data/java/media-collector.jar
-COPY ./application.properties /data/java/application.properties
+COPY dockerResource/application.properties /data/java/application.properties
 ENV LANG C.UTF-8
 ENV TZ Asia/Shanghai
 
-EXPOSE 9090
+EXPOSE 80
 CMD ["/data/startup.sh"]
 
