@@ -100,6 +100,9 @@ public abstract class FileCacheService {
             if (StringUtils.isEmpty(cacheDir)) {
 
                 ConfigVo cachePath = configService.getValue(SystemKeyEnum.SYSTEM.section, "cachePath");
+                if (cachePath == null) {
+                    return tempFile;
+                }
                 cacheDir = cachePath.getValue();
             }
 

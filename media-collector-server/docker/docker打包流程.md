@@ -17,7 +17,7 @@
 
 ### windows
 
-    docker  run -id -p 6101:9090 -p 1935:1935 -p 8080:8080 -v /f:/volume1 --name=media-collector media-collector:v1
+        docker  run -id -p 6101:9090 -p 1935:1935 -p 8080:8080 -v /f:/volume1 --name=media-collector media-collector:v1
     `volume1`是媒体目录
 
 ## 映射jar包 和前端文件
