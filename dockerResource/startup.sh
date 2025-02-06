@@ -1,5 +1,4 @@
 #!/bin/bash
-ls /data
  echo $MYSQL_ROOT_PASSWORD
 
 #su  mysql -c 'mysqld'
