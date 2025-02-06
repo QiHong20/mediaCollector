@@ -23,8 +23,8 @@ COPY media-collector-web/dist /data/media-collector
 COPY media-collector-server/web-service/target/media-collector.jar /data/java/media-collector.jar
 
 #前端文件，可以直接映射
-COPY dockerResource/startup.sh /data/startup.sh
-RUN chmod -R 777 /data/startup.sh
+COPY dockerResource/startup.sh /startup.sh
+RUN chmod -R 777 /startup.sh
 #后端文件
 #COPY ./media-collector.jar /data/java/media-collector.jar
 COPY dockerResource/application.properties /data/java/application.properties
@@ -32,5 +32,5 @@ ENV LANG C.UTF-8
 ENV TZ Asia/Shanghai
 
 EXPOSE 80
-CMD ["/data/startup.sh"]
 
+ENTRYPOINT ["/startup.sh"]
