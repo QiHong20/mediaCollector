@@ -5,7 +5,7 @@
        :style="{padding:padding+'px'}"
        v-loading="loading">
     <div style="display: block;background: rgba(0,0,0,0.38);"
-         :style="{width:'100%',height:0,paddingBottom:heightRate+'%'}" v-show="!active"></div>
+         :style="{width:'100%',height:0,paddingBottom:heightRate+'%'}" v-if="!active"></div>
     <cover-image :key="movieData.id"
                  :src="`/resource/movie/${movie.id}/${useBackground?'background':'poster'}/byte?width=${imgWidth}${movieData.posterVersion!==1?'&version='+movieData.posterVersion:''}`"
                  :float-image-src="`/resource/movie/${movieData.id}/preview/byte`"
