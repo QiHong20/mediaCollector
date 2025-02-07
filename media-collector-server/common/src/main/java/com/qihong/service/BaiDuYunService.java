@@ -1349,7 +1349,7 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
             return;
         }
 
-        baiDuYunService.moveFile(fileUuid, fileType, backupTask.getBackupFilePath().replace("/apps/nas-tools", "/apps/nas-tools/recycle"));
+        baiDuYunService.moveFile(fileUuid, fileType, backupTask.getBackupFilePath().replace("/apps/nas-tools", "/apps/nas-tools/fileRecycle"));
         backupTask.setDeleteStatus(BackupStatusEnum.BACKUP_SUCCESS.getType());
         updateBackupTask(backupTask);
     }
