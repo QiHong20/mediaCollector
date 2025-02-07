@@ -934,7 +934,7 @@ public class CartoonServiceImpl extends ServiceImpl<CartoonMapper, Cartoon> impl
 //                    }
 //                    return;
 //                } else {
-                baiDuYunService.upload(file, cartoon.getId().toString(), BackupFileTypeEnum.CARTOON.getType(), libraryService.getDataEncrypt(cartoon.getLibraryId()), progressHandler);
+                baiDuYunService.upload(file, cartoon.getId().toString(), BackupFileTypeEnum.CARTOON.getType(), libraryService.getDataPwd(cartoon.getLibraryId()), progressHandler);
 //                    cartoon.setLastUploadPath(upload.getPath());
 //                    cartoon.setBdFsId(upload.getFsId());
 //                }

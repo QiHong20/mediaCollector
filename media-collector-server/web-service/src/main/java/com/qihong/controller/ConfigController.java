@@ -34,8 +34,14 @@ public class ConfigController extends BaseController {
     private DnsService dnsService;
 
     @Autowired
+    private BaiDuYunService baiDuYunService;
+
+    @Autowired
     private List<FileCacheService> fileCacheServiceList;
 
+    /**
+     * 获取
+     */
     @GetMapping("{section}")
     public Result<Map<String, String>> get(@PathVariable String section) {
         List<SysConfig> configList = configService.selectBySection(section);
@@ -46,6 +52,9 @@ public class ConfigController extends BaseController {
         return Result.success(map);
     }
 
+    /**
+     * 获取
+     */
     @GetMapping("{section}/{key}")
     public Result<String> get(@PathVariable String section, @PathVariable String key) {
         ConfigVo value = configService.getValue(section, key);
@@ -55,6 +64,9 @@ public class ConfigController extends BaseController {
         return success();
     }
 
+    /**
+     * 设置
+     */
     @ModifyData
     @PostMapping("{section}")
     public Result<Void> set(@PathVariable String section, @RequestBody Map<String, String> configMap) {
@@ -66,6 +78,9 @@ public class ConfigController extends BaseController {
         return success();
     }
 
+    /**
+     * 设置
+     */
     @ModifyData
     @PostMapping("{section}/{key}")
     public Result<Void> set(@PathVariable String section, @PathVariable String key, @RequestBody String body) {
@@ -85,9 +100,8 @@ public class ConfigController extends BaseController {
                         fileCacheServiceList.forEach(FileCacheService::changeCacheFile);
                 }
             }
-            case SYSTEM_DDNS -> {
-                dnsService.sync();
-            }
+            case SYSTEM_DDNS -> dnsService.sync();
+            case BAIDUYUN -> baiDuYunService.init();
         }
     }
 

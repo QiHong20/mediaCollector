@@ -129,7 +129,7 @@ public class ResourceRecoveryService {
 //                            }
                     //尝试百度云读取
                     try {
-                        return baiDuYunService.getFileBytes(movieFileItem.getUuid(), BackupFileTypeEnum.MOVIE_FILE.getType(), libraryService.getDataDecrypt(movieFileItem.getLibraryId()));
+                        return baiDuYunService.getFileBytes(movieFileItem.getUuid(), BackupFileTypeEnum.MOVIE_FILE.getType());
                     } catch (Exception e) {
                         return null;
                     }
@@ -161,7 +161,7 @@ public class ResourceRecoveryService {
                     && sourceEnum == MoviePreviewSourceEnum.SYSTEM
             ) {
                 //尝试从百度云获取
-                File file = baiDuYunService.getFile(movieFile.getId().toString(), BackupFileTypeEnum.PREVIEW_SET_ZIP.getType(), data -> data);
+                File file = baiDuYunService.getFile(movieFile.getId().toString(), BackupFileTypeEnum.PREVIEW_SET_ZIP.getType());
 
                 try (ZipInputStream zipInputStream = new ZipInputStream(new FileInputStream(file))) {
                     while (true) {
@@ -190,7 +190,7 @@ public class ResourceRecoveryService {
             ) {
                 //尝试从百度云获取
 //                File file = baiDuYunService.getFile(movieFile.getBaiduyunPreviewVideoFsId(), data -> data);
-                File file = baiDuYunService.getFile(movieFile.getId().toString(), BackupFileTypeEnum.PREVIEW_VIDEO_SET_ZIP.getType(), data -> data);
+                File file = baiDuYunService.getFile(movieFile.getId().toString(), BackupFileTypeEnum.PREVIEW_VIDEO_SET_ZIP.getType());
 
                 try (ZipInputStream zipInputStream = new ZipInputStream(new FileInputStream(file))) {
                     while (true) {

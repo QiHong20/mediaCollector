@@ -1,7 +1,7 @@
 <template>
   <div v-loading="loading">
     <el-form :inline="true" :model="where" class="demo-form-inline">
-      <el-form-item label="活动区域">
+      <el-form-item label="库名称">
         <el-select v-model="where.libraryId">
           <el-option v-for="item in libraryOptions" :label="item.name" :value="item.id" :key="item.id"></el-option>
         </el-select>

@@ -34,24 +34,25 @@ abstract class FileBackupService<T extends BaseBackupTaskInfoVO> {
     @Retryable(retryFor = BaiDuYunService.BaiduTokenExpiredException.class)
     public abstract void moveFile(String uuid, Integer fileType, String newPath);
 
-    public abstract File getFile(String uuid, Integer fileType, DataDecrypt dataDecrypt);
+    public abstract File getFile(String uuid, Integer fileType);
 
-    public abstract byte[] getFileBytes(String uuid, Integer fileType, DataDecrypt dataDecrypt);
+    public abstract byte[] getFileBytes(String uuid, Integer fileType);
 
-    public abstract byte[] getFileBytes(String uuid, Integer fileType, long start, long end, DataDecrypt dataDecrypt);
+    public abstract byte[] getFileBytes(String uuid, Integer fileType, long start, long end);
 
-    public abstract void getFileInputStreamWriteOutputStream(String uuid, Integer fileType, long start, long end, DataDecrypt dataDecrypt, OutputStream os);
+    public abstract void getFileInputStreamWriteOutputStream(String uuid, Integer fileType, long start, long end, OutputStream os);
 
     protected abstract String getSource();
 
 
-    ResourceBackup getBackupTask(String fileUuid, Integer fileType, File file) {
+    ResourceBackup getBackupTask(String fileUuid, Integer fileType, File file,String dataPwd) {
         //TODO获取备份任务
         ResourceBackup resourceBackup = resourceBackupService.getByUuidAndFileType(fileUuid, fileType);
 
         if (resourceBackup == null) {
             resourceBackup = new ResourceBackup();
             resourceBackup.setUuid(fileUuid);
+            resourceBackup.setDataPwd(dataPwd);
             resourceBackup.setFileType(fileType);
             resourceBackup.setFilePath(file.getPath());
             resourceBackup.setFileSize(file.length());
@@ -102,7 +103,7 @@ abstract class FileBackupService<T extends BaseBackupTaskInfoVO> {
      * @param fileUuid
      * @param progressHandler
      */
-    public abstract ResourceBackup upload(File file, String fileUuid, Integer fileType, DataEncrypt dataEncrypt, BaseTask.ProgressHandler progressHandler);
+    public abstract ResourceBackup upload(File file, String fileUuid, Integer fileType, String dataPwd, BaseTask.ProgressHandler progressHandler);
 
 
     void movieFile(String fileUuid, Integer fileType, String newFilePath) {

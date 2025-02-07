@@ -1014,36 +1014,36 @@ CREATE TABLE `resource`  (
 -- Table structure for resource_backup
 -- ----------------------------
 DROP TABLE IF EXISTS `resource_backup`;
-CREATE TABLE `resource_backup`
-(
-    `id`               bigint(20) NOT NULL AUTO_INCREMENT,
-    `uuid`             varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-    `file_type`        int(11) NULL DEFAULT NULL COMMENT '文件类型',
-    `file_size`        bigint(20) NULL DEFAULT NULL,
-    `file_path`        varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '文件地址',
-    `backup_file_path` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '备份文件地址',
-    `backup_task_id`   varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '第三方备份任务id',
-    `backup_file_id`   varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '第三方备份文件id',
-    `backup_data`      longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL COMMENT '备份的结果',
-    `backup_detail`    longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL COMMENT '备份的细节',
-    `operate_type`     int(11) NULL DEFAULT NULL COMMENT '操作类型 1 添加 2 移动 3 删除',
-    `upload_status`    int(11) NULL DEFAULT 0 COMMENT '备份状态 0 无操作 1 正在备份  2 备份成功 3 备份失败',
-    `upload_msg`       varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-    `move_status`      int(11) NULL DEFAULT 0 COMMENT '备份状态 0 无操作 1 正在备份  2 备份成功 3 备份失败',
-    `move_msg`         varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-    `delete_status`    int(11) NULL DEFAULT 0 COMMENT '备份状态 0 无操作 1 正在备份  2 备份成功 3 备份失败',
-    `delete_msg`       varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-    `backup_source`    varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '备份源 （aliyun',
-    `create_time`      datetime NULL DEFAULT NULL,
-    `update_time`      datetime NULL DEFAULT NULL,
-    PRIMARY KEY (`id`) USING BTREE,
-    UNIQUE INDEX `idx_uuid`(`uuid`, `file_type`) USING BTREE,
-    INDEX              `idx_file_type`(`file_type`) USING BTREE,
-    INDEX              `idx_status`(`upload_status`) USING BTREE,
-    INDEX              `idx_backup_source`(`backup_source`) USING BTREE,
-    INDEX              `idx_movestatus`(`move_status`) USING BTREE,
-    INDEX              `idx_deletestatus`(`delete_status`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 1291719 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '资源备份表' ROW_FORMAT = Dynamic;
+CREATE TABLE `resource_backup` (
+                                   `id` bigint(20) NOT NULL AUTO_INCREMENT,
+                                   `uuid` varchar(64) DEFAULT NULL,
+                                   `file_type` int(11) DEFAULT NULL COMMENT '文件类型',
+                                   `file_size` bigint(20) DEFAULT NULL,
+                                   `file_path` varchar(500) DEFAULT NULL COMMENT '文件地址',
+                                   `backup_file_path` varchar(500) DEFAULT NULL COMMENT '备份文件地址',
+                                   `backup_task_id` varchar(500) DEFAULT NULL COMMENT '第三方备份任务id',
+                                   `backup_file_id` varchar(64) DEFAULT NULL COMMENT '第三方备份文件id',
+                                   `backup_data` longtext COMMENT '备份的结果',
+                                   `backup_detail` longtext COMMENT '备份的细节',
+                                   `operate_type` int(11) DEFAULT NULL COMMENT '操作类型 1 添加 2 移动 3 删除',
+                                   `upload_status` int(11) DEFAULT '0' COMMENT '备份状态 0 无操作 1 正在备份  2 备份成功 3 备份失败',
+                                   `upload_msg` varchar(255) DEFAULT NULL,
+                                   `move_status` int(11) DEFAULT '0' COMMENT '备份状态 0 无操作 1 正在备份  2 备份成功 3 备份失败',
+                                   `move_msg` varchar(255) DEFAULT NULL,
+                                   `delete_status` int(11) DEFAULT '0' COMMENT '备份状态 0 无操作 1 正在备份  2 备份成功 3 备份失败',
+                                   `data_pwd` varchar(64) DEFAULT NULL,
+                                   `delete_msg` varchar(255) DEFAULT NULL,
+                                   `backup_source` varchar(255) DEFAULT NULL COMMENT '备份源 （aliyun',
+                                   `create_time` datetime DEFAULT NULL,
+                                   `update_time` datetime DEFAULT NULL,
+                                   PRIMARY KEY (`id`),
+                                   UNIQUE KEY `idx_uuid` (`uuid`,`file_type`) USING BTREE,
+                                   KEY `idx_file_type` (`file_type`),
+                                   KEY `idx_status` (`upload_status`),
+                                   KEY `idx_backup_source` (`backup_source`),
+                                   KEY `idx_movestatus` (`move_status`),
+                                   KEY `idx_deletestatus` (`delete_status`)
+) ENGINE=InnoDB AUTO_INCREMENT=1291742 DEFAULT CHARSET=utf8mb4 COMMENT='资源备份表';
 
 -- ----------------------------
 -- Table structure for resource_backup_log

@@ -86,7 +86,7 @@ export default {
         "刮削",
         "百度云",
         "域名解析",
-        "测试"
+        // "测试"
       ],
       onResizeListener: debounce(300, () => {
         this.updateScreen();

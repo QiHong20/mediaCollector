@@ -84,6 +84,10 @@ public class ResourceBackup {
     private Integer deleteStatus;
 
     private String deleteMsg;
+    /**
+     * 数据编解码密码
+     */
+    private String dataPwd;
 
 
     /**

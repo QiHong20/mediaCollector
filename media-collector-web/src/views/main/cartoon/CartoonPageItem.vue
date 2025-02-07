@@ -4,7 +4,7 @@
        :style="{padding:padding+'px'}"
        v-loading="loading">
     <div style="display: block;background: rgba(0,0,0,0.38);"
-         :style="{width:'100%',height:0,paddingBottom:heightRate+'%'}" v-show="!active"></div>
+         :style="{width:'100%',height:0,paddingBottom:heightRate+'%'}" v-if="!active"></div>
     <cover-image
         :src="`/resource/cartoon/${cartoonPageData.cartoonId}/${cartoonPageData.uuid}/byte?width=${imgWidth}`"
         class="poster"

@@ -27,8 +27,7 @@ import java.util.Objects;
  */
 @Service
 @Slf4j
-public class LibraryServiceImpl extends ServiceImpl<LibraryMapper, Library>
-        implements ILibraryService {
+public class LibraryServiceImpl extends ServiceImpl<LibraryMapper, Library> implements ILibraryService {
 
     @Autowired
     private ILibraryService libraryService;
@@ -177,11 +176,7 @@ public class LibraryServiceImpl extends ServiceImpl<LibraryMapper, Library>
 
     private void scanMusic(Integer id, Library library) {
         for (String filePath : StringUtils.split(library.getFilePath(), ",")) {
-            List<String> musicFileList = musicFileService.list(new QueryWrapper<MusicFile>().select("file_path")
-                            .eq("library_id", id))
-                    .stream()
-                    .filter(Objects::nonNull)
-                    .map(MusicFile::getFilePath).toList();
+            List<String> musicFileList = musicFileService.list(new QueryWrapper<MusicFile>().select("file_path").eq("library_id", id)).stream().filter(Objects::nonNull).map(MusicFile::getFilePath).toList();
             asyncHandleService.scan(filePath, (file) -> {
                 if (musicFileList.contains(file.getFile().getAbsolutePath())) {
                     return;
@@ -209,13 +204,7 @@ public class LibraryServiceImpl extends ServiceImpl<LibraryMapper, Library>
 
     private void scanMovie(Integer id, Library library) {
         for (String filePath : StringUtils.split(library.getFilePath(), ",")) {
-            List<String> movieFileList = movieFileService.list(new QueryWrapper<MovieFile>()
-                            .select("file_path")
-                            .eq("library_id", id))
-                    .stream()
-                    .filter(Objects::nonNull)
-                    .map(MovieFile::getFilePath)
-                    .toList();
+            List<String> movieFileList = movieFileService.list(new QueryWrapper<MovieFile>().select("file_path").eq("library_id", id)).stream().filter(Objects::nonNull).map(MovieFile::getFilePath).toList();
             asyncHandleService.scan(filePath, (file) -> {
                 if (movieFileList.contains(file.getFile().getAbsolutePath())) {
                     return;
@@ -248,38 +237,59 @@ public class LibraryServiceImpl extends ServiceImpl<LibraryMapper, Library>
     public List<Library> selectByType(LibraryTypeEnum libraryTypeEnum) {
         return libraryService.list(new QueryWrapper<Library>().eq("type", libraryTypeEnum.getType()));
     }
+//
+//    @Override
+//    public DataEncrypt getDataEncrypt(Integer libraryId) {
+//        Library library = libraryService.getById(libraryId);
+//        if (Objects.equals(library.getUploadEncrypt(), 1)) {
+//            ConfigVo configVo = configService.getValue(SystemKeyEnum.BAIDUYUN.section, "encrypt_pwd");
+//            ValidateUtils.assertTrue(configVo != null && StringUtils.isNotEmpty(configVo.getValue()), "请先配置百度云");
+//            return data -> EncryptionUtils.encrypt(data, configVo.getValue());
+//        }
+//        return null;
+//    }
+
 
     @Override
-    public DataEncrypt getDataEncrypt(Integer libraryId) {
+    public String getDataPwd(Integer libraryId) {
         Library library = libraryService.getById(libraryId);
         if (Objects.equals(library.getUploadEncrypt(), 1)) {
-            ConfigVo configVo = configService.getValue(SystemKeyEnum.BAIDUYUN.section, "encrypt_pwd");
-            ValidateUtils.assertTrue(configVo != null && StringUtils.isNotEmpty(configVo.getValue()), "请先配置百度云");
-            return data -> EncryptionUtils.encrypt(data, configVo.getValue());
+            ConfigVo configVo = configService.getValue(SystemKeyEnum.BAIDUYUN.section, "config", "{}");
+
+
+            BaiDuYunService.BaiduyunConfigVO parse = JsonUtils.parse(configVo.getValue(), BaiDuYunService.BaiduyunConfigVO.class);
+
+            ValidateUtils.assertTrue(StringUtils.isNotEmpty(parse.getEncodePwd()), "请先配置百度云");
+            return parse.getEncodePwd();
         }
+
         return null;
     }
 
-    @Override
-    public DataDecrypt getDataDecrypt(Integer libraryId) {
-        Library library = libraryService.getById(libraryId);
-        if (Objects.equals(library.getUploadEncrypt(), 1)) {
-            ConfigVo configVo = configService.getValue(SystemKeyEnum.BAIDUYUN.section, "encrypt_pwd");
-            ValidateUtils.assertTrue(configVo != null && StringUtils.isNotEmpty(configVo.getValue()), "请先配置百度云");
-            return new DataDecrypt() {
-                @Override
-                public byte[] decrypt(byte[] data) {
-                    return EncryptionUtils.decrypt(data, configVo.getValue());
-                }
 
-                @Override
-                public Cipher newDecryptCipher() {
-                    return EncryptionUtils.decryptCipher(configVo.getValue());
-                }
-            };
-        }
-        return data -> data;
-    }
+//    @Override
+//    public DataDecrypt getDataDecrypt(Integer libraryId) {
+//        Library library = libraryService.getById(libraryId);
+//        if (Objects.equals(library.getUploadEncrypt(), 1)) {
+//            ConfigVo configVo = configService.getValue(SystemKeyEnum.BAIDUYUN.section, "encrypt_pwd");
+//
+//
+//
+//            ValidateUtils.assertTrue(configVo != null && StringUtils.isNotEmpty(configVo.getValue()), "请先配置百度云");
+//            return new DataDecrypt() {
+//                @Override
+//                public byte[] decrypt(byte[] data) {
+//                    return EncryptionUtils.decrypt(data, configVo.getValue());
+//                }
+//
+//                @Override
+//                public Cipher newDecryptCipher() {
+//                    return EncryptionUtils.decryptCipher(configVo.getValue());
+//                }
+//            };
+//        }
+//        return data -> data;
+//    }
 
     @Override
     public List<NameCloudReportVO> nameCloud(LibraryTypeEnum libraryTypeEnum, String type, List<Integer> libraryIdList) {

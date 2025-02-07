@@ -18,10 +18,12 @@ public interface ILibraryService extends IService<Library> {
 
     List<Library> selectByType(LibraryTypeEnum libraryTypeEnum);
 
-    DataEncrypt getDataEncrypt(Integer libraryId);
+//    DataEncrypt getDataEncrypt(Integer libraryId);
 
-    DataDecrypt getDataDecrypt(Integer libraryId);
+//    DataDecrypt getDataDecrypt(Integer libraryId);
 
 
     List<NameCloudReportVO> nameCloud(LibraryTypeEnum libraryTypeEnum, String type, List<Integer> libraryIdList);
+
+    String getDataPwd(Integer libraryId);
 }

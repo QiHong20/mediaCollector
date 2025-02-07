@@ -604,7 +604,7 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
                 progressHandler.error("未找到该影片");
                 return;
             }
-            baiDuYunService.upload(file, movieFile.getUuid(), BackupFileTypeEnum.MOVIE_FILE.getType(), libraryService.getDataEncrypt(movieFile.getLibraryId()), progressHandler);
+            baiDuYunService.upload(file, movieFile.getUuid(), BackupFileTypeEnum.MOVIE_FILE.getType(),libraryService.getDataPwd(movieFile.getLibraryId()), progressHandler);
             baiDuYunService.moveFile(movieFile.getUuid(), BackupFileTypeEnum.MOVIE_FILE.getType(), file);
 
         } catch (Exception e) {
@@ -991,7 +991,7 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
         FileUtils.write(bytes, tempFile);
         //不加密
 //        PreUploadResponseVO preUploadResponseVO = baiDuYunService.preCreateFile(tempFile, BaiDuYunService.getBaiduCacheFilePath(tempFile.getName()), (data) -> data);
-        baiDuYunService.upload(tempFile, movieFile.getId().toString(), BackupFileTypeEnum.PREVIEW_SET_ZIP.getType(), (data) -> data, progressHandler);
+        baiDuYunService.upload(tempFile, movieFile.getId().toString(), BackupFileTypeEnum.PREVIEW_SET_ZIP.getType(), null, progressHandler);
 //        LambdaUpdateWrapper<MovieFile> updateMovieFile = new LambdaUpdateWrapper<>();
 //        updateMovieFile.eq(MovieFile::getId, movieFileId);
 //        updateMovieFile.set(MovieFile::getBaiduyunPreviewFsId, upload.getBackupFileId());
@@ -1054,7 +1054,7 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
         FileUtils.write(bytes, tempFile);
         //不加密
 //        PreUploadResponseVO preUploadResponseVO = baiDuYunService.preCreateFile(tempFile, BaiDuYunService.getBaiduCacheFilePath(tempFile.getName()), (data) -> data);
-        baiDuYunService.upload(tempFile, movieFile.getId().toString(), BackupFileTypeEnum.PREVIEW_VIDEO_SET_ZIP.getType(), (data) -> data, progressHandler);
+        baiDuYunService.upload(tempFile, movieFile.getId().toString(), BackupFileTypeEnum.PREVIEW_VIDEO_SET_ZIP.getType(), null, progressHandler);
 //        LambdaUpdateWrapper<MovieFile> updateMovieFile = new LambdaUpdateWrapper<>();
 //        updateMovieFile.eq(MovieFile::getId, movieFileId);
 //        updateMovieFile.set(MovieFile::getBaiduyunPreviewVideoFsId, upload.getBackupFileId());
@@ -1278,7 +1278,7 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
             }
         } else {
             //从百度云获取
-            return baiDuYunService.getFileBytes(movieFile.getUuid(), BackupFileTypeEnum.MOVIE_FILE.getType(), start, end, libraryService.getDataDecrypt(movieFile.getLibraryId()));
+            return baiDuYunService.getFileBytes(movieFile.getUuid(), BackupFileTypeEnum.MOVIE_FILE.getType(), start, end);
         }
     }
 
@@ -1312,7 +1312,7 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
 //            }
 
             //获取到多少就写入多少
-            baiDuYunService.getFileInputStreamWriteOutputStream(movieFile.getUuid(), BackupFileTypeEnum.MOVIE_FILE.getType(), start, end, libraryService.getDataDecrypt(movieFile.getLibraryId()), os);
+            baiDuYunService.getFileInputStreamWriteOutputStream(movieFile.getUuid(), BackupFileTypeEnum.MOVIE_FILE.getType(), start, end, os);
         }
     }
 

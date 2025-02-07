@@ -42,6 +42,10 @@
         <upload-chart v-if="tab==='report'"></upload-chart>
       </el-tab-pane>
 
+      <el-tab-pane label="设置" name="setting">
+        <baiduyun-config v-if="tab==='setting'"></baiduyun-config>
+      </el-tab-pane>
+
     </el-tabs>
   </div>
 </template>
@@ -52,10 +56,11 @@ import Schedule from "@/views/main/config/baiduEdit/Schedule";
 import UploadLog from "@/views/main/config/baiduEdit/UploadLog";
 import UploadChart from "@/views/main/config/baiduEdit/UploadChart";
 import LibraryConfig from "@/views/main/config/baiduEdit/LibraryConfig";
+import BaiduyunConfig from "@/views/main/config/baiduEdit/BaiduyunConfig.vue";
 
 export default {
   name: 'BaiduConfig',
-  components: {Schedule, LibraryConfig, UploadLog, UploadChart},
+  components: {Schedule, BaiduyunConfig, LibraryConfig, UploadLog, UploadChart},
   props: {},
   watch: {},
   data() {

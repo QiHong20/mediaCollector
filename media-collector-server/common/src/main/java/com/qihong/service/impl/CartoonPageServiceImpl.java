@@ -58,6 +58,9 @@ public class CartoonPageServiceImpl extends ServiceImpl<CartoonPageMapper, Carto
     private ILibraryService libraryService;
 
     @Autowired
+    private IConfigService configService;
+
+    @Autowired
     private BaiDuYunService baiDuYunService;
 
     @Autowired
@@ -307,7 +310,7 @@ public class CartoonPageServiceImpl extends ServiceImpl<CartoonPageMapper, Carto
             if (file.exists()) {
                 binaryData = PdfUtils.getPdfImageDataOfPage(file, pdfPos.getPage(), pdfPos.getName());
             } else {
-                File cartoonFile = baiDuYunService.getFile(cartoon.getId().toString(), BackupFileTypeEnum.CARTOON.getType(), libraryService.getDataDecrypt(cartoon.getLibraryId()));
+                File cartoonFile = baiDuYunService.getFile(cartoon.getId().toString(), BackupFileTypeEnum.CARTOON.getType());
                 binaryData = PdfUtils.getPdfImageDataOfPage(cartoonFile, pdfPos.getPage(), pdfPos.getName());
             }
         } else {
@@ -315,7 +318,7 @@ public class CartoonPageServiceImpl extends ServiceImpl<CartoonPageMapper, Carto
             if (file.exists()) {
                 binaryData = FileUtils.toBytes(file);
             } else if (resourceBackupService.isBackup(cartoonPage.getUuid(), BackupFileTypeEnum.CARTOON_PAGE.getType())) {
-                binaryData = baiDuYunService.getFileBytes(cartoonPage.getUuid(), BackupFileTypeEnum.CARTOON_PAGE.getType(), 0, cartoonPage.getFileSize() - 1, libraryService.getDataDecrypt(cartoonPage.getLibraryId()));
+                binaryData = baiDuYunService.getFileBytes(cartoonPage.getUuid(), BackupFileTypeEnum.CARTOON_PAGE.getType(), 0, cartoonPage.getFileSize() - 1);
             } else {
                 throw new RuntimeException("未找到该漫画页");
             }
@@ -345,7 +348,7 @@ public class CartoonPageServiceImpl extends ServiceImpl<CartoonPageMapper, Carto
 
                     binaryData = PdfUtils.getPdfImageDataOfPage(file, pdfPos.getPage(), pdfPos.getName());
                 } else {
-                    File cartoonFile = baiDuYunService.getFile(cartoon.getId().toString(), BackupFileTypeEnum.CARTOON.getType(), libraryService.getDataDecrypt(cartoon.getLibraryId()));
+                    File cartoonFile = baiDuYunService.getFile(cartoon.getId().toString(), BackupFileTypeEnum.CARTOON.getType());
                     binaryData = PdfUtils.getPdfImageDataOfPage(cartoonFile, pdfPos.getPage(), pdfPos.getName());
                 }
             } else {
@@ -354,7 +357,7 @@ public class CartoonPageServiceImpl extends ServiceImpl<CartoonPageMapper, Carto
                     binaryData = FileUtils.toBytes(file);
 
                 } else if (resourceBackupService.isBackup(cartoonPage.getUuid(), BackupFileTypeEnum.CARTOON_PAGE.getType())) {
-                    File fileWithBytes = baiDuYunService.getFile(cartoonPage.getUuid(), BackupFileTypeEnum.CARTOON_PAGE.getType(), libraryService.getDataDecrypt(cartoonPage.getLibraryId()));
+                    File fileWithBytes = baiDuYunService.getFile(cartoonPage.getUuid(), BackupFileTypeEnum.CARTOON_PAGE.getType());
                     File tempFile = FileUtils.createTempFile();
                     try (FileInputStream fileInputStream = new FileInputStream(fileWithBytes); FileOutputStream outputStream = new FileOutputStream(tempFile)) {
                         IOUtils.copy(fileInputStream, outputStream);
@@ -396,7 +399,8 @@ public class CartoonPageServiceImpl extends ServiceImpl<CartoonPageMapper, Carto
             if (!file.exists()) {
                 return;
             }
-            baiDuYunService.upload(file, cartoonPage.getUuid(), BackupFileTypeEnum.CARTOON_PAGE.getType(), libraryService.getDataEncrypt(cartoonPage.getLibraryId()), progressHandler);
+
+            baiDuYunService.upload(file, cartoonPage.getUuid(), BackupFileTypeEnum.CARTOON_PAGE.getType(), libraryService.getDataPwd(cartoonPage.getLibraryId()), progressHandler);
             baiDuYunService.moveFile(cartoonPage.getUuid(), BackupFileTypeEnum.CARTOON_PAGE.getType(), file);
 
         } catch (Exception e) {
@@ -504,7 +508,7 @@ public class CartoonPageServiceImpl extends ServiceImpl<CartoonPageMapper, Carto
             }
         } else {
             //从百度云获取
-            return baiDuYunService.getFileBytes(cartoonPage.getUuid(), BackupFileTypeEnum.CARTOON_PAGE.getType(), start, end, libraryService.getDataDecrypt(cartoonPage.getLibraryId()));
+            return baiDuYunService.getFileBytes(cartoonPage.getUuid(), BackupFileTypeEnum.CARTOON_PAGE.getType(), start, end);
         }
     }
 
@@ -539,7 +543,6 @@ public class CartoonPageServiceImpl extends ServiceImpl<CartoonPageMapper, Carto
                     BackupFileTypeEnum.CARTOON_PAGE.getType(),
                     start,
                     end,
-                    libraryService.getDataDecrypt(cartoonPage.getLibraryId()),
                     os);
         }
     }

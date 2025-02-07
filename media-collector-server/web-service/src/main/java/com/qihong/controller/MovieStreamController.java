@@ -101,7 +101,7 @@ public class MovieStreamController extends BaseController {
                     throw new RuntimeException(e);
                 }
             } else if (resourceBackupService.isBackup(movieFile.getUuid(), BackupFileTypeEnum.MOVIE_FILE.getType())) {
-                File file = baiDuYunService.getFile(movieFile.getUuid(), BackupFileTypeEnum.MOVIE_FILE.getType(), libraryService.getDataDecrypt(movieFile.getLibraryId()));
+                File file = baiDuYunService.getFile(movieFile.getUuid(), BackupFileTypeEnum.MOVIE_FILE.getType());
                 try {
                     text = ffmpegService.convertSubtitleType(file, subtitleTypeEnum);
                 } catch (Exception e) {
@@ -129,7 +129,7 @@ public class MovieStreamController extends BaseController {
                 text = ffmpegService.extractSubtitle(movieFile.getId(), subtitleInfo.getIndex(), subtitleTypeEnum);
             } else {
                 // 尝试通过百度云备份获取
-                File file = baiDuYunService.getFile(movieFile.getId().toString(), BackupFileTypeEnum.PREVIEW_SET_ZIP.getType(), data -> data);
+                File file = baiDuYunService.getFile(movieFile.getId().toString(), BackupFileTypeEnum.PREVIEW_SET_ZIP.getType());
 
                 try (ZipInputStream zipInputStream = new ZipInputStream(new FileInputStream(file))) {
                     boolean isMatch = false;

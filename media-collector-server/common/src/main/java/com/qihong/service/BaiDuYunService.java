@@ -1,5 +1,6 @@
 package com.qihong.service;
 
+import com.alibaba.druid.support.json.JSONUtils;
 import com.qihong.common.task.executor.BaiduBigFileUploadTaskManager;
 import com.qihong.common.task.executor.BaiduFileDownloadTaskManager;
 import com.qihong.common.task.executor.BaiduSmallFileUploadTaskManager;
@@ -28,7 +29,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.retry.annotation.Retryable;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StopWatch;
-import org.springframework.web.bind.annotation.PostMapping;
 
 import javax.crypto.BadPaddingException;
 import javax.crypto.Cipher;
@@ -89,13 +89,22 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
     @Autowired
     private BigFileCacheService bigFileCacheService;
 
+
+    @Data
+    public static class BaiduyunConfigVO {
+        private String appId;
+        private String appSecret;
+        private String appKey;
+        private String encodePwd;
+    }
+
     @PostConstruct
     public void init() {
-        this.baiduyunAppKey = configService.getValue(SystemKeyEnum.BAIDUYUN.section, "appKey", "").getValue();
-
-        this.baiduyunAppSecret = configService.getValue(SystemKeyEnum.BAIDUYUN.section, "appSecret", "").getValue();
-        this.baiduyunAppId = configService.getValue(SystemKeyEnum.BAIDUYUN.section, "appId", "").getValue();
-
+        String config = configService.getValue(SystemKeyEnum.BAIDUYUN.section, "config", "{}").getValue();
+        BaiduyunConfigVO baiduyunConfigVO = JsonUtils.parse(config, BaiduyunConfigVO.class);
+        this.baiduyunAppKey = baiduyunConfigVO.getAppKey();
+        this.baiduyunAppSecret = baiduyunConfigVO.getAppSecret();
+        this.baiduyunAppId = baiduyunConfigVO.getAppId();
     }
 
 
@@ -127,6 +136,14 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
 
 
     public String getOAuthUrl() {
+        if (StringUtils.isEmpty(baiduyunAppId)) {
+            throw new ServiceException("请先设置百度云API应用id");
+        }
+        if (StringUtils.isEmpty(baiduyunAppKey)) {
+            throw new ServiceException("请先设置百度云API应用key");
+        }
+
+
         return "http://openapi.baidu.com/oauth/2.0/authorize?response_type=code&client_id=%s&redirect_uri=%s&scope=basic,netdisk&device_id=%s".formatted(baiduyunAppKey, getBaiduOAuthPage(), baiduyunAppId);
     }
 
@@ -327,13 +344,34 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
     }
 
     /**
+     * 获取数据解码器
+     */
+    private DataDecrypt getDataDecrypt(ResourceBackup backupTask) {
+        if (StringUtils.isNotEmpty(backupTask.getDataPwd())) {
+            return new DataDecrypt() {
+                @Override
+                public byte[] decrypt(byte[] data) {
+                    return EncryptionUtils.decrypt(data, backupTask.getDataPwd());
+                }
+
+                @Override
+                public Cipher newDecryptCipher() {
+                    return EncryptionUtils.decryptCipher(backupTask.getDataPwd());
+                }
+            };
+        }
+        return data -> data;
+
+
+    }
+
+    /**
      * 获取文件
-     *
-     * @param dataDecrypt 数据加解密器
      */
     @Override
-    public File getFile(String uuid, Integer fileType, DataDecrypt dataDecrypt) {
+    public File getFile(String uuid, Integer fileType) {
         ResourceBackup backupTask = this.getBackupTask(uuid, fileType);
+        DataDecrypt dataDecrypt = getDataDecrypt(backupTask);
         if (!Objects.equals(backupTask.getUploadStatus(), BackupStatusEnum.BACKUP_SUCCESS.getType())) {
             throw new RuntimeException("未备份");
         }
@@ -508,11 +546,11 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
     /**
      * 获取文件所有字节
      *
-     * @param dataDecrypt 加解密器
      */
     @Override
-    public byte[] getFileBytes(String uuid, Integer fileType, DataDecrypt dataDecrypt) {
+    public byte[] getFileBytes(String uuid, Integer fileType) {
         ResourceBackup backupTask = this.getBackupTask(uuid, fileType);
+        DataDecrypt dataDecrypt = this.getDataDecrypt(backupTask);
         if (!Objects.equals(backupTask.getUploadStatus(), BackupStatusEnum.BACKUP_SUCCESS.getType())) {
             throw new RuntimeException("未备份");
         }
@@ -614,11 +652,11 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
      *
      * @param start       开始位
      * @param end         结束位
-     * @param dataDecrypt 加解密器
      */
     @Override
-    public byte[] getFileBytes(String uuid, Integer fileType, long start, long end, DataDecrypt dataDecrypt) {
+    public byte[] getFileBytes(String uuid, Integer fileType, long start, long end) {
         ResourceBackup backupTask = this.getBackupTask(uuid, fileType);
+        DataDecrypt dataDecrypt = this.getDataDecrypt(backupTask);
         if (!Objects.equals(backupTask.getUploadStatus(), BackupStatusEnum.BACKUP_SUCCESS.getType())) {
             throw new RuntimeException("未备份");
         }
@@ -717,9 +755,10 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
      * 获取文件并写入，获取多少写入多少
      */
     @Override
-    public void getFileInputStreamWriteOutputStream(String uuid, Integer fileType, long start, long end, DataDecrypt dataDecrypt, OutputStream os) {
+    public void getFileInputStreamWriteOutputStream(String uuid, Integer fileType, long start, long end, OutputStream os) {
         try {
             ResourceBackup backupTask = this.getBackupTask(uuid, fileType);
+            DataDecrypt dataDecrypt = this.getDataDecrypt(backupTask);
             if (!Objects.equals(backupTask.getUploadStatus(), BackupStatusEnum.BACKUP_SUCCESS.getType())) {
                 os.close();
                 return;
@@ -862,12 +901,21 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
         return "baiduyun";
     }
 
+
+    private DataEncrypt getDataEncrypt(String dataPwd) {
+        if (StringUtils.isNotEmpty(dataPwd)) {
+            return data -> EncryptionUtils.encrypt(data, dataPwd);
+        }
+        return data -> data;
+    }
+
     @Retryable(retryFor = BaiduTokenExpiredException.class)
     @Override
-    public ResourceBackup upload(File file, String fileUuid, Integer fileType, DataEncrypt dataEncrypt, BaseTask.ProgressHandler progressHandler) {
+    public ResourceBackup upload(File file, String fileUuid, Integer fileType,String dataPwd, BaseTask.ProgressHandler progressHandler) {
 
 
-        ResourceBackup resourceBackup = this.getBackupTask(fileUuid, fileType, file);
+        ResourceBackup resourceBackup = this.getBackupTask(fileUuid, fileType, file,dataPwd);
+        DataEncrypt dataEncrypt = this.getDataEncrypt(dataPwd);
 
 //        if (Objects.equals(resourceBackup.getUploadStatus(), BackupStatusEnum.BACKUP_SUCCESS.getType())
 //                || Objects.equals(resourceBackup.getUploadStatus(), BackupStatusEnum.BACKUP_FAILED.getType())
