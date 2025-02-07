@@ -77,10 +77,10 @@
             <cover-image :height-rate="100" :text-placeholder-font-size="68" border-radius="50%" :text-placeholder="usernameFirst">
             </cover-image>
           </el-dropdown-item>
-          <el-dropdown-item divided>
-            切换用户
-          </el-dropdown-item>
-          <el-dropdown-item>
+          <!--          <el-dropdown-item divided>
+                      切换用户
+                    </el-dropdown-item>-->
+          <el-dropdown-item command="logout">
             登出
           </el-dropdown-item>
         </el-dropdown-menu>
@@ -96,6 +96,7 @@
 
 import CoverImage from "@/views/main/component/CoverImage.vue";
 import AppSearch from "@/views/main/AppSearch.vue";
+import store from "@/store";
 
 export default {
   name: 'AppHeader',
@@ -157,7 +158,12 @@ export default {
             path: "/main/profile",
           });
           break;
+        case "logout":
+          store.dispatch("user/setToken", "");
+          ( this.$http.get('/user/info'))
+          break;
       }
+
     },
     handleMessageCommand(command) {
       console.log(command)
