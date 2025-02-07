@@ -16,7 +16,7 @@ RUN mkdir /data/java
 RUN mkdir /data/media-collector
 
 #数据库文件
-COPY dockerResource/init.sql /data/init.sql
+COPY sql/v0.0.1/init.sql /data/init.sql
 COPY dockerResource/nginx.conf /etc/nginx/nginx.conf
 
 COPY media-collector-web/dist /data/media-collector
