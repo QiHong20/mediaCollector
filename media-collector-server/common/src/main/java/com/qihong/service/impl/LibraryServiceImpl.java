@@ -266,8 +266,11 @@ public class LibraryServiceImpl extends ServiceImpl<LibraryMapper, Library> impl
         return null;
     }
 
-
-//    @Override
+    @Override
+    public Library getByName(String name) {
+        return libraryService.getOne(new QueryWrapper<Library>().eq("name", name));
+    }
+    //    @Override
 //    public DataDecrypt getDataDecrypt(Integer libraryId) {
 //        Library library = libraryService.getById(libraryId);
 //        if (Objects.equals(library.getUploadEncrypt(), 1)) {

@@ -1616,7 +1616,19 @@ public class MovieServiceImpl extends ServiceImpl<MovieMapper, Movie> implements
     @Override
     public List<ResolutionVO> getResolutionList(Integer libraryId) {
         return this.getBaseMapper().getResolutionList(libraryId);
+    }
 
+    @Override
+    public List<Movie> selectByLibraryId(Integer libraryId) {
+        return this.movieService.list(new QueryWrapper<Movie>().eq("library_id", libraryId));
+    }
+
+    @Override
+    public Movie getByLibraryIdAndTitle(Integer libraryId, String title) {
+        return this.movieService.getOne(new QueryWrapper<Movie>().eq("library_id", libraryId)
+                .eq("title", title)
+                .last("limit 1")
+        );
     }
 
     @Override

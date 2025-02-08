@@ -134,4 +134,7 @@ public interface IMovieService extends IService<Movie>, IComputeSimilarityServic
 
     List<ResolutionVO> getResolutionList(Integer libraryId);
 
+    List<Movie>  selectByLibraryId(Integer libraryId);
+
+    Movie getByLibraryIdAndTitle(Integer libraryId, String title);
 }

@@ -26,4 +26,6 @@ public interface ILibraryService extends IService<Library> {
     List<NameCloudReportVO> nameCloud(LibraryTypeEnum libraryTypeEnum, String type, List<Integer> libraryIdList);
 
     String getDataPwd(Integer libraryId);
+
+    Library getByName(String name);
 }
