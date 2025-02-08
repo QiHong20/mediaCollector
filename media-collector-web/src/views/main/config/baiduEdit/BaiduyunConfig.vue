@@ -69,9 +69,9 @@ export default {
   },
   methods: {
     async init() {
-      let res = await this.$http.get('/baiduyun/library/list');
+      let res = await this.$http.get('/config/baiduyun/config');
       if (res.data) {
-        this.libraryList = res.data;
+        this.form = Object.assign(this.form, JSON.parse(res.data));
       }
 
     },
