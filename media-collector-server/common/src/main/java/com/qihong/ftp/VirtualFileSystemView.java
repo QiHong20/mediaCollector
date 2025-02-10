@@ -248,11 +248,11 @@ public class VirtualFileSystemView implements FileSystemView {
             case "演员"->{
                 String movieFileName = pathArr[5];
                  entityName = pathArr[4];
-                return getMovieFileFtpFile(library, entityName, movieFileName);
+                return this.getMovieFileFtpFile(library, entityName, movieFileName);
             }
             case "全部" -> {
                 String movieFileName = pathArr[4];
-                return getMovieFileFtpFile(library, entityName, movieFileName);
+                return this.getMovieFileFtpFile(library, entityName, movieFileName);
             }
             default -> {
                 log.error("未找到该类别:{}", type);
@@ -262,7 +262,7 @@ public class VirtualFileSystemView implements FileSystemView {
     }
 
     @NotNull
-    private static VirtualFtpFile getMovieFileFtpFile(Library library, String entityName, String movieFileName) {
+    private  VirtualFtpFile getMovieFileFtpFile(Library library, String entityName, String movieFileName) {
         IMovieService movieService = SpringContextUtils.getBean(IMovieService.class);
         IMovieFileService movieFileService = SpringContextUtils.getBean(IMovieFileService.class);
 

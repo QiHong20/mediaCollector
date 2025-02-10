@@ -131,6 +131,7 @@ public class ResourceServiceImpl extends ServiceImpl<ResourceMapper, Resource>
         Resource resource = resourceService.getByUuidNotCache(uuid);
 
         if (Objects.equals(resource.getType(), 1)) {
+//        if (true) {
             resource = resourceService.getByUuid(uuid);
             byte[] bytes = Base64.decodeBase64(resource.getData());
             return new ByteArrayInputStream(bytes);

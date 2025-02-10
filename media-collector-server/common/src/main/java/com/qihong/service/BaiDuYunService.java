@@ -1553,7 +1553,7 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
         private DataDecrypt dataDecrypt;
 
 
-        private FileInputStream currInputstream;
+        private FileInputStream currInputStream;
 
         public BaiduyunFileInputStream(ResourceBackup backupTask, DataDecrypt dataDecrypt) {
             this.resourceBackupService = SpringContextUtils.getBean(IResourceBackupService.class);
@@ -1571,6 +1571,7 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
 
         @Override
         public void skipNBytes(long n) throws IOException {
+            this.currPos += n;
             super.skipNBytes(n);
         }
 
@@ -1601,18 +1602,18 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
 
         @Override
         public int read(@NotNull byte[] b, int off, int len) throws IOException {
-            if (this.currInputstream == null) {
+            if (this.currInputStream == null) {
                 //初始化第一个块
                 File bytesFromPart = getBytesFromPart(this.currPos);
-                this.currInputstream = new FileInputStream(bytesFromPart);
-                this.currInputstream.skip(this.currPos % getUserInfo().getPartSize());
+                this.currInputStream = new FileInputStream(bytesFromPart);
+                this.currInputStream.skip(this.currPos % getUserInfo().getPartSize());
             }
 
 
-            int read = this.currInputstream.read(b, off, len);
+            int read = this.currInputStream.read(b, off, len);
             if (read < len) {
                 //到底了。尝试换到另一个块
-                this.currInputstream.close();
+                this.currInputStream.close();
                 if (this.currPos >= totalDataLength) {
                     return read;
                 } else {
@@ -1621,14 +1622,14 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
                     if (bytesFromPart == null) {
                         return -1;
                     }
-                    this.currInputstream = new FileInputStream(bytesFromPart);
+                    this.currInputStream = new FileInputStream(bytesFromPart);
                     // 读取剩余的
                     int rest = b.length - readBytes;
                     byte[] restBytes = new byte[rest];
-                    int restRead = this.currInputstream.read(restBytes, off, rest);
+                    int restRead = this.currInputStream.read(restBytes, off, rest);
                     System.arraycopy(restBytes, 0, b, len - rest, restRead);
                     if (restRead < 0) {
-                        this.currInputstream.close();
+                        this.currInputStream.close();
                         return -1;
                     }
 
@@ -1641,7 +1642,7 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
 
         @Override
         public void close() throws IOException {
-            this.currInputstream.close();
+            this.currInputStream.close();
             super.close();
         }
 //        @Override
