@@ -15,7 +15,9 @@ import org.apache.ftpserver.ftplet.User;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
+import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
+import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.StringTokenizer;
@@ -99,7 +101,8 @@ public class VirtualFileSystemView implements FileSystemView {
         }
         String targetDir = dir;
         try {
-            targetDir = URLDecoder.decode(dir, StandardCharsets.UTF_8);
+            targetDir = URLDecoder.decode(dir, "gbk");
+
         } catch (Exception e) {
             log.error("error is ", e);
         }
@@ -115,7 +118,7 @@ public class VirtualFileSystemView implements FileSystemView {
 
         try {
             if (byName == null) {
-                targetDir = URLDecoder.decode(dir, "gbk");
+                targetDir = URLDecoder.decode(dir, StandardCharsets.UTF_8);
                 split = targetDir.split("/");
 
                 byName = libraryService.getByName(split[1]);
@@ -127,6 +130,35 @@ public class VirtualFileSystemView implements FileSystemView {
             log.error("error is ", e);
         }
         return targetDir;
+
+
+    }
+
+    public static void main(String[] args) throws UnsupportedEncodingException {
+//        System.out.println(URLDecoder.decode("%A1%BCt%81%BB%D5h","utf-8"));
+//        System.out.println(URLDecoder.decode("%A1%BCt%81%BB%D5h","utf-16"));
+//        System.out.println(URLDecoder.decode("%A1%BCt%81%BB%D5h","gb2312"));
+//        System.out.println(URLDecoder.decode("%A1%BCt%81%BB%D5h","sjis"));
+//        System.out.println(URLDecoder.decode("%A1%BCt%81%BB%D5h","Windows-31J"));
+//        System.out.println(URLDecoder.decode("%A1%BCt%81%BB%D5h","ISO-2022-JP"));
+        System.out.println(URLDecoder.decode("ftp://127.0.0.1:9098/%B5%E7%D3%B0/%C8%AB%B2%BF/%B4%F3%D3%E3%BA%A3%CC%C4/%B4%F3%F4%7E%BA%A3%CC%C4.%B4%F3%F4%7E%BA%A3%CC%C4.2016.1080p.DTSHD-MA.mkv","gbk"));
+        System.out.println(URLDecoder.decode("%BC%74%81%BB%D5%68","gbk"));
+//        System.out.println(URLDecoder.decode("%A1%BCt%81%BB%D5h","EUC-JP"));
+//        System.out.println(URLDecoder.decode("%A1%BCt%81%BB%D5h","Shift_JIS"));
+//        System.out.println(URLDecoder.decode("%A1%BCt%81%BB%D5h", StandardCharsets.ISO_8859_1));
+//        System.out.println(URLDecoder.decode("%A1%BCt%81%BB%D5h", StandardCharsets.UTF_16BE));
+//        System.out.println(URLDecoder.decode("%A1%BCt%81%BB%D5h", StandardCharsets.US_ASCII));
+//        System.out.println(URLDecoder.decode("%A1%BCt%81%BB%D5h", StandardCharsets.UTF_16LE));
+//        System.out.println(URLEncoder.encode("紅伝説","Shift_JIS"));
+//        System.out.println(URLEncoder.encode("紅伝説","EUC-JP"));
+        System.out.println(URLEncoder.encode("紅伝説","gbk"));
+//        System.out.println(URLEncoder.encode("紅伝説", StandardCharsets.UTF_8));
+//        System.out.println(URLEncoder.encode("紅伝説", StandardCharsets.UTF_16));
+//        System.out.println(URLEncoder.encode("紅伝説", StandardCharsets.ISO_8859_1));
+//        System.out.println(URLEncoder.encode("紅伝説", StandardCharsets.UTF_16BE));
+//        System.out.println(URLEncoder.encode("紅伝説", StandardCharsets.US_ASCII));
+//        System.out.println(URLEncoder.encode("紅伝説", StandardCharsets.UTF_16LE));
+//        System.out.println(URLEncoder.encode("紅伝説","gb2312"));
 
 
     }
@@ -211,42 +243,52 @@ public class VirtualFileSystemView implements FileSystemView {
         }
     }
 
-    private VirtualFtpFile getMovieFile(String type, String[] split, Library library, String entityName) {
+    private VirtualFtpFile getMovieFile(String type, String[] pathArr, Library library, String entityName) {
         switch (type) {
+            case "演员"->{
+                String movieFileName = pathArr[5];
+                 entityName = pathArr[4];
+                return getMovieFileFtpFile(library, entityName, movieFileName);
+            }
             case "全部" -> {
-                String movieFileName = split[4];
-                IMovieService movieService = SpringContextUtils.getBean(IMovieService.class);
-                IMovieFileService movieFileService = SpringContextUtils.getBean(IMovieFileService.class);
-
-                Movie movie = movieService.getByLibraryIdAndTitle(library.getId(), entityName);
-                if (movie == null) {
-                    log.error("未找到文件:{}", entityName);
-                    throw new RuntimeException("未找到文件");
-                }
-                MovieFile movieFile = null;
-                if (StringUtils.equalsIgnoreCase(movieFileName, "poster.jpg")) {
-                    movieFile = movieFileService.getByMovieIdAndType(movie.getId(), MovieFileTypeEnum.POSTER);
-
-                } else if (StringUtils.equalsIgnoreCase(movieFileName, "background.jpg")) {
-                    movieFile = movieFileService.getByMovieIdAndType(movie.getId(), MovieFileTypeEnum.BACKGROUND);
-
-                } else if (StringUtils.equalsIgnoreCase(movieFileName, "jacketImg.jpg")) {
-                    movieFile = movieFileService.getByMovieIdAndType(movie.getId(), MovieFileTypeEnum.JACKET_IMG);
-                } else {
-                    movieFile = movieFileService.getByMovieIdAndFileName(movie.getId(), movieFileName);
-                }
-
-                if (movieFile == null) {
-                    log.error("未找到文件:{}", entityName);
-                    throw new RuntimeException("未找到文件");
-                }
-                return VirtualFtpFile.from(movieFile);
+                String movieFileName = pathArr[4];
+                return getMovieFileFtpFile(library, entityName, movieFileName);
             }
             default -> {
                 log.error("未找到该类别:{}", type);
                 throw new RuntimeException("未找到该类别");
             }
         }
+    }
+
+    @NotNull
+    private static VirtualFtpFile getMovieFileFtpFile(Library library, String entityName, String movieFileName) {
+        IMovieService movieService = SpringContextUtils.getBean(IMovieService.class);
+        IMovieFileService movieFileService = SpringContextUtils.getBean(IMovieFileService.class);
+
+        Movie movie = movieService.getByLibraryIdAndTitle(library.getId(), entityName);
+        if (movie == null) {
+            log.error("未找到文件:{}", entityName);
+            throw new RuntimeException("未找到文件");
+        }
+        MovieFile movieFile = null;
+        if (StringUtils.equalsIgnoreCase(movieFileName, "poster.jpg")) {
+            movieFile = movieFileService.getByMovieIdAndType(movie.getId(), MovieFileTypeEnum.POSTER);
+
+        } else if (StringUtils.equalsIgnoreCase(movieFileName, "background.jpg")) {
+            movieFile = movieFileService.getByMovieIdAndType(movie.getId(), MovieFileTypeEnum.BACKGROUND);
+
+        } else if (StringUtils.equalsIgnoreCase(movieFileName, "jacketImg.jpg")) {
+            movieFile = movieFileService.getByMovieIdAndType(movie.getId(), MovieFileTypeEnum.JACKET_IMG);
+        } else {
+            movieFile = movieFileService.getByMovieIdAndFileName(movie.getId(), movieFileName);
+        }
+
+        if (movieFile == null) {
+            log.error("未找到文件:{}", entityName);
+            throw new RuntimeException("未找到文件");
+        }
+        return VirtualFtpFile.from(movieFile);
     }
 
     @Override

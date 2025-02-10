@@ -44,4 +44,14 @@ public class ResourceBackFileInputStream extends InputStream {
     public int read(@NotNull byte[] b, int off, int len) throws IOException {
         return this.inputStream.read(b, off, len);
     }
+
+    @Override
+    public long skip(long n) throws IOException {
+        return this.inputStream.skip(n);
+    }
+
+    @Override
+    public void skipNBytes(long n) throws IOException {
+         this.inputStream.skipNBytes(n);
+    }
 }

@@ -1564,26 +1564,39 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
         }
 
         @Override
-        public int read() throws IOException {
-            if (this.currInputstream == null) {
-                //初始化第一个块
-                File bytesFromPart = getBytesFromPart(currPos);
-                this.currInputstream = new FileInputStream(bytesFromPart);
-            }
+        public long skip(long n) throws IOException {
+            this.currPos += n;
+            return n;
+        }
 
-            int read = this.currInputstream.read();
-            if (read < 0) {
-                //到底了。尝试换到另一个块
-                this.currInputstream.close();
-                if (currPos >= totalDataLength) {
-                    return -1;
-                } else {
-                    File bytesFromPart = getBytesFromPart(currPos);
-                    this.currInputstream = new FileInputStream(bytesFromPart);
-                    read = this.currInputstream.read();
-                }
-            }
-            return read;
+        @Override
+        public void skipNBytes(long n) throws IOException {
+            super.skipNBytes(n);
+        }
+
+        @Override
+        public int read() throws IOException {
+            throw new RuntimeException("未实现");
+//            if (this.currInputstream == null) {
+//                //初始化第一个块
+//                File bytesFromPart = getBytesFromPart(currPos);
+//                this.currInputstream = new FileInputStream(bytesFromPart);
+//            this.currInputstream.skip(this.currPos % getUserInfo().getPartSize());
+//            }
+//
+//            int read = this.currInputstream.read();
+//            if (read < 0) {
+//                //到底了。尝试换到另一个块
+//                this.currInputstream.close();
+//                if (currPos >= totalDataLength) {
+//                    return -1;
+//                } else {
+//                    File bytesFromPart = getBytesFromPart(currPos);
+//                    this.currInputstream = new FileInputStream(bytesFromPart);
+//                    read = this.currInputstream.read();
+//                }
+//            }
+//            return read;
         }
 
         @Override
@@ -1592,6 +1605,7 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
                 //初始化第一个块
                 File bytesFromPart = getBytesFromPart(this.currPos);
                 this.currInputstream = new FileInputStream(bytesFromPart);
+                this.currInputstream.skip(this.currPos % getUserInfo().getPartSize());
             }
 
 
@@ -1625,7 +1639,12 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
             return read;
         }
 
-        //        @Override
+        @Override
+        public void close() throws IOException {
+            this.currInputstream.close();
+            super.close();
+        }
+//        @Override
 //        public int read(@NotNull byte[] b, int off, int len) throws IOException {
 //            long end = Math.min(currPos + len - 1, totalDataLength - 1);
 //
@@ -1666,12 +1685,12 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
             long fsId = result.fsId;
             long startByteIndex = (long) index * partSize;
             String fileName = "bdpart-%s-%s".formatted(fsId, index);
-            File file = this.baiDuYunService.bigFileCacheService.getFileWithBytes(fileName, key -> {
+            File file = this.baiDuYunService.bigFileCacheService.getFileWithOutStream(fileName, os -> {
 
-                BaseTask<byte[]> task = new BaseTask<>() {
+                BaseTask<Void> task = new BaseTask<Void>() {
 
                     @Override
-                    public byte[] task() {
+                    public Void task() {
                         FileInfoResponseVO fileInfo = map.computeIfAbsent(fsId, v -> baiDuYunService.getFileInfo(fsId));
                         BDFileVO bdFileVO = fileInfo.getList().get(0);
                         String url = bdFileVO.getDlink() + "&access_token=" + baiDuYunService.getAccessToken();
@@ -1679,12 +1698,12 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
                         long endByteIndex = (Math.min(fileInfo.getList().get(0).getSize(), startByteIndex + partSize - 1));
                         header.put("Range", "bytes=" + startByteIndex + "-" + endByteIndex);
                         long total = endByteIndex - startByteIndex + 1;
-                        try (InputStream is = HttpClientUtil.getInputStream(url, header); ByteArrayOutputStream os = new ByteArrayOutputStream()) {
+                        try (InputStream is = HttpClientUtil.getInputStream(url, header);) {
                             baiDuYunService.getBytes(userInfo.getPartSize(), dataDecrypt, total, this, is, os);
-                            return os.toByteArray();
                         } catch (Exception e) {
                             throw new RuntimeException(e);
                         }
+                        return null;
 
                     }
 

@@ -149,7 +149,7 @@ public class ResourceServiceImpl extends ServiceImpl<ResourceMapper, Resource>
                         if (!Objects.equals(resourceBackup.getUploadStatus(), 2)) {
                             throw new RuntimeException("未备份的文件");
                         }
-                        return new ResourceBackFileInputStream(uuid, BackupFileTypeEnum.MOVIE_FILE.getType());
+                        return this.baiDuYunService.getFileInputStream(uuid, BackupFileTypeEnum.MOVIE_FILE.getType());
                     }
 
                 }

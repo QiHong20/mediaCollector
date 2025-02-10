@@ -903,7 +903,7 @@ public class CartoonServiceImpl extends ServiceImpl<CartoonMapper, Cartoon> impl
                 if (!Objects.equals(resourceBackup.getUploadStatus(), 2)) {
                     throw new RuntimeException("未备份的文件");
                 }
-                return new ResourceBackFileInputStream(cartoonId.toString(), BackupFileTypeEnum.CARTOON.getType());
+                return  this.baiDuYunService.getFileInputStream(cartoonId.toString(), BackupFileTypeEnum.CARTOON.getType());
             }
         } catch (Exception e) {
             throw new RuntimeException(e);

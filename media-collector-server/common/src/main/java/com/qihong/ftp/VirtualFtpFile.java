@@ -238,7 +238,8 @@ public class VirtualFtpFile implements FtpFile {
 
             //TODO 判断是否是nsfw
 
-            List<Library> list = libraryService.list(new QueryWrapper<Library>().eq("nsfw", 0));
+//            List<Library> list = libraryService.list(new QueryWrapper<Library>().eq("nsfw", 0));
+            List<Library> list = libraryService.list();
 //            List<Library> list = libraryService.list();
             return list.stream().map(v -> VirtualFtpFile.directory(v.getName())).toList();
         } else {

@@ -44,7 +44,7 @@ public class FtpService {
 
         // 配置监听器
         ListenerFactory listenerFactory = new ListenerFactory();
-        listenerFactory.setPort(2221); // 设置 FTP 服务器端口
+        listenerFactory.setPort(9098); // 设置 FTP 服务器端口
         serverFactory.addListener("default", listenerFactory.createListener());
 
         // 配置用户管理器
@@ -56,7 +56,6 @@ public class FtpService {
         user.setName("anonymous"); // 用户名
         user.setPassword(""); // 密码
         user.setHomeDirectory("/"); // 用户的主目录
-
 //        user.setName(""); // 用户名
 //        user.setPassword(""); // 密码
 //        user.setHomeDirectory("/"); // 用户的主目录
