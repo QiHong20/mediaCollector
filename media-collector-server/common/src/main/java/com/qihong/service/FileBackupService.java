@@ -4,14 +4,13 @@ import com.qihong.common.task.executor.BaseTask;
 import com.qihong.model.entity.ResourceBackup;
 import com.qihong.model.enums.BackupStatusEnum;
 import com.qihong.model.vo.BaseBackupTaskInfoVO;
-import com.qihong.utils.DataDecrypt;
-import com.qihong.utils.DataEncrypt;
 import com.qihong.utils.JsonUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.retry.annotation.Retryable;
 import org.springframework.stereotype.Service;
 
 import java.io.File;
+import java.io.InputStream;
 import java.io.OutputStream;
 
 
@@ -22,7 +21,7 @@ import java.io.OutputStream;
 abstract class FileBackupService<T extends BaseBackupTaskInfoVO> {
 
     @Autowired
-    private ResourceBackupService resourceBackupService;
+    private IResourceBackupService resourceBackupService;
 
     protected abstract T getBackupTaskInfo(ResourceBackup resourceBackup);
 
@@ -39,6 +38,12 @@ abstract class FileBackupService<T extends BaseBackupTaskInfoVO> {
     public abstract byte[] getFileBytes(String uuid, Integer fileType);
 
     public abstract byte[] getFileBytes(String uuid, Integer fileType, long start, long end);
+
+    public abstract InputStream getFileInputStream(ResourceBackup backupTask);
+
+    public abstract InputStream getFileInputStream(String uuid, Integer fileType);
+
+    public abstract byte[] getFileBytes(ResourceBackup resourceBackup, long start, long end);
 
     public abstract void getFileInputStreamWriteOutputStream(String uuid, Integer fileType, long start, long end, OutputStream os);
 

@@ -80,7 +80,7 @@ public class MovieServiceImpl extends ServiceImpl<MovieMapper, Movie> implements
     private IMovieFileService movieFileService;
 
     @Autowired
-    private ResourceBackupService resourceBackupService;
+    private IResourceBackupService resourceBackupService;
 
 
     @Autowired

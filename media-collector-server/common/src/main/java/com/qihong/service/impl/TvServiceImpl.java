@@ -107,7 +107,7 @@ public class TvServiceImpl extends ServiceImpl<TvMapper, Tv>
     private IMovieFileService movieFileService;
 
     @Autowired
-    private ResourceBackupService resourceBackupService;
+    private IResourceBackupService resourceBackupService;
 
     @Autowired
     private IResourceService resourceService;

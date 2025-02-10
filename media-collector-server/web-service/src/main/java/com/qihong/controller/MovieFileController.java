@@ -45,7 +45,7 @@ public class MovieFileController extends BaseController {
     private ITvEpisodeService tvEpisodeService;
 
     @Autowired
-    private ResourceBackupService resourceBackupService;
+    private IResourceBackupService resourceBackupService;
 
     @Autowired
     private ITvService tvService;

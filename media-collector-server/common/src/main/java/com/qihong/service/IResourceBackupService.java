@@ -8,7 +8,7 @@ import com.qihong.model.entity.ResourceBackup;
  * @description 针对表【resource_backup(资源备份表)】的数据库操作Service
  * @createDate 2025-01-21 13:08:49
  */
-public interface ResourceBackupService extends IService<ResourceBackup> {
+public interface IResourceBackupService extends IService<ResourceBackup> {
 
     ResourceBackup getByUuidAndFileType(String fileUuid, Integer fileType);
 

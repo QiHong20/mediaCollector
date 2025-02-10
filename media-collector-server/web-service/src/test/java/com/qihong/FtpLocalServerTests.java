@@ -3,15 +3,15 @@ import com.qihong.ftp.VirtualFileSystemFactory;
 import org.apache.ftpserver.FtpServer;
 import org.apache.ftpserver.FtpServerFactory;
 import org.apache.ftpserver.filesystem.nativefs.NativeFileSystemFactory;
-import org.apache.ftpserver.ftplet.Authority;
-import org.apache.ftpserver.ftplet.FtpException;
-import org.apache.ftpserver.ftplet.UserManager;
+import org.apache.ftpserver.ftplet.*;
 import org.apache.ftpserver.listener.ListenerFactory;
 import org.apache.ftpserver.usermanager.PropertiesUserManagerFactory;
 import org.apache.ftpserver.usermanager.impl.BaseUser;
 import org.apache.ftpserver.usermanager.impl.WritePermission;
 
+import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 
 public class FtpLocalServerTests {
@@ -32,7 +32,7 @@ public class FtpLocalServerTests {
         BaseUser user = new BaseUser();
         user.setName("anonymous"); // 用户名
         user.setPassword(""); // 密码
-        user.setHomeDirectory("D:\\"); // 用户的主目录
+        user.setHomeDirectory("C:\\myfile"); // 用户的主目录
 
 
         // 设置用户权限
@@ -49,6 +49,12 @@ public class FtpLocalServerTests {
         serverFactory.setUserManager(userManager);
 
         serverFactory.setFileSystem(new NativeFileSystemFactory());
+
+        HashMap<String, Ftplet> ftplets = new HashMap<>();
+        ftplets.put("first", new DefaultFtplet() {
+
+        });
+        serverFactory.setFtplets(ftplets);
 
         // 创建并启动 FTP 服务器
         FtpServer server = serverFactory.createServer();

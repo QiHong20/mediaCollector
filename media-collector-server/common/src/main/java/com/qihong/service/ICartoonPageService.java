@@ -42,6 +42,9 @@ public interface ICartoonPageService extends IService<CartoonPage> {
 
     List<CartoonPage> getByCartoonId(Integer cartoonId);
 
+    CartoonPage getByCartoonIdAndFileName(Integer id, String cartoonFileName);
+
+
     void removeByCartoonId(Integer cartoonId);
 
     /**
@@ -96,4 +99,5 @@ public interface ICartoonPageService extends IService<CartoonPage> {
     void readByteRange(OutputStream os, CartoonPage cartoonPage, long start, long end) throws IOException;
 
     BaseTask updateCartoonPageInfo(Integer id);
+
 }

@@ -5,7 +5,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.qihong.model.entity.ResourceBackup;
 import com.qihong.model.enums.BackupStatusEnum;
 import com.qihong.model.mapper.ResourceBackupMapper;
-import com.qihong.service.ResourceBackupService;
+import com.qihong.service.IResourceBackupService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -18,9 +18,9 @@ import java.util.Objects;
  */
 @Service
 public class ResourceBackupServiceImpl extends ServiceImpl<ResourceBackupMapper, ResourceBackup>
-        implements ResourceBackupService {
+        implements IResourceBackupService {
     @Autowired
-    private ResourceBackupService resourceBackupService;
+    private IResourceBackupService resourceBackupService;
 
     @Override
     public ResourceBackup getByUuidAndFileType(String fileUuid, Integer fileType) {

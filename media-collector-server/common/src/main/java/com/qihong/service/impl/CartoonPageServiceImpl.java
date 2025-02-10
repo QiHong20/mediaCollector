@@ -67,7 +67,7 @@ public class CartoonPageServiceImpl extends ServiceImpl<CartoonPageMapper, Carto
     private CartoonPageFileCacheService cartoonPageFileCacheService;
 
     @Autowired
-    private ResourceBackupService resourceBackupService;
+    private IResourceBackupService resourceBackupService;
 
 
     @Autowired
@@ -98,6 +98,11 @@ public class CartoonPageServiceImpl extends ServiceImpl<CartoonPageMapper, Carto
         return cartoonPageService.list(new QueryWrapper<CartoonPage>()
                 .eq("cartoon_id", cartoonId)
                 .orderByAsc("sort"));
+    }
+
+    @Override
+    public CartoonPage getByCartoonIdAndFileName(Integer cartoonId, String fileName) {
+        return cartoonPageService.getOne(new QueryWrapper<CartoonPage>().eq("cartoon_id", cartoonId).eq("file_name", fileName));
     }
 
     @Override

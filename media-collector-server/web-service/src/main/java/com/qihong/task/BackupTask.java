@@ -35,7 +35,7 @@ public class BackupTask {
     private ILibraryService libraryService;
 
     @Autowired
-    private ResourceBackupService resourceBackupService;
+    private IResourceBackupService resourceBackupService;
 
     @Autowired
     private ICartoonService cartoonService;

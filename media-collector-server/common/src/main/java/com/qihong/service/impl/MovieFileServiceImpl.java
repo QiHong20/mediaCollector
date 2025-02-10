@@ -54,7 +54,7 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
     @Autowired
     private BaiDuYunService baiDuYunService;
     @Autowired
-    private ResourceBackupService resourceBackupService;
+    private IResourceBackupService resourceBackupService;
 
     @Autowired
     private ILibraryService libraryService;
@@ -284,6 +284,11 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
             return moviePreviewService.getVideoPreviewResponse(moviePreview.getId());
         }
         return ResponseEntity.notFound().build();
+    }
+
+    @Override
+    public MovieFile getByMovieIdAndFileName(Integer movieId, String fileName) {
+        return movieFileService.getOne(new QueryWrapper<MovieFile>().eq("movie_id", movieId).eq("file_name", fileName));
     }
 
     @Override

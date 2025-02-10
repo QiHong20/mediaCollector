@@ -7,6 +7,7 @@ import org.apache.ftpserver.FtpServer;
 import org.apache.ftpserver.FtpServerFactory;
 import org.apache.ftpserver.ftplet.Authority;
 import org.apache.ftpserver.ftplet.FtpException;
+import org.apache.ftpserver.ftplet.Ftplet;
 import org.apache.ftpserver.ftplet.UserManager;
 import org.apache.ftpserver.listener.ListenerFactory;
 import org.apache.ftpserver.usermanager.PropertiesUserManagerFactory;
@@ -15,6 +16,7 @@ import org.apache.ftpserver.usermanager.impl.WritePermission;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 
 @Service
@@ -55,6 +57,10 @@ public class FtpService {
         user.setPassword(""); // 密码
         user.setHomeDirectory("/"); // 用户的主目录
 
+//        user.setName(""); // 用户名
+//        user.setPassword(""); // 密码
+//        user.setHomeDirectory("/"); // 用户的主目录
+
 
         // 设置用户权限
         //TODO 用户管理
@@ -71,7 +77,8 @@ public class FtpService {
         serverFactory.setUserManager(userManager);
 
         serverFactory.setFileSystem(new VirtualFileSystemFactory());
-
+        HashMap<String, Ftplet> ftplets = new HashMap<>();
+        serverFactory.setFtplets(ftplets);
         // 创建并启动 FTP 服务器
         try {
             server.start();

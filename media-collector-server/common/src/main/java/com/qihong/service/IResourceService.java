@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.File;
+import java.io.InputStream;
 
 /**
  *
@@ -36,4 +37,8 @@ public interface IResourceService extends IService<Resource> {
     long countByUuid(String backgroundResourceUuid);
 
     ResponseEntity<byte[]> getVideoPreviewMp4ByteData(String gifUuid, Double duration);
+
+    InputStream getResourceInputStream(String uuid);
+
+    Resource getByUuidNotCache(String uuid);
 }

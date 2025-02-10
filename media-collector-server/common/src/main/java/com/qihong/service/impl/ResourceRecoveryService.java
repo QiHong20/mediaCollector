@@ -37,7 +37,7 @@ public class ResourceRecoveryService {
     private IResourceService resourceService;
 
     @Autowired
-    private ResourceBackupService resourceBackupService;
+    private IResourceBackupService resourceBackupService;
 
     @Autowired
     private IMovieFileService movieFileService;

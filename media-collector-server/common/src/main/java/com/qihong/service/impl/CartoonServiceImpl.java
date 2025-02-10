@@ -7,6 +7,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.google.common.collect.Lists;
+import com.qihong.common.is.ResourceBackFileInputStream;
 import com.qihong.common.task.executor.BaseTask;
 import com.qihong.interceptor.LogInterceptor;
 import com.qihong.model.entity.Collections;
@@ -34,6 +35,8 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
@@ -83,7 +86,7 @@ public class CartoonServiceImpl extends ServiceImpl<CartoonMapper, Cartoon> impl
     private BaiDuYunService baiDuYunService;
 
     @Autowired
-    private ResourceBackupService resourceBackupService;
+    private IResourceBackupService resourceBackupService;
 
     @Autowired
     private EntitySimilarityFeatureService entitySimilarityFeatureService;
@@ -455,7 +458,6 @@ public class CartoonServiceImpl extends ServiceImpl<CartoonMapper, Cartoon> impl
             cartoon.setInfoFilePath(files[0].getAbsolutePath());
         }
         cartoon.setFileType(CartoonFileTypeEnum.PDF.type);
-
         cartoonService.save(cartoon);
 
         cartoonService.updateFromNfo(cartoon.getId(), false);
@@ -872,6 +874,41 @@ public class CartoonServiceImpl extends ServiceImpl<CartoonMapper, Cartoon> impl
         for (BatchRenameRequestVO.RenameEntityVO item : renameData) {
             asyncHandleService.waitTimeAsyncHandle(o -> messageService.notifyRefreshInfo("cartoonPage", item.getId()), 1000);
         }
+    }
+
+    @Override
+    public Cartoon getByLibraryIdAndTitle(Integer libraryId, String title) {
+        return cartoonService.getOne(new QueryWrapper<Cartoon>().eq("library_id", libraryId).eq("title", title));
+    }
+
+    @Override
+    public InputStream getPdfInputStream(Integer cartoonId) {
+        Cartoon cartoon = cartoonService.getById(cartoonId);
+
+        if (cartoon.getFileTypeEnum() != CartoonFileTypeEnum.PDF) {
+            throw new RuntimeException("不是pdf");
+        }
+
+
+        //文件存储获取或者备份动态获取
+
+        try {
+
+
+            if (FileUtils.isExist(cartoon.getFilePath())) {
+                return new FileInputStream(cartoon.getFilePath());
+            } else {
+                //通过备份动态获取
+                ResourceBackup resourceBackup = resourceBackupService.getByUuidAndFileType(cartoon.getId().toString(), BackupFileTypeEnum.CARTOON.getType());
+                if (!Objects.equals(resourceBackup.getUploadStatus(), 2)) {
+                    throw new RuntimeException("未备份的文件");
+                }
+                return new ResourceBackFileInputStream(cartoonId.toString(), BackupFileTypeEnum.CARTOON.getType());
+            }
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
     }
 
     @Override

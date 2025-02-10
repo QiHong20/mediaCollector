@@ -1,6 +1,5 @@
 package com.qihong.service;
 
-import com.alibaba.druid.support.json.JSONUtils;
 import com.qihong.common.task.executor.BaiduBigFileUploadTaskManager;
 import com.qihong.common.task.executor.BaiduFileDownloadTaskManager;
 import com.qihong.common.task.executor.BaiduSmallFileUploadTaskManager;
@@ -25,6 +24,7 @@ import okhttp3.Response;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.retry.annotation.Retryable;
 import org.springframework.stereotype.Service;
@@ -545,7 +545,6 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
 
     /**
      * 获取文件所有字节
-     *
      */
     @Override
     public byte[] getFileBytes(String uuid, Integer fileType) {
@@ -647,15 +646,22 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
         byteArrayOutputStream.write(bytes);
     }
 
-    /**
-     * 获取文件部分字节
-     *
-     * @param start       开始位
-     * @param end         结束位
-     */
+
     @Override
-    public byte[] getFileBytes(String uuid, Integer fileType, long start, long end) {
+    public InputStream getFileInputStream(ResourceBackup backupTask) {
+        DataDecrypt dataDecrypt = this.getDataDecrypt(backupTask);
+        return new BaiduyunFileInputStream(backupTask, dataDecrypt);
+    }
+
+    @Override
+    public InputStream getFileInputStream(String uuid, Integer fileType) {
         ResourceBackup backupTask = this.getBackupTask(uuid, fileType);
+
+        return getFileInputStream(backupTask);
+    }
+
+    @Override
+    public byte[] getFileBytes(ResourceBackup backupTask, long start, long end) {
         DataDecrypt dataDecrypt = this.getDataDecrypt(backupTask);
         if (!Objects.equals(backupTask.getUploadStatus(), BackupStatusEnum.BACKUP_SUCCESS.getType())) {
             throw new RuntimeException("未备份");
@@ -747,7 +753,19 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
         System.arraycopy(bytes, startSkip, destByte, 0, total);
 
         return destByte;
+    }
 
+    /**
+     * 获取文件部分字节
+     *
+     * @param start 开始位
+     * @param end   结束位
+     */
+    @Override
+    public byte[] getFileBytes(String uuid, Integer fileType, long start, long end) {
+        ResourceBackup backupTask = this.getBackupTask(uuid, fileType);
+
+        return getFileBytes(backupTask, start, end);
     }
 
 
@@ -911,10 +929,10 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
 
     @Retryable(retryFor = BaiduTokenExpiredException.class)
     @Override
-    public ResourceBackup upload(File file, String fileUuid, Integer fileType,String dataPwd, BaseTask.ProgressHandler progressHandler) {
+    public ResourceBackup upload(File file, String fileUuid, Integer fileType, String dataPwd, BaseTask.ProgressHandler progressHandler) {
 
 
-        ResourceBackup resourceBackup = this.getBackupTask(fileUuid, fileType, file,dataPwd);
+        ResourceBackup resourceBackup = this.getBackupTask(fileUuid, fileType, file, dataPwd);
         DataEncrypt dataEncrypt = this.getDataEncrypt(dataPwd);
 
 //        if (Objects.equals(resourceBackup.getUploadStatus(), BackupStatusEnum.BACKUP_SUCCESS.getType())
@@ -1514,6 +1532,178 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
 
 
     public static class BaiduTokenExpiredException extends RuntimeException {
+
+    }
+
+
+    class BaiduyunFileInputStream extends InputStream {
+        /**
+         * 当前位置 从0开始
+         */
+        private long currPos = 0;
+        /**
+         * 总长度
+         */
+        private long totalDataLength;
+
+        private IResourceBackupService resourceBackupService;
+        private BaiDuYunService baiDuYunService;
+
+        private ResourceBackup resourceBackup;
+        private DataDecrypt dataDecrypt;
+
+
+        private FileInputStream currInputstream;
+
+        public BaiduyunFileInputStream(ResourceBackup backupTask, DataDecrypt dataDecrypt) {
+            this.resourceBackupService = SpringContextUtils.getBean(IResourceBackupService.class);
+            this.baiDuYunService = SpringContextUtils.getBean(BaiDuYunService.class);
+            this.resourceBackup = backupTask;
+            this.totalDataLength = resourceBackup.getFileSize();
+            this.dataDecrypt = dataDecrypt;
+        }
+
+        @Override
+        public int read() throws IOException {
+            if (this.currInputstream == null) {
+                //初始化第一个块
+                File bytesFromPart = getBytesFromPart(currPos);
+                this.currInputstream = new FileInputStream(bytesFromPart);
+            }
+
+            int read = this.currInputstream.read();
+            if (read < 0) {
+                //到底了。尝试换到另一个块
+                this.currInputstream.close();
+                if (currPos >= totalDataLength) {
+                    return -1;
+                } else {
+                    File bytesFromPart = getBytesFromPart(currPos);
+                    this.currInputstream = new FileInputStream(bytesFromPart);
+                    read = this.currInputstream.read();
+                }
+            }
+            return read;
+        }
+
+        @Override
+        public int read(@NotNull byte[] b, int off, int len) throws IOException {
+            if (this.currInputstream == null) {
+                //初始化第一个块
+                File bytesFromPart = getBytesFromPart(this.currPos);
+                this.currInputstream = new FileInputStream(bytesFromPart);
+            }
+
+
+            int read = this.currInputstream.read(b, off, len);
+            if (read < len) {
+                //到底了。尝试换到另一个块
+                this.currInputstream.close();
+                if (this.currPos >= totalDataLength) {
+                    return read;
+                } else {
+                    int readBytes = Math.max(read, 0);
+                    File bytesFromPart = getBytesFromPart(this.currPos + readBytes);
+                    if (bytesFromPart == null) {
+                        return -1;
+                    }
+                    this.currInputstream = new FileInputStream(bytesFromPart);
+                    // 读取剩余的
+                    int rest = b.length - readBytes;
+                    byte[] restBytes = new byte[rest];
+                    int restRead = this.currInputstream.read(restBytes, off, rest);
+                    System.arraycopy(restBytes, 0, b, len - rest, restRead);
+                    if (restRead < 0) {
+                        this.currInputstream.close();
+                        return -1;
+                    }
+
+                    read = readBytes + restRead;
+                }
+            }
+            this.currPos += read;
+            return read;
+        }
+
+        //        @Override
+//        public int read(@NotNull byte[] b, int off, int len) throws IOException {
+//            long end = Math.min(currPos + len - 1, totalDataLength - 1);
+//
+//            byte[] fileBytes = this.baiDuYunService.getFileBytes(this.resourceBackup, currPos, end);
+//
+//
+//            int length = (int) (end - this.currPos + 1);
+//            System.arraycopy(fileBytes, 0, b, 0, length);
+//            this.currPos = end;
+//
+//            return length;
+//        }
+
+        /**
+         * 获取块
+         *
+         * @param start
+         */
+        public File getBytesFromPart(long start) {
+            BaiDuYunUploadTaskInfo backupTaskInfo = this.baiDuYunService.getBackupTaskInfo(this.resourceBackup);
+            List<FilePreUploadVO> preUpload = backupTaskInfo.getPreUpload();
+
+            Map<String, String> header = new HashMap<>();
+            header.put("User-Agent", "pan.baidu.com");
+            BaiduUserInfoVO userInfo = this.baiDuYunService.getUserInfo();
+            //每块大小
+            int partSize = userInfo.getPartSize();
+            int index = this.baiDuYunService.getPartIndex(start, partSize);
+            Map<Long, FileInfoResponseVO> map = new HashMap<>();
+
+            PartAndFsId result;
+            if (CollectionUtils.isEmpty(preUpload)) {
+                result = new PartAndFsId(0, Long.parseLong(this.resourceBackup.getBackupFileId()));
+            } else {
+                result = this.baiDuYunService.getPartAndFsId(index, userInfo, preUpload);
+            }
+
+            long fsId = result.fsId;
+            long startByteIndex = (long) index * partSize;
+            String fileName = "bdpart-%s-%s".formatted(fsId, index);
+            File file = this.baiDuYunService.bigFileCacheService.getFileWithBytes(fileName, key -> {
+
+                BaseTask<byte[]> task = new BaseTask<>() {
+
+                    @Override
+                    public byte[] task() {
+                        FileInfoResponseVO fileInfo = map.computeIfAbsent(fsId, v -> baiDuYunService.getFileInfo(fsId));
+                        BDFileVO bdFileVO = fileInfo.getList().get(0);
+                        String url = bdFileVO.getDlink() + "&access_token=" + baiDuYunService.getAccessToken();
+                        HttpClientUtil.notNeedProxy();
+                        long endByteIndex = (Math.min(fileInfo.getList().get(0).getSize(), startByteIndex + partSize - 1));
+                        header.put("Range", "bytes=" + startByteIndex + "-" + endByteIndex);
+                        long total = endByteIndex - startByteIndex + 1;
+                        try (InputStream is = HttpClientUtil.getInputStream(url, header); ByteArrayOutputStream os = new ByteArrayOutputStream()) {
+                            baiDuYunService.getBytes(userInfo.getPartSize(), dataDecrypt, total, this, is, os);
+                            return os.toByteArray();
+                        } catch (Exception e) {
+                            throw new RuntimeException(e);
+                        }
+
+                    }
+
+                    @Override
+                    public String getTaskName() {
+                        return "下载文件:" + fileName;
+                    }
+                };
+                task.addProgressListener(this.baiDuYunService.taskService.getDefaultProgressListener(task));
+
+                this.baiDuYunService.baiduFileDownloadTaskManager.addTask(task);
+                return task.waitForResult();
+
+            });
+            return file;
+
+
+        }
+
 
     }
 

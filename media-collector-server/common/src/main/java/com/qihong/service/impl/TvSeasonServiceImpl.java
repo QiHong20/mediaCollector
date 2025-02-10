@@ -46,7 +46,7 @@ public class TvSeasonServiceImpl extends ServiceImpl<TvSeasonMapper, TvSeason>
     private IMovieFileService movieFileService;
 
     @Autowired
-    private ResourceBackupService resourceBackupService;
+    private IResourceBackupService resourceBackupService;
 
     @Autowired
     private IResourceService resourceService;

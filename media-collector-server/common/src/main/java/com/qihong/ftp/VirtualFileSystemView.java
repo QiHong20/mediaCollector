@@ -1,6 +1,10 @@
 package com.qihong.ftp;
 
 import com.alibaba.druid.util.StringUtils;
+import com.qihong.model.entity.*;
+import com.qihong.model.enums.MovieFileTypeEnum;
+import com.qihong.service.*;
+import com.qihong.utils.SpringContextUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ftpserver.filesystem.nativefs.impl.NameEqualsFileFilter;
 import org.apache.ftpserver.filesystem.nativefs.impl.NativeFtpFile;
@@ -8,8 +12,11 @@ import org.apache.ftpserver.ftplet.FileSystemView;
 import org.apache.ftpserver.ftplet.FtpException;
 import org.apache.ftpserver.ftplet.FtpFile;
 import org.apache.ftpserver.ftplet.User;
+import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.StringTokenizer;
 
@@ -57,13 +64,19 @@ public class VirtualFileSystemView implements FileSystemView {
     }
 
     @Override
-    public boolean changeWorkingDirectory(String dir) throws FtpException {
-        dir = getPhysicalName(rootDir, currDir, dir, true);
-        File dirObj = new File(dir);
+    public boolean changeWorkingDirectory(String requestDir) throws FtpException {
+        String dir = getPhysicalName(rootDir, currDir, requestDir, true);
+        dir = this.getTruthDir(dir);
+
+
+
+
+//        File dirObj = new File(dir);
 //TODO 如果是文件夹则返回false
 //        if (!dirObj.isDirectory()) {
 //            return false;
 //        }
+
 
         // strip user root and add last '/' if necessary
         dir = dir.substring(rootDir.length() - 1);
@@ -73,18 +86,61 @@ public class VirtualFileSystemView implements FileSystemView {
         }
 
         currDir = dir;
+        log.info("设置工作文件夹:{}", currDir);
         return true;
     }
 
-    @Override
-    public FtpFile getFile(String file) throws FtpException {
-        log.info("获取文件：{}", file);
+    /**
+     * 返回正确的路径 utf8/gbk
+     */
+    private String getTruthDir(String dir) {
+        if (StringUtils.equalsIgnoreCase(dir, "/")) {
+            return dir;
+        }
+        String targetDir = dir;
+        try {
+            targetDir = URLDecoder.decode(dir, StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            log.error("error is ", e);
+        }
 
+        String[] split = dir.split("/");
+        if (split.length < 2) {
+            return dir;
+        }
+
+        ILibraryService libraryService = SpringContextUtils.getBean(ILibraryService.class);
+
+        Library byName = libraryService.getByName(split[1]);
+
+        try {
+            if (byName == null) {
+                targetDir = URLDecoder.decode(dir, "gbk");
+                split = targetDir.split("/");
+
+                byName = libraryService.getByName(split[1]);
+                if (byName == null) {
+                    throw new RuntimeException("未知的路径");
+                }
+            }
+        } catch (Exception e) {
+            log.error("error is ", e);
+        }
+        return targetDir;
+
+
+    }
+
+    @Override
+    public FtpFile getFile(String fileName) throws FtpException {
+        String file = this.getTruthDir(fileName);
+
+        log.info("获取文件：{}", file);
 
         if (StringUtils.equalsIgnoreCase(file, "./") || StringUtils.equalsIgnoreCase(file, "/")) {
             // get actual file object
             String physicalName = getPhysicalName(rootDir, currDir, file, true);
-            File fileObj = new File(physicalName);
+//            File fileObj = new File(physicalName);
 
             // strip the root directory and return
             String userFileName = physicalName.substring(rootDir.length() - 1);
@@ -92,19 +148,105 @@ public class VirtualFileSystemView implements FileSystemView {
             return VirtualFtpFile.directory(userFileName);
         }
 
+        file = getPhysicalName(rootDir, currDir, file, true);
 
-        List<? extends FtpFile> ftpFiles = this.getWorkingDirectory().listFiles();
-        for (FtpFile ftpFile : ftpFiles) {
-            if (ftpFile.getName().endsWith(file)) {
-                return ftpFile;
+        String[] pathArr = file.split("/");
+
+        //库名称
+        String libraryName = pathArr[1];
+        ILibraryService libraryService = SpringContextUtils.getBean(ILibraryService.class);
+        Library library = libraryService.getByName(libraryName);
+        if (library == null) {
+            log.error("未找到该库:{}", library.getName());
+            throw new RuntimeException("未找到该库");
+        }
+
+        if (pathArr.length < 5) {
+            return VirtualFtpFile.directory(file);
+        }
+        //类别
+        String type = pathArr[2];
+        //实体名称：演员、影片名称等
+        String entityName = pathArr[3];
+
+        switch (library.getTypeEnum()) {
+
+            case MOVIE -> {
+
+                return this.getMovieFile(type, pathArr, library, entityName);
+            }
+            case CARTOON -> {
+
+                return this.getCartoonFile(type, pathArr, library, entityName);
+            }
+            default -> {
+                log.error("未找到文件:{}", entityName);
+                throw new RuntimeException("未找到文件");
             }
         }
 
-        throw new RuntimeException("未找到文件");
 
-        //        //判断是文件还是文件夹
-//
+    }
 
+    @NotNull
+    private VirtualFtpFile getCartoonFile(String type, String[] pathArr, Library library, String entityName) {
+        switch (type) {
+            case "全部" -> {
+                String cartoonFileName = pathArr[4];
+                ICartoonService cartoonService = SpringContextUtils.getBean(ICartoonService.class);
+                ICartoonPageService cartoonPageService = SpringContextUtils.getBean(ICartoonPageService.class);
+
+                Cartoon cartoon = cartoonService.getByLibraryIdAndTitle(library.getId(), entityName);
+                if (cartoon == null) {
+                    log.error("未找到文件:{}", entityName);
+                    throw new RuntimeException("未找到文件");
+                }
+                CartoonPage cartoonPage = cartoonPageService.getByCartoonIdAndFileName(cartoon.getId(), cartoonFileName);
+                return VirtualFtpFile.from(cartoonPage);
+            }
+            default -> {
+                log.error("未找到该类别:{}", type);
+                throw new RuntimeException("未找到该类别");
+            }
+        }
+    }
+
+    private VirtualFtpFile getMovieFile(String type, String[] split, Library library, String entityName) {
+        switch (type) {
+            case "全部" -> {
+                String movieFileName = split[4];
+                IMovieService movieService = SpringContextUtils.getBean(IMovieService.class);
+                IMovieFileService movieFileService = SpringContextUtils.getBean(IMovieFileService.class);
+
+                Movie movie = movieService.getByLibraryIdAndTitle(library.getId(), entityName);
+                if (movie == null) {
+                    log.error("未找到文件:{}", entityName);
+                    throw new RuntimeException("未找到文件");
+                }
+                MovieFile movieFile = null;
+                if (StringUtils.equalsIgnoreCase(movieFileName, "poster.jpg")) {
+                    movieFile = movieFileService.getByMovieIdAndType(movie.getId(), MovieFileTypeEnum.POSTER);
+
+                } else if (StringUtils.equalsIgnoreCase(movieFileName, "background.jpg")) {
+                    movieFile = movieFileService.getByMovieIdAndType(movie.getId(), MovieFileTypeEnum.BACKGROUND);
+
+                } else if (StringUtils.equalsIgnoreCase(movieFileName, "jacketImg.jpg")) {
+                    movieFile = movieFileService.getByMovieIdAndType(movie.getId(), MovieFileTypeEnum.JACKET_IMG);
+                } else {
+                    movieFile = movieFileService.getByMovieIdAndFileName(movie.getId(), movieFileName);
+                }
+
+                if (movieFile == null) {
+                    log.error("未找到文件:{}", entityName);
+                    throw new RuntimeException("未找到文件");
+                }
+                return VirtualFtpFile.from(movieFile);
+            }
+            default -> {
+                log.error("未找到该类别:{}", type);
+                throw new RuntimeException("未找到该类别");
+            }
+        }
     }
 
     @Override

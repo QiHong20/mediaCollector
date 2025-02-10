@@ -70,7 +70,7 @@ public class MovieStreamController extends BaseController {
     private FfmpegService ffmpegService;
 
     @Autowired
-    private ResourceBackupService resourceBackupService;
+    private IResourceBackupService resourceBackupService;
 
     @Autowired
     private IResourceService resourceService;

@@ -12,6 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.File;
+import java.io.InputStream;
 import java.util.List;
 import java.util.Map;
 
@@ -129,4 +130,8 @@ public interface ICartoonService extends IService<Cartoon>, IComputeSimilaritySe
     void batchRename(List<BatchRenameRequestVO.RenameEntityVO> data);
 
     void batchRenamePage(List<BatchRenameRequestVO.RenameEntityVO> data);
+
+    Cartoon getByLibraryIdAndTitle(Integer libraryId, String title);
+
+    InputStream getPdfInputStream(Integer cartoonId);
 }

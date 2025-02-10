@@ -6,11 +6,15 @@ import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import com.google.common.cache.Weigher;
+import com.qihong.common.is.ResourceBackFileInputStream;
 import com.qihong.common.task.FfmpegTask;
 import com.qihong.common.task.executor.BaseTask;
 import com.qihong.interceptor.LogInterceptor;
 import com.qihong.model.entity.Library;
+import com.qihong.model.entity.MovieFile;
 import com.qihong.model.entity.Resource;
+import com.qihong.model.entity.ResourceBackup;
+import com.qihong.model.enums.BackupFileTypeEnum;
 import com.qihong.model.enums.ResourceSourceTypeEnum;
 import com.qihong.model.enums.ResourceTypeEnum;
 import com.qihong.model.mapper.ResourceMapper;
@@ -32,7 +36,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.io.File;
+import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.Collection;
 import java.util.Objects;
@@ -51,6 +55,9 @@ public class ResourceServiceImpl extends ServiceImpl<ResourceMapper, Resource>
 
     @Autowired
     private IResourceService resourceService;
+
+    @Autowired
+    private IResourceBackupService resourceBackupService;
 
     @Autowired
     private IMovieFileService movieFileService;
@@ -108,6 +115,53 @@ public class ResourceServiceImpl extends ServiceImpl<ResourceMapper, Resource>
                 .contentType(MediaType.parseMediaType("video/webm"))
                 .cacheControl(CacheControl.maxAge(60, TimeUnit.DAYS))
                 .body(data);
+    }
+
+
+    /**
+     * 不通过缓存获取
+     */
+    @Override
+    public Resource getByUuidNotCache(String uuid) {
+        return resourceService.getOne(new QueryWrapper<Resource>().select("id", "uuid", "type", "source_type", "file_size").eq("uuid", uuid));
+    }
+
+    @Override
+    public InputStream getResourceInputStream(String uuid) {
+        Resource resource = resourceService.getByUuidNotCache(uuid);
+
+        if (Objects.equals(resource.getType(), 1)) {
+            resource = resourceService.getByUuid(uuid);
+            byte[] bytes = Base64.decodeBase64(resource.getData());
+            return new ByteArrayInputStream(bytes);
+        }
+        try {
+            //文件存储获取或者备份动态获取
+            switch (resource.getSourceTypeEnum()) {
+                case MOVIE_FILE -> {
+                    MovieFile movieFile = movieFileService.getByUuid(uuid);
+
+                    if (FileUtils.isExist(movieFile.getFilePath())) {
+                        return new FileInputStream(movieFile.getFilePath());
+                    } else {
+                        //通过备份动态获取
+                        ResourceBackup resourceBackup = resourceBackupService.getByUuidAndFileType(uuid, BackupFileTypeEnum.MOVIE_FILE.getType());
+                        if (!Objects.equals(resourceBackup.getUploadStatus(), 2)) {
+                            throw new RuntimeException("未备份的文件");
+                        }
+                        return new ResourceBackFileInputStream(uuid, BackupFileTypeEnum.MOVIE_FILE.getType());
+                    }
+
+                }
+                default -> throw new RuntimeException("未知的类型");
+
+            }
+        } catch (Exception e) {
+            log.error("error is ", e);
+            throw new RuntimeException(e);
+        }
+
+
     }
 
     @Override
