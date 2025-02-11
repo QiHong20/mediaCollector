@@ -3,11 +3,14 @@ package com.qihong.webdav;
 import com.qihong.model.entity.Library;
 import com.qihong.service.*;
 import com.qihong.utils.SpringContextUtils;
+import io.milton.ftp.UserService;
+import io.milton.http.ReadOnlySecurityManager;
 import io.milton.http.ResourceFactory;
 import io.milton.http.exceptions.BadRequestException;
 import io.milton.http.exceptions.NotAuthorizedException;
 import io.milton.http.fs.NullSecurityManager;
 import io.milton.resource.Resource;
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,17 +21,14 @@ public class VirtualFileSystemResourceFactory implements ResourceFactory {
     @Autowired
     private ThirdFileSystemService thirdFileSystemService;
 
+    @Getter
     protected io.milton.http.SecurityManager securityManager;
 
-    public VirtualFileSystemResourceFactory() {
-//        log.debug("setting default configuration...");
-//        String sRoot = System.getProperty("user.home");
-        this.securityManager = new NullSecurityManager();
-//        init(sRoot, sm);
-    }
 
-    public io.milton.http.SecurityManager getSecurityManager() {
-        return securityManager;
+    boolean digestAllowed = false;
+
+    public VirtualFileSystemResourceFactory(SecurityManager securityManager) {
+        this.securityManager = securityManager;
     }
 
     public String getRealm(String host) {
@@ -37,6 +37,14 @@ public class VirtualFileSystemResourceFactory implements ResourceFactory {
             throw new NullPointerException("Got null realm from securityManager: " + securityManager + " for host=" + host);
         }
         return s;
+    }
+
+    public boolean isDigestAllowed() {
+        boolean b = digestAllowed && securityManager != null && securityManager.isDigestAllowed();
+        if (log.isTraceEnabled()) {
+            log.trace("isDigestAllowed: " + b);
+        }
+        return b;
     }
 
     @Override

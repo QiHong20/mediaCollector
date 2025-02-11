@@ -22,6 +22,7 @@ package com.qihong.webdav;
 import com.qihong.service.ThirdFileResource;
 import io.milton.http.*;
 import io.milton.http.Request.Method;
+import io.milton.http.http11.auth.DigestResponse;
 import io.milton.resource.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,21 +32,22 @@ import java.util.Date;
 /**
  *
  */
-public abstract class VirtualResource implements Resource
-        /*, MoveableResource, CopyableResource, LockableResource, DigestResource*/ {
+public abstract class VirtualResource implements Resource, DigestResource
+        /*, MoveableResource, CopyableResource, LockableResource, */ {
 
     private static final Logger log = LoggerFactory.getLogger(VirtualResource.class);
     final VirtualFileSystemResourceFactory factory;
     final String host;
-    String ssoPrefix;
+
+    protected Auth auth;
 
     protected ThirdFileResource thirdFileResource;
-//    protected abstract void doCopy(File dest) throws NotAuthorizedException;
 
-    public VirtualResource(String host, VirtualFileSystemResourceFactory factory, ThirdFileResource thirdFileResource) {
+    public VirtualResource(String host,
+                           VirtualFileSystemResourceFactory factory,
+                           ThirdFileResource thirdFileResource) {
         this.host = host;
         this.factory = factory;
-
         this.thirdFileResource = thirdFileResource;
     }
 
@@ -64,14 +66,15 @@ public abstract class VirtualResource implements Resource
     public Object authenticate(String user, String password) {
         return factory.getSecurityManager().authenticate(user, password);
     }
-//
-//    public Object authenticate(DigestResponse digestRequest) {
-//        return factory.getSecurityManager().authenticate(digestRequest);
-//    }
 
-//    public boolean isDigestAllowed() {
-//        return factory.isDigestAllowed();
-//    }
+    //
+    public Object authenticate(DigestResponse digestRequest) {
+        return factory.getSecurityManager().authenticate(digestRequest);
+    }
+
+    public boolean isDigestAllowed() {
+        return factory.isDigestAllowed();
+    }
 
     @Override
     public boolean authorise(Request request, Method method, Auth auth) {
@@ -79,6 +82,7 @@ public abstract class VirtualResource implements Resource
         if (log.isTraceEnabled()) {
             log.trace("authorise: result=" + b);
         }
+        this.auth = auth;
         return b;
     }
 
@@ -100,34 +104,5 @@ public abstract class VirtualResource implements Resource
         return null;
     }
 
-    public int compareTo(Resource o) {
-        return this.getName().compareTo(o.getName());
-    }
 
-
-//    public LockResult lock(LockTimeout timeout, LockInfo lockInfo) throws NotAuthorizedException {
-//        final LockResult lockResult = factory.getLockManager().lock(timeout, lockInfo, this);
-//        factory.getWsManager().ifPresent(wsManager -> wsManager.notifyLocked(factory.toResourcePath(filePath)));
-//        return lockResult;
-//    }
-//
-//    public LockResult refreshLock(String token, LockTimeout timeout) throws NotAuthorizedException {
-//        final LockResult lockResult = factory.getLockManager().refresh(token, timeout, this);
-//        factory.getWsManager().ifPresent(wsManager -> wsManager.notifyLocked(factory.toResourcePath(filePath)));
-//        return lockResult;
-//    }
-//
-//    public void unlock(String tokenId) throws NotAuthorizedException {
-//        factory.getLockManager().unlock(tokenId, this);
-//        factory.getWsManager().ifPresent(wsManager -> wsManager.notifyUnlocked(factory.toResourcePath(filePath)));
-//    }
-
-//    public LockToken getCurrentLock() {
-//        if (factory.getLockManager() != null) {
-//            return factory.getLockManager().getCurrentToken(this);
-//        } else {
-//            log.warn("getCurrentLock called, but no lock manager: file: " + filePath.getAbsolutePath());
-//            return null;
-//        }
-//    }
 }

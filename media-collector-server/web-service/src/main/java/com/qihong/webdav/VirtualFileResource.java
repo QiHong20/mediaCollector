@@ -50,7 +50,7 @@ import java.util.Map;
 /**
  *
  */
-public class VirtualFileResource extends VirtualResource implements PropFindableResource,/*CopyableResource, DeletableResource,*/ GetableResource/*, MoveableResource, , ReplaceableResource*/, MultiNamespaceCustomPropertyResource {
+public class VirtualFileResource extends VirtualResource implements PropFindableResource,/*CopyableResource, DeletableResource,*/ GetableResource/*, MoveableResource, , ReplaceableResource,MultiNamespaceCustomPropertyResource*/  {
 
     private static final Logger log = LoggerFactory.getLogger(VirtualFileResource.class);
 
@@ -114,40 +114,5 @@ public class VirtualFileResource extends VirtualResource implements PropFindable
         return 60L;
     }
 
-    @Override
-    public Object getProperty(QName name) {
-//        final PropertyManager propertyManager = factory.getPropertyManager();
-//        if (propertyManager != null) {
-//            return propertyManager.getProperty(name, this);
-//        }
-        return null;
-    }
-
-    @Override
-    public void setProperty(QName name, Object value) throws PropertySource.PropertySetException, NotAuthorizedException {
-//        final PropertyManager propertyManager = factory.getPropertyManager();
-//        if (propertyManager != null) {
-//            propertyManager.setProperty(name, value, this);
-//            factory.getWsManager().ifPresent(wsManager -> wsManager.notifyUpdated(factory.toResourcePath(file)));
-//        }
-    }
-
-    @Override
-    public PropertySource.PropertyMetaData getPropertyMetaData(QName name) {
-//        final PropertyManager propertyManager = factory.getPropertyManager();
-//        if (propertyManager != null) {
-//            return propertyManager.getPropertyMetaData(name, this);
-//        }
-        return null;
-    }
-
-    @Override
-    public List<QName> getAllPropertyNames() {
-//        final PropertyManager propertyManager = factory.getPropertyManager();
-//        if (propertyManager != null) {
-//            return propertyManager.getAllPropertyNames(this);
-//        }
-        return null;
-    }
 
 }

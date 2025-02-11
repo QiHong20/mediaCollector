@@ -1,21 +1,25 @@
 package com.qihong.service;
 
-import com.qihong.model.entity.Actor;
-import com.qihong.model.entity.Library;
-import com.qihong.model.entity.Movie;
-import com.qihong.model.entity.MovieFile;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.qihong.ftp.VirtualFtpFile;
+import com.qihong.model.entity.*;
+import com.qihong.model.enums.CartoonFileTypeEnum;
+import com.qihong.model.enums.CartoonTypeEnum;
 import com.qihong.model.enums.MovieFileTypeEnum;
 import com.qihong.model.vo.ActorVO;
+import com.qihong.model.vo.CartoonVO;
 import com.qihong.model.vo.MovieVO;
 import com.qihong.utils.SpringContextUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.io.IOException;
+import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -68,7 +72,8 @@ public class ThirdFileSystemService {
         Library library = libraryService.getByName(libraryName);
         if (library == null) {
             log.error("未找到该库:{}", libraryName);
-            throw new RuntimeException("未找到该库");
+            return null;
+//            throw new RuntimeException("未找到该库");
         }
 
         if (pathArr.length < 5) {
@@ -87,8 +92,7 @@ public class ThirdFileSystemService {
             }
             case CARTOON -> {
 
-//                return this.getCartoonFile(type, pathArr, library, entityName);
-                return null;
+                return this.getCartoonFile(type, pathArr, library, entityName);
             }
 
             default -> {
@@ -97,6 +101,29 @@ public class ThirdFileSystemService {
             }
         }
 
+    }
+
+    @NotNull
+    private ThirdFileResource getCartoonFile(String type, String[] pathArr, Library library, String entityName) {
+        switch (type) {
+            case "全部" -> {
+                String cartoonFileName = pathArr[4];
+                ICartoonService cartoonService = SpringContextUtils.getBean(ICartoonService.class);
+                ICartoonPageService cartoonPageService = SpringContextUtils.getBean(ICartoonPageService.class);
+
+                Cartoon cartoon = cartoonService.getByLibraryIdAndTitle(library.getId(), entityName);
+                if (cartoon == null) {
+                    log.error("未找到文件:{}", entityName);
+                    throw new RuntimeException("未找到文件");
+                }
+                CartoonPage cartoonPage = cartoonPageService.getByCartoonIdAndFileName(cartoon.getId(), cartoonFileName);
+                return ThirdFileResource.from(pathArr, cartoonPage);
+            }
+            default -> {
+                log.error("未找到该类别:{}", type);
+                throw new RuntimeException("未找到该类别");
+            }
+        }
     }
 
     private ThirdFileResource getMovieFile(String type, String[] pathArr, Library library, String entityName) {
@@ -155,15 +182,14 @@ public class ThirdFileSystemService {
         String filePath = thirdFileResource.getFilePath();
 
         if (StringUtils.equalsIgnoreCase(filePath, "/")) {
-            //TODO 返回库列表
+            // 返回库列表
             //TODO 按照用户权限返回
-            //TODO 判断是否是nsfw
-//            List<Library> list = libraryService.list(new QueryWrapper<Library>().eq("nsfw", 0));
-            List<Library> list = libraryService.list();
+            List<Library> list = libraryService.list(new QueryWrapper<Library>().eq("nsfw", 0));
+//            List<Library> list = libraryService.list();
 //            List<Library> list = libraryService.list();
             return list.stream().map(v -> ThirdFileResource.directory(v.getName())).toList();
         }
-//按照库
+        //按照库
         //文件夹 演员、年份、导演、标签、年代、国家、文件夹（存储的文件）、
         //文件 电影、字幕、海报
         log.info("返回文件夹子文件:{} ", filePath);
@@ -176,8 +202,7 @@ public class ThirdFileSystemService {
                 return movieLibraryDirectory;
             }
             case CARTOON -> {
-//TODO                return this.getCartoonLibraryDirectory(pathArr, library);
-                return new ArrayList<>();
+                return this.getCartoonLibraryDirectory(pathArr, library);
 
             }
             default -> {
@@ -187,6 +212,97 @@ public class ThirdFileSystemService {
         }
     }
 
+
+    private List<ThirdFileResource> getCartoonLibraryDirectory(String[] pathArr, Library library) {
+
+        int pathLength = pathArr.length;
+        if (pathLength == 2) {
+            List<ThirdFileResource> files = new ArrayList<>();
+
+            files.add(ThirdFileResource.directory("作者"));
+            files.add(ThirdFileResource.directory("标签"));
+            files.add(ThirdFileResource.directory("全部"));
+            return files;
+        }
+        //按照上面的文件目录返回
+        String type = pathArr[2];
+
+        switch (type) {
+            case "作者" -> {
+                //TODO 获取所有的演员
+            }
+            case "标签" -> {
+                //TODO 获取所有的演员
+            }
+            case "全部" -> {
+                if (pathLength == 3) {
+                    ICartoonService cartoonService = SpringContextUtils.getBean(ICartoonService.class);
+                    CartoonVO cartoonVO = new CartoonVO();
+                    cartoonVO.setLibraryId(library.getId());
+                    cartoonVO.setTypeList(Arrays.stream(new Integer[]{1, 2}).toList());
+//TODO                    cartoonVO.setUserId(this.getUserId());
+                    cartoonVO.setIsSimpleData(true);
+                    return cartoonService.selectCartoonList(cartoonVO)
+                            .stream()
+                            .map(v -> ThirdFileResource.directory(v.getTitle()))
+                            .toList();
+                } else if (pathLength == 4 || pathLength == 5) {
+
+                    //TODO 判断是不是主漫画
+
+
+                    String cartoonName = pathArr[3];
+                    ICartoonService cartoonService = SpringContextUtils.getBean(ICartoonService.class);
+
+                    Cartoon cartoon = cartoonService.getByLibraryIdAndTitle(library.getId(), cartoonName);
+                    if (cartoon == null) {
+                        return new ArrayList<>();
+                    }
+                    if (cartoon.getTypeEnum() == CartoonTypeEnum.EPISODE
+                            || cartoon.getTypeEnum() == CartoonTypeEnum.NORMAL
+                            || pathLength == 5) {
+                        ICartoonPageService cartoonPageService = SpringContextUtils.getBean(ICartoonPageService.class);
+                        if (pathLength == 5) {
+                            cartoon = cartoonService.getByLibraryIdAndTitle(library.getId(), pathArr[4]);
+                        }
+                        if (cartoon == null) {
+                            return new ArrayList<>();
+                        }
+
+                        if (cartoon.getFileTypeEnum() == CartoonFileTypeEnum.PDF) {
+                            return List.of(ThirdFileResource.from(pathArr, cartoon));
+                        } else {
+                            //获取影片文件
+                            List<CartoonPage> cartoonPageList = cartoonPageService.selectByCartoonId(cartoon.getId());
+
+                            return cartoonPageList
+                                    .stream()
+                                    .map(v -> ThirdFileResource.from(pathArr, v))
+                                    .toList();
+                        }
+
+
+                    } else {
+                        //主漫画
+                        return cartoonService.selectByParentId(cartoon.getId())
+                                .stream()
+                                .map(v -> {
+                                    if (v.getFileTypeEnum() == CartoonFileTypeEnum.PDF) {
+                                        return ThirdFileResource.from(pathArr, v);
+                                    }
+                                    return ThirdFileResource.directory(v.getTitle());
+                                })
+                                .toList();
+                    }
+
+
+                }
+
+            }
+        }
+        return new ArrayList<>();
+
+    }
 
     private List<ThirdFileResource> getMovieLibraryDirectory(String[] pathArr, Library library) {
         List<ThirdFileResource> files = new ArrayList<>();
@@ -288,23 +404,20 @@ public class ThirdFileSystemService {
     }
 
     public InputStream getInputStream(ThirdFileResource thirdFileResource) {
-        InputStream is = resourceService.getResourceInputStream(thirdFileResource.getMovieFile().getUuid());
-        return is;
-    }
 
+        if (thirdFileResource.getMovieFile() != null) {
+            return resourceService.getResourceInputStream(thirdFileResource.getMovieFile().getUuid());
 
-    public InputStream getInputStream(ThirdFileResource thirdFileResource, long offset) {
-        InputStream is = resourceService.getResourceInputStream(thirdFileResource.getMovieFile().getUuid());
-        try {
-            is.skip(offset);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
+        } else if (thirdFileResource.getCartoonPage() != null) {
+            ICartoonPageService cartoonPageService = SpringContextUtils.getBean(ICartoonPageService.class);
+            byte[] byteByUuid = cartoonPageService.getByteByUuid(thirdFileResource.getCartoonPage().getUuid());
+            return new ByteArrayInputStream(byteByUuid);
+        } else {
+            throw new RuntimeException("未知的类型");
         }
-        return is;
+
+
     }
 
-    public InputStream getInputStream(ThirdFileResource thirdFileResource, long start, long end) {
-        InputStream is = resourceService.getResourceInputStream(thirdFileResource.getMovieFile().getUuid());
-        return is;
-    }
+
 }

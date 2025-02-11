@@ -72,23 +72,7 @@ public class VirtualDirectoryResource extends VirtualResource implements Collect
 
     @Override
     public List<? extends Resource> getChildren() {
-//        ArrayList<FsResource> list = new ArrayList<>();
-//        File[] files = Arrays.stream(Optional.ofNullable(this.filePath.listFiles()).orElse(new File[0]))
-//                .sorted(Comparator.comparing(File::isDirectory).reversed().thenComparing(File::getName))
-//                .toArray(File[]::new);
-//        for (File fchild : files) {
-//            FsResource res = factory.resolveFile(this.host, fchild);
-//            if (res != null) {
-//                list.add(res);
-//            } else {
-//                log.error("Couldnt resolve file {}", fchild.getAbsolutePath());
-//            }
-//        }
-//        return list;
-
         List<ThirdFileResource> childList = this.thirdFileResource.getChildList();
-
-
         return childList.stream().map(v -> v.getIsDirectory() ? VirtualDirectoryResource.from(this, v) : VirtualFileResource.from(this, v)).toList();
 
 
@@ -166,9 +150,14 @@ public class VirtualDirectoryResource extends VirtualResource implements Collect
 
             w.open("td");
 //            String path = buildHref(getFile().getCanonicalPath().substring(factory.getRoot().getCanonicalPath().length()).replace('\\', '/'), r.getName());
-            String path = "/webdav"+this.thirdFileResource.getFilePath()  +(StringUtils.equals(this.thirdFileResource.getFilePath() ,"/")?"":"/")+ r.getName();
+            String path = "/webdav"+this.thirdFileResource.getFilePath() ;
 
-//            String path = "";
+            if(!path.endsWith("/")){
+                path = path + "/";
+
+            }
+            path=path+ r.getName();
+
             w.begin("a").writeAtt("href", path).open().writeText(r.getName()).close();
 
             w.begin("a").writeAtt("href", "#").writeAtt("onclick", "editDocument('" + path + "')").open().writeText("(edit with office)").close();
@@ -199,20 +188,7 @@ public class VirtualDirectoryResource extends VirtualResource implements Collect
         return null;
     }
 
-    private String buildHref(String uri, String name) {
-        String abUrl = uri;
 
-        if (!abUrl.endsWith("/")) {
-            abUrl += "/";
-        }
-        if (ssoPrefix == null) {
-            return abUrl + name;
-        } else {
-            // This is to match up with the prefix set on SimpleSSOSessionProvider in MyCompanyDavServlet
-            String s = insertSsoPrefix(abUrl, ssoPrefix);
-            return s += name;
-        }
-    }
 }
 
 

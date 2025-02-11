@@ -1,5 +1,6 @@
 package com.qihong.config;
 
+import com.qihong.webdav.SecurityManager;
 import com.qihong.webdav.VirtualFileSystemResourceFactory;
 import io.milton.config.HttpManagerBuilder;
 import io.milton.http.HttpManager;
@@ -29,9 +30,14 @@ public class WebDavConfig {
 //        return fileSystemResourceFactory;
 //    }
     @Bean
-    public ResourceFactory resourceFactory() {
+    public ResourceFactory resourceFactory(SecurityManager  securityManager) {
         // 创建虚拟文件系统的根目录
-        return new VirtualFileSystemResourceFactory();
+        return new VirtualFileSystemResourceFactory(securityManager);
+    }
+    @Bean
+    public SecurityManager  securityManager() {
+        // 创建虚拟文件系统的根目录
+        return new SecurityManager ();
     }
 
     @Bean(name = "milton.http.manager")
