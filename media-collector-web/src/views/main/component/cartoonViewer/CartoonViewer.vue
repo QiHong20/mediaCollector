@@ -32,7 +32,7 @@
               @loaded="imageLoaded(index,arguments)"
               :need-listen-show-event="true"
               @contextmenu.native.prevent="cartoonPageContextMenu(item)"
-              :src="`/resource/cartoon/${item.cartoonId}/${item.uuid}/byte?${item.jmttParts>0?'original=true&':''}quality=1&width=${item.jmttParts>0?-1:imgWidth}`"/>
+              :src="`/api/resource/cartoon/${item.cartoonId}/${item.uuid}/byte?${item.jmttParts>0?'original=true&':''}quality=1&width=${item.jmttParts>0?-1:imgWidth}`"/>
         </div>
 
       </template>
@@ -75,7 +75,7 @@
         <div style="width: 75px;flex-grow: 0">
           <cover-image
               v-if="uuid"
-              :src="`/resource/cartoon/${cartoonId}/${uuid}/byte?width=360`"
+              :src="`/api/resource/cartoon/${cartoonId}/${uuid}/byte?width=360`"
               :use-real-scale="false"
               :padding="0"
               :delay-init="500"
@@ -378,7 +378,7 @@ export default {
             divided: false,
             onClick: async () => {
               console.log("this.cartoonPage", cartoonPage);
-              let res = (await this.$http.post(`/resource/download/cartoon/page/${cartoonPage.id}`)).data;
+              let res = (await this.$http.post(`/api/resource/download/cartoon/page/${cartoonPage.id}`)).data;
               console.debug(res);
               window.open(`/api/resource/download/cartoon/page/${cartoonPage.id}?token=${res}`);
               // let link = document.createElement("a");

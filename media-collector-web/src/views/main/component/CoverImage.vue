@@ -664,8 +664,8 @@ export default {
             console.debug("isWebsocket image", this.image, this.isTryToDisposeImage);
             // 使用websocket
             this.$store.dispatch("websocket/subscribe", {
-              // topic: `/resource/img/${Buffer.from(this.src, 'base64')}`, data: this.src, handler: (message) => {
-              topic: `/resource/img/${btoa(this.src)}`,
+              // topic: `/api/resource/img/${Buffer.from(this.src, 'base64')}`, data: this.src, handler: (message) => {
+              topic: `/api/resource/img/${btoa(this.src)}`,
               handler: (message,) => {
                 console.debug("img message", message, this.subscribeObj)
                 this.imageOnloadWithBlob(this.base64ToBlob(message.payload));

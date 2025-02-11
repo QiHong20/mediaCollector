@@ -7,8 +7,8 @@
     <div style="display: block;background: rgba(0,0,0,0.38);"
          :style="{width:'100%',height:0,paddingBottom:heightRate+'%'}" v-if="!active"></div>
     <cover-image :key="movieData.id"
-                 :src="`/resource/movie/${movie.id}/${useBackground?'background':'poster'}/byte?width=${imgWidth}${movieData.posterVersion!==1?'&version='+movieData.posterVersion:''}`"
-                 :float-image-src="`/resource/movie/${movieData.id}/preview/byte`"
+                 :src="`/api/resource/movie/${movie.id}/${useBackground?'background':'poster'}/byte?width=${imgWidth}${movieData.posterVersion!==1?'&version='+movieData.posterVersion:''}`"
+                 :float-image-src="`/api/resource/movie/${movieData.id}/preview/byte`"
                  class="poster"
                  v-if="active&&movie.id"
                  :lazy="posterLazy"
@@ -507,7 +507,7 @@ export default {
                 label: "下载",
                 divided: false,
                 onClick: async () => {
-                  let res = (await this.$http.post(`/resource/download/movie/movie/${this.movie.id}`)).data;
+                  let res = (await this.$http.post(`/api/resource/download/movie/movie/${this.movie.id}`)).data;
                   console.debug(res);
                   window.open(`/api/resource/download/movie/movie/${this.movie.id}?token=${res}`);
 
@@ -575,7 +575,7 @@ export default {
                   movieId: movie.id
                 }
               })
-              this.$store.dispatch('background/changeBackground', `/resource/movie/${movie.id}/background/byte?${movie.backgroundVersion !== 1 ? '&version=' + movie.backgroundVersion : ''}`);
+              this.$store.dispatch('background/changeBackground', `/api/resource/movie/${movie.id}/background/byte?${movie.backgroundVersion !== 1 ? '&version=' + movie.backgroundVersion : ''}`);
             }
           },
 

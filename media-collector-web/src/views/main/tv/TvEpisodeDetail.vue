@@ -59,8 +59,8 @@
                         v-if="active&&item.id"
                         :key="item.id"
                         :padding="10"
-                        :src="`/resource/preview/${item.id}/thumb/byte?width=${imgWidth}`"
-                        :float-image-src="`/resource/preview/${item.id}/webm/byte`"
+                        :src="`/api/resource/preview/${item.id}/thumb/byte?width=${imgWidth}`"
+                        :float-image-src="`/api/resource/preview/${item.id}/webm/byte`"
                         :height-rate="moviePreview.width&&moviePreview.height?(Math.floor(moviePreview.height/moviePreview.width*100)):66"
                         :use-real-scale="true"
                         @contextmenu.native.prevent="tvPreviewContextMenu(item)"
@@ -252,7 +252,7 @@ export default {
       })
       this.tvEpisodeDetail = res.data
       this.showEpisode = true;
-      this.$store.dispatch('background/changeBackground', `/resource/tvEpisode/${this.tvEpisodeDetail.id}/background/byte`);
+      this.$store.dispatch('background/changeBackground', `/api/resource/tvEpisode/${this.tvEpisodeDetail.id}/background/byte`);
       await this.getTvEpisodeActor(tvEpisodeId)
       await this.getPreviewList(tvEpisodeId)
       this.inited = true;

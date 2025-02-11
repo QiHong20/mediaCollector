@@ -253,7 +253,7 @@ export default {
       let res = await this.$http.get('/collection/info/' + this.collectionId)
       this.collectionDetail = res.data
       this.inited = true
-      this.$store.dispatch('background/changeBackground', `/resource/collection/${this.collectionDetail.id}/background/byte?${this.collectionDetail.backgroundVersion !== 1 ? '&version=' + this.collectionDetail.backgroundVersion : ''}`);
+      this.$store.dispatch('background/changeBackground', `/api/resource/collection/${this.collectionDetail.id}/background/byte?${this.collectionDetail.backgroundVersion !== 1 ? '&version=' + this.collectionDetail.backgroundVersion : ''}`);
     },
 
 

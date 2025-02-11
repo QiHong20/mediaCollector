@@ -4,7 +4,7 @@
     <cover-image
         v-if="active&&collectionData.id"
         :delay-init="posterDelayInit"
-        :src="`/resource/collection/${collectionData.id}/poster/byte?width=${imgWidth}${collectionData.posterVersion!==1?'&version='+collectionData.posterVersion:''}`"
+        :src="`/api/resource/collection/${collectionData.id}/poster/byte?width=${imgWidth}${collectionData.posterVersion!==1?'&version='+collectionData.posterVersion:''}`"
         class="poster"
         :height-rate="heightRate"
         :lazy="posterLazy"

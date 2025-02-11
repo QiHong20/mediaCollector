@@ -353,7 +353,7 @@ export default {
         needRelation: true
       })
       this.cartoonDetail = Object.assign(this.cartoonDetail, DEFAULT_CARTOON_DETAIL, res.data)
-      this.$store.dispatch('background/changeBackground', `/resource/cartoon/${this.cartoonDetail.id}/cover/byte?${this.cartoonDetail.coverVersion !== 1 ? 'version=' + this.cartoonDetail.coverVersion : ''}`);
+      this.$store.dispatch('background/changeBackground', `/api/resource/cartoon/${this.cartoonDetail.id}/cover/byte?${this.cartoonDetail.coverVersion !== 1 ? 'version=' + this.cartoonDetail.coverVersion : ''}`);
 
       await this.getSameAuthorCartoonList(cartoonId)
       await this.getRelationCartoonList(cartoonId)

@@ -27,7 +27,7 @@
         <template #mask="{status:{item,imgWidth,active}}">
           <cover-image
               v-if="active&&item.id"
-              :src="`/resource/actorImage/${item.id}/thumb/byte?width=${imgWidth}`"
+              :src="`/api/resource/actorImage/${item.id}/thumb/byte?width=${imgWidth}`"
               :lazy="true"
               :delay-init="500"
               :border-color="'#ff6200'"

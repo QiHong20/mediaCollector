@@ -6,7 +6,7 @@
     <div style="display: block;background: rgba(0,0,0,0.38);"
          :style="{width:'100%',height:0,paddingBottom:heightRate+'%'}" v-if="!active"></div>
     <cover-image
-        :src="`/resource/cartoon/${cartoonPageData.cartoonId}/${cartoonPageData.uuid}/byte?width=${imgWidth}`"
+        :src="`/api/resource/cartoon/${cartoonPageData.cartoonId}/${cartoonPageData.uuid}/byte?width=${imgWidth}`"
         class="poster"
         ref="imageBox"
         v-if="active&&cartoonPageData.id"
@@ -256,7 +256,7 @@ export default {
             divided: false,
             onClick: async () => {
               console.log("this.cartoonPage", this.cartoonPage);
-              let res = (await this.$http.post(`/resource/download/cartoon/page/${this.cartoonPage.id}`)).data;
+              let res = (await this.$http.post(`/api/resource/download/cartoon/page/${this.cartoonPage.id}`)).data;
               console.debug(res);
               window.open(`/api/resource/download/cartoon/page/${this.cartoonPage.id}?token=${res}`);
               // let link = document.createElement("a");

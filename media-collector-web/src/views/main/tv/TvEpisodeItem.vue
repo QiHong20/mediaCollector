@@ -5,7 +5,7 @@
        :class="{'new':!tvEpisodeData.lastViewTime&&!tvEpisodeData.viewed}"
        v-loading="loading">
     <cover-image v-if="active&&tvEpisodeData.id"
-                 :src="`/resource/tvEpisode/${tvEpisodeData.id}/${useBackground?'background':'poster'}/byte?width=${imgWidth}${tvEpisodeData.posterVersion!==1?'&version='+tvEpisodeData.posterVersion:''}`"
+                 :src="`/api/resource/tvEpisode/${tvEpisodeData.id}/${useBackground?'background':'poster'}/byte?width=${imgWidth}${tvEpisodeData.posterVersion!==1?'&version='+tvEpisodeData.posterVersion:''}`"
                  class="poster"
                  :heightRate="heightRate"
                  :lazy="posterLazy"
@@ -288,7 +288,7 @@ export default {
           divided: false,
           onClick: async () => {
 
-            let url = `/resource/download/tvEpisode/movieFile/${tvEpisode.videoFileId}`;
+            let url = `/api/resource/download/tvEpisode/movieFile/${tvEpisode.videoFileId}`;
             let res = (await this.$http.post(url)).data;
             console.debug(res);
             window.open(`/api/${url}?token=${res}`);

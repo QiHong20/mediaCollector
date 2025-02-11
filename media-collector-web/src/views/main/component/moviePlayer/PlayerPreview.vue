@@ -14,8 +14,8 @@
         <div style="width: 100%" :key="item.id" v-if="active" class="preview-item">
           <cover-image
               v-if="item.id"
-              :src="`/resource/preview/${item.id}/thumb/byte?width=${imgWidth}`"
-              :float-image-src="`/resource/preview/${item.id}/webm/byte`"
+              :src="`/api/resource/preview/${item.id}/thumb/byte?width=${imgWidth}`"
+              :float-image-src="`/api/resource/preview/${item.id}/webm/byte`"
               :height-rate="item.width&&item.height?(Math.floor(item.height/item.width*100)):66"
               :use-real-scale="true"
               :show-border="true"

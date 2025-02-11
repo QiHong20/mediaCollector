@@ -62,8 +62,8 @@
                     <cover-image
                         v-if="active&&item.id"
                         :padding="0"
-                        :src="`/resource/preview/${item.id}/thumb/byte?width=${imgWidth}`"
-                        :float-image-src="`/resource/preview/${item.id}/webm/byte`"
+                        :src="`/api/resource/preview/${item.id}/thumb/byte?width=${imgWidth}`"
+                        :float-image-src="`/api/resource/preview/${item.id}/webm/byte`"
                         :height-rate="moviePreview.width&&moviePreview.height?(Math.floor(moviePreview.height/moviePreview.width*100)):66"
                         :use-real-scale="true"
                         @contextmenu.native.prevent="moviePreviewContextMenu(item)"
@@ -92,8 +92,8 @@
                       <!--                                            <div style="width: 100%">-->
                       <cover-image
                           v-if="item.list"
-                          :src="`/resource/preview/${item.list[0].id}/thumb/byte?width=${imgWidth}`"
-                          :float-image-src="`/resource/preview/${item.list[0].id}/webm/byte`"
+                          :src="`/api/resource/preview/${item.list[0].id}/thumb/byte?width=${imgWidth}`"
+                          :float-image-src="`/api/resource/preview/${item.list[0].id}/webm/byte`"
                           :height-rate="item.width&&item.height?(Math.floor(item.height/item.width*100)):66"
                           :use-real-scale="true"
                           @contextmenu.native.prevent="moviePreviewContextMenu(item)"
@@ -487,7 +487,7 @@ export default {
           divided: false,
           onClick: async () => {
 
-            let url = `/resource/download/movie/movieFile/${moviePreview.id}`;
+            let url = `/api/resource/download/movie/movieFile/${moviePreview.id}`;
             let res = (await this.$http.post(url)).data;
             console.debug(res);
             window.open(`/api/${url}?token=${res}`);
@@ -559,7 +559,7 @@ export default {
       })
       this.movieDetail = res.data
 
-      this.$store.dispatch('background/changeBackground', `/resource/movie/${this.movieDetail.id}/background/byte?${this.movieDetail.backgroundVersion !== 1 ? '&version=' + this.movieDetail.backgroundVersion : ''}`);
+      this.$store.dispatch('background/changeBackground', `/api/resource/movie/${this.movieDetail.id}/background/byte?${this.movieDetail.backgroundVersion !== 1 ? '&version=' + this.movieDetail.backgroundVersion : ''}`);
       console.log("this.viewWidth", this.viewWidth);
       await this.getMovieActor(movieId)
       await this.getPreviewList(movieId)

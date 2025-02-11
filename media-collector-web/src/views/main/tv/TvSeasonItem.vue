@@ -6,7 +6,7 @@
        v-loading="loading">
     <cover-image :key="tvSeasonData.id"
                  v-if="active"
-                 :src="`/resource/tvSeason/${tvSeasonData.id}/${useBackground?'background':'poster'}/byte?width=${imgWidth}`"
+                 :src="`/api/resource/tvSeason/${tvSeasonData.id}/${useBackground?'background':'poster'}/byte?width=${imgWidth}`"
                  class="poster"
                  :heightRate="heightRate"
                  :lazy="posterLazy"
