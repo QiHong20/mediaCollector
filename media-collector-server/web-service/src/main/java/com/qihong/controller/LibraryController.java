@@ -960,7 +960,9 @@ public class LibraryController extends BaseController {
             case "years" -> {
                 switch (library.getTypeEnum()) {
                     case MOVIE -> {
-                        return success(movieService.getYearsList(propertyRequestVO.getLibraryId()).stream().filter(v -> !StringUtils.equalsIgnoreCase(v, "unk")).map(v -> v + "0s").map(StringSelectItem::new).toList());
+                        return success(movieService.getYearsList(propertyRequestVO.getLibraryId()).stream()
+                                .filter(v -> !StringUtils.equalsIgnoreCase(v, "unk"))
+                                .map(v -> v + "0s").map(StringSelectItem::new).toList());
                     }
                     case TV -> {
                         return success(tvService.getYearsList(propertyRequestVO.getLibraryId()).stream().filter(v -> !StringUtils.equalsIgnoreCase(v, "unk")).map(v -> v + "0s").map(StringSelectItem::new).toList());

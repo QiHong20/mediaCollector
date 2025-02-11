@@ -9,6 +9,7 @@ import com.qihong.model.enums.MovieFileTypeEnum;
 import com.qihong.model.vo.ActorVO;
 import com.qihong.model.vo.CartoonVO;
 import com.qihong.model.vo.MovieVO;
+import com.qihong.model.vo.StringSelectItem;
 import com.qihong.utils.FileUtils;
 import com.qihong.utils.SpringContextUtils;
 import lombok.extern.slf4j.Slf4j;
@@ -20,9 +21,7 @@ import org.springframework.stereotype.Service;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
+import java.util.*;
 
 /**
  * 第三方文件系统服务类
@@ -350,6 +349,83 @@ public class ThirdFileSystemService {
             String type = pathArr[2];
 
             switch (type) {
+                case "国家" -> {
+                    if (pathLength == 3) {
+                        return movieService.getCountryList(library.getId()).stream()
+                                .map(BaseDataService::getChinese)
+                                .map(ThirdFileResource::directory).toList();
+                    }
+                    else if (pathLength == 4) {
+                        MovieVO movieVO = new MovieVO();
+//                        movieVO.setUserId(this.getUserId());
+                        movieVO.setIsSimpleData(true);
+                        movieVO.setLibraryId(library.getId());
+                        movieVO.setQueryProperty2("country");
+
+                        List<String> countryList = movieService.getCountryList(library.getId());
+                        Map<String,String> map = new HashMap<>();
+                        for (String country : countryList) {
+                            map.put( BaseDataService.getChinese(country),country);
+                        }
+
+                        movieVO.setQueryProperty2Value(map.get(pathArr[3]));
+                        List<ThirdFileResource> list = movieService.selectMovieList(movieVO)
+                                .stream()
+                                .map(v -> ThirdFileResource.directory(v.getTitle()))
+                                .toList();
+                        files.addAll(list);
+                    } else if (pathLength == 5) {
+                        String movieName = pathArr[4];
+                        return getMovieFileList(library, pathArr, movieName);
+                    }
+                }
+                case "年代" -> {
+                    if (pathLength == 3) {
+                        return movieService.getYearsList(library.getId()).stream()
+                                .filter(v -> !StringUtils.equalsIgnoreCase(v, "unk"))
+                                .map(v -> v + "0s")
+                                .map(ThirdFileResource::directory).toList();
+                    } else if (pathLength == 4) {
+                        MovieVO movieVO = new MovieVO();
+//                        movieVO.setUserId(this.getUserId());
+                        movieVO.setIsSimpleData(true);
+                        movieVO.setLibraryId(library.getId());
+                        movieVO.setQueryProperty2("years");
+                        movieVO.setQueryProperty2Value(pathArr[3]);
+
+                        List<ThirdFileResource> list = movieService.selectMovieList(movieVO)
+                                .stream()
+                                .map(v -> ThirdFileResource.directory(v.getTitle()))
+                                .toList();
+                        files.addAll(list);
+                    } else if (pathLength == 5) {
+                        String movieName = pathArr[4];
+                        return getMovieFileList(library, pathArr, movieName);
+                    }
+                }
+                case "年份" -> {
+                    if (pathLength == 3) {
+                        return movieService.getYearList(library.getId()).stream()
+                                .map(ThirdFileResource::directory).toList();
+                    }
+                    else if (pathLength == 4) {
+                        MovieVO movieVO = new MovieVO();
+//                        movieVO.setUserId(this.getUserId());
+                        movieVO.setIsSimpleData(true);
+                        movieVO.setLibraryId(library.getId());
+                        movieVO.setQueryProperty2("year");
+                        movieVO.setQueryProperty2Value(pathArr[3]);
+
+                        List<ThirdFileResource> list = movieService.selectMovieList(movieVO)
+                                .stream()
+                                .map(v -> ThirdFileResource.directory(v.getTitle()))
+                                .toList();
+                        files.addAll(list);
+                    } else if (pathLength == 5) {
+                        String movieName = pathArr[4];
+                        return getMovieFileList(library, pathArr, movieName);
+                    }
+                }
                 case "演员" -> {
                     if (pathLength == 3) {
                         // 获取所有的演员
@@ -366,6 +442,7 @@ public class ThirdFileSystemService {
 //                        movieVO.setUserId(this.getUserId());
                         movieVO.setIsSimpleData(true);
                         movieVO.setQueryProperty2("actor");
+                        movieVO.setLibraryId(library.getId());
 
                         ActorVO actorVO = new ActorVO();
                         actorVO.setIsCast(true);
