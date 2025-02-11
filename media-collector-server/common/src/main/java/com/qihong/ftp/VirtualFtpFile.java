@@ -242,28 +242,25 @@ public class VirtualFtpFile implements FtpFile {
             List<Library> list = libraryService.list();
 //            List<Library> list = libraryService.list();
             return list.stream().map(v -> VirtualFtpFile.directory(v.getName())).toList();
-        } else {
-            //按照库
-            //文件夹 演员、年份、导演、标签、年代、国家、文件夹（存储的文件）、
-            //文件 电影、字幕、海报
-            log.info("返回文件夹:{} 文件", this.fileName);
-            String[] pathArr = this.fileName.split("\\/");
-            Library library = libraryService.getByName(pathArr[1]);
+        }
+        //按照库
+        //文件夹 演员、年份、导演、标签、年代、国家、文件夹（存储的文件）、
+        //文件 电影、字幕、海报
+        log.info("返回文件夹:{} 文件", this.fileName);
+        String[] pathArr = this.fileName.split("\\/");
+        Library library = libraryService.getByName(pathArr[1]);
 
-            switch (library.getTypeEnum()) {
-                case MOVIE -> {
-                    return this.getMovieLibraryDirectory(pathArr, library);
-                }
-                case CARTOON -> {
-                    return this.getCartoonLibraryDirectory(pathArr, library);
-
-                }
-                default -> {
-                    return new ArrayList<>();
-                }
+        switch (library.getTypeEnum()) {
+            case MOVIE -> {
+                return this.getMovieLibraryDirectory(pathArr, library);
+            }
+            case CARTOON -> {
+                return this.getCartoonLibraryDirectory(pathArr, library);
 
             }
-
+            default -> {
+                return new ArrayList<>();
+            }
 
         }
 
@@ -393,8 +390,7 @@ public class VirtualFtpFile implements FtpFile {
                         return actorService.list(actorVO).stream()
 //                             .collect(Collectors.toUnmodifiableList())
                                 .map(v -> VirtualFtpFile.directory(v.getName())).toList();
-                    } else if (pathLength == 4)
-                    {
+                    } else if (pathLength == 4) {
                         //演员
                         IMovieService movieService = SpringContextUtils.getBean(IMovieService.class);
                         MovieVO movieVO = new MovieVO();
@@ -415,7 +411,7 @@ public class VirtualFtpFile implements FtpFile {
                                 .map(v -> VirtualFtpFile.directory(v.getTitle()))
                                 .toList();
                         files.addAll(list);
-                    }else if (pathLength == 5) {
+                    } else if (pathLength == 5) {
                         String movieName = pathArr[4];
                         return getMovieFileList(library, movieName);
 

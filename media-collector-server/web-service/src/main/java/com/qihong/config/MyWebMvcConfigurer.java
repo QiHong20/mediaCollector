@@ -1,8 +1,11 @@
 package com.qihong.config;
 
 import com.qihong.interceptor.LogInterceptor;
+import io.milton.servlet.SpringMiltonFilter;
+import jakarta.servlet.Filter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
@@ -24,7 +27,8 @@ public class MyWebMvcConfigurer implements WebMvcConfigurer {
 //        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
 //        CorsConfiguration config = new CorsConfiguration();
 //        config.setAllowCredentials(true);
-////        config.addAllowedOrigin("*");
+
+    /// /        config.addAllowedOrigin("*");
 //        config.addAllowedHeader("*");
 //        config.addAllowedMethod("*");
 //        config.addAllowedOriginPattern("*");
@@ -33,7 +37,6 @@ public class MyWebMvcConfigurer implements WebMvcConfigurer {
 //        bean.setOrder(0);
 //        return bean;
 //    }
-
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/**")
@@ -47,7 +50,7 @@ public class MyWebMvcConfigurer implements WebMvcConfigurer {
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
-        registry.addInterceptor(requestInterceptor()).addPathPatterns("/**");
+        registry.addInterceptor(requestInterceptor()).addPathPatterns("/api/**");
         registry.addInterceptor(jwtInterceptor).addPathPatterns("/**")
                 .excludePathPatterns("/favicon.ico");
 
@@ -58,6 +61,7 @@ public class MyWebMvcConfigurer implements WebMvcConfigurer {
     public LogInterceptor requestInterceptor() {
         return new LogInterceptor();
     }
+
 
 
 }
