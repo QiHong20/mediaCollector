@@ -1,7 +1,9 @@
 package com.qihong.webdav;
 
 import com.qihong.model.entity.User;
+import com.qihong.service.IConfigService;
 import com.qihong.service.IUserService;
+import com.qihong.service.impl.SysConfigServiceImpl;
 import io.milton.http.Auth;
 import io.milton.http.ReadOnlySecurityManager;
 import io.milton.http.Request;
@@ -17,15 +19,22 @@ public class SecurityManager extends ReadOnlySecurityManager {
     @Autowired
     private IUserService userService;
 
+    @Autowired
+    private IConfigService configService;
+
     @Override
     public Object authenticate(String user, String password) {
 //        throw new RuntimeException("密码错误");
-        try {
-            User login = userService.login(user, password);
-            return "ok";
-        } catch (Exception e) {
-            return null;
-        }
+        //TODO 判断是否需要用户鉴权
+//        configService.getValue()
+
+        return "ok";
+//        try {
+//            User login = userService.login(user, password);
+//            return "ok";
+//        } catch (Exception e) {
+//            return null;
+//        }
 
     }
 
@@ -44,9 +53,12 @@ public class SecurityManager extends ReadOnlySecurityManager {
 
     @Override
     public boolean authorise(Request request, Request.Method method, Auth auth, Resource resource) {
-        if (auth == null) {
-            return false;
-        }
-        return super.authorise(request, method, auth, resource);
+        //TODO 判断是否需要用户鉴权
+//        configService.getValue()
+//        if (auth == null) {
+//            return false;
+//        }
+//        return super.authorise(request, method, auth, resource);
+        return true;
     }
 }

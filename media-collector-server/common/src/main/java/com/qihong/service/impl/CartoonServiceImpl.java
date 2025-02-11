@@ -878,7 +878,12 @@ public class CartoonServiceImpl extends ServiceImpl<CartoonMapper, Cartoon> impl
 
     @Override
     public Cartoon getByLibraryIdAndTitle(Integer libraryId, String title) {
-        return cartoonService.getOne(new QueryWrapper<Cartoon>().eq("library_id", libraryId).eq("title", title));
+        return cartoonService.getOne(new QueryWrapper<Cartoon>().eq("library_id", libraryId).eq("title", title).last("limit 1"));
+    }
+
+    @Override
+    public Cartoon getByParentIdAndTitle(Integer parentId, String title) {
+        return cartoonService.getOne(new QueryWrapper<Cartoon>().eq("parent_id", parentId).eq("title", title));
     }
 
     @Override
