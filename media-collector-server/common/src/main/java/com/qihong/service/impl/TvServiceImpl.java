@@ -958,6 +958,11 @@ public class TvServiceImpl extends ServiceImpl<TvMapper, Tv>
         tvService.clearCache(tv.getId());
     }
 
+    @Override
+    public Tv getByLibraryIdAndTitle(Integer libraryId, String title) {
+        return tvService.getOne(new QueryWrapper<Tv>().eq("library_id", libraryId).eq("title", title));
+    }
+
     @Transactional
     @Override
     public void clearCache(Integer tvId) {

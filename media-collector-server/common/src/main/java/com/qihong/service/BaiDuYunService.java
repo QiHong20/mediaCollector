@@ -284,7 +284,6 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
                 backupTask.setMoveStatus(BackupStatusEnum.BACKUP_FAILED.getType());
                 updateBackupTask(backupTask);
                 log.error("移动失败:{}", JsonUtils.toJson(fileOperateResponseVO));
-                return;
             }
         } else {
 
@@ -431,16 +430,15 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
 
     private File getFile(Long fsId, DataDecrypt dataDecrypt, Map<Long, FileInfoResponseVO> map, Map<String, String> header, BaiduUserInfoVO userInfo) {
         String fileName = "bdpart-%s".formatted(fsId);
-        return bigFileCacheService.getFileWithTempFile(fileName, key -> {
-            BaseTask<File> task = new BaseTask<>() {
+        return bigFileCacheService.getFileWithOutStream(fileName, os -> {
+            BaseTask<Void> task = new BaseTask<>() {
 
                 @Override
-                public File task() throws InterruptedException {
+                public Void task() {
                     FileInfoResponseVO fileInfo = map.computeIfAbsent(fsId, v -> baiDuYunService.getFileInfo(fsId));
                     BDFileVO bdFileVO = fileInfo.getList().get(0);
                     String url = bdFileVO.getDlink() + "&access_token=" + getAccessToken();
                     HttpClientUtil.notNeedProxy();
-                    File tempFile = FileUtils.createTempFile(UuidUtils.getStringUuid(), "");
                     Response response = HttpClientUtil.getResponse(url, header);
 
                     String contentLength = response.header("Content-Length");
@@ -448,12 +446,12 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
                     if (StringUtils.isNotEmpty(contentLength)) {
                         total = Long.parseLong(contentLength);
                     }
-                    try (InputStream is = response.body().byteStream(); OutputStream os = new FileOutputStream(tempFile)) {
+                    try (InputStream is = response.body().byteStream()) {
                         getBytes(userInfo.getPartSize(), dataDecrypt, total, this, is, os);
                     } catch (Exception e) {
                         throw new RuntimeException(e);
                     }
-                    return tempFile;
+                    return null;
                 }
 
                 @Override

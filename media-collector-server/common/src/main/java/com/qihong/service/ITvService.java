@@ -76,4 +76,6 @@ public interface ITvService extends IService<Tv>, IComputeSimilarityService {
     List<String> getYearsList(Integer libraryId);
 
     void updateOneAndClearCache(Tv tv);
+
+    Tv getByLibraryIdAndTitle(Integer libraryId, String title);
 }

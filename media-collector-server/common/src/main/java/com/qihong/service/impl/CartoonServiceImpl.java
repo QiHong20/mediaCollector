@@ -218,7 +218,7 @@ public class CartoonServiceImpl extends ServiceImpl<CartoonMapper, Cartoon> impl
             TaskHandleRef<byte[]> taskHandleRef = new TaskHandleRef<>(1, binaryData);
             asyncHandleService.runFastFfmpegTask(new BaseTask<byte[]>() {
                 @Override
-                public byte[] task() throws InterruptedException {
+                public byte[] task() {
                     //图片处理
                     return ImageUtils.resizeImageByFfmpeg(taskHandleRef.getData(), width, quality);
                 }
@@ -257,29 +257,30 @@ public class CartoonServiceImpl extends ServiceImpl<CartoonMapper, Cartoon> impl
 
         //TODO 是否要后台转换jmtt
         //图片处理
-        return fileCacheService.getFileWithTempFile(DigestUtils.md5Hex(uuid + "?" + LogInterceptor.getQuery()),
+        return fileCacheService.getFileWithTempFile(
+                DigestUtils.md5Hex(uuid + "?" + LogInterceptor.getQuery()),
                 v -> {
                     CartoonPage cartoonPage = cartoonPageService.getByUuid(uuid);
                     if (cartoonPage == null
                             || (Objects.equals(cartoonPage.getSource(), CartoonPageSourceEnum.NETWORK.getType()) && !Objects.equals(cartoonPage.getDownloaded(), DownloadedEnum.DONE.getType()))) {
                         return null;
                     }
-                    File fileByUuid = cartoonPageService.getFileByUuid(uuid);
+                    File cartoonPageFile = cartoonPageService.getFileByUuid(uuid);
                     if (cartoonPage.getSourceType() != null
                             && cartoonPage.getSourceTypeEnum() == CartoonScraperTypeEnum.JMTT
                             && cartoonPage.getIsCover() != 1
                             && width > 0) {
                         //TODO 是否要后台转换jmtt
                         Cartoon cartoon = cartoonService.getById(cartoonPage.getCartoonId());
-                        byte[] binaryData = jmttCartoonScraperService.reComposeImage(cartoon, cartoonPage, fileByUuid);
+                        byte[] binaryData = jmttCartoonScraperService.reComposeImage(cartoon, cartoonPage, cartoonPageFile);
 
                         File tempFile = FileUtils.createTempFile();
                         FileUtils.write(binaryData, tempFile);
 
-                        fileByUuid = tempFile;
+                        cartoonPageFile = tempFile;
 
                     }
-                    TaskHandleRef<File> taskHandleRef = new TaskHandleRef<>(1, fileByUuid);
+                    TaskHandleRef<File> taskHandleRef = new TaskHandleRef<>(1, cartoonPageFile);
                     asyncHandleService.runFastFfmpegTask(new BaseTask<File>() {
                         @Override
                         public File task() throws InterruptedException {
@@ -297,9 +298,9 @@ public class CartoonServiceImpl extends ServiceImpl<CartoonMapper, Cartoon> impl
                     }).errorHandle(o -> taskHandleRef.countDown()));
                     taskHandleRef.await(60, TimeUnit.SECONDS);
                     if (taskHandleRef.getData() != null) {
-                        fileByUuid = taskHandleRef.getData();
+                        cartoonPageFile = taskHandleRef.getData();
                     }
-                    return fileByUuid;
+                    return cartoonPageFile;
                 });
     }
 
@@ -908,7 +909,7 @@ public class CartoonServiceImpl extends ServiceImpl<CartoonMapper, Cartoon> impl
                 if (!Objects.equals(resourceBackup.getUploadStatus(), 2)) {
                     throw new RuntimeException("未备份的文件");
                 }
-                return  this.baiDuYunService.getFileInputStream(cartoonId.toString(), BackupFileTypeEnum.CARTOON.getType());
+                return this.baiDuYunService.getFileInputStream(cartoonId.toString(), BackupFileTypeEnum.CARTOON.getType());
             }
         } catch (Exception e) {
             throw new RuntimeException(e);

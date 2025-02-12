@@ -59,4 +59,6 @@ public interface ITvEpisodeService extends IService<TvEpisode> {
     void edit(TvEpisodeUpdateRequestVO tvEpisodeUpdateRequestVO);
 
     void updateOneAndClearCache(TvEpisode tvEpisode);
+
+    List<TvEpisode> getBySeasonId(Integer seasonId);
 }

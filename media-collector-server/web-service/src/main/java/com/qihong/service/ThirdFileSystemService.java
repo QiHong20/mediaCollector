@@ -16,6 +16,8 @@ import org.springframework.stereotype.Service;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * 第三方文件系统服务类
@@ -46,6 +48,15 @@ public class ThirdFileSystemService {
 
     @Autowired
     private IMovieService movieService;
+
+    @Autowired
+    private ITvService tvService;
+
+    @Autowired
+    private ITvSeasonService tvSeasonService;
+
+    @Autowired
+    private ITvEpisodeService tvEpisodeService;
 
     @Autowired
     private IMovieFileService movieFileService;
@@ -96,6 +107,9 @@ public class ThirdFileSystemService {
             }
             case CARTOON -> {
                 return this.getCartoonFile(type, pathArr, library);
+            }
+            case TV -> {
+                return this.getTvFile(type, pathArr, library);
             }
 
             default -> {
@@ -181,6 +195,33 @@ public class ThirdFileSystemService {
         }
     }
 
+    private ThirdFileResource getTvFile(String type, String[] pathArr, Library library) {
+        switch (type) {
+            case "演员", "标签", "导演", "国家", "年代", "年份" -> {
+                if (pathArr.length < 7) {
+                    return ThirdFileResource.directory(StringUtils.join(pathArr, '/'));
+                }
+                String movieFileName = pathArr[pathArr.length - 1];
+                String entityName = pathArr[pathArr.length - 2];
+                String tvName = pathArr[pathArr.length - 3];
+                return this.getTvMovieFile(library, pathArr,tvName, entityName, movieFileName);
+            }
+            case "全部" -> {
+                if (pathArr.length < 6) {
+                    return ThirdFileResource.directory(StringUtils.join(pathArr, '/'));
+                }
+                String movieFileName = pathArr[pathArr.length - 1];
+                String seasonName = pathArr[pathArr.length - 2];
+                String tvName = pathArr[pathArr.length - 3];
+                return this.getTvMovieFile(library, pathArr, tvName, seasonName, movieFileName);
+            }
+            default -> {
+                log.error("未找到该类别:{}", type);
+                return null;
+            }
+        }
+    }
+
 
     private ThirdFileResource getMovieFileFile(Library library, String[] pathArr, String entityName, String movieFileName) {
 
@@ -210,6 +251,42 @@ public class ThirdFileSystemService {
         return ThirdFileResource.from(pathArr, movieFile);
     }
 
+    private ThirdFileResource getTvMovieFile(Library library, String[] pathArr, String tvName, String seasonName, String movieFileName) {
+
+        Tv tv = tvService.getByLibraryIdAndTitle(library.getId(), tvName);
+        if (tv == null) {
+            log.error("未找到文件:{}", tvName);
+            return null;
+        }
+
+        TvSeason tvSeason = tvSeasonService.getByTvIdAndNumber(tv.getId(), FileUtils.getSeasonNumber(seasonName));
+        if (tvSeason == null) {
+            log.error("未找到文件:{}", seasonName);
+            return null;
+        }
+
+        MovieFile movieFile = null;
+        if (StringUtils.equalsIgnoreCase(movieFileName, "poster.jpg")) {
+            movieFile = movieFileService.getByTvSeasonIdAndType(tvSeason.getId(), MovieFileTypeEnum.POSTER);
+
+        }else{
+            TvEpisode tvEpisode = tvEpisodeService.getBySeasonIdAndNumber(tvSeason.getId(), FileUtils.getEpisodeNumberFromEpisodeFileName(movieFileName));
+            if (tvEpisode == null) {
+                log.error("未找到文件:{}", movieFileName);
+                return null;
+            }
+             movieFile = movieFileService.getByTvEpisodeIdAndType(tvEpisode.getId(), FileUtils.isImage(movieFileName) ? MovieFileTypeEnum.MOVIE_IMAGE :
+                    MovieFileTypeEnum.VIDEO
+            );
+        }
+        if (movieFile == null) {
+            log.error("未找到文件:{}:{}", tvName, movieFileName);
+//            throw new RuntimeException("未找到文件");
+            return null;
+        }
+        return ThirdFileResource.from(pathArr, movieFile);
+    }
+
     public List<ThirdFileResource> getChildList(ThirdFileResource thirdFileResource) {
         if (!thirdFileResource.getIsDirectory()) {
             return new ArrayList<>();
@@ -220,8 +297,6 @@ public class ThirdFileSystemService {
             // 返回库列表
             //TODO 按照用户权限返回
             List<Library> list = libraryService.list(new QueryWrapper<Library>().eq("nsfw", 0));
-//            List<Library> list = libraryService.list();
-//            List<Library> list = libraryService.list();
             return list.stream().map(v -> ThirdFileResource.directory(v.getName())).toList();
         }
         //按照库
@@ -237,6 +312,10 @@ public class ThirdFileSystemService {
             }
             case CARTOON -> {
                 return this.getCartoonLibraryDirectory(pathArr, library);
+
+            }
+            case TV -> {
+                return this.getTvLibraryDirectory(pathArr, library);
 
             }
             default -> {
@@ -344,7 +423,7 @@ public class ThirdFileSystemService {
             String type = pathArr[2];
 
             switch (type) {
-                case "标签"->{
+                case "标签" -> {
                     if (pathLength == 3) {
                         // 获取所有的演员
                         TagVO tagVO = new TagVO();
@@ -379,7 +458,7 @@ public class ThirdFileSystemService {
                     }
 
                 }
-                case "导演"->{
+                case "导演" -> {
 
                     if (pathLength == 3) {
                         // 获取所有的演员
@@ -422,8 +501,7 @@ public class ThirdFileSystemService {
                         return movieService.getCountryList(library.getId()).stream()
                                 .map(BaseDataService::getChinese)
                                 .map(ThirdFileResource::directory).toList();
-                    }
-                    else if (pathLength == 4) {
+                    } else if (pathLength == 4) {
                         MovieVO movieVO = new MovieVO();
 //                        movieVO.setUserId(this.getUserId());
                         movieVO.setIsSimpleData(true);
@@ -431,9 +509,9 @@ public class ThirdFileSystemService {
                         movieVO.setQueryProperty2("country");
 
                         List<String> countryList = movieService.getCountryList(library.getId());
-                        Map<String,String> map = new HashMap<>();
+                        Map<String, String> map = new HashMap<>();
                         for (String country : countryList) {
-                            map.put( BaseDataService.getChinese(country),country);
+                            map.put(BaseDataService.getChinese(country), country);
                         }
 
                         movieVO.setQueryProperty2Value(map.get(pathArr[3]));
@@ -475,8 +553,7 @@ public class ThirdFileSystemService {
                     if (pathLength == 3) {
                         return movieService.getYearList(library.getId()).stream()
                                 .map(ThirdFileResource::directory).toList();
-                    }
-                    else if (pathLength == 4) {
+                    } else if (pathLength == 4) {
                         MovieVO movieVO = new MovieVO();
 //                        movieVO.setUserId(this.getUserId());
                         movieVO.setIsSimpleData(true);
@@ -557,6 +634,180 @@ public class ThirdFileSystemService {
     }
 
 
+    private List<ThirdFileResource> getTvLibraryDirectory(String[] pathArr, Library library) {
+        List<ThirdFileResource> files = new ArrayList<>();
+
+        int pathLength = pathArr.length;
+        if (pathLength == 2) {
+            files.add(ThirdFileResource.directory("演员"));
+            files.add(ThirdFileResource.directory("导演"));
+            files.add(ThirdFileResource.directory("标签"));
+            files.add(ThirdFileResource.directory("全部"));
+        } else {
+            //按照上面的文件目录返回
+            String type = pathArr[2];
+
+            switch (type) {
+                case "标签" -> {
+                    if (pathLength == 3) {
+                        // 获取所有的演员
+                        TagVO tagVO = new TagVO();
+                        tagVO.setLibraryId(library.getId());
+                        return tagService.list(tagVO).stream()
+                                .map(v -> ThirdFileResource.directory(v.getTag())).toList();
+
+                    } else if (pathLength == 4) {
+                        //演员
+                        TvVO tvVO = new TvVO();
+//                        tvVO.setUserId(this.getUserId());
+                        tvVO.setIsSimpleData(true);
+                        tvVO.setQueryProperty2("tag");
+                        tvVO.setLibraryId(library.getId());
+
+                        TagVO tagVO = new TagVO();
+//                    tagVO.setUserId(this.getUserId());
+                        tagVO.setLibraryId(library.getId());
+                        tagVO.setExactTag(pathArr[3]);
+                        List<Tag> actorList = tagService.list(tagVO);
+                        tvVO.setQueryProperty2Value(actorList.get(0).getId().toString());
+
+                        List<ThirdFileResource> list = tvService.selectTvList(tvVO)
+                                .stream()
+                                .map(v -> ThirdFileResource.directory(v.getTitle()))
+                                .toList();
+                        files.addAll(list);
+                    } else if (pathLength == 5) {
+                        String tvName = pathArr[4];
+                        return getTvSeasonDirectoryList(library, pathArr, tvName);
+
+                    }
+                    else if (pathLength == 6) {
+                        //剧集数据
+                        String seasonName = pathArr[5];
+                        String  tvName= pathArr[4];
+                        return this.getTvSeasonFileList(library, pathArr, tvName, seasonName);
+
+                    }
+                }
+                case "导演" -> {
+
+                    if (pathLength == 3) {
+                        // 获取所有的演员
+                        ActorVO actorVO = new ActorVO();
+                        actorVO.setIsDirector(true);
+//                    actorVO.setUserId(this.getUserId());
+                        actorVO.setLibraryId(library.getId());
+                        return actorService.list(actorVO).stream()
+//                             .collect(Collectors.toUnmodifiableList())
+                                .map(v -> ThirdFileResource.directory(v.getName())).toList();
+                    } else if (pathLength == 4) {
+                        //演员
+                        TvVO tvVO = new TvVO();
+//                        tvVO.setUserId(this.getUserId());
+                        tvVO.setIsSimpleData(true);
+                        tvVO.setQueryProperty2("director");
+                        tvVO.setLibraryId(library.getId());
+
+                        ActorVO actorVO = new ActorVO();
+                        actorVO.setIsDirector(true);
+//                    actorVO.setUserId(this.getUserId());
+                        actorVO.setLibraryId(library.getId());
+                        actorVO.setKeyword(pathArr[3]);
+                        List<Actor> actorList = actorService.list(actorVO);
+                        tvVO.setQueryProperty2Value(actorList.get(0).getId().toString());
+
+                        List<ThirdFileResource> list = tvService.selectTvList(tvVO)
+                                .stream()
+                                .map(v -> ThirdFileResource.directory(v.getTitle()))
+                                .toList();
+                        files.addAll(list);
+                    } else if (pathLength == 5) {
+                        String tvName = pathArr[4];
+                        return getTvSeasonDirectoryList(library, pathArr, tvName);
+
+                    }
+                    else if (pathLength == 6) {
+                        //剧集数据
+                        String seasonName = pathArr[5];
+                        String  tvName= pathArr[4];
+                        return this.getTvSeasonFileList(library, pathArr, tvName, seasonName);
+
+                    }
+                }
+                case "演员" -> {
+                    if (pathLength == 3) {
+                        // 获取所有的演员
+                        ActorVO actorVO = new ActorVO();
+                        actorVO.setIsCast(true);
+//                    actorVO.setUserId(this.getUserId());
+                        actorVO.setLibraryId(library.getId());
+                        return actorService.list(actorVO).stream()
+//                             .collect(Collectors.toUnmodifiableList())
+                                .map(v -> ThirdFileResource.directory(v.getName())).toList();
+                    } else if (pathLength == 4) {
+                        //演员
+                        TvVO tvVO = new TvVO();
+//                        tvVO.setUserId(this.getUserId());
+                        tvVO.setIsSimpleData(true);
+                        tvVO.setQueryProperty2("actor");
+                        tvVO.setLibraryId(library.getId());
+
+                        ActorVO actorVO = new ActorVO();
+                        actorVO.setIsCast(true);
+//                    actorVO.setUserId(this.getUserId());
+                        actorVO.setLibraryId(library.getId());
+                        actorVO.setKeyword(pathArr[3]);
+                        List<Actor> actorList = actorService.list(actorVO);
+                        tvVO.setQueryProperty2Value(actorList.get(0).getId().toString());
+
+                        List<ThirdFileResource> list = tvService.selectTvList(tvVO)
+                                .stream()
+                                .map(v -> ThirdFileResource.directory(v.getTitle()))
+                                .toList();
+                        files.addAll(list);
+                    } else if (pathLength == 5) {
+                        String tvName = pathArr[4];
+                        return getTvSeasonDirectoryList(library, pathArr, tvName);
+
+                    }
+                    else if (pathLength == 6) {
+                        //剧集数据
+                        String seasonName = pathArr[5];
+                        String  tvName= pathArr[4];
+                        return this.getTvSeasonFileList(library, pathArr, tvName, seasonName);
+
+                    }
+
+                }
+                case "全部" -> {
+                    if (pathLength == 3) {
+                        List<ThirdFileResource> list = tvService.selectByLibraryId(library.getId())
+                                .stream()
+                                .map(v -> ThirdFileResource.directory(v.getTitle()))
+                                .toList();
+                        files.addAll(list);
+                    } else if (pathLength == 4) {
+                        //季度列表
+                        String tvName = pathArr[3];
+                        return this.getTvSeasonDirectoryList(library, pathArr, tvName);
+                    } else if (pathLength == 5) {
+                        //剧集数据
+                        String tvName = pathArr[3];
+                        String seasonName = pathArr[4];
+                        return this.getTvSeasonFileList(library, pathArr, tvName, seasonName);
+
+                    }
+
+                }
+            }
+
+        }
+
+
+        return files;
+    }
+
+
     private List<ThirdFileResource> getMovieFileList(Library library, String[] pathArr, String movieName) {
 
         Movie movie = movieService.getByLibraryIdAndTitle(library.getId(), movieName);
@@ -573,6 +824,55 @@ public class ThirdFileSystemService {
                 .map(v -> ThirdFileResource.from(pathArr, v))
                 .toList();
     }
+
+    /**
+     * 返回季的文件夹
+     */
+    private List<ThirdFileResource> getTvSeasonDirectoryList(Library library, String[] pathArr, String tvName) {
+
+        Tv tv = tvService.getByLibraryIdAndTitle(library.getId(), tvName);
+        if (tv == null) {
+            return new ArrayList<>();
+        }
+        List<TvSeason> tvSeasons = tvSeasonService.selectByTvId(tv.getId());
+
+
+        return tvSeasons
+                .stream()
+                .map(v -> ThirdFileResource.directory("第%s季".formatted(v.getNumber())))
+                .toList();
+    }
+
+
+    /**
+     * 返回季的文件（剧集数据）
+     */
+    private List<ThirdFileResource> getTvSeasonFileList(Library library, String[] pathArr, String tvName, String seasonName) {
+
+        Tv tv = tvService.getByLibraryIdAndTitle(library.getId(), tvName);
+        if (tv == null) {
+            return new ArrayList<>();
+        }
+
+        Integer seasonNumber = FileUtils.getSeasonNumber(seasonName);
+        TvSeason tvSeason = tvSeasonService.getByTvIdAndNumber(tv.getId(), seasonNumber);
+        if (tvSeason == null) {
+            return new ArrayList<>();
+        }
+
+        List<TvEpisode> tvEpisodeList = tvEpisodeService.getBySeasonId(tvSeason.getId());
+
+        //获取影片文件
+        List<MovieFile> movieFiles = movieFileService.selectByTvSeasonId(tvSeason.getId());
+
+        return movieFiles
+                .stream()
+                .map(v -> ThirdFileResource.from(pathArr, v, tv, tvSeason, tvEpisodeList))
+                .filter(v -> v.getFilePath() != null)
+                .sorted(Comparator.comparing(ThirdFileResource::getFilePath))
+                .toList();
+    }
+
 
     public InputStream getInputStream(ThirdFileResource thirdFileResource) {
 

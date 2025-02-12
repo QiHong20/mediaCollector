@@ -381,6 +381,11 @@ public class TvEpisodeServiceImpl extends ServiceImpl<TvEpisodeMapper, TvEpisode
     }
 
     @Override
+    public List<TvEpisode> getBySeasonId(Integer seasonId) {
+        return tvEpisodeService.list(new QueryWrapper<TvEpisode>().eq("season_id", seasonId));
+    }
+
+    @Override
     public void checkAndRecoveryData(Integer id) {
         List<MovieFile> movieFiles = movieFileService.selectByTvEpisodeId(id);
         for (MovieFile movieFile : movieFiles) {

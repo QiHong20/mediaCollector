@@ -2,6 +2,7 @@ package com.qihong.service;
 
 import com.qihong.ftp.VirtualFtpFile;
 import com.qihong.model.entity.*;
+import com.qihong.utils.FileUtils;
 import com.qihong.utils.SpringContextUtils;
 import lombok.Data;
 import org.apache.commons.lang3.StringUtils;
@@ -9,6 +10,7 @@ import org.apache.commons.lang3.StringUtils;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 @Data
 public class ThirdFileResource {
@@ -35,6 +37,57 @@ public class ThirdFileResource {
 
 
         return thirdFileResource;
+    }
+
+    private static String getTvMovieFileHead(Tv tv, TvSeason tvSeason, TvEpisode tvEpisode) {
+        return "%s - S%02dE%02d - %s".formatted(tv.getTitle(), tvSeason.getNumber(), tvEpisode.getNumber(), tvEpisode.getTitle());
+    }
+
+    public static ThirdFileResource from(String[] pathArr, MovieFile movieFile, Tv tv, TvSeason tvSeason, List<TvEpisode> tvEpisodeList) {
+
+        ThirdFileResource thirdFileResource = new ThirdFileResource();
+        switch (movieFile.getMovieFileType()) {
+            case POSTER -> {
+                thirdFileResource.fileName = "poster.jpg";
+            }
+            case BACKGROUND -> {
+                thirdFileResource.fileName = "background.jpg";
+            }
+            case JACKET_IMG -> {
+                thirdFileResource.fileName = "jacketImg.jpg";
+            }
+            case MOVIE_IMAGE -> {
+                tvEpisodeList.stream().filter(v -> Objects.equals(v.getId(), movieFile.getTvEpisodeId())).findFirst().ifPresent(v -> {
+                    thirdFileResource.fileName = getTvMovieFileHead(tv, tvSeason, v) + ".jpg";
+                });
+            }
+            case VIDEO -> {
+                tvEpisodeList.stream().filter(v -> Objects.equals(v.getId(), movieFile.getTvEpisodeId())).findFirst().ifPresent(v -> {
+                    thirdFileResource.fileName = getTvMovieFileHead(tv, tvSeason, v) + FileUtils.getSuffixName(movieFile.getFileName());
+                });
+            }
+            default -> {
+                thirdFileResource.fileName = movieFile.getFileName();
+            }
+        }
+        if (movieFile.getFileSize() != null) {
+            thirdFileResource.fileSize = movieFile.getFileSize();
+        } else {
+            IResourceService resourceService = SpringContextUtils.getBean(IResourceService.class);
+            Resource byUuid = resourceService.getByUuid(movieFile.getUuid());
+            if (byUuid != null) {
+                thirdFileResource.fileSize = byUuid.getFileSize();
+            } else {
+                thirdFileResource.fileSize = 0L;
+            }
+
+
+        }
+        thirdFileResource.movieFile = movieFile;
+//        thirdFileResource.filePath = StringUtils.join(pathArr, "/") + "/" + thirdFileResource.getFileName();
+        thirdFileResource.filePath = thirdFileResource.getFileName();
+        return thirdFileResource;
+
     }
 
     public static ThirdFileResource from(String[] pathArr, MovieFile movieFile) {

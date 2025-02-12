@@ -27,6 +27,8 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import static java.nio.file.StandardWatchEventKinds.*;
 
@@ -380,10 +382,13 @@ public final class FileUtils {
     }
 
     public static boolean isImage(File file) {
-        return StringUtils.endsWithIgnoreCase(file.getName(), ".jpg")
-                || StringUtils.endsWithIgnoreCase(file.getName(), ".png")
-                || StringUtils.endsWithIgnoreCase(file.getName(), ".webp")
-                || StringUtils.endsWithIgnoreCase(file.getName(), ".jpeg");
+        return FileUtils.isImage(file.getName());
+    }
+    public static boolean isImage(String filePath) {
+        return StringUtils.endsWithIgnoreCase(filePath, ".jpg")
+                || StringUtils.endsWithIgnoreCase(filePath, ".png")
+                || StringUtils.endsWithIgnoreCase(filePath, ".webp")
+                || StringUtils.endsWithIgnoreCase(filePath, ".jpeg");
     }
 
     public static boolean isZip(File file) {
@@ -919,5 +924,35 @@ public final class FileUtils {
 
     }
 
+    public static  Integer getSeasonNumber(String seasonName) {
+        String regex = "第\\s*(\\d+)\\s*季"; // 正则表达式匹配 "第数字季"
+
+        Pattern pattern = Pattern.compile(regex);
+        Matcher matcher = pattern.matcher(seasonName);
+
+        if (matcher.find()) {
+            String number = matcher.group(1); // 提取括号内的数字
+
+            return Integer.parseInt(number);
+        } else {
+            return null;
+        }
+    }
+
+
+    public static  Integer getEpisodeNumberFromEpisodeFileName(String episodeFileName) {
+        String regex = "S\\d+E(\\d+)"; // 正则表达式匹配 "第数字季"
+
+        Pattern pattern = Pattern.compile(regex);
+        Matcher matcher = pattern.matcher(episodeFileName);
+
+        if (matcher.find()) {
+            String number = matcher.group(1); // 提取括号内的数字
+
+            return Integer.parseInt(number);
+        } else {
+            return null;
+        }
+    }
 
 }

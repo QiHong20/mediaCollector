@@ -208,27 +208,6 @@ public abstract class FileCacheService {
 
     }
 
-    public File getFileWithBytes(String key, Function<String, byte[]> generator) {
-        try {
-            File file = cache.get(key, () -> {
-                byte[] apply = generator.apply(key);
-                if (apply == null) {
-                    log.error("获取错误");
-                    return null;
-                }
-                File cacheFile = getCacheFile(key);
-                FileUtils.write(apply, cacheFile);
-                log.info("添加一个文件缓存：{}", cacheFile.getAbsolutePath());
-                return cacheFile;
-            });
-            refreshLastTime(file);
-            return file;
-        } catch (Exception e) {
-            log.error("error is ", e);
-            return null;
-        }
-    }
-
     public File getFileWithOutStream(String key, Function<OutputStream, Void> generator) {
         try {
             log.info("获取缓存：{}", key);
