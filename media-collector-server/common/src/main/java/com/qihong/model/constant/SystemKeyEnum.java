@@ -21,6 +21,7 @@ public enum SystemKeyEnum {
      */
     SYSTEM_EMAIL("system_email"),
     SYSTEM_DDNS("system_ddns"),
+    SHARE("share"),
     /**
      * 百度云
      */

@@ -1,18 +1,14 @@
 package com.qihong.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.qihong.ftp.VirtualFtpFile;
 import com.qihong.model.entity.*;
 import com.qihong.model.enums.CartoonFileTypeEnum;
 import com.qihong.model.enums.CartoonTypeEnum;
 import com.qihong.model.enums.MovieFileTypeEnum;
 import com.qihong.model.vo.*;
-import com.qihong.utils.BeanUtils;
 import com.qihong.utils.FileUtils;
-import com.qihong.utils.SpringContextUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -73,12 +69,12 @@ public class ThirdFileSystemService {
         if (StringUtils.equalsIgnoreCase(filePath, "/")) {
             return ThirdFileResource.directory(filePath);
         }
-
-
         String[] pathArr = filePath.split("/");
-
         //库名称
         String libraryName = pathArr[1];
+        if (this.isNotLegal(libraryName)) {
+            return null;
+        }
         Library library = libraryService.getByName(libraryName);
         if (library == null) {
             log.error("未找到该库:{}", libraryName);
@@ -108,6 +104,13 @@ public class ThirdFileSystemService {
             }
         }
 
+    }
+
+    private boolean isNotLegal(String libraryName) {
+        return StringUtils.equalsIgnoreCase(libraryName, ".git")
+                || StringUtils.equalsIgnoreCase(libraryName, "HEAD")
+                || StringUtils.equalsIgnoreCase(libraryName, "Desktop.ini")
+                || StringUtils.equalsIgnoreCase(libraryName, "AutoRun.inf");
     }
 
     private ThirdFileResource getCartoonFile(String type, String[] pathArr, Library library) {

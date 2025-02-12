@@ -7,6 +7,8 @@ import com.qihong.model.vo.ConfigVo;
 import com.qihong.model.vo.Result;
 import com.qihong.service.*;
 import com.qihong.utils.HttpClientUtil;
+import com.qihong.utils.SpringContextUtils;
+import com.qihong.webdav.SecurityManager;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -38,6 +40,7 @@ public class ConfigController extends BaseController {
 
     @Autowired
     private List<FileCacheService> fileCacheServiceList;
+
 
     /**
      * 获取
@@ -98,6 +101,17 @@ public class ConfigController extends BaseController {
                 switch (key) {
                     case "cachePath":
                         fileCacheServiceList.forEach(FileCacheService::changeCacheFile);
+                }
+            }
+            case SHARE -> {
+                switch (key) {
+                    case "webdav" -> {
+                        SecurityManager bean = SpringContextUtils.getBean(SecurityManager.class);
+                        if (bean != null) {
+                            bean.init();
+                        }
+                    }
+
                 }
             }
             case SYSTEM_DDNS -> dnsService.sync();
