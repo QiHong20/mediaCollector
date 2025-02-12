@@ -384,6 +384,7 @@ public final class FileUtils {
     public static boolean isImage(File file) {
         return FileUtils.isImage(file.getName());
     }
+
     public static boolean isImage(String filePath) {
         return StringUtils.endsWithIgnoreCase(filePath, ".jpg")
                 || StringUtils.endsWithIgnoreCase(filePath, ".png")
@@ -924,23 +925,37 @@ public final class FileUtils {
 
     }
 
-    public static  Integer getSeasonNumber(String seasonName) {
-        String regex = "第\\s*(\\d+)\\s*季"; // 正则表达式匹配 "第数字季"
+    public static Integer getSeasonNumber(String seasonName) {
 
-        Pattern pattern = Pattern.compile(regex);
-        Matcher matcher = pattern.matcher(seasonName);
+        if (seasonName.contains("第") && seasonName.contains("季")) {
+            String regex = "第\\s*(\\d+)\\s*季"; // 正则表达式匹配 "第数字季"
+            Pattern pattern = Pattern.compile(regex);
+            Matcher matcher = pattern.matcher(seasonName);
+            if (matcher.find()) {
+                String number = matcher.group(1); // 提取括号内的数字
 
-        if (matcher.find()) {
-            String number = matcher.group(1); // 提取括号内的数字
-
-            return Integer.parseInt(number);
+                return Integer.parseInt(number);
+            } else {
+                return null;
+            }
         } else {
-            return null;
+            String regex = "Season\\s*(\\d+)\\s*"; // 正则表达式匹配 "第数字季"
+            Pattern pattern = Pattern.compile(regex);
+            Matcher matcher = pattern.matcher(seasonName);
+            if (matcher.find()) {
+                String number = matcher.group(1); // 提取括号内的数字
+
+                return Integer.parseInt(number);
+            } else {
+                return null;
+            }
         }
+
+
     }
 
 
-    public static  Integer getEpisodeNumberFromEpisodeFileName(String episodeFileName) {
+    public static Integer getEpisodeNumberFromEpisodeFileName(String episodeFileName) {
         String regex = "S\\d+E(\\d+)"; // 正则表达式匹配 "第数字季"
 
         Pattern pattern = Pattern.compile(regex);

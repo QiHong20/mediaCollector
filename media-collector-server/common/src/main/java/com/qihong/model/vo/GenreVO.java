@@ -14,5 +14,6 @@ public class GenreVO extends Genre {
 
     private String keyword;
 
+    private String exactGenre;
     private List<Integer> libraryIdList;
 }

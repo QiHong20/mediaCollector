@@ -99,6 +99,7 @@ public class GenreServiceImpl extends ServiceImpl<GenreMapper, Genre>
         }
 
         queryWrapper.like(StringUtils.isNotEmpty(genreVO.getKeyword()), "genre", genreVO.getKeyword());
+        queryWrapper.eq(StringUtils.isNotEmpty(genreVO.getExactGenre()), "genre", genreVO.getExactGenre());
 
 
         return genreService.list(queryWrapper);

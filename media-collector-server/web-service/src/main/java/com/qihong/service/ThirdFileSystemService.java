@@ -75,6 +75,8 @@ public class ThirdFileSystemService {
 
     @Autowired
     private ITagService tagService;
+    @Autowired
+    private IGenreService genreService;
 
     public ThirdFileResource getResource(String filePath) {
         if (StringUtils.equalsIgnoreCase(filePath, "/")) {
@@ -83,7 +85,7 @@ public class ThirdFileSystemService {
         String[] pathArr = filePath.split("/");
         //库名称
         String libraryName = pathArr[1];
-        if (this.isNotLegal(libraryName)) {
+        if (this.isNotLegal(libraryName)||this.isNotLegal(pathArr[pathArr.length-1])) {
             return null;
         }
         Library library = libraryService.getByName(libraryName);
@@ -172,7 +174,7 @@ public class ThirdFileSystemService {
 
     private ThirdFileResource getMovieFile(String type, String[] pathArr, Library library) {
         switch (type) {
-            case "演员", "标签", "导演", "国家", "年代", "年份" -> {
+            case "演员", "标签", "导演", "国家", "年代", "年份", "类型" -> {
                 if (pathArr.length < 6) {
                     return ThirdFileResource.directory(StringUtils.join(pathArr, '/'));
                 }
@@ -197,7 +199,7 @@ public class ThirdFileSystemService {
 
     private ThirdFileResource getTvFile(String type, String[] pathArr, Library library) {
         switch (type) {
-            case "演员", "标签", "导演", "国家", "年代", "年份" -> {
+            case "演员", "标签", "导演", "国家", "年代", "年份", "类型" -> {
                 if (pathArr.length < 7) {
                     return ThirdFileResource.directory(StringUtils.join(pathArr, '/'));
                 }
@@ -415,6 +417,7 @@ public class ThirdFileSystemService {
             files.add(ThirdFileResource.directory("年份"));
             files.add(ThirdFileResource.directory("导演"));
             files.add(ThirdFileResource.directory("标签"));
+            files.add(ThirdFileResource.directory("类型"));
             files.add(ThirdFileResource.directory("年代"));
             files.add(ThirdFileResource.directory("国家"));
             files.add(ThirdFileResource.directory("全部"));
@@ -423,6 +426,40 @@ public class ThirdFileSystemService {
             String type = pathArr[2];
 
             switch (type) {
+                case "类型" -> {
+
+                    if (pathLength == 3) {
+                        // 获取所有的演员
+                        GenreVO genreVO = new GenreVO();
+                        genreVO.setLibraryId(library.getId());
+                        return genreService.list(genreVO).stream()
+                                .map(v -> ThirdFileResource.directory(v.getGenre())).toList();
+
+                    } else if (pathLength == 4) {
+                        MovieVO movieVO = new MovieVO();
+//                        movieVO.setUserId(this.getUserId());
+                        movieVO.setIsSimpleData(true);
+                        movieVO.setQueryProperty2("genre");
+                        movieVO.setLibraryId(library.getId());
+
+                        GenreVO genreVO = new GenreVO();
+//                    genreVO.setUserId(this.getUserId());
+                        genreVO.setLibraryId(library.getId());
+                        genreVO.setExactGenre(pathArr[3]);
+                        List<Genre> genreList = genreService.list(genreVO);
+                        movieVO.setQueryProperty2Value(genreList.get(0).getId().toString());
+
+                        List<ThirdFileResource> list = movieService.selectMovieList(movieVO)
+                                .stream()
+                                .map(v -> ThirdFileResource.directory(v.getTitle()))
+                                .toList();
+                        files.addAll(list);
+                    } else if (pathLength == 5) {
+                        String movieName = pathArr[4];
+                        return this.getMovieFileList(library, pathArr, movieName);
+
+                    }
+                }
                 case "标签" -> {
                     if (pathLength == 3) {
                         // 获取所有的演员
@@ -604,7 +641,7 @@ public class ThirdFileSystemService {
                         files.addAll(list);
                     } else if (pathLength == 5) {
                         String movieName = pathArr[4];
-                        return getMovieFileList(library, pathArr, movieName);
+                        return this.getMovieFileList(library, pathArr, movieName);
 
                     }
 
@@ -642,12 +679,54 @@ public class ThirdFileSystemService {
             files.add(ThirdFileResource.directory("演员"));
             files.add(ThirdFileResource.directory("导演"));
             files.add(ThirdFileResource.directory("标签"));
+            files.add(ThirdFileResource.directory("类型"));
             files.add(ThirdFileResource.directory("全部"));
         } else {
             //按照上面的文件目录返回
             String type = pathArr[2];
 
             switch (type) {
+                case "类型" -> {
+                    if (pathLength == 3) {
+                        // 获取所有的演员
+                        GenreVO genreVO = new GenreVO();
+                        genreVO.setLibraryId(library.getId());
+                        return genreService.list(genreVO).stream()
+                                .map(v -> ThirdFileResource.directory(v.getGenre())).toList();
+
+                    } else if (pathLength == 4) {
+                        //演员
+                        TvVO tvVO = new TvVO();
+//                        tvVO.setUserId(this.getUserId());
+                        tvVO.setIsSimpleData(true);
+                        tvVO.setQueryProperty2("genre");
+                        tvVO.setLibraryId(library.getId());
+
+                        GenreVO genreVO = new GenreVO();
+//                    genreVO.setUserId(this.getUserId());
+                        genreVO.setLibraryId(library.getId());
+                        genreVO.setExactGenre(pathArr[3]);
+                        List<Genre> genreList = genreService.list(genreVO);
+                        tvVO.setQueryProperty2Value(genreList.get(0).getId().toString());
+
+                        List<ThirdFileResource> list = tvService.selectTvList(tvVO)
+                                .stream()
+                                .map(v -> ThirdFileResource.directory(v.getTitle()))
+                                .toList();
+                        files.addAll(list);
+                    } else if (pathLength == 5) {
+                        String tvName = pathArr[4];
+                        return getTvSeasonDirectoryList(library, pathArr, tvName);
+
+                    }
+                    else if (pathLength == 6) {
+                        //剧集数据
+                        String seasonName = pathArr[5];
+                        String  tvName= pathArr[4];
+                        return this.getTvSeasonFileList(library, pathArr, tvName, seasonName);
+
+                    }
+                }
                 case "标签" -> {
                     if (pathLength == 3) {
                         // 获取所有的演员
@@ -723,7 +802,7 @@ public class ThirdFileSystemService {
                         files.addAll(list);
                     } else if (pathLength == 5) {
                         String tvName = pathArr[4];
-                        return getTvSeasonDirectoryList(library, pathArr, tvName);
+                        return this.getTvSeasonDirectoryList(library, pathArr, tvName);
 
                     }
                     else if (pathLength == 6) {
@@ -839,7 +918,7 @@ public class ThirdFileSystemService {
 
         return tvSeasons
                 .stream()
-                .map(v -> ThirdFileResource.directory("第%s季".formatted(v.getNumber())))
+                .map(v -> ThirdFileResource.directory("Season %02d".formatted(v.getNumber())))
                 .toList();
     }
 
