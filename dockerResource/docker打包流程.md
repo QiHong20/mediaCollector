@@ -12,7 +12,7 @@
 
 ### windows
 
-        docker  run -id -p 9090:80  -v /f:/volume1 --name=media-collector media-collector:v1
+        docker  run -id -p 9090:80  -v /f:/volume1  -v  /d/mcMysql:/var/lib/mysql --name=media-collector media-collector:v1
     `volume1`是媒体目录
 
 # 查看日志
