@@ -6,10 +6,8 @@ import com.qihong.model.entity.*;
 import com.qihong.model.enums.CartoonFileTypeEnum;
 import com.qihong.model.enums.CartoonTypeEnum;
 import com.qihong.model.enums.MovieFileTypeEnum;
-import com.qihong.model.vo.ActorVO;
-import com.qihong.model.vo.CartoonVO;
-import com.qihong.model.vo.MovieVO;
-import com.qihong.model.vo.StringSelectItem;
+import com.qihong.model.vo.*;
+import com.qihong.utils.BeanUtils;
 import com.qihong.utils.FileUtils;
 import com.qihong.utils.SpringContextUtils;
 import lombok.extern.slf4j.Slf4j;
@@ -68,6 +66,9 @@ public class ThirdFileSystemService {
     @Autowired
     private IActorService actorService;
 
+    @Autowired
+    private ITagService tagService;
+
     public ThirdFileResource getResource(String filePath) {
         if (StringUtils.equalsIgnoreCase(filePath, "/")) {
             return ThirdFileResource.directory(filePath);
@@ -82,7 +83,6 @@ public class ThirdFileSystemService {
         if (library == null) {
             log.error("未找到该库:{}", libraryName);
             return null;
-//            throw new RuntimeException("未找到该库");
         }
 
         if (pathArr.length < 3) {
@@ -96,12 +96,9 @@ public class ThirdFileSystemService {
         switch (library.getTypeEnum()) {
 
             case MOVIE -> {
-
                 return this.getMovieFile(type, pathArr, library);
             }
             case CARTOON -> {
-
-
                 return this.getCartoonFile(type, pathArr, library);
             }
 
@@ -118,19 +115,14 @@ public class ThirdFileSystemService {
             case "全部" -> {
                 if (pathArr.length < 5) {
                     return ThirdFileResource.directory(StringUtils.join(pathArr, "/"));
-
                 }
-
-
                 String cartoonFileName = pathArr[pathArr.length - 1];
                 String entityName = pathArr[pathArr.length - 2];
                 return this.getCartoonFileWithAll(pathArr, library, entityName, cartoonFileName);
-
-
             }
             default -> {
                 log.error("未找到该类别:{}", type);
-                throw new RuntimeException("未找到该类别");
+                return null;
             }
         }
     }
@@ -181,7 +173,7 @@ public class ThirdFileSystemService {
             }
             default -> {
                 log.error("未找到该类别:{}", type);
-                throw new RuntimeException("未找到该类别");
+                return null;
             }
         }
     }
@@ -349,6 +341,79 @@ public class ThirdFileSystemService {
             String type = pathArr[2];
 
             switch (type) {
+                case "标签"->{
+                    if (pathLength == 3) {
+                        // 获取所有的演员
+                        TagVO tagVO = new TagVO();
+                        tagVO.setLibraryId(library.getId());
+                        return tagService.list(tagVO).stream()
+                                .map(v -> ThirdFileResource.directory(v.getTag())).toList();
+
+                    } else if (pathLength == 4) {
+                        //演员
+                        MovieVO movieVO = new MovieVO();
+//                        movieVO.setUserId(this.getUserId());
+                        movieVO.setIsSimpleData(true);
+                        movieVO.setQueryProperty2("tag");
+                        movieVO.setLibraryId(library.getId());
+
+                        TagVO tagVO = new TagVO();
+//                    tagVO.setUserId(this.getUserId());
+                        tagVO.setLibraryId(library.getId());
+                        tagVO.setExactTag(pathArr[3]);
+                        List<Tag> actorList = tagService.list(tagVO);
+                        movieVO.setQueryProperty2Value(actorList.get(0).getId().toString());
+
+                        List<ThirdFileResource> list = movieService.selectMovieList(movieVO)
+                                .stream()
+                                .map(v -> ThirdFileResource.directory(v.getTitle()))
+                                .toList();
+                        files.addAll(list);
+                    } else if (pathLength == 5) {
+                        String movieName = pathArr[4];
+                        return this.getMovieFileList(library, pathArr, movieName);
+
+                    }
+
+                }
+                case "导演"->{
+
+                    if (pathLength == 3) {
+                        // 获取所有的演员
+                        ActorVO actorVO = new ActorVO();
+                        actorVO.setIsDirector(true);
+//                    actorVO.setUserId(this.getUserId());
+                        actorVO.setLibraryId(library.getId());
+                        return actorService.list(actorVO).stream()
+//                             .collect(Collectors.toUnmodifiableList())
+                                .map(v -> ThirdFileResource.directory(v.getName())).toList();
+                    } else if (pathLength == 4) {
+                        //演员
+                        MovieVO movieVO = new MovieVO();
+//                        movieVO.setUserId(this.getUserId());
+                        movieVO.setIsSimpleData(true);
+                        movieVO.setQueryProperty2("director");
+                        movieVO.setLibraryId(library.getId());
+
+                        ActorVO actorVO = new ActorVO();
+                        actorVO.setIsDirector(true);
+//                    actorVO.setUserId(this.getUserId());
+                        actorVO.setLibraryId(library.getId());
+                        actorVO.setKeyword(pathArr[3]);
+                        List<Actor> actorList = actorService.list(actorVO);
+                        movieVO.setQueryProperty2Value(actorList.get(0).getId().toString());
+
+                        List<ThirdFileResource> list = movieService.selectMovieList(movieVO)
+                                .stream()
+                                .map(v -> ThirdFileResource.directory(v.getTitle()))
+                                .toList();
+                        files.addAll(list);
+                    } else if (pathLength == 5) {
+                        String movieName = pathArr[4];
+                        return this.getMovieFileList(library, pathArr, movieName);
+
+                    }
+                }
                 case "国家" -> {
                     if (pathLength == 3) {
                         return movieService.getCountryList(library.getId()).stream()

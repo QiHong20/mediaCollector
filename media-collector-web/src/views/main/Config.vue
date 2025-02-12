@@ -84,7 +84,8 @@ export default {
         "监控",
         "代理",
         "刮削",
-        "百度云",
+        "备份",
+        "共享",
         "域名解析",
         // "测试"
       ],
@@ -202,9 +203,14 @@ export default {
         });
       }
 
-      if (configSection === "百度云") {
+      if (configSection === "备份") {
         this.$router.replace({
           path: "/config/baidu",
+        });
+      }
+      if (configSection === "共享") {
+        this.$router.replace({
+          path: "/config/share",
         });
       }
       if (configSection === "域名解析") {

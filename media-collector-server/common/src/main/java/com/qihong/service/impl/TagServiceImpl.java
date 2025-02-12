@@ -116,6 +116,7 @@ public class TagServiceImpl extends ServiceImpl<TagMapper, Tag>
             );
         }
         queryWrapper.like(StringUtils.isNotEmpty(tagVO.getTag()), "tag", tagVO.getTag());
+        queryWrapper.eq(StringUtils.isNotEmpty(tagVO.getExactTag()), "tag", tagVO.getExactTag());
 
         if (tagVO.getLimit() != null) {
             queryWrapper.last("limit " + tagVO.getLimit());

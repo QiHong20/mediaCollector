@@ -43,6 +43,10 @@ public class Tag implements Serializable, SelectItem<Integer> {
     @TableField(exist = false)
     private String libraryIds;
 
+    @TableField(exist = false)
+    private String exactTag;
+
+
     @JsonIgnore
     public MovieScraperTypeEnum getScraperTypeEnum() {
         return MovieScraperTypeEnum.parse(scraperType);

@@ -209,6 +209,14 @@ export const constantRouterMap = [
                 }
             },
             {
+                path: 'share',
+                name: 'share',
+                component: () => import('@/views/main/config/Share'),
+                meta: {
+                    keepAlive: false
+                }
+            },
+            {
                 path: 'ddns',
                 name: 'ddns',
                 component: () => import('@/views/main/config/Ddns'),
