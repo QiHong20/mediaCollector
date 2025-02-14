@@ -79,25 +79,24 @@ public class FfmpegServiceImpl implements FfmpegService {
     }
 
     public static String getLibFfmpegPath() {
-        try {
-            return Loader.load(org.bytedeco.ffmpeg.ffmpeg.class);
-        } catch (Exception e) {
-            log.error("获取ffmpeg路径异常", e);
-            return "ffmpeg";
-        }
-//        return "ffmpeg";
+        return "ffmpeg";
+//        try {
+//            return Loader.load(org.bytedeco.ffmpeg.ffmpeg.class);
+//        } catch (Exception e) {
+//            log.error("获取ffmpeg路径异常", e);
+//            return "ffmpeg";
+//        }
     }
 
     public static String getLibFfprobePath() {
-//         linux系统会出现卡死
-        try {
-            return Loader.load(org.bytedeco.ffmpeg.ffprobe.class);
-        } catch (Exception e) {
-            log.error("获取ffprobe路径异常", e);
-            return "ffprobe";
-        }
-
-//        return "ffprobe";
+        return "ffprobe";
+////         linux系统会出现卡死
+//        try {
+//            return Loader.load(org.bytedeco.ffmpeg.ffprobe.class);
+//        } catch (Exception e) {
+//            log.error("获取ffprobe路径异常", e);
+//            return "ffprobe";
+//        }
     }
 
     @Override

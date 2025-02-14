@@ -333,7 +333,7 @@ export default {
       if (this.$store.state.app.domainList.length <= 0) {
         return this.src;
       } else {
-        return this.$store.state.app.domainList[this.getServerIndex(this.src)] + this.src;
+        return this.$store.state.app.domainList[this.getServerIndex(this.src)] +"/api"+ this.src;
       }
     },
     getVideoPreviewSrc() {
@@ -664,8 +664,8 @@ export default {
             console.debug("isWebsocket image", this.image, this.isTryToDisposeImage);
             // 使用websocket
             this.$store.dispatch("websocket/subscribe", {
-              // topic: `/api/resource/img/${Buffer.from(this.src, 'base64')}`, data: this.src, handler: (message) => {
-              topic: `/api/resource/img/${btoa(this.src)}`,
+              // topic: `/resource/img/${Buffer.from(this.src, 'base64')}`, data: this.src, handler: (message) => {
+              topic: `/resource/img/${btoa(this.src)}`,
               handler: (message,) => {
                 console.debug("img message", message, this.subscribeObj)
                 this.imageOnloadWithBlob(this.base64ToBlob(message.payload));
@@ -705,7 +705,7 @@ export default {
 
             }).catch((error) => {
               if (error.message !== "canceled") {
-                console.error("下载图片异常", error);
+                console.error("下载图片异常", error, imgSrc);
                 reject(error);
               }
             });
@@ -725,7 +725,8 @@ export default {
           && this.$store.state.websocket.stompClient.ws.transport === "websocket"
       ) {
         console.debug("websocket-------", this.image, this.isTryToDisposeImage);
-        paintFun(true)
+        //TODO paintFun(true)
+        paintFun(false)
       } else {
         this.paintFunHandle(paintFun);
       }

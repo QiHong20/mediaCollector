@@ -17,7 +17,7 @@ Vue.http = Vue.prototype.$http = axios
 // axios.defaults.baseURL = process.env.VUE_APP_API_BASE_URL;
 axios.defaults.baseURL = "/api"
 let imageRequest = axios.create();
-
+imageRequest.defaults.baseURL = "/api"
 let requestInterceptor = (config) => {
     // 添加token到header
     let token = store.state.user.token

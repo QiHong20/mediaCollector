@@ -7,7 +7,7 @@
     <!--    :trigger="(isTouchMode||isSmallScreen)?'manual':'hover'"-->
     <!--    <cover-image-->
     <!--        v-if="active&&actorDetail.actorId"-->
-    <!--        :src="`/api/resource/actor/${actorDetail.actorId}/thumb/byte?width=${imgWidth}${actorDetail.thumbVersion!==1?'&version='+actorDetail.thumbVersion:''}`"-->
+    <!--        :src="`/resource/actor/${actorDetail.actorId}/thumb/byte?width=${imgWidth}${actorDetail.thumbVersion!==1?'&version='+actorDetail.thumbVersion:''}`"-->
     <!--        :lazy="posterLazy"-->
     <!--        :delay-init="posterDelayInit"-->
     <!--        @click.native="showActorVideo"-->
@@ -26,7 +26,7 @@
       <div slot="reference">
         <cover-image
             v-if="active&&actorDetail.actorId"
-            :src="`/api/resource/actor/${actorDetail.actorId}/thumb/byte?width=${imgWidth}${actorDetail.thumbVersion!==1?'&version='+actorDetail.thumbVersion:''}`"
+            :src="`/resource/actor/${actorDetail.actorId}/thumb/byte?width=${imgWidth}${actorDetail.thumbVersion!==1?'&version='+actorDetail.thumbVersion:''}`"
             :lazy="posterLazy"
             :delay-init="posterDelayInit"
             @click.native="showActorVideo"

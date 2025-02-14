@@ -17,7 +17,7 @@
              @click="bind(item.id)">
           <div class="collection-header">
             <cover-image
-                :src="`/api/resource/collection/${item.id}/poster/byte?width=240${item.posterVersion!==1?'&version='+item.posterVersion:''}`"
+                :src="`/resource/collection/${item.id}/poster/byte?width=240${item.posterVersion!==1?'&version='+item.posterVersion:''}`"
                 :height-rate="100"
                 :show-border="true"
                 style="width: 40px"

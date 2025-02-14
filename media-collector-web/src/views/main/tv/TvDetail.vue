@@ -306,7 +306,7 @@ export default {
       this.tvDetail = res.data
       this.showSeason = true;
       this.seasonList = this.tvDetail.seasons;
-      this.$store.dispatch('background/changeBackground', `/api/resource/tv/${this.tvDetail.id}/background/byte`);
+      this.$store.dispatch('background/changeBackground', `/resource/tv/${this.tvDetail.id}/background/byte`);
 
       await this.getTvActor(tvId)
       // await this.getMoreSameActor(tvId)

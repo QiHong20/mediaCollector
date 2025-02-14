@@ -69,7 +69,9 @@ public class ResourceNetworkController extends BaseController {
         String host = uri.getHost();
         NetworkDomainResponseVO networkDomainResponseVO = new NetworkDomainResponseVO();
         DdnsConfigVO config = dnsService.getConfig();
-        if (config == null || config.getLanResourceAcceleration() == null || !config.getLanResourceAcceleration()) {
+        if (config == null || config.getLanResourceAcceleration() == null ||
+                config.getDisabled()||
+                !config.getLanResourceAcceleration()) {
             return success(networkDomainResponseVO);
         }
 

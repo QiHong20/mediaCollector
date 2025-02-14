@@ -109,7 +109,7 @@ export default {
   methods: {
     getDirectoryThumbSrc() {
       if (this.directoryData.uuid) {
-        return Promise.resolve("/api/resource/byte/" + this.directoryData.uuid);
+        return Promise.resolve("/resource/byte/" + this.directoryData.uuid);
       }
 
       return new Promise((resolve, reject) => {
@@ -118,7 +118,7 @@ export default {
           libraryId: this.libraryId,
           filePath: this.directoryData.filePath
         }).then(res => {
-          resolve("/api/resource/byte/" + res.data);
+          resolve("/resource/byte/" + res.data);
         }).catch(error => {
           reject(error);
         })

@@ -56,3 +56,4 @@
 /node_modules/resolve-alpn/package.json
 /node_modules/resolve-alpn/README.md
 /package-lock.json
+/dockerResource/ffmpeg-git-amd64-static.tar.xz

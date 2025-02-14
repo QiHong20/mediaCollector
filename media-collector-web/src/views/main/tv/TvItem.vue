@@ -7,13 +7,12 @@
     <div style="display: block;background: rgba(0,0,0,0.38);"
          :style="{width:'100%',height:0,paddingBottom:heightRate+'%'}" v-if="!active"></div>
     <cover-image v-if="active&&tvData.id"
-                 :src="`/api/resource/tv/${tvData.id}/${useBackground?'background':'poster'}/byte?width=${imgWidth}${tvData.posterVersion!==1?'&version='+tvData.posterVersion:''}`"
+                 :src="`/resource/tv/${tvData.id}/${useBackground?'background':'poster'}/byte?width=${imgWidth}${tvData.posterVersion!==1?'&version='+tvData.posterVersion:''}`"
                  class="poster"
                  :lazy="posterLazy"
                  :delay-init="posterDelayInit"
                  :height-rate="heightRate"
-                 :paint-fun-handle="coverImagePaintHandleFun?coverImagePaintHandleFun:undefined"
-                 :float-image-src="tvData.previewGifUrl">
+                 :paint-fun-handle="coverImagePaintHandleFun?coverImagePaintHandleFun:undefined">
 
       <template #mask="{status:{isLoading,isLoaded,rendered}}">
         <template v-if="isLoading||isLoaded||rendered">
@@ -497,7 +496,7 @@ export default {
                   tvId: tv.id
                 }
               })
-              this.$store.dispatch('background/changeBackground', `/api/resource/tv/${tv.id}/background/byte?${tv.backgroundVersion !== 1 ? '&version=' + tv.backgroundVersion : ''}`);
+              this.$store.dispatch('background/changeBackground', `/resource/tv/${tv.id}/background/byte?${tv.backgroundVersion !== 1 ? '&version=' + tv.backgroundVersion : ''}`);
             }
           },
 

@@ -97,10 +97,10 @@ public class WebsocketMessageController {
     @SubscribeMapping("/resource/img/{url}")
     public MessageVO heartbeatApp2(SimpMessageHeaderAccessor headerAccessor) {
         String url = headerAccessor.getDestination();
-        log.info("img :{}", url);
 
 
         url = new String(Base64.decodeBase64(StringUtils.remove(url, "/resource/img/")), StandardCharsets.UTF_8);
+        log.info("img :{}", url);
 
         //        simpMessagingTemplate.convertAndSendToUser(header.get("simpSessionId").toString(), "/client", new WebsocketEventMessageVO("notice", "收到心跳"));
         String[] apiSplit = StringUtils.splitByWholeSeparator(url, "api");

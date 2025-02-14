@@ -14,7 +14,7 @@
         <div style="width: 100%;" class="preview-item">
           <cover-image
               v-if="active"
-              :src="`/api/resource/cartoon/${item.cartoonId}/${item.uuid}/byte?width=360`"
+              :src="`/resource/cartoon/${item.cartoonId}/${item.uuid}/byte?width=360`"
               :paint-fun-handle="thumbPaintFunHandle"
               :use-real-scale="false"
               :padding="0"

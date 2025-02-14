@@ -5,12 +5,11 @@
        :class="{'new':!tvEpisodeData.lastViewTime&&!tvEpisodeData.viewed}"
        v-loading="loading">
     <cover-image v-if="active&&tvEpisodeData.id"
-                 :src="`/api/resource/tvEpisode/${tvEpisodeData.id}/${useBackground?'background':'poster'}/byte?width=${imgWidth}${tvEpisodeData.posterVersion!==1?'&version='+tvEpisodeData.posterVersion:''}`"
+                 :src="`/resource/tvEpisode/${tvEpisodeData.id}/${useBackground?'background':'poster'}/byte?width=${imgWidth}${tvEpisodeData.posterVersion!==1?'&version='+tvEpisodeData.posterVersion:''}`"
                  class="poster"
                  :heightRate="heightRate"
                  :lazy="posterLazy"
-                 :paint-fun-handle="coverImagePaintHandleFun?coverImagePaintHandleFun:undefined"
-                 :float-image-src="tvEpisodeData.previewGifUrl">
+                 :paint-fun-handle="coverImagePaintHandleFun?coverImagePaintHandleFun:undefined">
 
       <template #mask="{status:{isLoading,isLoaded,rendered}}">
         <template v-if="isLoading||isLoaded||rendered">
@@ -288,7 +287,7 @@ export default {
           divided: false,
           onClick: async () => {
 
-            let url = `/api/resource/download/tvEpisode/movieFile/${tvEpisode.videoFileId}`;
+            let url = `/resource/download/tvEpisode/movieFile/${tvEpisode.videoFileId}`;
             let res = (await this.$http.post(url)).data;
             console.debug(res);
             window.open(`/api/${url}?token=${res}`);

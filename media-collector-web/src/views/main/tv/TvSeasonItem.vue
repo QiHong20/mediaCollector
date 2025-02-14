@@ -6,12 +6,11 @@
        v-loading="loading">
     <cover-image :key="tvSeasonData.id"
                  v-if="active"
-                 :src="`/api/resource/tvSeason/${tvSeasonData.id}/${useBackground?'background':'poster'}/byte?width=${imgWidth}`"
+                 :src="`/resource/tvSeason/${tvSeasonData.id}/${useBackground?'background':'poster'}/byte?width=${imgWidth}`"
                  class="poster"
                  :heightRate="heightRate"
                  :lazy="posterLazy"
-                 :paint-fun-handle="coverImagePaintHandleFun?coverImagePaintHandleFun:undefined"
-                 :float-image-src="tvSeasonData.previewGifUrl">
+                 :paint-fun-handle="coverImagePaintHandleFun?coverImagePaintHandleFun:undefined">
       <template #mask="{status:{isLoading,isLoaded,rendered}}">
         <template v-if="isLoading||isLoaded||rendered">
           <div class="mask" :class="{selectMode:isSelected}" @click="tvClickHandle(tvSeasonData)">

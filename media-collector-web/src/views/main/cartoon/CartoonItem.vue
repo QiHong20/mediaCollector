@@ -7,7 +7,7 @@
     <div style="display: block;background: rgba(0,0,0,0.38);"
          :style="{width:'100%',height:0,paddingBottom:heightRate+'%'}" v-if="!active"></div>
     <cover-image
-        :src="`/api/resource/cartoon/${cartoonData.id}/cover/byte?width=${imgWidth}${cartoonData.coverVersion!==1?'&version='+cartoonData.coverVersion:''}`"
+        :src="`/resource/cartoon/${cartoonData.id}/cover/byte?width=${imgWidth}${cartoonData.coverVersion!==1?'&version='+cartoonData.coverVersion:''}`"
         class="poster"
         v-if="active&&cartoonData.id"
         :delay-init="posterDelayInit"
@@ -598,7 +598,7 @@ export default {
                   cartoonId: cartoon.id
                 }
               })
-              this.$store.dispatch('background/changeBackground', `/api/resource/cartoon/${cartoon.id}/cover/byte?${cartoon.coverVersion !== 1 ? '&version=' + cartoon.coverVersion : ''}`);
+              this.$store.dispatch('background/changeBackground', `/resource/cartoon/${cartoon.id}/cover/byte?${cartoon.coverVersion !== 1 ? '&version=' + cartoon.coverVersion : ''}`);
             }
           },
         ]

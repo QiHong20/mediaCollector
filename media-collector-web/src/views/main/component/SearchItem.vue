@@ -105,7 +105,7 @@
            :key="index"
            class="source-item"
            @click="handleSearchItemClick(currentItem,index)">
-        <!--            :src="`/api/resource/movie/${8075}/poster/byte?width=${320}${movieData.posterVersion!==1?'&version='+movieData.posterVersion:''}`"-->
+        <!--            :src="`/resource/movie/${8075}/poster/byte?width=${320}${movieData.posterVersion!==1?'&version='+movieData.posterVersion:''}`"-->
         <div class="source-item-cover">
           <cover-image
               :src="getCoverSrc(source)"
@@ -202,25 +202,25 @@ export default {
     },
     getCoverSrc(item) {
       if (item.type === 2) {
-        return `/api/resource/collection/${item.id}/poster/byte?width=240${item.posterVersion !== 1 ? '&version=' + item.posterVersion : ''}`
+        return `/resource/collection/${item.id}/poster/byte?width=240${item.posterVersion !== 1 ? '&version=' + item.posterVersion : ''}`
       } else if (item.type === 3) {
-        return `/api/resource/movie/${item.id}/poster/byte?width=240${item.posterVersion !== 1 ? '&version=' + item.posterVersion : ''}`
+        return `/resource/movie/${item.id}/poster/byte?width=240${item.posterVersion !== 1 ? '&version=' + item.posterVersion : ''}`
       }
       //电视剧
       else if (item.type === 4) {
-        return `/api/resource/tv/${item.id}/poster/byte?width=240${item.posterVersion !== 1 ? '&version=' + item.posterVersion : ''}`;
+        return `/resource/tv/${item.id}/poster/byte?width=240${item.posterVersion !== 1 ? '&version=' + item.posterVersion : ''}`;
       }
       //电视剧集
       else if (item.type === 5) {
-        return `/api/resource/tvEpisode/${item.id}/poster/byte?width=240${item.posterVersion !== 1 ? '&version=' + item.posterVersion : ''}`;
+        return `/resource/tvEpisode/${item.id}/poster/byte?width=240${item.posterVersion !== 1 ? '&version=' + item.posterVersion : ''}`;
       }
       //漫画
       else if (item.type === 6) {
-        return `/api/resource/cartoon/${item.id}/cover/byte?width=240${item.posterVersion !== 1 ? '&version=' + item.posterVersion : ''}`;
+        return `/resource/cartoon/${item.id}/cover/byte?width=240${item.posterVersion !== 1 ? '&version=' + item.posterVersion : ''}`;
       }
       //演员
       else if (item.type === 9) {
-        return `/api/resource/actor/${item.id}/thumb/byte?width=240${item.posterVersion !== 1 ? '&version=' + item.posterVersion : ''}`;
+        return `/resource/actor/${item.id}/thumb/byte?width=240${item.posterVersion !== 1 ? '&version=' + item.posterVersion : ''}`;
 
       }
       return ''
