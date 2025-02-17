@@ -333,7 +333,7 @@ export default {
       if (this.$store.state.app.domainList.length <= 0) {
         return this.src;
       } else {
-        return this.$store.state.app.domainList[this.getServerIndex(this.src)] +"/api"+ this.src;
+        return this.$store.state.app.domainList[this.getServerIndex(this.src)] + "/api" + this.src;
       }
     },
     getVideoPreviewSrc() {
@@ -661,12 +661,14 @@ export default {
             console.error(`abort,src:${this.src}`, this.image, this.image.naturalWidth);
           }
           if (isWebsocket) {
-            console.debug("isWebsocket image", this.image, this.isTryToDisposeImage);
+            console.info("isWebsocket image", this.image, this.isTryToDisposeImage, this.src,`/resource/img/${btoa(this.src)}`);
             // 使用websocket
+            let base64Url = btoa(this.src);
+            base64Url=  base64Url.replaceAll("/","_")
             this.$store.dispatch("websocket/subscribe", {
               // topic: `/resource/img/${Buffer.from(this.src, 'base64')}`, data: this.src, handler: (message) => {
-              topic: `/resource/img/${btoa(this.src)}`,
-              handler: (message,) => {
+              topic: `/resource/img/${base64Url}`,
+              handler: (message) => {
                 console.debug("img message", message, this.subscribeObj)
                 this.imageOnloadWithBlob(this.base64ToBlob(message.payload));
                 this.subscribeObj?.unsubscribe()
@@ -725,8 +727,8 @@ export default {
           && this.$store.state.websocket.stompClient.ws.transport === "websocket"
       ) {
         console.debug("websocket-------", this.image, this.isTryToDisposeImage);
-        //TODO paintFun(true)
-        paintFun(false)
+        paintFun(true)
+        // paintFun(false)
       } else {
         this.paintFunHandle(paintFun);
       }
