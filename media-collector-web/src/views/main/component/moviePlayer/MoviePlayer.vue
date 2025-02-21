@@ -1019,10 +1019,8 @@ export default {
       if (playerType === 'mxPlayer') {
         let href = `intent:${location.protocol}//${location.host}/api/movie/stream/play/${targetMovieFileId}.mkv?token=${this.token}#Intent;package=com.mxtech.videoplayer.ad;S.title=${this.videoInfo.title};end`;
         console.log(href)
-        // window.location.href=`intent:http://192.168.2.54:8081/api/movie/stream/play/${this.movieFileId}.m3u8#Intent;package=com.mxtech.videoplayer.ad;S.title=New%20title;end`
         window.location.href = href
-        // window.location.href="intent:http://devimages.apple.com/iphone/samples/bipbop/bipbopall.m3u8#Intent;package=com.mxtech.videoplayer.ad;S.title=New%20title;end"
-
+        return ;
       }
       if (playerType === 'potPlayer') {
 
@@ -1030,7 +1028,7 @@ export default {
         let href1 = `potplayer://${location.protocol}//${location.host}/api/movie/stream/play/${targetMovieFileId}.mkv?token=${this.token}`;
         console.log(href1)
         window.location.href = href1
-
+        return ;
       } else if (playerType === 'copy') {
         navigator.clipboard.writeText(`${location.protocol}//${location.host}/api/movie/stream/play/${targetMovieFileId}.mkv?token=${this.token}`)
             .then(function () {
@@ -1038,6 +1036,7 @@ export default {
             }).catch(function (err) {
           console.error('复制失败: ', err);
         });
+        return ;
       } else if (this.movieFileId !== targetMovieFileId) {
         this.playerStatus = 2;
         this.movieFileId = targetMovieFileId
