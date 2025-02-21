@@ -14,6 +14,8 @@ import java.io.Serializable;
 public interface IUserService extends IService<User> {
 
 
+    String encode(String password);
+
     UserAuthenticationVO getUserAuthentication(User tokenUser);
 
     User login(String username, String password);

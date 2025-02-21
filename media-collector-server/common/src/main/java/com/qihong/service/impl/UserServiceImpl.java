@@ -70,6 +70,12 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
     }
 
     @Override
+    public String encode(String password) {
+        return bCryptPasswordEncoder.encode(password);
+    }
+
+
+    @Override
     public UserAuthenticationVO getUserAuthentication(User tokenUser) {
         try {
             User user = cache.get(tokenUser.getId());

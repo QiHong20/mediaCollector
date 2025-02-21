@@ -12,7 +12,7 @@
           <div class="user-name">{{ userInfo.username }}</div>
           <div>加入于{{ userInfo.createTime }}</div>
           <div>
-            <el-button>编辑</el-button>
+            <el-button @click="userEdit">编辑</el-button>
           </div>
 
         </div>
@@ -129,14 +129,11 @@
         </custom-virtual-scroller>
       </div>
     </div>
+    <user-edit :visible.sync="userEditVisible" @done="init"></user-edit>
   </div>
 </template>
 
 <script>
-import MovieTab from "./movie/MovieTab"
-import Recommend from "./component/RecommendTab"
-import ActorTab from "./component/ActorTab"
-import Collection from "./collection/CollectionTab"
 import HeaderContainer from "@/views/main/component/HeaderContainer.vue";
 import CoverImage from "@/views/main/component/CoverImage.vue";
 import MovieItem from "@/views/main/movie/MovieItem.vue";
@@ -147,10 +144,12 @@ import TvItem from "@/views/main/tv/TvItem.vue";
 import CartoonItem from "@/views/main/cartoon/CartoonItem.vue";
 import TvSeasonItem from "@/views/main/tv/TvSeasonItem.vue";
 import TvEpisodeItem from "@/views/main/tv/TvEpisodeItem.vue";
+import UserEdit from "@/views/main/user/UserEdit.vue";
 
 export default {
   name: 'MovieMain',
   components: {
+    UserEdit,
     TvEpisodeItem,
     TvSeasonItem,
     CartoonItem,
@@ -159,10 +158,6 @@ export default {
     MovieItem,
     CoverImage,
     HeaderContainer,
-    MovieTab,
-    Collection,
-    ActorTab,
-    Recommend
   },
   props: {},
   computed: {
@@ -188,7 +183,7 @@ export default {
       heightRate: 50,
       viewHistory: [],
       paintFunHandle: generateHandle(3, this.isDestroyed),
-
+      userEditVisible: false,
       userInfo: {
         username: null,
         createTime: null,
@@ -216,6 +211,9 @@ export default {
   },
 
   methods: {
+    userEdit() {
+      this.userEditVisible = true;
+    },
     refreshEventFun(item) {
       if (item.subEvent !== 'userInfo') {
         return;

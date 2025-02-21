@@ -10,11 +10,13 @@ import com.qihong.model.vo.UserStatisticsVO;
 import com.qihong.model.vo.ViewHistoryResponseVO;
 import com.qihong.service.IUserEntityService;
 import com.qihong.service.IUserService;
+import jakarta.validation.constraints.NotEmpty;
+import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -58,6 +60,32 @@ public class UserController extends BaseController {
         List<UserEntity> userEntityList = userEntityService.getUserViewHistory(this.getUserId(), list);
 
         return success(userEntityList.stream().map(ViewHistoryResponseVO::from).toList());
+    }
+
+
+    @Data
+    public static class UserEditRequestVO {
+        @NotEmpty
+        private String username;
+
+        private String password;
+    }
+
+    /**
+     * 修改用户
+     */
+    @PostMapping("edit")
+    public Result<Void> edit(@RequestBody @Validated UserEditRequestVO userEditRequestVO) {
+
+
+        User user = userService.getById(this.getUserId());
+        user.setUsername(userEditRequestVO.getUsername());
+        if (StringUtils.isNotEmpty(userEditRequestVO.getPassword())) {
+            user.setPassword(userService.encode(userEditRequestVO.getPassword()));
+        }
+        userService.updateById(user);
+
+        return success();
     }
 
 
