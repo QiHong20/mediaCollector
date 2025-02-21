@@ -710,6 +710,7 @@ public class LibraryController extends BaseController {
         Library library = BeanUtils.copy(libraryAddRequestVO, Library.class);
         library.setFilePath(StringUtils.join(libraryAddRequestVO.getFilePathList(), ","));
         libraryService.save(library);
+        libraryService.scan(library.getId());
         return success();
     }
 
