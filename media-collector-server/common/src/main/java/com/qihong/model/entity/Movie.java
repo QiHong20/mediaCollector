@@ -11,6 +11,7 @@ import com.qihong.model.vo.nfoxml.FanartThumbXmlVO;
 import com.qihong.model.vo.nfoxml.ThumbXmlVO;
 import com.qihong.model.vo.nfoxml.UniqueidXmlVO;
 import com.qihong.model.vo.nfoxml.VideoSetXmlVO;
+import com.qihong.utils.FileUtils;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
@@ -37,6 +38,11 @@ public class Movie {
      * 标题
      */
     private String title;
+
+    public void setTitle(String title) {
+        this.title = FileUtils.getCanSaveFileName(title);
+    }
+
     /**
      * 原名（original movie name）
      */
