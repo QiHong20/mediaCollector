@@ -25,6 +25,7 @@ import io.milton.http.Request.Method;
 import io.milton.http.http11.auth.DigestResponse;
 import io.milton.resource.*;
 import org.apache.commons.codec.digest.DigestUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -55,7 +56,12 @@ public abstract class VirtualResource implements Resource, DigestResource
 
     @Override
     public String getUniqueId() {
-        return DigestUtils.md5Hex(thirdFileResource.getFilePath());
+        if (StringUtils.isNotEmpty(thirdFileResource.getFilePath())) {
+            return DigestUtils.md5Hex(thirdFileResource.getFilePath());
+        }else{
+            return DigestUtils.md5Hex(thirdFileResource.getFileSize()+"");
+        }
+
     }
 
     @Override
