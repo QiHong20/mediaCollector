@@ -611,6 +611,10 @@ public final class FileUtils {
      */
     public static String getCanSaveFileName(String title) {
 
+        if (title == null) {
+            return null;
+        }
+
         String target = title;
         target = target.replace("\\", "");
         target = target.replace("/", "");
