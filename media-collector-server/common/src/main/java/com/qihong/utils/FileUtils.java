@@ -473,6 +473,17 @@ public final class FileUtils {
     public static boolean isPoster(File file) {
         return isImage(file) && file.getName().contains("poster");
     }
+    public static boolean isPoster(String fileName) {
+        return isImage(fileName) && fileName.contains("poster");
+    }
+
+    public static boolean isBackground(String fileName) {
+        return isImage(fileName) && fileName.contains("background");
+    }
+
+    public static boolean isJacketImg(String fileName) {
+        return isImage(fileName) && fileName.contains("jacketImg");
+    }
 
     public static boolean isLogo(File file) {
         return isImage(file) && StringUtils.containsIgnoreCase(file.getName(), "logo") && !StringUtils.containsIgnoreCase(file.getName(), "clearlogo");

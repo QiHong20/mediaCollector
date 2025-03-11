@@ -35,6 +35,12 @@ public class MovieActor {
     @TableField(exist = false)
     private String type;
 
+    /**
+     * 头像地址
+     */
+    @TableField(exist = false)
+    private String thumbUrl;
+
     @TableField(exist = false)
     private String thumbResourceUuid;
 

@@ -16,7 +16,7 @@ import java.util.List;
 @Data
 @EqualsAndHashCode(callSuper = false)
 @NoArgsConstructor
-public class MovieXmlVO {
+public class MovieNfoXmlVO {
 
     /**
      * 标题
@@ -59,10 +59,7 @@ public class MovieXmlVO {
     @JacksonXmlProperty(localName = "set")
     @JacksonXmlElementWrapper(useWrapping = false)
     private List<VideoSetXmlVO> set;
-    /**
-     * 简介
-     */
-    public String outline;
+
     /**
      * 简介
      */
@@ -80,7 +77,7 @@ public class MovieXmlVO {
      */
     @JacksonXmlElementWrapper(useWrapping = false)
     @JacksonXmlProperty(localName = "thumb")
-    @JsonIgnore
+//    @JsonIgnore
     private ThumbXmlVO thumbXmlVO;
     /**
      * 原创图集（最热门图片）
@@ -212,8 +209,8 @@ public class MovieXmlVO {
     private String edition;
 
 
-    public static MovieXmlVO from(Movie movie) {
-        MovieXmlVO copy = BeanUtils.copy(movie, MovieXmlVO.class);
+    public static MovieNfoXmlVO from(Movie movie) {
+        MovieNfoXmlVO copy = BeanUtils.copy(movie, MovieNfoXmlVO.class);
         copy.setId(movie.getVideoId());
         return copy;
     }

@@ -41,4 +41,6 @@ public interface IResourceService extends IService<Resource> {
     InputStream getResourceInputStream(String uuid);
 
     Resource getByUuidNotCache(String uuid);
+
+    long getFileSize(String uuid);
 }

@@ -958,22 +958,39 @@ public class MovieServiceImpl extends ServiceImpl<MovieMapper, Movie> implements
 
             List<MovieFile> movieFileList = movieFileService.selectByMovieIdAndType(movieId, MovieFileTypeEnum.VIDEO);
             MovieFile movieFile = movieFileList.get(0);
-            MovieXmlVO movieXmlVO = MovieXmlVO.from(movie);
-            movieXmlVO.setTags(movie.getTags().stream().map(v -> BeanUtils.copy(v, MovieTagXmlVO.class)).collect(Collectors.toList()));
-            movieXmlVO.setGenre(movie.getGenres().stream().map(v -> BeanUtils.copy(v, MovieGenreXmlVO.class)).collect(Collectors.toList()));
-            movieXmlVO.setStudio(movie.getStudio().stream().map(v -> BeanUtils.copy(v, MovieStudioXmlVO.class)).collect(Collectors.toList()));
-            movieXmlVO.setActor(movie.getActor().stream().map(v -> BeanUtils.copy(v, MovieActorXmlVO.class)).collect(Collectors.toList()));
-            movieXmlVO.setProducer(movie.getProducer().stream().map(v -> BeanUtils.copy(v, MovieProducerXmlVO.class)).collect(Collectors.toList()));
+            MovieNfoXmlVO movieNfoXmlVO = MovieNfoXmlVO.from(movie);
+            movieNfoXmlVO.setTags(movie.getTags().stream().map(v -> BeanUtils.copy(v, MovieTagXmlVO.class)).collect(Collectors.toList()));
+            movieNfoXmlVO.setGenre(movie.getGenres().stream().map(v -> BeanUtils.copy(v, MovieGenreXmlVO.class)).collect(Collectors.toList()));
+            movieNfoXmlVO.setStudio(movie.getStudio().stream().map(v -> BeanUtils.copy(v, MovieStudioXmlVO.class)).collect(Collectors.toList()));
+            movieNfoXmlVO.setActor(movie.getActor().stream().map(v -> {
+                MovieActorXmlVO copy = BeanUtils.copy(v, MovieActorXmlVO.class);
+//                copy.setThumb("actor/" + v.getName() + ".jpg");
+                copy.setThumb(v.getName() + ".jpg");
+                return copy;
+            }).collect(Collectors.toList()));
+            movieNfoXmlVO.setProducer(movie.getProducer().stream().map(v -> {
+                MovieProducerXmlVO copy = BeanUtils.copy(v, MovieProducerXmlVO.class);
+                copy.setThumb("actor/" + v.getName() + ".jpg");
+                return copy;
+            }).collect(Collectors.toList()));
             FileInfoXmlVO fileInfoXmlVO = new FileInfoXmlVO();
             fileInfoXmlVO.setAudio(audioInfoService.selectByMovieFileId(movieFile.getId()).stream().map(AudioInfoXmlVO::from).toList());
             fileInfoXmlVO.setVideo(VideoInfoXmlVO.from(videoInfoService.getByMovieFileId(movieFile.getId())));
             fileInfoXmlVO.setSubtitle(subtitleInfoService.selectByMovieId(movieId).stream().map(SubtitleInfoXmlVO::from).toList());
-            movieXmlVO.setFileInfoXmlVO(java.util.Collections.singletonList(fileInfoXmlVO));
+            movieNfoXmlVO.setFileInfoXmlVO(java.util.Collections.singletonList(fileInfoXmlVO));
+            movieNfoXmlVO.setPlot(StringUtils.isNotEmpty(movie.getPlot()) ? movie.getPlot() : movie.getOutline());
+            movieNfoXmlVO.setDateAdded(DateUtils.format(movie.getCreateTime()));
 
-            movieXmlVO.setDateAdded(DateUtils.format(movie.getCreateTime()));
+
+            ThumbXmlVO thumbXmlVO = new ThumbXmlVO();
+            thumbXmlVO.setAspect("poster");
+            thumbXmlVO.setValue("poster.webp");
+            thumbXmlVO.setPreview("poster.webp");
+            movieNfoXmlVO.setThumbXmlVO(thumbXmlVO);
+
             XmlMapper xmlMapper = new XmlMapper();
             xmlMapper.configure(ToXmlGenerator.Feature.WRITE_XML_DECLARATION, true);
-            return xmlMapper.writerWithDefaultPrettyPrinter().writeValueAsString(movieXmlVO);
+            return xmlMapper.writerWithDefaultPrettyPrinter().writeValueAsString(movieNfoXmlVO);
         } catch (Exception e) {
             log.error("error is ", e);
             throw new RuntimeException(e);

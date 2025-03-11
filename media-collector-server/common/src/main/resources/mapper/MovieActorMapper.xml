@@ -19,6 +19,7 @@
         `actor`.plot,
         `actor`.deathday,
         `actor`.birthday,
+        `actor`.thumb_url,
         `actor`.place_of_birth,
         `actor`.height,
         `actor`.bust,

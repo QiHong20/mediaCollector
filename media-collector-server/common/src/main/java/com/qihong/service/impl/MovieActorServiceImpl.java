@@ -45,6 +45,7 @@ public class MovieActorServiceImpl extends ServiceImpl<MovieActorMapper, MovieAc
         wrapper.eq(movieActorVO.getMovieId() != null, "`movie_actor`.movie_id", movieActorVO.getMovieId());
         wrapper.eq(movieActorVO.getActorId() != null, "`movie_actor`.actor_id", movieActorVO.getActorId());
         wrapper.eq(StringUtils.isNotEmpty(movieActorVO.getRole()), "`movie_actor`.role", movieActorVO.getRole());
+        wrapper.eq(StringUtils.isNotEmpty(movieActorVO.getName()), "`actor`.name", movieActorVO.getName());
         return this.getBaseMapper().selectAllList(wrapper);
 
     }

@@ -127,6 +127,15 @@ public class ResourceServiceImpl extends ServiceImpl<ResourceMapper, Resource>
     }
 
     @Override
+    public long getFileSize(String uuid) {
+        Resource one = resourceService.getOne(new QueryWrapper<Resource>().select("file_size").eq("uuid", uuid));
+        if (one == null) {
+            return 0L;
+        }
+        return one.getFileSize() != null ? one.getFileSize() : 0L;
+    }
+
+    @Override
     public InputStream getResourceInputStream(String uuid) {
         Resource resource = resourceService.getByUuidNotCache(uuid);
 

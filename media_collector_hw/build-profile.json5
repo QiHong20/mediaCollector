@@ -51,7 +51,7 @@
           "arkOptions": {
             // 工程级自定义参数
             "buildProfileFields": {
-              "baseUrl": "172.21.224.1:9099/api"
+              "baseUrl": "172.21.96.1:9099/api"
             }
           }
         }

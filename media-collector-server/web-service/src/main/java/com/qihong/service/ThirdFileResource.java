@@ -2,17 +2,21 @@ package com.qihong.service;
 
 import com.qihong.ftp.VirtualFtpFile;
 import com.qihong.model.entity.*;
+import com.qihong.model.enums.MovieFileTypeEnum;
 import com.qihong.utils.FileUtils;
 import com.qihong.utils.SpringContextUtils;
 import lombok.Data;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
 @Data
+@Slf4j
 public class ThirdFileResource {
     private Boolean isDirectory = false;
     private Long fileSize = 0L;
@@ -20,6 +24,7 @@ public class ThirdFileResource {
      * 文件全路径
      */
     private String filePath;
+    private MovieActor actor;
     /**
      * 文件名称
      */
@@ -43,22 +48,24 @@ public class ThirdFileResource {
         return "%s - S%02dE%02d - %s".formatted(tv.getTitle(), tvSeason.getNumber(), tvEpisode.getNumber(), tvEpisode.getTitle());
     }
 
+
+
     public static ThirdFileResource from(String[] pathArr, MovieFile movieFile, Tv tv, TvSeason tvSeason, List<TvEpisode> tvEpisodeList) {
 
         ThirdFileResource thirdFileResource = new ThirdFileResource();
         switch (movieFile.getMovieFileType()) {
             case POSTER -> {
-                thirdFileResource.fileName = "poster.jpg";
+                thirdFileResource.fileName = "poster.webp";
             }
             case BACKGROUND -> {
-                thirdFileResource.fileName = "background.jpg";
+                thirdFileResource.fileName = "background.webp";
             }
             case JACKET_IMG -> {
-                thirdFileResource.fileName = "jacketImg.jpg";
+                thirdFileResource.fileName = "jacketImg.webp";
             }
             case MOVIE_IMAGE -> {
                 tvEpisodeList.stream().filter(v -> Objects.equals(v.getId(), movieFile.getTvEpisodeId())).findFirst().ifPresent(v -> {
-                    thirdFileResource.fileName = getTvMovieFileHead(tv, tvSeason, v) + ".jpg";
+                    thirdFileResource.fileName = getTvMovieFileHead(tv, tvSeason, v) + ".webp";
                 });
             }
             case VIDEO -> {
@@ -90,18 +97,31 @@ public class ThirdFileResource {
 
     }
 
+    public static ThirdFileResource from(String[] pathArr, MovieActor actor) {
+
+        ThirdFileResource thirdFileResource = new ThirdFileResource();
+        thirdFileResource.fileName = actor.getName() + ".webp";
+        thirdFileResource.filePath = thirdFileResource.getFileName();
+        thirdFileResource.actor = actor;
+        IResourceService resourceService = SpringContextUtils.getBean(IResourceService.class);
+        long fileSize = resourceService.getFileSize(actor.getThumbResourceUuid());
+        thirdFileResource.setFileSize(fileSize);
+        return thirdFileResource;
+    }
+
+
     public static ThirdFileResource from(String[] pathArr, MovieFile movieFile) {
 
         ThirdFileResource thirdFileResource = new ThirdFileResource();
         switch (movieFile.getMovieFileType()) {
             case POSTER -> {
-                thirdFileResource.fileName = "poster.jpg";
+                thirdFileResource.fileName = "poster.webp";
             }
             case BACKGROUND -> {
-                thirdFileResource.fileName = "background.jpg";
+                thirdFileResource.fileName = "background.webp";
             }
             case JACKET_IMG -> {
-                thirdFileResource.fileName = "jacketImg.jpg";
+                thirdFileResource.fileName = "jacketImg.webp";
             }
             default -> {
                 thirdFileResource.fileName = movieFile.getFileName();
@@ -111,18 +131,27 @@ public class ThirdFileResource {
             thirdFileResource.fileSize = movieFile.getFileSize();
         } else {
             IResourceService resourceService = SpringContextUtils.getBean(IResourceService.class);
-            Resource byUuid = resourceService.getByUuid(movieFile.getUuid());
-            if (byUuid != null) {
-                thirdFileResource.fileSize = byUuid.getFileSize();
-            } else {
-                thirdFileResource.fileSize = 0L;
-            }
+            thirdFileResource.fileSize = resourceService.getFileSize(movieFile.getUuid());
+        }
+        //nfo 特殊处理
+        if (movieFile.getMovieFileType() == MovieFileTypeEnum.NFO) {
 
+            IMovieService movieService = SpringContextUtils.getBean(IMovieService.class);
+            String nfoText = movieService.generateNfoText(movieFile.getMovieId());
+            try {
+                thirdFileResource.fileSize = (long) nfoText.getBytes(StandardCharsets.UTF_8).length;
+            } catch (Exception e) {
+                log.error("error is ", e);
+            }
 
         }
         thirdFileResource.movieFile = movieFile;
 //        thirdFileResource.filePath = StringUtils.join(pathArr, "/") + "/" + thirdFileResource.getFileName();
         thirdFileResource.filePath = thirdFileResource.getFileName();
+
+
+
+
         return thirdFileResource;
 
     }
