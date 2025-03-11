@@ -13,6 +13,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
@@ -203,7 +204,8 @@ public class ThirdFileSystemService {
                 //文件夹内
                 if (pathArr.length >= movieNameBaseIndex + 3) {
                     //获取演员
-                    String actorName = StringUtils.remove(pathArr[movieNameBaseIndex + 2], ".jpg");
+                    String actorName = StringUtils.remove(pathArr[movieNameBaseIndex + 2], ".webp");
+                    actorName = StringUtils.remove(actorName, ".jpg");
 
                     MovieActorVO movieActorVO = new MovieActorVO();
                     movieActorVO.setName(actorName);
@@ -213,6 +215,9 @@ public class ThirdFileSystemService {
 
                     List<MovieActor> movieActors = movieActorService.selectAllList(movieActorVO);
 
+                    if(CollectionUtils.isEmpty(movieActors)) {
+                        return null;
+                    }
                     return ThirdFileResource.from(pathArr, movieActors.get(0));
                 } else {
 
@@ -481,7 +486,7 @@ public class ThirdFileSystemService {
 
             }
             case "类型" -> {
-
+                movieNameBaseIndex = movieNameBaseIndex + 1;
                 if (pathLength == 3) {
                     // 获取所有的演员
                     GenreVO genreVO = new GenreVO();
@@ -509,12 +514,20 @@ public class ThirdFileSystemService {
                             .toList();
                     files.addAll(list);
                 } else if (pathLength == 5) {
-                    String movieName = pathArr[4];
+                    String movieName = pathArr[movieNameBaseIndex];
                     return this.getMovieFileList(library, pathArr, movieName);
 
                 }
+                //影片文件夹下的内容
+                else if (pathLength == 6) {
+                    String movieName = pathArr[movieNameBaseIndex];
+                    // 子文件夹
+                    String childDirectory = pathArr[movieNameBaseIndex + 1];
+                    return this.getMovieChildFileList(library, pathArr, movieName, childDirectory);
+                }
             }
             case "标签" -> {
+                movieNameBaseIndex = movieNameBaseIndex + 1;
                 if (pathLength == 3) {
                     // 获取所有的演员
                     TagVO tagVO = new TagVO();
@@ -543,14 +556,21 @@ public class ThirdFileSystemService {
                             .toList();
                     files.addAll(list);
                 } else if (pathLength == 5) {
-                    String movieName = pathArr[4];
+                    String movieName = pathArr[movieNameBaseIndex];
                     return this.getMovieFileList(library, pathArr, movieName);
 
+                }
+                //影片文件夹下的内容
+                else if (pathLength == 6) {
+                    String movieName = pathArr[movieNameBaseIndex];
+                    // 子文件夹
+                    String childDirectory = pathArr[movieNameBaseIndex + 1];
+                    return this.getMovieChildFileList(library, pathArr, movieName, childDirectory);
                 }
 
             }
             case "导演" -> {
-
+                movieNameBaseIndex = movieNameBaseIndex + 1;
                 if (pathLength == 3) {
                     // 获取所有的演员
                     ActorVO actorVO = new ActorVO();
@@ -582,12 +602,20 @@ public class ThirdFileSystemService {
                             .toList();
                     files.addAll(list);
                 } else if (pathLength == 5) {
-                    String movieName = pathArr[4];
+                    String movieName = pathArr[movieNameBaseIndex];
                     return this.getMovieFileList(library, pathArr, movieName);
 
                 }
+                //影片文件夹下的内容
+                else if (pathLength == 6) {
+                    String movieName = pathArr[movieNameBaseIndex];
+                    // 子文件夹
+                    String childDirectory = pathArr[movieNameBaseIndex + 1];
+                    return this.getMovieChildFileList(library, pathArr, movieName, childDirectory);
+                }
             }
             case "国家" -> {
+                movieNameBaseIndex = movieNameBaseIndex + 1;
                 if (pathLength == 3) {
                     return movieService.getCountryList(library.getId()).stream()
                             .map(BaseDataService::getChinese)
@@ -612,11 +640,19 @@ public class ThirdFileSystemService {
                             .toList();
                     files.addAll(list);
                 } else if (pathLength == 5) {
-                    String movieName = pathArr[4];
+                    String movieName = pathArr[movieNameBaseIndex];
                     return getMovieFileList(library, pathArr, movieName);
+                }
+                //影片文件夹下的内容
+                else if (pathLength == 6) {
+                    String movieName = pathArr[movieNameBaseIndex];
+                    // 子文件夹
+                    String childDirectory = pathArr[movieNameBaseIndex + 1];
+                    return this.getMovieChildFileList(library, pathArr, movieName, childDirectory);
                 }
             }
             case "年代" -> {
+                movieNameBaseIndex = movieNameBaseIndex + 1;
                 if (pathLength == 3) {
                     return movieService.getYearsList(library.getId()).stream()
                             .filter(v -> !StringUtils.equalsIgnoreCase(v, "unk"))
@@ -636,11 +672,19 @@ public class ThirdFileSystemService {
                             .toList();
                     files.addAll(list);
                 } else if (pathLength == 5) {
-                    String movieName = pathArr[4];
+                    String movieName = pathArr[movieNameBaseIndex];
                     return getMovieFileList(library, pathArr, movieName);
+                }
+                //影片文件夹下的内容
+                else if (pathLength == 6) {
+                    String movieName = pathArr[movieNameBaseIndex];
+                    // 子文件夹
+                    String childDirectory = pathArr[movieNameBaseIndex + 1];
+                    return this.getMovieChildFileList(library, pathArr, movieName, childDirectory);
                 }
             }
             case "年份" -> {
+                movieNameBaseIndex = movieNameBaseIndex + 1;
                 if (pathLength == 3) {
                     return movieService.getYearList(library.getId()).stream()
                             .map(ThirdFileResource::directory).toList();
@@ -658,11 +702,19 @@ public class ThirdFileSystemService {
                             .toList();
                     files.addAll(list);
                 } else if (pathLength == 5) {
-                    String movieName = pathArr[4];
+                    String movieName = pathArr[movieNameBaseIndex];
                     return getMovieFileList(library, pathArr, movieName);
+                }
+                //影片文件夹下的内容
+                else if (pathLength == 6) {
+                    String movieName = pathArr[movieNameBaseIndex];
+                    // 子文件夹
+                    String childDirectory = pathArr[movieNameBaseIndex + 1];
+                    return this.getMovieChildFileList(library, pathArr, movieName, childDirectory);
                 }
             }
             case "演员" -> {
+                movieNameBaseIndex = movieNameBaseIndex + 1;
                 if (pathLength == 3) {
                     // 获取所有的演员
                     ActorVO actorVO = new ActorVO();
@@ -694,9 +746,16 @@ public class ThirdFileSystemService {
                             .toList();
                     files.addAll(list);
                 } else if (pathLength == 5) {
-                    String movieName = pathArr[4];
+                    String movieName = pathArr[movieNameBaseIndex];
                     return this.getMovieFileList(library, pathArr, movieName);
 
+                }
+                //影片文件夹下的内容
+                else if (pathLength == 6) {
+                    String movieName = pathArr[movieNameBaseIndex];
+                    // 子文件夹
+                    String childDirectory = pathArr[movieNameBaseIndex + 1];
+                    return this.getMovieChildFileList(library, pathArr, movieName, childDirectory);
                 }
 
             }

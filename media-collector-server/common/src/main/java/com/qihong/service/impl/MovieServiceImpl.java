@@ -964,13 +964,16 @@ public class MovieServiceImpl extends ServiceImpl<MovieMapper, Movie> implements
             movieNfoXmlVO.setStudio(movie.getStudio().stream().map(v -> BeanUtils.copy(v, MovieStudioXmlVO.class)).collect(Collectors.toList()));
             movieNfoXmlVO.setActor(movie.getActor().stream().map(v -> {
                 MovieActorXmlVO copy = BeanUtils.copy(v, MovieActorXmlVO.class);
-//                copy.setThumb("actor/" + v.getName() + ".jpg");
-                copy.setThumb(v.getName() + ".jpg");
+                ThumbXmlVO thumb = new ThumbXmlVO();
+                thumb.setPreview("actor/" + v.getName() + ".webp");
+                thumb.setValue("actor/" + v.getName() + ".webp");
+                copy.setThumb(thumb);
+//                copy.setThumb(v.getName() + ".jpg");
                 return copy;
             }).collect(Collectors.toList()));
             movieNfoXmlVO.setProducer(movie.getProducer().stream().map(v -> {
                 MovieProducerXmlVO copy = BeanUtils.copy(v, MovieProducerXmlVO.class);
-                copy.setThumb("actor/" + v.getName() + ".jpg");
+                copy.setThumb("actor/" + v.getName() + ".webp");
                 return copy;
             }).collect(Collectors.toList()));
             FileInfoXmlVO fileInfoXmlVO = new FileInfoXmlVO();

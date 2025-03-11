@@ -16,4 +16,5 @@ public class MovieProducerXmlVO {
     private Integer producerId;
     @JacksonXmlProperty(localName = "thumb")
     private String thumb;
+
 }
