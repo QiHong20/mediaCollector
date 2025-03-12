@@ -77,12 +77,12 @@ public class MovieNfoXmlVO {
      */
     @JacksonXmlElementWrapper(useWrapping = false)
     @JacksonXmlProperty(localName = "thumb")
-//    @JsonIgnore
     private ThumbXmlVO thumbXmlVO;
     /**
      * 原创图集（最热门图片）
      */
-    @JacksonXmlElementWrapper(localName = "fanart")
+    @JacksonXmlElementWrapper(useWrapping = false)
+    @JacksonXmlProperty(localName = "fanart")
     private List<FanartThumbXmlVO> fanartThumbXmlVOS;
     /**
      * 分级

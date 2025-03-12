@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.qihong.model.entity.*;
 import com.qihong.utils.BeanUtils;
+import com.qihong.utils.RoleUtils;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -138,13 +139,13 @@ public class ActorInfoResponseVO {
 
     public static void sort(List<ActorInfoResponseVO> collect) {
         for (ActorInfoResponseVO actorListResponseVO : collect) {
-            if (StringUtils.equalsIgnoreCase(actorListResponseVO.getRole(), "director")) {
+            if (RoleUtils.isDirector(actorListResponseVO.getRole())) {
                 actorListResponseVO.setRole("导演");
             }
             if (StringUtils.equalsIgnoreCase(actorListResponseVO.getRole(), "Comic Book")) {
                 actorListResponseVO.setRole("漫画原作");
             }
-            if (StringUtils.equalsIgnoreCase(actorListResponseVO.getRole(), "Writer")) {
+            if (RoleUtils.isWriter(actorListResponseVO.getRole())) {
                 actorListResponseVO.setRole("编剧");
             }
             if (StringUtils.equalsIgnoreCase(actorListResponseVO.getRole(), "Producer")) {

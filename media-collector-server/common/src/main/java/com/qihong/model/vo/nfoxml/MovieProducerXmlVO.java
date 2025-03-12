@@ -1,5 +1,6 @@
 package com.qihong.model.vo.nfoxml;
 
+import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlElementWrapper;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -14,7 +15,11 @@ public class MovieProducerXmlVO {
     private String role;
 
     private Integer producerId;
+    /**
+     * 略缩图相关
+     */
+    @JacksonXmlElementWrapper(useWrapping = false)
     @JacksonXmlProperty(localName = "thumb")
-    private String thumb;
+    private ThumbXmlVO thumb;
 
 }

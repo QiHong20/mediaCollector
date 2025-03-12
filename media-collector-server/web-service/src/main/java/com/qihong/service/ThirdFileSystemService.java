@@ -348,6 +348,7 @@ public class ThirdFileSystemService {
 
         switch (library.getTypeEnum()) {
             case MOVIE -> {
+                //TODO 去重
                 return this.getMovieLibraryDirectory(pathArr, library);
             }
             case CARTOON -> {

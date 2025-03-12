@@ -26,6 +26,7 @@ import com.qihong.service.*;
 import com.qihong.service.api.DmmApi;
 import com.qihong.service.api.Fc2ContentsMarketApi;
 import com.qihong.utils.*;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.apache.commons.collections4.CollectionUtils;
@@ -45,6 +46,8 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.RandomAccessFile;
 import java.io.Serializable;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -959,21 +962,57 @@ public class MovieServiceImpl extends ServiceImpl<MovieMapper, Movie> implements
             List<MovieFile> movieFileList = movieFileService.selectByMovieIdAndType(movieId, MovieFileTypeEnum.VIDEO);
             MovieFile movieFile = movieFileList.get(0);
             MovieNfoXmlVO movieNfoXmlVO = MovieNfoXmlVO.from(movie);
+            //TODO 获取国家名字
+            movieNfoXmlVO.setCountry(List.of(BaseDataService.getChinese(movie.getOriginalLanguage())));
+
             movieNfoXmlVO.setTags(movie.getTags().stream().map(v -> BeanUtils.copy(v, MovieTagXmlVO.class)).collect(Collectors.toList()));
             movieNfoXmlVO.setGenre(movie.getGenres().stream().map(v -> BeanUtils.copy(v, MovieGenreXmlVO.class)).collect(Collectors.toList()));
             movieNfoXmlVO.setStudio(movie.getStudio().stream().map(v -> BeanUtils.copy(v, MovieStudioXmlVO.class)).collect(Collectors.toList()));
+
+            movieNfoXmlVO.setDirector(movie.getProducer().stream().filter(v -> RoleUtils.isDirector(v.getRole())).map(MovieProducer::getName).toList());
+            movieNfoXmlVO.setCredits(movie.getProducer().stream().filter(v -> RoleUtils.isWriter(v.getRole())).map(MovieProducer::getName).toList());
+
+
             movieNfoXmlVO.setActor(movie.getActor().stream().map(v -> {
                 MovieActorXmlVO copy = BeanUtils.copy(v, MovieActorXmlVO.class);
-                ThumbXmlVO thumb = new ThumbXmlVO();
-                thumb.setPreview("actor/" + v.getName() + ".webp");
-                thumb.setValue("actor/" + v.getName() + ".webp");
-                copy.setThumb(thumb);
-//                copy.setThumb(v.getName() + ".jpg");
+                try {
+                    //TODO 判断入口
+                    HttpServletRequest request = SpringContextUtils.getRequest();
+                    ThumbXmlVO thumb = new ThumbXmlVO();
+                    String requestURI = request.getRequestURI();
+                    String head = StringUtils.substring(requestURI, 0, StringUtils.lastIndexOf(requestURI, "/"));
+                    if (StringUtils.contains(head, "webdav")) {
+
+                        String preview = request.getScheme() + "://" + request.getRemoteAddr() + ":" + request.getLocalPort() + head + "/actor/" + URLEncoder.encode(v.getName(), StandardCharsets.UTF_8) + ".webp";
+//                        thumb.setPreview(preview);
+                        thumb.setValue(preview);
+                        copy.setThumb(thumb);
+                    }
+
+                } catch (Exception e) {
+                    return copy;
+                }
                 return copy;
             }).collect(Collectors.toList()));
             movieNfoXmlVO.setProducer(movie.getProducer().stream().map(v -> {
                 MovieProducerXmlVO copy = BeanUtils.copy(v, MovieProducerXmlVO.class);
-                copy.setThumb("actor/" + v.getName() + ".webp");
+                try {
+                    //TODO 判断入口
+                    HttpServletRequest request = SpringContextUtils.getRequest();
+                    ThumbXmlVO thumb = new ThumbXmlVO();
+                    String requestURI = request.getRequestURI();
+                    String head = StringUtils.substring(requestURI, 0, StringUtils.lastIndexOf(request.getLocalPort() + requestURI, "/"));
+                    if (StringUtils.contains(head, "webdav")) {
+
+                        String preview = request.getScheme() + "://" + request.getRemoteAddr() + ":" + head + "/actor/" + URLEncoder.encode(v.getName(), StandardCharsets.UTF_8) + ".webp";
+//                        thumb.setPreview(preview);
+                        thumb.setValue(preview);
+                        copy.setThumb(thumb);
+                    }
+
+                } catch (Exception e) {
+                    return copy;
+                }
                 return copy;
             }).collect(Collectors.toList()));
             FileInfoXmlVO fileInfoXmlVO = new FileInfoXmlVO();
@@ -990,7 +1029,6 @@ public class MovieServiceImpl extends ServiceImpl<MovieMapper, Movie> implements
             thumbXmlVO.setValue("poster.webp");
             thumbXmlVO.setPreview("poster.webp");
             movieNfoXmlVO.setThumbXmlVO(thumbXmlVO);
-
             XmlMapper xmlMapper = new XmlMapper();
             xmlMapper.configure(ToXmlGenerator.Feature.WRITE_XML_DECLARATION, true);
             return xmlMapper.writerWithDefaultPrettyPrinter().writeValueAsString(movieNfoXmlVO);
