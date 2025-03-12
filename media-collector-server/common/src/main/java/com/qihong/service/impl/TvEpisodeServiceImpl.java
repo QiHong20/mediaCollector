@@ -470,7 +470,8 @@ public class TvEpisodeServiceImpl extends ServiceImpl<TvEpisodeMapper, TvEpisode
     }
 
     public  static String getTvMovieFileHead(Tv tv, TvSeason tvSeason, TvEpisode tvEpisode) {
-        return "%s - S%02dE%02d - %s".formatted(tv.getTitle(), tvSeason.getNumber(), tvEpisode.getNumber(), tvEpisode.getTitle());
+        String formatted = "%s - S%02dE%02d - %s".formatted(tv.getTitle(), tvSeason.getNumber(), tvEpisode.getNumber(), tvEpisode.getTitle());
+        return URLUtils.encode(formatted);
     }
     @Override
     public void checkAndRecoveryData(Integer id) {
