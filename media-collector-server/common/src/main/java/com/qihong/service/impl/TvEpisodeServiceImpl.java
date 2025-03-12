@@ -390,6 +390,7 @@ public class TvEpisodeServiceImpl extends ServiceImpl<TvEpisodeMapper, TvEpisode
     public String generateNfoText(Integer tvEpisodeId) {
         try {
             TvEpisode tvEpisode = tvEpisodeService.getById(tvEpisodeId);
+            Tv tv = tvService.getById(tvEpisode.getTvId());
             TvEpisodeNfoXmlVO tvEpisodeNfoXmlVO =TvEpisodeNfoXmlVO.from(tvEpisode);
             //TODO 获取国家名字
 //            String chinese = BaseDataService.getChinese(tvEpisode.getOriginalLanguage());
@@ -456,8 +457,8 @@ public class TvEpisodeServiceImpl extends ServiceImpl<TvEpisodeMapper, TvEpisode
 
             ThumbXmlVO thumbXmlVO = new ThumbXmlVO();
             thumbXmlVO.setAspect("poster");
-            thumbXmlVO.setValue("poster.webp");
-            thumbXmlVO.setPreview("poster.webp");
+            thumbXmlVO.setValue(getTvMovieFileHead(tv, tvSeason, tvEpisode) + ".webp");
+            thumbXmlVO.setPreview(getTvMovieFileHead(tv, tvSeason, tvEpisode) + ".webp");
             tvEpisodeNfoXmlVO.setThumbXmlVO(thumbXmlVO);
             XmlMapper xmlMapper = new XmlMapper();
             xmlMapper.configure(ToXmlGenerator.Feature.WRITE_XML_DECLARATION, true);
@@ -468,6 +469,9 @@ public class TvEpisodeServiceImpl extends ServiceImpl<TvEpisodeMapper, TvEpisode
         }
     }
 
+    public  static String getTvMovieFileHead(Tv tv, TvSeason tvSeason, TvEpisode tvEpisode) {
+        return "%s - S%02dE%02d - %s".formatted(tv.getTitle(), tvSeason.getNumber(), tvEpisode.getNumber(), tvEpisode.getTitle());
+    }
     @Override
     public void checkAndRecoveryData(Integer id) {
         List<MovieFile> movieFiles = movieFileService.selectByTvEpisodeId(id);

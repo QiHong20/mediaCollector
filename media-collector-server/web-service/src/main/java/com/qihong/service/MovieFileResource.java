@@ -112,7 +112,7 @@ public class MovieFileResource extends ThirdFileResource {
             return null;
         }
     }
-    private static String getTvMovieFileHead(Tv tv, TvSeason tvSeason, TvEpisode tvEpisode) {
+    public  static String getTvMovieFileHead(Tv tv, TvSeason tvSeason, TvEpisode tvEpisode) {
         return "%s - S%02dE%02d - %s".formatted(tv.getTitle(), tvSeason.getNumber(), tvEpisode.getNumber(), tvEpisode.getTitle());
     }
 
@@ -131,7 +131,7 @@ public class MovieFileResource extends ThirdFileResource {
             }
             case MOVIE_IMAGE -> {
                 tvEpisodeList.stream().filter(v -> Objects.equals(v.getId(), movieFile.getTvEpisodeId())).findFirst().ifPresent(v -> {
-                    movieFileResource.setFileName(getTvMovieFileHead(tv, tvSeason, v) + "-thumb.webp");
+                    movieFileResource.setFileName(getTvMovieFileHead(tv, tvSeason, v) + ".webp");
                 });
             }
             case VIDEO -> {
