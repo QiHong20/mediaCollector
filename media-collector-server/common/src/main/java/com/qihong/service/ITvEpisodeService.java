@@ -60,5 +60,6 @@ public interface ITvEpisodeService extends IService<TvEpisode> {
 
     void updateOneAndClearCache(TvEpisode tvEpisode);
 
-    List<TvEpisode> getBySeasonId(Integer seasonId);
+    String generateNfoText(Integer tvEpisodeId);
+
 }

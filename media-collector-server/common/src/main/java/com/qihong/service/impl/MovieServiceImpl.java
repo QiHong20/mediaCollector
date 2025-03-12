@@ -963,7 +963,10 @@ public class MovieServiceImpl extends ServiceImpl<MovieMapper, Movie> implements
             MovieFile movieFile = movieFileList.get(0);
             MovieNfoXmlVO movieNfoXmlVO = MovieNfoXmlVO.from(movie);
             //TODO 获取国家名字
-            movieNfoXmlVO.setCountry(List.of(BaseDataService.getChinese(movie.getOriginalLanguage())));
+            String chinese = BaseDataService.getChinese(movie.getOriginalLanguage());
+            if (StringUtils.isNotEmpty(chinese)) {
+                movieNfoXmlVO.setCountry(List.of(chinese));
+            }
 
             movieNfoXmlVO.setTags(movie.getTags().stream().map(v -> BeanUtils.copy(v, MovieTagXmlVO.class)).collect(Collectors.toList()));
             movieNfoXmlVO.setGenre(movie.getGenres().stream().map(v -> BeanUtils.copy(v, MovieGenreXmlVO.class)).collect(Collectors.toList()));
@@ -983,7 +986,7 @@ public class MovieServiceImpl extends ServiceImpl<MovieMapper, Movie> implements
                     String head = StringUtils.substring(requestURI, 0, StringUtils.lastIndexOf(requestURI, "/"));
                     if (StringUtils.contains(head, "webdav")) {
 
-                        String preview = request.getScheme() + "://" + request.getRemoteAddr() + ":" + request.getLocalPort() + head + "/actor/" + URLEncoder.encode(v.getName(), StandardCharsets.UTF_8) + ".webp";
+                        String preview = request.getScheme() + "://" + request.getRemoteAddr() + ":" + request.getLocalPort() + head + "/actor/" + URLUtils.encode(v.getName()) + ".webp";
 //                        thumb.setPreview(preview);
                         thumb.setValue(preview);
                         copy.setThumb(thumb);
@@ -1004,7 +1007,7 @@ public class MovieServiceImpl extends ServiceImpl<MovieMapper, Movie> implements
                     String head = StringUtils.substring(requestURI, 0, StringUtils.lastIndexOf(request.getLocalPort() + requestURI, "/"));
                     if (StringUtils.contains(head, "webdav")) {
 
-                        String preview = request.getScheme() + "://" + request.getRemoteAddr() + ":" + head + "/actor/" + URLEncoder.encode(v.getName(), StandardCharsets.UTF_8) + ".webp";
+                        String preview = request.getScheme() + "://" + request.getRemoteAddr() + ":" + head + "/actor/" + URLUtils.encode(v.getName()) + ".webp";
 //                        thumb.setPreview(preview);
                         thumb.setValue(preview);
                         copy.setThumb(thumb);

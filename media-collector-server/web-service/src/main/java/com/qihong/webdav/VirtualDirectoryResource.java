@@ -72,8 +72,9 @@ public class VirtualDirectoryResource extends VirtualResource implements Collect
 
     @Override
     public List<? extends Resource> getChildren() {
-        List<ThirdFileResource> childList = this.thirdFileResource.getChildList();
-        return childList.stream().map(v -> v.getIsDirectory() ? VirtualDirectoryResource.from(this, v) : VirtualFileResource.from(this, v)).toList();
+        List<? extends ThirdFileResource> childList = this.thirdFileResource.getChildList();
+
+        return childList.stream().filter(Objects::nonNull).map(v -> v.getIsDirectory() ? VirtualDirectoryResource.from(this, v) : VirtualFileResource.from(this, v)).toList();
 
 
     }
@@ -150,13 +151,13 @@ public class VirtualDirectoryResource extends VirtualResource implements Collect
 
             w.open("td");
 //            String path = buildHref(getFile().getCanonicalPath().substring(factory.getRoot().getCanonicalPath().length()).replace('\\', '/'), r.getName());
-            String path = "/webdav"+this.thirdFileResource.getFilePath() ;
+            String path = "/webdav" + this.thirdFileResource.getFilePath();
 
-            if(!path.endsWith("/")){
+            if (!path.endsWith("/")) {
                 path = path + "/";
 
             }
-            path=path+ r.getName();
+            path = path + r.getName();
 
             w.begin("a").writeAtt("href", path).open().writeText(r.getName()).close();
 

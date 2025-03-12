@@ -6,6 +6,8 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.dataformat.xml.XmlMapper;
+import com.fasterxml.jackson.dataformat.xml.ser.ToXmlGenerator;
 import com.google.common.collect.Lists;
 import com.qihong.exception.ServiceException;
 import com.qihong.model.entity.Collections;
@@ -14,6 +16,7 @@ import com.qihong.model.enums.*;
 import com.qihong.model.enums.orderType.TvOrderTypeEnum;
 import com.qihong.model.mapper.TvMapper;
 import com.qihong.model.vo.*;
+import com.qihong.model.vo.nfoxml.*;
 import com.qihong.model.vo.search.douban.DoubanMovieSearchVo;
 import com.qihong.model.vo.search.tmdb.SearchPage;
 import com.qihong.model.vo.search.tmdb.TmdbTvDetailVo;
@@ -21,6 +24,7 @@ import com.qihong.model.vo.search.tmdb.TmdbTvExternalIdsVO;
 import com.qihong.service.*;
 import com.qihong.utils.*;
 import com.qihong.websocket.WebsocketService;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -33,6 +37,8 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.File;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -509,6 +515,86 @@ public class TvServiceImpl extends ServiceImpl<TvMapper, Tv>
                     wrapper.exists("select * from tv_producer where tv_producer.producer_id={0} and tv_producer.tv_id=tv.id and tv_producer.role='producer'", queryProperty2PropertyValue);
         }
     }
+
+    @Override
+    public String generateNfoText(Integer tvId) {
+        try {
+            Tv tv = tvService.getAllById(tvId);
+            TvNfoXmlVO movieNfoXmlVO =TvNfoXmlVO.from(tv);
+            //TODO 获取国家名字
+            String chinese = BaseDataService.getChinese(tv.getOriginalLanguage());
+            if (StringUtils.isNotEmpty(chinese)) {
+                movieNfoXmlVO.setCountry(List.of(chinese));
+            }
+
+            movieNfoXmlVO.setTags(tv.getTags().stream().map(v -> BeanUtils.copy(v, MovieTagXmlVO.class)).collect(Collectors.toList()));
+            movieNfoXmlVO.setGenre(tv.getGenres().stream().map(v -> BeanUtils.copy(v, MovieGenreXmlVO.class)).collect(Collectors.toList()));
+            movieNfoXmlVO.setStudio(tv.getStudio().stream().map(v -> BeanUtils.copy(v, MovieStudioXmlVO.class)).collect(Collectors.toList()));
+
+            movieNfoXmlVO.setDirector(tv.getProducer().stream().filter(v -> RoleUtils.isDirector(v.getRole())).map(TvProducer::getName).toList());
+            movieNfoXmlVO.setCredits(tv.getProducer().stream().filter(v -> RoleUtils.isWriter(v.getRole())).map(TvProducer::getName).toList());
+
+
+            movieNfoXmlVO.setActor(tv.getActor().stream().map(v -> {
+                MovieActorXmlVO copy = BeanUtils.copy(v, MovieActorXmlVO.class);
+                try {
+                    //TODO 判断入口
+                    HttpServletRequest request = SpringContextUtils.getRequest();
+                    ThumbXmlVO thumb = new ThumbXmlVO();
+                    String requestURI = request.getRequestURI();
+                    String head = StringUtils.substring(requestURI, 0, StringUtils.lastIndexOf(requestURI, "/"));
+                    if (StringUtils.contains(head, "webdav")) {
+
+                        String preview = request.getScheme() + "://" + request.getRemoteAddr() + ":" + request.getLocalPort() + head + "/actor/" + URLUtils.encode(v.getName()) + ".webp";
+//                        thumb.setPreview(preview);
+                        thumb.setValue(preview);
+                        copy.setThumb(thumb);
+                    }
+
+                } catch (Exception e) {
+                    return copy;
+                }
+                return copy;
+            }).collect(Collectors.toList()));
+            movieNfoXmlVO.setProducer(tv.getProducer().stream().map(v -> {
+                MovieProducerXmlVO copy = BeanUtils.copy(v, MovieProducerXmlVO.class);
+                try {
+                    //TODO 判断入口
+                    HttpServletRequest request = SpringContextUtils.getRequest();
+                    ThumbXmlVO thumb = new ThumbXmlVO();
+                    String requestURI = request.getRequestURI();
+                    String head = StringUtils.substring(requestURI, 0, StringUtils.lastIndexOf(request.getLocalPort() + requestURI, "/"));
+                    if (StringUtils.contains(head, "webdav")) {
+
+                        String preview = request.getScheme() + "://" + request.getRemoteAddr() + ":" + head + "/actor/" + URLUtils.encode(v.getName()) + ".webp";
+//                        thumb.setPreview(preview);
+                        thumb.setValue(preview);
+                        copy.setThumb(thumb);
+                    }
+
+                } catch (Exception e) {
+                    return copy;
+                }
+                return copy;
+            }).collect(Collectors.toList()));
+            movieNfoXmlVO.setPlot(StringUtils.isNotEmpty(tv.getPlot()) ? tv.getPlot() : tv.getOutline());
+            movieNfoXmlVO.setDateAdded(DateUtils.format(tv.getCreateTime()));
+
+
+            ThumbXmlVO thumbXmlVO = new ThumbXmlVO();
+            thumbXmlVO.setAspect("poster");
+            thumbXmlVO.setValue("poster.webp");
+            thumbXmlVO.setPreview("poster.webp");
+            movieNfoXmlVO.setThumbXmlVO(thumbXmlVO);
+            XmlMapper xmlMapper = new XmlMapper();
+            xmlMapper.configure(ToXmlGenerator.Feature.WRITE_XML_DECLARATION, true);
+            return xmlMapper.writerWithDefaultPrettyPrinter().writeValueAsString(movieNfoXmlVO);
+        } catch (Exception e) {
+            log.error("error is ", e);
+            throw new RuntimeException(e);
+        }
+    }
+
 
     @Override
     @Transactional

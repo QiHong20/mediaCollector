@@ -57,6 +57,10 @@ public class TvActor implements Serializable {
     private String type;
 
     @TableField(exist = false)
+    private String thumbUrl;
+
+
+    @TableField(exist = false)
     private String thumbResourceUuid;
 
     @TableField(exist = false)

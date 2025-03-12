@@ -2,6 +2,7 @@ package com.qihong.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.qihong.model.entity.Actor;
+import com.qihong.model.entity.TvActor;
 import com.qihong.model.entity.TvProducer;
 import com.qihong.model.enums.TvScraperTypeEnum;
 import com.qihong.model.vo.ActorListResponseVO;
@@ -16,6 +17,8 @@ import java.util.List;
 public interface ITvProducerService extends IService<TvProducer> {
 
     List<TvProducer> selectAllByTvId(Integer tvId);
+
+    List<TvProducer> selectAllByTvEpisodeId(Integer tvEpisodeId);
 
     List<TvProducer> selectAllByTvIdAndRole(Integer tvId, String role);
 

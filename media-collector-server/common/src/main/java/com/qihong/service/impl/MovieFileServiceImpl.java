@@ -398,6 +398,22 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
     }
 
     @Override
+    public MovieFile getByOnlyTvIdAndType(Integer tvId, MovieFileTypeEnum... movieFileTypeEnum) {
+        List<Integer> collect = Arrays.stream(movieFileTypeEnum).map(MovieFileTypeEnum::getType).collect(Collectors.toList());
+        List<MovieFile> movieFiles = movieFileService.list(new QueryWrapper<MovieFile>()
+                .eq("tv_id", tvId)
+                .isNull("tv_season_id")
+                .isNull("tv_episode_id")
+                .in("type", collect)
+                .orderByAsc("sort"));
+        if (CollectionUtils.isEmpty(movieFiles)) {
+            return null;
+        } else {
+            return movieFiles.get(0);
+        }
+    }
+
+    @Override
     public MovieFile getByTvSeasonIdAndType(Integer tvSeasonId, MovieFileTypeEnum typeEnum) {
         List<MovieFile> movieFiles = movieFileService.selectByTvSeasonIdAndType(tvSeasonId, typeEnum);
         if (CollectionUtils.isEmpty(movieFiles)) {
@@ -609,7 +625,7 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
                 progressHandler.error("未找到该影片");
                 return;
             }
-            baiDuYunService.upload(file, movieFile.getUuid(), BackupFileTypeEnum.MOVIE_FILE.getType(),libraryService.getDataPwd(movieFile.getLibraryId()), progressHandler);
+            baiDuYunService.upload(file, movieFile.getUuid(), BackupFileTypeEnum.MOVIE_FILE.getType(), libraryService.getDataPwd(movieFile.getLibraryId()), progressHandler);
             baiDuYunService.moveFile(movieFile.getUuid(), BackupFileTypeEnum.MOVIE_FILE.getType(), file);
 
         } catch (Exception e) {

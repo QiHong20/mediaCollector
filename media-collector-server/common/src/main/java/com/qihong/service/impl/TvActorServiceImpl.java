@@ -6,9 +6,11 @@ import com.qihong.model.entity.Actor;
 import com.qihong.model.entity.Tv;
 import com.qihong.model.entity.TvActor;
 import com.qihong.model.mapper.TvActorMapper;
+import com.qihong.model.vo.TvActorVO;
 import com.qihong.service.ITvActorService;
 import com.qihong.service.ITvService;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,6 +33,21 @@ public class TvActorServiceImpl extends ServiceImpl<TvActorMapper, TvActor>
     private ITvService tvService;
 
     @Override
+    public List<TvActor> selectAllList(TvActorVO tvActorVO) {
+
+        QueryWrapper<TvActor> wrapper = new QueryWrapper<>();
+        wrapper.eq(tvActorVO.getTvId() != null, "`tv_actor`.tv_id", tvActorVO.getTvId());
+        wrapper.eq(tvActorVO.getTvEpisodeId() != null, "`tv_actor`.tv_episode_id", tvActorVO.getTvEpisodeId());
+        wrapper.eq(tvActorVO.getTvSeasonId() != null, "`tv_actor`.tv_season_id", tvActorVO.getTvSeasonId());
+        wrapper.eq(tvActorVO.getActorId() != null, "`tv_actor`.actor_id", tvActorVO.getActorId());
+        wrapper.eq(StringUtils.isNotEmpty(tvActorVO.getRole()), "`tv_actor`.role", tvActorVO.getRole());
+        wrapper.eq(StringUtils.isNotEmpty(tvActorVO.getName()), "`actor`.name", tvActorVO.getName());
+        return this.getBaseMapper().selectAllList(wrapper);
+
+    }
+
+
+    @Override
     public List<TvActor> selectAllByTvId(Integer tvId) {
         QueryWrapper<TvActor> wrapper = new QueryWrapper<>();
         wrapper.eq("`tv_actor`.tv_id", tvId);
@@ -50,6 +67,20 @@ public class TvActorServiceImpl extends ServiceImpl<TvActorMapper, TvActor>
         QueryWrapper<TvActor> wrapper = new QueryWrapper<>();
         wrapper.eq("`tv_actor`.tv_season_id", tvSeasonId);
         wrapper.isNull("`tv_actor`.tv_episode_id");
+        return this.getBaseMapper().selectAllList(wrapper);
+    }
+
+    @Override
+    public List<TvActor> selectAllActorByTvSeasonId(Integer tvSeasonId) {
+        QueryWrapper<TvActor> wrapper = new QueryWrapper<>();
+        wrapper.eq("`tv_actor`.tv_season_id", tvSeasonId);
+        return this.getBaseMapper().selectAllList(wrapper);
+    }
+
+    @Override
+    public List<TvActor> selectAllActorByTvId(Integer tvSeasonId) {
+        QueryWrapper<TvActor> wrapper = new QueryWrapper<>();
+        wrapper.eq("`tv_actor`.tv_id", tvSeasonId);
         return this.getBaseMapper().selectAllList(wrapper);
     }
 

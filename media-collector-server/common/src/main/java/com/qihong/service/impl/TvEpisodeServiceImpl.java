@@ -3,10 +3,9 @@ package com.qihong.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.qihong.model.entity.MovieFile;
-import com.qihong.model.entity.MoviePreview;
-import com.qihong.model.entity.TvEpisode;
-import com.qihong.model.entity.TvSeason;
+import com.fasterxml.jackson.dataformat.xml.XmlMapper;
+import com.fasterxml.jackson.dataformat.xml.ser.ToXmlGenerator;
+import com.qihong.model.entity.*;
 import com.qihong.model.enums.MovieFileSourceEnum;
 import com.qihong.model.enums.MovieFileTypeEnum;
 import com.qihong.model.enums.MoviePreviewRoleEnum;
@@ -14,10 +13,10 @@ import com.qihong.model.mapper.TvEpisodeMapper;
 import com.qihong.model.vo.EpisodeSetSeasonNumberRequestVO;
 import com.qihong.model.vo.TvEpisodeUpdateRequestVO;
 import com.qihong.model.vo.TvEpisodeVO;
+import com.qihong.model.vo.nfoxml.*;
 import com.qihong.service.*;
-import com.qihong.utils.BeanUtils;
-import com.qihong.utils.FileUtils;
-import com.qihong.utils.JsonUtils;
+import com.qihong.utils.*;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -37,6 +36,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /**
  *
@@ -48,6 +48,12 @@ public class TvEpisodeServiceImpl extends ServiceImpl<TvEpisodeMapper, TvEpisode
 
     @Autowired
     private ITvEpisodeService tvEpisodeService;
+
+    @Autowired
+    private ITvActorService tvActorService;
+
+    @Autowired
+    private ITvProducerService tvProducerService;
 
     @Autowired
     private ITvService tvService;
@@ -381,8 +387,85 @@ public class TvEpisodeServiceImpl extends ServiceImpl<TvEpisodeMapper, TvEpisode
     }
 
     @Override
-    public List<TvEpisode> getBySeasonId(Integer seasonId) {
-        return tvEpisodeService.list(new QueryWrapper<TvEpisode>().eq("season_id", seasonId));
+    public String generateNfoText(Integer tvEpisodeId) {
+        try {
+            TvEpisode tvEpisode = tvEpisodeService.getById(tvEpisodeId);
+            TvEpisodeNfoXmlVO tvEpisodeNfoXmlVO =TvEpisodeNfoXmlVO.from(tvEpisode);
+            //TODO 获取国家名字
+//            String chinese = BaseDataService.getChinese(tvEpisode.getOriginalLanguage());
+//            if (StringUtils.isNotEmpty(chinese)) {
+//                tvEpisodeNfoXmlVO.setCountry(List.of(chinese));
+//            }
+
+
+//            tvEpisodeNfoXmlVO.setDirector(tvEpisode.getProducer().stream().filter(v -> RoleUtils.isDirector(v.getRole())).map(TvProducer::getName).toList());
+//            tvEpisodeNfoXmlVO.setCredits(tvEpisode.getProducer().stream().filter(v -> RoleUtils.isWriter(v.getRole())).map(TvProducer::getName).toList());
+
+            TvSeason tvSeason = tvSeasonService.getById(tvEpisode.getSeasonId());
+            tvEpisodeNfoXmlVO.setSeason(tvSeason.getNumber());
+            tvEpisodeNfoXmlVO.setEpisode(tvEpisode.getNumber());
+            List<TvActor> tvActors = tvActorService.selectAllByTvEpisodeId(tvEpisodeId);
+            List<TvProducer> tvProducers = tvProducerService.selectAllByTvEpisodeId(tvEpisodeId);
+
+
+            tvEpisodeNfoXmlVO.setActor(tvActors.stream().map(v -> {
+                MovieActorXmlVO copy = BeanUtils.copy(v, MovieActorXmlVO.class);
+                try {
+                    //TODO 判断入口
+                    HttpServletRequest request = SpringContextUtils.getRequest();
+                    ThumbXmlVO thumb = new ThumbXmlVO();
+                    String requestURI = request.getRequestURI();
+                    String head = StringUtils.substring(requestURI, 0, StringUtils.lastIndexOf(requestURI, "/"));
+                    if (StringUtils.contains(head, "webdav")) {
+
+                        String preview = request.getScheme() + "://" + request.getRemoteAddr() + ":" + request.getLocalPort() + head + "/actor/" + URLUtils.encode(v.getName()) + ".webp";
+//                        thumb.setPreview(preview);
+                        thumb.setValue(preview);
+                        copy.setThumb(thumb);
+                    }
+
+                } catch (Exception e) {
+                    return copy;
+                }
+                return copy;
+            }).collect(Collectors.toList()));
+            tvEpisodeNfoXmlVO.setProducer(tvProducers.stream().map(v -> {
+                MovieProducerXmlVO copy = BeanUtils.copy(v, MovieProducerXmlVO.class);
+                try {
+                    //TODO 判断入口
+                    HttpServletRequest request = SpringContextUtils.getRequest();
+                    ThumbXmlVO thumb = new ThumbXmlVO();
+                    String requestURI = request.getRequestURI();
+                    String head = StringUtils.substring(requestURI, 0, StringUtils.lastIndexOf(request.getLocalPort() + requestURI, "/"));
+                    if (StringUtils.contains(head, "webdav")) {
+
+                        String preview = request.getScheme() + "://" + request.getRemoteAddr() + ":" + head + "/actor/" + URLUtils.encode(v.getName()) + ".webp";
+//                        thumb.setPreview(preview);
+                        thumb.setValue(preview);
+                        copy.setThumb(thumb);
+                    }
+
+                } catch (Exception e) {
+                    return copy;
+                }
+                return copy;
+            }).collect(Collectors.toList()));
+            tvEpisodeNfoXmlVO.setPlot(StringUtils.isNotEmpty(tvEpisode.getPlot()) ? tvEpisode.getPlot() : tvEpisode.getOutline());
+            tvEpisodeNfoXmlVO.setDateAdded(DateUtils.format(tvEpisode.getCreateTime()));
+
+
+            ThumbXmlVO thumbXmlVO = new ThumbXmlVO();
+            thumbXmlVO.setAspect("poster");
+            thumbXmlVO.setValue("poster.webp");
+            thumbXmlVO.setPreview("poster.webp");
+            tvEpisodeNfoXmlVO.setThumbXmlVO(thumbXmlVO);
+            XmlMapper xmlMapper = new XmlMapper();
+            xmlMapper.configure(ToXmlGenerator.Feature.WRITE_XML_DECLARATION, true);
+            return xmlMapper.writerWithDefaultPrettyPrinter().writeValueAsString(tvEpisodeNfoXmlVO);
+        } catch (Exception e) {
+            log.error("error is ", e);
+            throw new RuntimeException(e);
+        }
     }
 
     @Override

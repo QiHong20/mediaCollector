@@ -187,4 +187,6 @@ public interface IMovieFileService extends IService<MovieFile> {
     ResponseEntity<byte[]> getPreviewSecondResponse(Integer movieFileId, Integer seconds, Integer width, Double quality);
 
     MovieFile getByMovieIdAndFileName(Integer movieId, String fileName);
+
+    MovieFile getByOnlyTvIdAndType(Integer tvId, MovieFileTypeEnum... movieFileTypeEnum);
 }

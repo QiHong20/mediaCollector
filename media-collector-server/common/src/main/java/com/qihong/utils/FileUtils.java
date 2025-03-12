@@ -461,6 +461,9 @@ public final class FileUtils {
     public static boolean isNfo(File file) {
         return StringUtils.endsWithIgnoreCase(file.getName(), ".nfo");
     }
+    public static boolean isNfo(String fileName) {
+        return StringUtils.endsWithIgnoreCase(fileName, ".nfo");
+    }
 
     public static boolean isFanart(File file) {
         return isImage(file) && file.getName().contains("fanart");

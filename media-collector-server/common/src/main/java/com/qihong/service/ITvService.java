@@ -31,6 +31,8 @@ public interface ITvService extends IService<Tv>, IComputeSimilarityService {
 
     Tv getByFilePath(String absolutePath);
 
+    String generateNfoText(Integer tvId);
+
     void removeOne(Integer tvId, Boolean clearMovieFile);
 
     void edit(TvUpdateRequestVO tvUpdateRequestVO);

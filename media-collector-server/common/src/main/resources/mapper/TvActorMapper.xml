@@ -38,6 +38,7 @@
         `actor`.cup,
         `actor`.height,
         `actor`.hobby,
+        `actor`.thumb_url,
         `actor`.thumb_resource_uuid
         FROM
         `tv_actor`

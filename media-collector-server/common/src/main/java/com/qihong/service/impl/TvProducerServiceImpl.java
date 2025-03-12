@@ -3,6 +3,7 @@ package com.qihong.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.qihong.model.entity.Actor;
+import com.qihong.model.entity.TvActor;
 import com.qihong.model.entity.TvProducer;
 import com.qihong.model.enums.BindTypeEnum;
 import com.qihong.model.enums.TvScraperTypeEnum;
@@ -40,6 +41,13 @@ public class TvProducerServiceImpl extends ServiceImpl<TvProducerMapper, TvProdu
         tvProducerVO.setTvId(tvId);
         tvProducerVO.setIsNull(List.of("`tv_producer`.tv_season_id", "`tv_producer`.tv_episode_id"));
         return selectAllList(tvProducerVO);
+    }
+
+    @Override
+    public List<TvProducer> selectAllByTvEpisodeId(Integer tvEpisodeId) {
+        QueryWrapper<TvProducer> wrapper = new QueryWrapper<>();
+        wrapper.eq("`tv_producer`.tv_episode_id", tvEpisodeId);
+        return this.getBaseMapper().selectAllList(wrapper);
     }
 
     @Override

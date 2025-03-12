@@ -3,6 +3,8 @@ package com.qihong.utils;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.File;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 
 @Slf4j
 public class URLUtils {
@@ -16,5 +18,12 @@ public class URLUtils {
             log.error("error is ", e);
             throw new RuntimeException(e);
         }
+    }
+
+    public static String encode(String text) {
+        String encoded = URLEncoder.encode(text, StandardCharsets.UTF_8);
+        encoded =encoded.replace("+","%20"); // 替换 + 为 %20
+        return encoded;
+
     }
 }

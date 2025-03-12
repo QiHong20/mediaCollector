@@ -3,6 +3,7 @@ package com.qihong.service;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.qihong.model.entity.Actor;
 import com.qihong.model.entity.TvActor;
+import com.qihong.model.vo.TvActorVO;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
@@ -13,9 +14,15 @@ import java.util.List;
 public interface ITvActorService extends IService<TvActor> {
 
 
+    List<TvActor> selectAllList(TvActorVO tvActorVO);
+
     List<TvActor> selectAllByTvId(Integer tvId);
 
     List<TvActor> selectAllByTvSeasonId(Integer tvSeasonId);
+
+    List<TvActor> selectAllActorByTvSeasonId(Integer tvSeasonId);
+
+    List<TvActor> selectAllActorByTvId(Integer tvSeasonId);
 
     List<TvActor> selectAllByTvEpisodeId(Integer tvEpisodeId);
 
