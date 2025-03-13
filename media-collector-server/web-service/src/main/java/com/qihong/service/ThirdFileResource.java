@@ -1,5 +1,6 @@
 package com.qihong.service;
 
+import com.qihong.exception.ServiceException;
 import com.qihong.ftp.VirtualFtpFile;
 import com.qihong.model.entity.*;
 import com.qihong.model.enums.MovieFileTypeEnum;
@@ -19,7 +20,7 @@ import java.util.Objects;
 @Slf4j
 public class ThirdFileResource {
     private Boolean isDirectory = false;
-    private Long fileSize = 0L;
+    private Long fileSize = -1L;
     /**
      * 文件全路径
      */
@@ -33,59 +34,11 @@ public class ThirdFileResource {
 
 
 
-    private MovieFile movieFile;
-    private Cartoon cartoon;
-    private CartoonPage cartoonPage;
-
-
     public static ThirdFileResource directory(String path) {
         ThirdFileResource thirdFileResource = new ThirdFileResource();
         thirdFileResource.setIsDirectory(true);
         thirdFileResource.setFilePath(StringUtils.trim(path));
         return thirdFileResource;
-    }
-
-
-
-
-
-
-
-
-    public static ThirdFileResource from(String[] pathArr, CartoonPage cartoonPage) {
-        ThirdFileResource thirdFileResource = new ThirdFileResource();
-        thirdFileResource.fileName = cartoonPage.getFileName();
-        if (cartoonPage.getFileSize() != null) {
-            thirdFileResource.fileSize = cartoonPage.getFileSize();
-        } else {
-            thirdFileResource.fileSize = 0L;
-        }
-        thirdFileResource.cartoonPage = cartoonPage;
-        thirdFileResource.filePath = thirdFileResource.getFileName();
-        return thirdFileResource;
-
-    }
-
-    public static ThirdFileResource from(String[] pathArr, Cartoon cartoon) {
-
-        ThirdFileResource thirdFileResource = new ThirdFileResource();
-        thirdFileResource.fileName = cartoon.getTitle() + ".pdf";
-        if (cartoon.getFileSize() != null) {
-            thirdFileResource.fileSize = cartoon.getFileSize();
-        } else {
-            IResourceService resourceService = SpringContextUtils.getBean(IResourceService.class);
-            if (cartoon.getFileSize() != null) {
-                thirdFileResource.fileSize = cartoon.getFileSize();
-            } else {
-                thirdFileResource.fileSize = 0L;
-            }
-
-
-        }
-        thirdFileResource.cartoon = cartoon;
-        thirdFileResource.filePath = thirdFileResource.getFileName();
-        return thirdFileResource;
-
     }
 
     /**
@@ -98,8 +51,7 @@ public class ThirdFileResource {
 
 
     public InputStream getInputStream() {
-        ThirdFileSystemService thirdFileSystemService = SpringContextUtils.getBean(ThirdFileSystemService.class);
-        return thirdFileSystemService.getInputStream(this);
+        throw new ServiceException("需要子类实现");
     }
 
 

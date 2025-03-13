@@ -80,9 +80,9 @@ public class MovieFileResource extends ThirdFileResource {
     public static MovieFileResource nfoFrom(Movie movie) {
         try {
             MovieFileResource movieFileResource = new MovieFileResource();
-            IMovieService movieService = SpringContextUtils.getBean(IMovieService.class);
-            String nfoText = movieService.generateNfoText(movie.getId());
-            movieFileResource.setFileSize((long) nfoText.getBytes(StandardCharsets.UTF_8).length);
+//            IMovieService movieService = SpringContextUtils.getBean(IMovieService.class);
+//            String nfoText = movieService.generateNfoText(movie.getId());
+//            movieFileResource.setFileSize((long) nfoText.getBytes(StandardCharsets.UTF_8).length);
             movieFileResource.setFileName(movie.getTitle() + ".nfo");
             movieFileResource.setFilePath(movieFileResource.getFileName());
             movieFileResource.setIsNfo(true);
@@ -98,9 +98,9 @@ public class MovieFileResource extends ThirdFileResource {
     public static MovieFileResource nfoFrom(Tv tv) {
         try {
             MovieFileResource movieFileResource = new MovieFileResource();
-            ITvService tvService = SpringContextUtils.getBean(ITvService.class);
-            String nfoText = tvService.generateNfoText(tv.getId());
-            movieFileResource.setFileSize((long) nfoText.getBytes(StandardCharsets.UTF_8).length);
+//            ITvService tvService = SpringContextUtils.getBean(ITvService.class);
+//            String nfoText = tvService.generateNfoText(tv.getId());
+//            movieFileResource.setFileSize((long) nfoText.getBytes(StandardCharsets.UTF_8).length);
             movieFileResource.setFileName(tv.getTitle() + ".nfo");
             movieFileResource.setFilePath(movieFileResource.getFileName());
             movieFileResource.setIsNfo(true);
@@ -163,9 +163,9 @@ public class MovieFileResource extends ThirdFileResource {
     public static MovieFileResource nfoFrom(Tv tv,TvSeason tvSeason,TvEpisode tvEpisode) {
         try {
             MovieFileResource movieFileResource = new MovieFileResource();
-            ITvEpisodeService tvEpisodeService = SpringContextUtils.getBean(ITvEpisodeService.class);
-            String nfoText = tvEpisodeService.generateNfoText(tvEpisode.getId());
-            movieFileResource.setFileSize((long) nfoText.getBytes(StandardCharsets.UTF_8).length);
+//            ITvEpisodeService tvEpisodeService = SpringContextUtils.getBean(ITvEpisodeService.class);
+//            String nfoText = tvEpisodeService.generateNfoText(tvEpisode.getId());
+//            movieFileResource.setFileSize((long) nfoText.getBytes(StandardCharsets.UTF_8).length);
             movieFileResource.setFileName(getTvMovieFileHead(tv,tvSeason,tvEpisode) + ".nfo");
             movieFileResource.setFilePath(movieFileResource.getFileName());
             movieFileResource.setIsNfo(true);

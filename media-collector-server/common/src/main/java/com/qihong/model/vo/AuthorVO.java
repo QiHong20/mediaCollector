@@ -11,4 +11,5 @@ public class AuthorVO extends Author {
     private Integer libraryId;
 
     private Integer limit;
+    private String exactName;
 }

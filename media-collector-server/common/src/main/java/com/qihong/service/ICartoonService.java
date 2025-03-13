@@ -136,4 +136,6 @@ public interface ICartoonService extends IService<Cartoon>, IComputeSimilaritySe
     InputStream getPdfInputStream(Integer cartoonId);
 
     Cartoon getByParentIdAndTitle(Integer parentId, String title);
+
+    Cartoon getByParentIdAndEpisodeName(Integer parentId, String episodeName);
 }

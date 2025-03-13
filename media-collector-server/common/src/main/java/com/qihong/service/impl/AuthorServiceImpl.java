@@ -89,10 +89,12 @@ public class AuthorServiceImpl extends ServiceImpl<AuthorMapper, Author>
         }
 
         queryWrapper.like(StringUtils.isNotEmpty(authorVO.getName()), "name", authorVO.getName());
+        queryWrapper.eq(StringUtils.isNotEmpty(authorVO.getExactName()), "name", authorVO.getExactName());
 
         if (authorVO.getLimit() != null) {
             queryWrapper.last("limit " + authorVO.getLimit());
         }
+
 
         return authorService.list(queryWrapper);
     }
