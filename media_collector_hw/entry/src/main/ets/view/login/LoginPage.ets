@@ -359,7 +359,7 @@ export struct LoginPage {
   @Builder
   settingBox() {
     Image($r("app.media.setting"))
-      .fillColor("#fff")
+      .fillColor("#ff9d9d9d")
       .height(20)
       .width(20)// .padding(50)
       .margin({top:40,right:40})

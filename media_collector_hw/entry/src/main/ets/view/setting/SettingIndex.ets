@@ -54,6 +54,8 @@ export struct SettingIndexMenuPage {
           Text("网络")
             .fontColor("#fff")
             .fontSize(16)
+            .width("100%")
+            .textAlign(TextAlign.Start)
             .onClick(() => {
               // HMRouterMgr.push({ navigationId: SettingPageConstant.navigationId,pageUrl:PageConstant.Search})
 
@@ -63,17 +65,25 @@ export struct SettingIndexMenuPage {
               })
             })
         }
+        .width("100%")
+        .borderWidth({ bottom: 1 })
+        .borderColor("#ff676767")
         .padding(10)
         .onClick(() => {
         })
 
 
-        if(this.isLogined){
+        if (this.isLogined) {
           ListItem() {
             Text("账号")
               .fontColor("#fff")
+              .width("100%")
+              .textAlign(TextAlign.Start)
               .fontSize(16)
           }
+          .width("100%")
+          .borderWidth({ bottom: 1 })
+          .borderColor("#ff676767")
           .padding(10)
           .onClick(() => {
           })
@@ -82,6 +92,8 @@ export struct SettingIndexMenuPage {
             Text("库管理")
               .fontColor("#fff")
               .fontSize(16)
+              .width("100%")
+              .textAlign(TextAlign.Start)
               .onClick(() => {
                 // HMRouterMgr.push({ navigationId: SettingPageConstant.navigationId,pageUrl:PageConstant.Search})
 
@@ -91,6 +103,9 @@ export struct SettingIndexMenuPage {
                 })
               })
           }
+          .width("100%")
+          .borderWidth({ bottom: 1 })
+          .borderColor("#ff676767")
           .padding(10)
           .onClick(() => {
           })
@@ -99,20 +114,33 @@ export struct SettingIndexMenuPage {
             Text("监控")
               .fontColor("#fff")
               .fontSize(16)
+              .width("100%")
+              .textAlign(TextAlign.Start)
           }
+          .borderWidth({ bottom: 1 })
+          .borderColor("#ff676767")
           .padding(10)
+          .width("100%")
           .onClick(() => {
             // HMRouterMgr.push({ navigationId: SettingPageConstant.navigationId,pageUrl:PageConstant.Search})
 
-            HMRouterMgr.push({ navigationId: SettingPageConstant.navigationId, pageUrl: SettingPageConstant.MonitorPage })
+            HMRouterMgr.push({
+              navigationId: SettingPageConstant.navigationId,
+              pageUrl: SettingPageConstant.MonitorPage
+            })
           })
 
           ListItem() {
             Text("代理")
               .fontColor("#fff")
               .fontSize(16)
+              .width("100%")
+              .textAlign(TextAlign.Start)
           }
+          .borderWidth({ bottom: 1 })
+          .borderColor("#ff676767")
           .padding(10)
+          .width("100%")
           .onClick(() => {
           })
 
@@ -120,19 +148,23 @@ export struct SettingIndexMenuPage {
             Text("刮削")
               .fontColor("#fff")
               .fontSize(16)
+              .width("100%")
+              .textAlign(TextAlign.Start)
           }
+          .width("100%")
+          .borderWidth({ bottom: 1 })
+          .borderColor("#ff676767")
           .padding(10)
           .onClick(() => {
           })
         }
 
 
-
       }.height("100%")
       .width("100%")
 
     }
-    .padding({ top: 60 })
+    .padding({ top: 60, left: 10 })
     .height("100%")
     .width("100%")
   }
