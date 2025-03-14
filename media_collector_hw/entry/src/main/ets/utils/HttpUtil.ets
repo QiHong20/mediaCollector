@@ -25,14 +25,41 @@ import { logError, logInfo } from './LogUtils';
 import { deviceInfo } from '@kit.BasicServicesKit';
 
 export function getHost(): string {
-  logInfo(LogConstants.util,`baseUrl is ${BuildProfile.baseUrl}`)
+  logInfo(LogConstants.util, `default baseUrl is ${BuildProfile.baseUrl}`)
+  //获取用户新配置,如果有则使用用户配置的
+  let address = getUserHost()
+  if (address) {
+    if (address.indexOf("http")>=0) {
+      return address;
+    } else {
+      return "http://" + address;
+    }
+  }
+
   return "http://" + BuildProfile.baseUrl;
 
 }
 
 export function getWsHost(): string {
-  logInfo(LogConstants.util,`baseUrl is ${BuildProfile.baseUrl}`)
+  logInfo(LogConstants.util, `defaultbaseUrl is ${BuildProfile.baseUrl}`)
+  //获取用户新配置,如果有则使用用户配置的
+  let address = getUserHost()
+  if (address) {
+    address = address.replace("http", "")
+    address = address.replace("https", "")
+    return "ws://" + address;
+  }
   return "ws://" + BuildProfile.baseUrl;
+
+}
+
+ function getUserHost(): string {
+  let address = PreferencesUtil.getStringSync("serverAddress")
+
+  if (address) {
+    return address;
+  }
+  return ""
 
 }
 
@@ -56,7 +83,7 @@ export class HttpCancel {
     this.isCancel = true;
 
     this.httpRequests.forEach(v => {
-      logInfo(LogConstants.util,"终止请求")
+      logInfo(LogConstants.util, "终止请求")
       v.destroy()
     })
     this.httpRequests.splice(0, 99999)
@@ -64,7 +91,7 @@ export class HttpCancel {
 
   add(httpRequest: http.HttpRequest): boolean {
     if (this.isCancel) {
-      logError(LogConstants.util,"已终止")
+      logError(LogConstants.util, "已终止")
       throw new Error("已终止")
     }
     this.httpRequests.push(httpRequest)
@@ -86,7 +113,7 @@ export function get(url: string, httpRequestConfig: HttpRequestConfig): Promise<
   let serverData: ResponseResult = new ResponseResult();
   // Processes the data and returns.
   return responseResult.then((value: http.HttpResponse) => {
-    logInfo(LogConstants.util,"http get"+JSON.stringify(value))
+    logInfo(LogConstants.util, "http get" + JSON.stringify(value))
     tokenIntercept(value)
     if (value.responseCode === 200) {
       // Obtains the returned data.
@@ -113,7 +140,7 @@ export function get(url: string, httpRequestConfig: HttpRequestConfig): Promise<
   }).catch((error: Object) => {
     // serverData.msg = $r('app.string.http_error_message');
     // return serverData;
-    logError(LogConstants.util,JSON.stringify(error) + ((getHost() + url)))
+    logError(LogConstants.util, JSON.stringify(error) + ((getHost() + url)))
     return Promise.reject(error)
   })
 }
@@ -159,13 +186,14 @@ export function post(url: string, data: Object = Object(),
         serverData.msg = resultJson.msg;
       } else {
         serverData.msg = `${$r('app.string.http_error_message')}&${value.responseCode}`;
+        return Promise.reject( serverData.msg )
       }
       logInfo(LogConstants.http, JSON.stringify(serverData));
       return serverData;
     }).catch((error: Object) => {
       // serverData.msg = $r('app.string.http_error_message');
       // return serverData;
-      logError(LogConstants.util,JSON.stringify(error) + ((getHost() + url)))
+      logError(LogConstants.util, JSON.stringify(error) + ((getHost() + url)))
       return Promise.reject(error)
     })
 }
@@ -197,7 +225,8 @@ export function getData(url: string, httpRequestConfig?: HttpRequestConfig): Pro
     if (value.responseCode === 200) {
       return value.result;
     } else {
-      logError(LogConstants.util,`${((getHost() + url))} getData1 result is ${(value.result as ArrayBuffer).byteLength} all is  ${JSON.stringify(value)}`)
+      logError(LogConstants.util, `${((getHost() +
+        url))} getData1 result is ${(value.result as ArrayBuffer).byteLength} all is  ${JSON.stringify(value)}`)
       return Promise.reject(value)
     }
 
@@ -205,25 +234,25 @@ export function getData(url: string, httpRequestConfig?: HttpRequestConfig): Pro
   }).catch((error: Object) => {
     // serverData.msg = $r('app.string.http_error_message');
     // return serverData;
-    logError(LogConstants.util,"getData"+ JSON.stringify(error) + ((getHost() + url)))
+    logError(LogConstants.util, "getData" + JSON.stringify(error) + ((getHost() + url)))
     return Promise.reject(error)
   })
 }
 
 function tokenIntercept(value: http.HttpResponse) {
   if (value.header['authorization']) {
-    logInfo(LogConstants.util,"刷新token")
+    logInfo(LogConstants.util, "刷新token")
     AppStorage.setOrCreate("token", value.header['authorization'])
   }
 }
 
 
-function getHeader():ESObject  {
+function getHeader(): ESObject {
   return {
     'Content-Type': 'application/json',
     'authorization': getToken(),
-    "os":deviceInfo.osFullName,
-    "deviceName":deviceInfo.marketName+deviceInfo.softwareModel,
-    "platform":"MC",
+    "os": deviceInfo.osFullName,
+    "deviceName": deviceInfo.marketName + deviceInfo.softwareModel,
+    "platform": "MC",
   }
 }

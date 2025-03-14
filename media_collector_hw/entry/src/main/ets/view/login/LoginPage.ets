@@ -106,7 +106,6 @@ export struct LoginPage {
 
   }
 
-
   @Builder
   codeItem(index: number) {
     Stack() {
@@ -306,6 +305,8 @@ export struct LoginPage {
     RelativeContainer() {
       //图标
       this.logoBox()
+      //配置按钮
+      this.settingBox();
 
       if (this.loginPageViewModel.inited) {
         //第一次登录框
@@ -352,6 +353,25 @@ export struct LoginPage {
           center: { anchor: "__container__", align: VerticalAlign.Center },
           middle: { anchor: "__container__", align: HorizontalAlign.Center }
         })
+
+  }
+
+  @Builder
+  settingBox() {
+    Image($r("app.media.setting"))
+      .fillColor("#fff")
+      .height(20)
+      .width(20)// .padding(50)
+      .margin({top:40,right:40})
+      .opacity(this.loginPageViewModel.inited ? 1 : 0)
+      .alignRules(
+        {
+          top: { anchor: "__container__", align: VerticalAlign.Top },
+          right: { anchor: "__container__", align: HorizontalAlign.End },
+        })
+      .onClick(()=>{
+        HMRouterMgr.push({ pageUrl: PageConstant.SettingIndexPage })
+      })
 
   }
 

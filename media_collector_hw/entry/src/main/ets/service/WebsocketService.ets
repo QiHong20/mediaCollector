@@ -14,7 +14,7 @@ import _ from '@wolfx/lodash';
 export class WebsocketService {
   private static context: Context;
   private static stompClient?: StompClient;
-  private static readonly url: string = `${getWsHost()}/websocketApp`;
+  private static url: string = ''
   private static ws: webSocket.WebSocket = webSocket.createWebSocket();
   private static stompConnected = false;
   private static retryTime: number = 5000
@@ -46,15 +46,17 @@ export class WebsocketService {
   }
 
   private static connect() {
+    WebsocketService.url = `${getWsHost()}/websocketApp`;
     WebsocketService.ws.connect(WebsocketService.url, (err: BusinessError, value: boolean) => {
       if (!err) {
         logInfo(LogConstants.websocket, `websocket connect success:${WebsocketService.url},value is ${value}`);
       } else {
         logInfo(LogConstants.websocket,
           `websocket connect fail url is ${WebsocketService.url}, err:${JSON.stringify(err)}`);
-        try{
-        WebsocketService.ws.close()
-        }catch(e){}
+        try {
+          WebsocketService.ws.close()
+        } catch (e) {
+        }
         WebsocketService.retry()
       }
     });
@@ -155,7 +157,6 @@ export class WebsocketService {
         logInfo(LogConstants.websocket, "收到订阅消息 task" + JSON.stringify(frame));
         WebsocketService.handleMessage(JSON.parse(frame.body) as WebsocketMessage)
       })
-
 
 
       logInfo(LogConstants.websocket, `订阅${`/topic/${user.uuid}/message`}`);

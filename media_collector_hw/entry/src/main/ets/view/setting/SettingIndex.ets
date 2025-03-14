@@ -35,23 +35,23 @@ class MyNavModifier extends AttributeUpdater<NavigationAttribute> {
 }
 
 @Component
-@Preview
 export struct SettingIndexMenuPage {
+  @State isLogined: boolean = false;
+
+  aboutToAppear(): void {
+
+    let token = AppStorage.get("token") as string
+    if (token) {
+      this.isLogined = true;
+    }
+  }
+
   @Builder
   settingMenu() {
     Column() {
       List() {
         ListItem() {
-          Text("账号")
-            .fontColor("#fff")
-            .fontSize(16)
-        }
-        .padding(10)
-        .onClick(() => {
-        })
-
-        ListItem() {
-          Text("库管理")
+          Text("网络")
             .fontColor("#fff")
             .fontSize(16)
             .onClick(() => {
@@ -59,7 +59,7 @@ export struct SettingIndexMenuPage {
 
               HMRouterMgr.push({
                 navigationId: SettingPageConstant.navigationId,
-                pageUrl: SettingPageConstant.LibraryPage
+                pageUrl: SettingPageConstant.NetworkPage
               })
             })
         }
@@ -67,35 +67,66 @@ export struct SettingIndexMenuPage {
         .onClick(() => {
         })
 
-        ListItem() {
-          Text("监控")
-            .fontColor("#fff")
-            .fontSize(16)
-        }
-        .padding(10)
-        .onClick(() => {
-          // HMRouterMgr.push({ navigationId: SettingPageConstant.navigationId,pageUrl:PageConstant.Search})
 
-          HMRouterMgr.push({ navigationId: SettingPageConstant.navigationId, pageUrl: SettingPageConstant.MonitorPage })
-        })
+        if(this.isLogined){
+          ListItem() {
+            Text("账号")
+              .fontColor("#fff")
+              .fontSize(16)
+          }
+          .padding(10)
+          .onClick(() => {
+          })
 
-        ListItem() {
-          Text("代理")
-            .fontColor("#fff")
-            .fontSize(16)
-        }
-        .padding(10)
-        .onClick(() => {
-        })
+          ListItem() {
+            Text("库管理")
+              .fontColor("#fff")
+              .fontSize(16)
+              .onClick(() => {
+                // HMRouterMgr.push({ navigationId: SettingPageConstant.navigationId,pageUrl:PageConstant.Search})
 
-        ListItem() {
-          Text("刮削")
-            .fontColor("#fff")
-            .fontSize(16)
+                HMRouterMgr.push({
+                  navigationId: SettingPageConstant.navigationId,
+                  pageUrl: SettingPageConstant.LibraryPage
+                })
+              })
+          }
+          .padding(10)
+          .onClick(() => {
+          })
+
+          ListItem() {
+            Text("监控")
+              .fontColor("#fff")
+              .fontSize(16)
+          }
+          .padding(10)
+          .onClick(() => {
+            // HMRouterMgr.push({ navigationId: SettingPageConstant.navigationId,pageUrl:PageConstant.Search})
+
+            HMRouterMgr.push({ navigationId: SettingPageConstant.navigationId, pageUrl: SettingPageConstant.MonitorPage })
+          })
+
+          ListItem() {
+            Text("代理")
+              .fontColor("#fff")
+              .fontSize(16)
+          }
+          .padding(10)
+          .onClick(() => {
+          })
+
+          ListItem() {
+            Text("刮削")
+              .fontColor("#fff")
+              .fontSize(16)
+          }
+          .padding(10)
+          .onClick(() => {
+          })
         }
-        .padding(10)
-        .onClick(() => {
-        })
+
+
 
       }.height("100%")
       .width("100%")

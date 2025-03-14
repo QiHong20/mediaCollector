@@ -18,4 +18,5 @@ export class SettingPageConstant {
   static readonly SettingIndexListPage: string = 'SettingIndexListPage';
   static readonly MonitorPage: string = 'MonitorPage';
   static readonly LibraryPage: string = 'LibraryPage';
+  static readonly NetworkPage: string = 'NetworkPage';
 }

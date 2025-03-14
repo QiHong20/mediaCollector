@@ -114,8 +114,6 @@ export class LoginPageViewModel {
     } catch (e) {
 
       this.codeError()
-
-
     } finally {
       this.loginLoading = false;
     }
