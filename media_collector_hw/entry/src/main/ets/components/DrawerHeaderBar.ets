@@ -1,4 +1,5 @@
-import { HMRouterMgr } from '@hadss/hmrouter';
+import { HMRouter, HMRouterMgr } from '@hadss/hmrouter';
+import { HMRouterTransitions } from '@hadss/hmrouter-transitions';
 import _ from '@wolfx/lodash';
 import { CommonConstants } from '../common/CommonConstants';
 import { PageConstant } from '../constant/PageConstant';
@@ -6,6 +7,7 @@ import { WebsocketMessage } from '../service/WebsocketService';
 import { MessagePageParam } from '../view/message/MessagePage';
 import { MainPageViewModel } from '../viewmodel/MainPageViewModel';
 import { TaskGroupVO, TaskItem, TaskViewModel } from '../viewmodel/TaskViewModel';
+
 
 @Component
 export struct TaskItemView {
@@ -123,6 +125,29 @@ export struct DrawerHeaderBar {
           })
 
         }
+        Column() {
+          Image($r("app.media.message"))
+            .height(CommonConstants.header_icon_width)
+            .width(CommonConstants.header_icon_width)
+            .fillColor(this.drawerViewModel.messageLength > 0 ?
+            $r("app.color.point_color") : "#ffbfbfbf")
+        }
+        .id("sourceId")
+        .justifyContent(FlexAlign.Center)
+        .height(CommonConstants.header_height)
+        .width(CommonConstants.header_height)
+        .onClick(() => {
+          const animator = HMRouterTransitions.cardLongTake("sourceId", 'targetId', {
+            onTransitionStart: () => {
+            },
+            onTransitionEnd: () => {
+            }
+          });
+          HMRouterMgr.push({ pageUrl: 'CardLongTakePageTwo', param: "sourceId", animator: animator });
+
+        })
+
+
         Column() {
           Image($r("app.media.message"))
             .height(CommonConstants.header_icon_width)
