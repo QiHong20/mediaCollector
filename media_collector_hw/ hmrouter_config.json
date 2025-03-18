@@ -1,4 +1,11 @@
 {
+  "scanDir": [
+    "src/main/ets/pages",
+    "src/main/ets/view",
+    "src/main/ets/components"
+  ],
+  "saveGeneratedFile": false,
+  "autoObfuscation": true,
   "customPageTemplate": [
     {
       "srcPath": [
