@@ -26,16 +26,19 @@ public class PdfUtils {
 
     public static void main(String[] args) throws IOException {
 
-        PdfDataVO analysis = analysis(new File("F:\\temp_cartoon\\一人之下（第001话～第100话）【老木制作】.pdf"));
-        log.info(JsonUtils.toJson(analysis));
-        int i = 2;
-//        for (int i = 1; i <= analysis.getPages(); i++) {
-//            byte[] pdfImageDataOfPage = getPdfImageDataOfPage(new File("F:\\temp_cartoon\\gy[国漫]【一人之下】PDF\\一人之下（第301话～第400话）【老木制作】.pdf"), i);
-        byte[] pdfImageDataOfPage = getPdfImageDataOfPage(new File("F:\\temp_cartoon\\一人之下（第001话～第100话）【老木制作】.pdf"), i);
-        if (pdfImageDataOfPage != null) {
-            FileUtils.write(pdfImageDataOfPage, new File("F:\\temp\\export" + i + ".jpg"));
-        }
+//        PdfDataVO analysis = analysis(new File("F:\\temp_cartoon\\一人之下（第001话～第100话）【老木制作】.pdf"));
+//        log.info(JsonUtils.toJson(analysis));
+//        int i = 2;
+////        for (int i = 1; i <= analysis.getPages(); i++) {
+////            byte[] pdfImageDataOfPage = getPdfImageDataOfPage(new File("F:\\temp_cartoon\\gy[国漫]【一人之下】PDF\\一人之下（第301话～第400话）【老木制作】.pdf"), i);
+//        byte[] pdfImageDataOfPage = getPdfImageDataOfPage(new File("F:\\temp_cartoon\\一人之下（第001话～第100话）【老木制作】.pdf"), i);
+//        if (pdfImageDataOfPage != null) {
+//            FileUtils.write(pdfImageDataOfPage, new File("F:\\temp\\export" + i + ".jpg"));
 //        }
+////        }
+
+
+        byte[] pdfImageDataOfPage = getPdfImageDataOfPage(new File("D://1.pdf"), 1);
 
 
     }
@@ -124,6 +127,8 @@ public class PdfUtils {
         }
     }
 
+
+
     public static byte[] getPdfImageDataOfPage(File file, Integer page, String value) {
         try (PdfDocument pdfDocument = new PdfDocument(new PdfReader(file))) {
             PdfPage pdfPage = pdfDocument.getPage(page);
@@ -148,7 +153,7 @@ public class PdfUtils {
             return null;
 
         } catch (Exception e) {
-            log.error("error is ", e);
+            log.error("pdf:{} error is ", file.getAbsolutePath(), e);
             throw new RuntimeException(e);
         }
     }

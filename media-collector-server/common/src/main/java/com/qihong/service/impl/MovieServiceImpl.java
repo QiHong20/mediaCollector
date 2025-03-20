@@ -975,7 +975,21 @@ public class MovieServiceImpl extends ServiceImpl<MovieMapper, Movie> implements
             movieNfoXmlVO.setDirector(movie.getProducer().stream().filter(v -> RoleUtils.isDirector(v.getRole())).map(MovieProducer::getName).toList());
             movieNfoXmlVO.setCredits(movie.getProducer().stream().filter(v -> RoleUtils.isWriter(v.getRole())).map(MovieProducer::getName).toList());
 
-
+            List<UniqueidXmlVO> uniqueidXmlVOList = new ArrayList<>();
+            if (movie.getTmdbId() != null) {
+                UniqueidXmlVO tmdb = new UniqueidXmlVO();
+                tmdb.setType("tmdb");
+                tmdb.setIsDefault(true);
+                tmdb.setValue(movie.getTmdbId().toString());
+                uniqueidXmlVOList.add(tmdb);
+            }
+            if (StringUtils.isNotEmpty(movie.getImdbId())) {
+                UniqueidXmlVO imdb = new UniqueidXmlVO();
+                imdb.setType("imdb");
+                imdb.setValue(movie.getImdbId());
+                uniqueidXmlVOList.add(imdb);
+            }
+            movieNfoXmlVO.setUniqueidXmlVO(uniqueidXmlVOList);
             movieNfoXmlVO.setActor(movie.getActor().stream().map(v -> {
                 MovieActorXmlVO copy = BeanUtils.copy(v, MovieActorXmlVO.class);
                 try {

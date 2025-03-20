@@ -42,6 +42,7 @@ public class MovieDirectoryResource extends ThirdFileResource {
         List<ThirdFileResource> list = movieFiles
                 .stream()
 //                .filter(v -> !Objects.equals(v.getType(), MovieFileTypeEnum.NFO.getType()))
+                .peek(v->v.setMovie(movie))
                 .map(MovieFileResource::from)
                 .filter(Objects::nonNull)
                 .collect(Collectors.toList());

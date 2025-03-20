@@ -124,8 +124,10 @@
                     :xs="isSmallScreen?12:8" :sm="5" :md="5" :lg="4" :xl="3"
                     @click="showChildCartoon(cartoon)"
             >
+
               <cartoon-item :cartoon="cartoon"
                             :selected="cartoon.selected"
+                            :show-title="true"
                             :cover-image-paint-handle-fun="paintFunHandle"
                             @onDelete="deleteItem(index)"></cartoon-item>
             </el-col>

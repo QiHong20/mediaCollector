@@ -52,6 +52,13 @@ public class MovieFileResource extends ThirdFileResource {
             }
             case JACKET_IMG -> {
                 thirdFileResource.setFileName("jacketImg.webp");
+            }
+            case VIDEO -> {
+                if (movieFile.getMovie() != null) {
+
+                    thirdFileResource.setFileName(getMovieFileName(movieFile));
+                }
+
 
             }
             default -> {
@@ -74,6 +81,13 @@ public class MovieFileResource extends ThirdFileResource {
 
 
         return thirdFileResource;
+
+    }
+
+    private static String getMovieFileName(MovieFile movieFile) {
+
+        //TODO 返回标准名称
+        return movieFile.getFileName();
 
     }
 

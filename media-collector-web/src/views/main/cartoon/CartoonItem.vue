@@ -60,15 +60,15 @@
         </div>
       </template>
       <template v-else>
-        <el-tooltip popper-class="tooltip-box" effect="dark" :content="cartoonData.episodeName" placement="top">
+        <el-tooltip popper-class="tooltip-box" effect="dark" :content="cartoonData.title" placement="top">
           <div class="one-line">
             <div class="land"></div>
             <span v-show="!cartoonData.edit" @click="cartoonData.edit=true" class="text">{{
-                cartoonData.episodeName
+                cartoonData.title
               }}</span>
 
             <div v-show="cartoonData.edit" style="position: absolute;z-index: 99999">
-              <el-input v-model="cartoonData.episodeName">
+              <el-input v-model="cartoonData.title">
                 <el-button slot="append" icon="el-icon-check" @click="updateCartoonEpisode(cartoonData)"></el-button>
               </el-input>
             </div>

@@ -216,6 +216,18 @@ public class MovieFile {
     @TableField(exist = false)
     private Boolean needDelete = false;
 
+    @TableField(exist = false)
+    private Movie movie;
+
+    @TableField(exist = false)
+    private Tv tv;
+
+    @TableField(exist = false)
+    private TvEpisode tvEpisode;
+
+    @TableField(exist = false)
+    private TvSeason tvSeason;
+
 
     public static MovieFile from(File file) {
         MovieFile movieFile = new MovieFile();

@@ -972,7 +972,6 @@ public class LibraryController extends BaseController {
                     default -> throw new RuntimeException("未知的类型");
                 }
             }
-            //TODO
             case "mpaa" -> {
                 switch (library.getTypeEnum()) {
                     case MOVIE -> {
@@ -1062,7 +1061,7 @@ public class LibraryController extends BaseController {
                 }
 
             }
-            //TODO 分辨率
+            // 分辨率
             case "resolution" -> {
                 return success(movieService.getResolutionList(propertyRequestVO.getLibraryId())
                         .stream()

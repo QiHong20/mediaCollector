@@ -47,7 +47,7 @@ export function getWsHost(): string {
   if (address) {
     address = address.replace("http", "")
     address = address.replace("https", "")
-    return "ws://" + address;
+    return "ws" + address;
   }
   return "ws://" + BuildProfile.baseUrl;
 
