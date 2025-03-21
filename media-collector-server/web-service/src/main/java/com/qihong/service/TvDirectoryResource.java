@@ -30,6 +30,10 @@ public class TvDirectoryResource extends ThirdFileResource {
         return tvDirectoryResource;
     }
 
+    /**
+     * 参考资料https://kodi.wiki/view/NFO_files/TV_shows
+     * @return
+     */
     @Override
     public List<ThirdFileResource> getChildList() {
         ITvService tvService = SpringContextUtils.getBean(ITvService.class);
