@@ -61,6 +61,7 @@ public class MovieStudioServiceImpl extends ServiceImpl<MovieStudioMapper, Movie
             movieStudio.setStudioId(studio.getId());
             movieStudioService.save(movieStudio);
         }
+        movieService.clearCache(movieId);
     }
 
     @Override

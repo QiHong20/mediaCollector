@@ -108,6 +108,7 @@ public class MovieTagServiceImpl extends ServiceImpl<MovieTagMapper, MovieTag> i
         if (needReAnalyse) {
             movieService.markNeedAnalysisSimilarity(movieId);
         }
+        movieService.clearCache(movieId);
         return saveList;
     }
 

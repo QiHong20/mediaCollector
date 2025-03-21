@@ -10,8 +10,6 @@ import lombok.EqualsAndHashCode;
 public class ThumbXmlVO {
     @JacksonXmlProperty(isAttribute = true, localName = "aspect")
     private String aspect;
-    @JacksonXmlProperty(isAttribute = true, localName = "preview")
-    private String preview;
     @JacksonXmlText
     private String value;
 }

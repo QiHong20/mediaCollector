@@ -419,7 +419,7 @@ public class TvEpisodeServiceImpl extends ServiceImpl<TvEpisodeMapper, TvEpisode
                     String head = StringUtils.substring(requestURI, 0, StringUtils.lastIndexOf(requestURI, "/"));
                     if (StringUtils.contains(head, "webdav")) {
 
-                        String preview = request.getScheme() + "://" + request.getRemoteAddr() + ":" + request.getLocalPort() + head + "/actor/" + URLUtils.encode(v.getName()) + ".webp";
+                        String preview = request.getScheme() + "://" + request.getRemoteAddr() + ":" + request.getLocalPort() + head + "/.actors/" + URLUtils.encode(v.getName()) + ".webp";
 //                        thumb.setPreview(preview);
                         thumb.setValue(preview);
                         copy.setThumb(thumb);
@@ -440,7 +440,7 @@ public class TvEpisodeServiceImpl extends ServiceImpl<TvEpisodeMapper, TvEpisode
                     String head = StringUtils.substring(requestURI, 0, StringUtils.lastIndexOf(request.getLocalPort() + requestURI, "/"));
                     if (StringUtils.contains(head, "webdav")) {
 
-                        String preview = request.getScheme() + "://" + request.getRemoteAddr() + ":" + head + "/actor/" + URLUtils.encode(v.getName()) + ".webp";
+                        String preview = request.getScheme() + "://" + request.getRemoteAddr() + ":" + head + "/.actors/" + URLUtils.encode(v.getName()) + ".webp";
 //                        thumb.setPreview(preview);
                         thumb.setValue(preview);
                         copy.setThumb(thumb);
@@ -458,7 +458,6 @@ public class TvEpisodeServiceImpl extends ServiceImpl<TvEpisodeMapper, TvEpisode
             ThumbXmlVO thumbXmlVO = new ThumbXmlVO();
             thumbXmlVO.setAspect("poster");
             thumbXmlVO.setValue(getTvMovieFileHead(tv, tvSeason, tvEpisode) + ".webp");
-            thumbXmlVO.setPreview(getTvMovieFileHead(tv, tvSeason, tvEpisode) + ".webp");
             tvEpisodeNfoXmlVO.setThumbXmlVO(thumbXmlVO);
             XmlMapper xmlMapper = new XmlMapper();
             xmlMapper.configure(ToXmlGenerator.Feature.WRITE_XML_DECLARATION, true);

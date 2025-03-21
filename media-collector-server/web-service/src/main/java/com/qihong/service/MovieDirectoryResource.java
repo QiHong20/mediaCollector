@@ -39,15 +39,61 @@ public class MovieDirectoryResource extends ThirdFileResource {
         }
         //获取影片文件
         List<MovieFile> movieFiles = movieFileService.selectByMovieId(movie.getId());
-        List<ThirdFileResource> list = movieFiles
-                .stream()
-//                .filter(v -> !Objects.equals(v.getType(), MovieFileTypeEnum.NFO.getType()))
-                .peek(v->v.setMovie(movie))
-                .map(MovieFileResource::from)
-                .filter(Objects::nonNull)
-                .collect(Collectors.toList());
+        //只返回一个视频文件。其他视频文件在Extras里面
+        //参考资料 https://kodi.wiki/view/NFO_files/Movies
+
+        //TODO 显示影片内部字幕
+
+        List<ThirdFileResource> list = new ArrayList<>();
+
+        //影片文件
+        MovieFile videoFile = null;
+
+        //海报文件
+        List<MovieFile> posterFileList = new ArrayList<>();
+        //背景文件
+        List<MovieFile> fanartFileList = new ArrayList<>();
+        //字幕文件
+        List<MovieFile> subtitleFileList = new ArrayList<>();
+
+        for (MovieFile movieFile : movieFiles) {
+            movieFile.setMovie(movie);
+            if (movieFile.getMovieFileType() == MovieFileTypeEnum.VIDEO && videoFile == null) {
+                videoFile = movieFile;
+            }
+            if (movieFile.getMovieFileType() == MovieFileTypeEnum.POSTER ) {
+                posterFileList.add(movieFile);
+            }
+            if (movieFile.getMovieFileType() == MovieFileTypeEnum.BACKGROUND ) {
+                fanartFileList.add(movieFile);
+            }
+            if (movieFile.getMovieFileType() == MovieFileTypeEnum.JACKET_IMG ) {
+                fanartFileList.add(movieFile);
+            }
+            if (movieFile.getMovieFileType() == MovieFileTypeEnum.SUBTITLE) {
+                subtitleFileList.add(movieFile);
+            }
+        }
+        //添加影片文件
+        if (videoFile != null) {
+            list.add(MovieFileResource.from(videoFile, 0));
+        }
+        //添加海报图文件
+
+        for (int i = 0; i < posterFileList.size(); i++) {
+            list.add(MovieFileResource.from(posterFileList.get(i), i));
+        }
+        //添加背景图文件
+        for (int i = 0; i < fanartFileList.size(); i++) {
+            list.add(MovieFileResource.from(fanartFileList.get(i), i));
+        }
+        //添加字幕文件
+        for (int i = 0; i < subtitleFileList.size(); i++) {
+            list.add(MovieFileResource.from(subtitleFileList.get(i), i));
+        }
         //添加演员文件夹
-        list.add(MovieActorDirectoryResource.directory("actor",library,movieName));
+        list.add(MovieActorDirectoryResource.directory(".actors", library, movieName));
+        list.add(MovieExtrasDirectoryResource.directory("Extras", library, movieName));
         //添加nfo
         list.add(MovieFileResource.nfoFrom(movie));
         return list;

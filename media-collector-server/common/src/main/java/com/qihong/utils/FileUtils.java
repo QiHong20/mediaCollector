@@ -352,18 +352,16 @@ public final class FileUtils {
     }
 
     public static boolean isVideo(File file) {
+        return isVideo(file.getName());
+    }
+
+    public static boolean isVideo(String filePath) {
         for (String videoFileType : videoFileTypes) {
-            if (StringUtils.endsWithIgnoreCase(file.getName(), videoFileType)) {
+            if (StringUtils.endsWithIgnoreCase(filePath, videoFileType)) {
                 return true;
             }
         }
         return false;
-//        return file.getName().endsWith(".mp4")
-//                || file.getName().endsWith(".avi")
-//                || file.getName().endsWith(".mkv")
-//                || file.getName().endsWith(".wmv")
-//                || file.getName().endsWith(".rmvb")
-//                || file.getName().endsWith(".ts");
     }
 
     public static boolean isMusic(File file) {
@@ -453,14 +451,19 @@ public final class FileUtils {
 
 
     public static boolean isSubtitle(File file) {
-        return StringUtils.endsWithIgnoreCase(file.getName(), ".srt")
-                || StringUtils.endsWithIgnoreCase(file.getName(), ".ass")
-                || StringUtils.endsWithIgnoreCase(file.getName(), ".ssa");
+        return isSubtitle(file.getName());
+    }
+
+    public static boolean isSubtitle(String filePath) {
+        return StringUtils.endsWithIgnoreCase(filePath, ".srt")
+                || StringUtils.endsWithIgnoreCase(filePath, ".ass")
+                || StringUtils.endsWithIgnoreCase(filePath, ".ssa");
     }
 
     public static boolean isNfo(File file) {
         return StringUtils.endsWithIgnoreCase(file.getName(), ".nfo");
     }
+
     public static boolean isNfo(String fileName) {
         return StringUtils.endsWithIgnoreCase(fileName, ".nfo");
     }
@@ -476,12 +479,17 @@ public final class FileUtils {
     public static boolean isPoster(File file) {
         return isImage(file) && file.getName().contains("poster");
     }
+
     public static boolean isPoster(String fileName) {
         return isImage(fileName) && fileName.contains("poster");
     }
 
     public static boolean isBackground(String fileName) {
         return isImage(fileName) && fileName.contains("background");
+    }
+
+    public static boolean isFanart(String fileName) {
+        return isImage(fileName) && fileName.contains("fanart");
     }
 
     public static boolean isJacketImg(String fileName) {
@@ -533,16 +541,23 @@ public final class FileUtils {
         return getPrefixName(new File(filePath));
     }
 
-    public static String getSuffixName(File file) {
-        if (!file.getName().contains(".")) {
+
+    /**
+     * 获取文件尾类型（包含点
+     */
+    public static String getSuffixName(String filePath) {
+        if (!filePath.contains(".")) {
             return "";
         }
-        int index = file.getName().lastIndexOf(".");
-        return file.getName().substring(index);
+        int index = filePath.lastIndexOf(".");
+        return filePath.substring(index);
     }
 
-    public static String getSuffixName(String filePath) {
-        return getSuffixName(new File(filePath));
+    /**
+     * 获取文件尾类型（包含点
+     */
+    public static String getSuffixName(File file) {
+        return getSuffixName(file.getName());
     }
 
     public static void openFile(File file) {
@@ -988,4 +1003,94 @@ public final class FileUtils {
         }
     }
 
+    /**
+     * 获取海报是第几个
+     * 比如 poster1.jpg 返回1
+     * poster.jpg 返回0
+     */
+    public static int getPosterIndex(String fileName) {
+
+        String regex = ".*poster(\\d)\\.";
+
+        Pattern pattern = Pattern.compile(regex);
+        Matcher matcher = pattern.matcher(fileName);
+
+        if (matcher.find()) {
+            String number = matcher.group(1); // 提取括号内的数字
+
+            return Integer.parseInt(number);
+        } else {
+            return 0;
+        }
+    }
+
+    /**
+     * 获取海报是第几个
+     * 比如 poster1.jpg 返回1
+     * poster.jpg 返回0
+     */
+    public static int getFanartIndex(String fileName) {
+
+        String regex = ".*fanart(\\d)\\.";
+
+        Pattern pattern = Pattern.compile(regex);
+        Matcher matcher = pattern.matcher(fileName);
+
+        if (matcher.find()) {
+            String number = matcher.group(1); // 提取括号内的数字
+
+            return Integer.parseInt(number);
+        } else {
+            return 0;
+        }
+    }
+
+    /**
+     * 获取海报是第几个
+     * 比如 poster1.jpg 返回1
+     * poster.jpg 返回0
+     */
+    public static int getBackgroundIndex(String fileName) {
+
+        String regex = ".*background(\\d)\\.";
+
+        Pattern pattern = Pattern.compile(regex);
+        Matcher matcher = pattern.matcher(fileName);
+
+        if (matcher.find()) {
+            String number = matcher.group(1); // 提取括号内的数字
+
+            return Integer.parseInt(number);
+        } else {
+            return 0;
+        }
+    }
+
+    /**
+     * 获取海报是第几个
+     * 比如 poster1.jpg 返回1
+     * poster.jpg 返回0
+     */
+    public static int getJacketImgIndex(String fileName) {
+
+        String regex = ".*jacketImg(\\d)\\."; // 正则表达式匹配 "第数字季"
+
+        Pattern pattern = Pattern.compile(regex);
+        Matcher matcher = pattern.matcher(fileName);
+
+        if (matcher.find()) {
+            String number = matcher.group(1); // 提取括号内的数字
+
+            return Integer.parseInt(number);
+        } else {
+            return 0;
+        }
+    }
+
+//    public static void main(String[] args) {
+//        System.out.println(getPosterIndex("poster1.jpg"));
+//        System.out.println(getPosterIndex("poster.jpg"));
+//        System.out.println(getPosterIndex("xxxxxxx-poster.jpg"));
+//        System.out.println(getPosterIndex("xxxxxxx-poster2.jpg"));
+//    }
 }

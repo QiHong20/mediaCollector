@@ -23,6 +23,10 @@ public class MovieActorXmlVO {
     @JacksonXmlProperty(localName = "thumb")
     private ThumbXmlVO thumb;
 
+    //tmdbid
+    private String tmdbid;
+    //主页地址
+    private String profile;
 
 
 //    private String type;

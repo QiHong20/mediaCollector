@@ -42,7 +42,32 @@ public class TvDirectoryResource extends ThirdFileResource {
         if (tv == null) {
             return new ArrayList<>();
         }
+        //获取影片文件
+        List<MovieFile> movieFiles = movieFileService.selectByOnlyTvId(tv.getId());
         List<TvSeason> tvSeasons = tvSeasonService.selectByTvId(tv.getId());
+
+        //海报文件
+        List<MovieFile> posterFileList = new ArrayList<>();
+        //背景文件
+        List<MovieFile> fanartFileList = new ArrayList<>();
+
+
+        for (MovieFile movieFile : movieFiles) {
+            movieFile.setTv(tv);
+
+            if (movieFile.getMovieFileType() == MovieFileTypeEnum.POSTER ) {
+                posterFileList.add(movieFile);
+            }
+            if (movieFile.getMovieFileType() == MovieFileTypeEnum.BACKGROUND ) {
+                fanartFileList.add(movieFile);
+            }
+            if (movieFile.getMovieFileType() == MovieFileTypeEnum.JACKET_IMG ) {
+                fanartFileList.add(movieFile);
+            }
+
+        }
+
+
 
 
         List<ThirdFileResource> list = tvSeasons
@@ -50,10 +75,14 @@ public class TvDirectoryResource extends ThirdFileResource {
                 .map(v -> ThirdFileResource.directory("Season %02d".formatted(v.getNumber())))
                 .collect(Collectors.toList());
 
-        //添加电视剧海报、nfo等相关文件
-        MovieFile movieFile = movieFileService.getByOnlyTvIdAndType(tv.getId(), MovieFileTypeEnum.POSTER);
-        if (movieFile != null) {
-            list.add(MovieFileResource.from( movieFile));
+        //添加海报图文件
+
+        for (int i = 0; i < posterFileList.size(); i++) {
+            list.add(MovieFileResource.from(posterFileList.get(i), i));
+        }
+        //添加背景图文件
+        for (int i = 0; i < fanartFileList.size(); i++) {
+            list.add(MovieFileResource.from(fanartFileList.get(i), i));
         }
         list.add(MovieFileResource.nfoFrom(tv));
         return list;

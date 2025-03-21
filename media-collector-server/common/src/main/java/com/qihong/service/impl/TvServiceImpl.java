@@ -42,6 +42,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import static com.qihong.service.impl.MovieServiceImpl.getHead;
+
 /**
  *
  */
@@ -264,13 +266,13 @@ public class TvServiceImpl extends ServiceImpl<TvMapper, Tv>
             List<TvStudio> needSaveStudioList = new ArrayList<>();
             List<EntityCollection> needSaveCollectionList = new ArrayList<>();
             int count = 1;
-            List<Integer> movieIds = tvList.stream().map(Tv::getId).collect(Collectors.toList());
-            tvTagService.removeByTvIdsAndInTagIdList(movieIds, tagRetainResult.getNeedDeleteList());
-            tvGenreService.removeByTvIdsAndInGenreIdList(movieIds, genreRetainResult.getNeedDeleteList());
-            tvStudioService.removeByTvIdsAndInStudioIdList(movieIds, studioRetainResult.getNeedDeleteList());
-            List<EntityCollection> entityCollectionList = entityCollectionService.selectByLibraryIdAndEntityIds(tvList.get(0).getLibraryId(), movieIds);
+            List<Integer> tvIds = tvList.stream().map(Tv::getId).collect(Collectors.toList());
+            tvTagService.removeByTvIdsAndInTagIdList(tvIds, tagRetainResult.getNeedDeleteList());
+            tvGenreService.removeByTvIdsAndInGenreIdList(tvIds, genreRetainResult.getNeedDeleteList());
+            tvStudioService.removeByTvIdsAndInStudioIdList(tvIds, studioRetainResult.getNeedDeleteList());
+            List<EntityCollection> entityCollectionList = entityCollectionService.selectByLibraryIdAndEntityIds(tvList.get(0).getLibraryId(), tvIds);
             Set<Integer> needRefreshAmountCollectionId = new HashSet<>(entityCollectionList.stream().map(EntityCollection::getCollectionId).toList());
-            entityCollectionService.removeByLibraryIdAndEntityIdsAndTypeAndInCollectionIdList(tvList.get(0).getLibraryId(), movieIds, EntityCollectionTypeEnum.CUSTOMER, entityCollections.stream().map(EntityCollection::getCollectionId).collect(Collectors.toList()));
+            entityCollectionService.removeByLibraryIdAndEntityIdsAndTypeAndInCollectionIdList(tvList.get(0).getLibraryId(), tvIds, EntityCollectionTypeEnum.CUSTOMER, entityCollections.stream().map(EntityCollection::getCollectionId).collect(Collectors.toList()));
 
             for (Tv tv : tvList) {
                 //                log.info("保存标签");
@@ -292,7 +294,7 @@ public class TvServiceImpl extends ServiceImpl<TvMapper, Tv>
                 EntityCollectionBindReturnVO bind = entityCollectionService.bind(tv.getLibraryId(), tv.getId(), tvUpdateRequestVO.getCollectionList().stream().map(v -> Collections.from(v, tv.getLibraryId())).peek(collectionsService::checkDb).collect(Collectors.toList()), false, CollectionTypeEnum.CUSTOMER, false);
                 needSaveCollectionList.addAll(bind.getSaveList());
                 needRefreshAmountCollectionId.addAll(bind.getCollectionId());
-                log.info("处理第{}个,共{}个", count++, movieIds.size());
+                log.info("处理第{}个,共{}个", count++, tvIds.size());
 
             }
 
@@ -519,14 +521,29 @@ public class TvServiceImpl extends ServiceImpl<TvMapper, Tv>
     @Override
     public String generateNfoText(Integer tvId) {
         try {
+
+            HttpServletRequest request = SpringContextUtils.getRequest();
+            boolean isWebdav;
+            if (request != null) {
+                if (StringUtils.contains(request.getRequestURI(), "webdav")) {
+                    isWebdav = true;
+                } else {
+                    isWebdav = false;
+                }
+            } else {
+                isWebdav = false;
+            }
+
+
             Tv tv = tvService.getAllById(tvId);
-            TvNfoXmlVO movieNfoXmlVO =TvNfoXmlVO.from(tv);
+            TvNfoXmlVO movieNfoXmlVO = TvNfoXmlVO.from(tv);
             //TODO 获取国家名字
             String chinese = BaseDataService.getChinese(tv.getOriginalLanguage());
             if (StringUtils.isNotEmpty(chinese)) {
                 movieNfoXmlVO.setCountry(List.of(chinese));
             }
-
+            movieNfoXmlVO.setShowtitle(tv.getTitle());
+            movieNfoXmlVO.setOriginalTitle(tv.getOriginalTitle());
             movieNfoXmlVO.setTags(tv.getTags().stream().map(v -> BeanUtils.copy(v, MovieTagXmlVO.class)).collect(Collectors.toList()));
             movieNfoXmlVO.setGenre(tv.getGenres().stream().map(v -> BeanUtils.copy(v, MovieGenreXmlVO.class)).collect(Collectors.toList()));
             movieNfoXmlVO.setStudio(tv.getStudio().stream().map(v -> BeanUtils.copy(v, MovieStudioXmlVO.class)).collect(Collectors.toList()));
@@ -537,37 +554,22 @@ public class TvServiceImpl extends ServiceImpl<TvMapper, Tv>
 
             movieNfoXmlVO.setActor(tv.getActor().stream().map(v -> {
                 MovieActorXmlVO copy = BeanUtils.copy(v, MovieActorXmlVO.class);
-                try {
-                    //TODO 判断入口
-                    HttpServletRequest request = SpringContextUtils.getRequest();
-                    ThumbXmlVO thumb = new ThumbXmlVO();
-                    String requestURI = request.getRequestURI();
-                    String head = StringUtils.substring(requestURI, 0, StringUtils.lastIndexOf(requestURI, "/"));
-                    if (StringUtils.contains(head, "webdav")) {
-
-                        String preview = request.getScheme() + "://" + request.getRemoteAddr() + ":" + request.getLocalPort() + head + "/actor/" + URLUtils.encode(v.getName()) + ".webp";
-//                        thumb.setPreview(preview);
-                        thumb.setValue(preview);
-                        copy.setThumb(thumb);
-                    }
-
-                } catch (Exception e) {
-                    return copy;
+                ThumbXmlVO thumb = new ThumbXmlVO();
+                if (isWebdav) {
+                    String preview = getHead(request) + "/.actors/" + URLUtils.encode(v.getName()) + ".webp";
+                    thumb.setValue(preview);
+                    copy.setThumb(thumb);
                 }
+
                 return copy;
             }).collect(Collectors.toList()));
             movieNfoXmlVO.setProducer(tv.getProducer().stream().map(v -> {
                 MovieProducerXmlVO copy = BeanUtils.copy(v, MovieProducerXmlVO.class);
                 try {
                     //TODO 判断入口
-                    HttpServletRequest request = SpringContextUtils.getRequest();
                     ThumbXmlVO thumb = new ThumbXmlVO();
-                    String requestURI = request.getRequestURI();
-                    String head = StringUtils.substring(requestURI, 0, StringUtils.lastIndexOf(request.getLocalPort() + requestURI, "/"));
-                    if (StringUtils.contains(head, "webdav")) {
-
-                        String preview = request.getScheme() + "://" + request.getRemoteAddr() + ":" + head + "/actor/" + URLUtils.encode(v.getName()) + ".webp";
-//                        thumb.setPreview(preview);
+                    if (isWebdav) {
+                        String preview = getHead(request) + "/.actors/" + URLUtils.encode(v.getName()) + ".webp";
                         thumb.setValue(preview);
                         copy.setThumb(thumb);
                     }
@@ -581,11 +583,54 @@ public class TvServiceImpl extends ServiceImpl<TvMapper, Tv>
             movieNfoXmlVO.setDateAdded(DateUtils.format(tv.getCreateTime()));
 
 
-            ThumbXmlVO thumbXmlVO = new ThumbXmlVO();
-            thumbXmlVO.setAspect("poster");
-            thumbXmlVO.setValue("poster.webp");
-            thumbXmlVO.setPreview("poster.webp");
-            movieNfoXmlVO.setThumbXmlVO(thumbXmlVO);
+            List<ThumbXmlVO> thumbXmlVOList = new ArrayList<>();
+
+            int posterIndex = 0;
+            if (isWebdav) {
+                for (int i = 0; i < tv.getMovieFiles().size(); i++) {
+                    MovieFile file = tv.getMovieFiles().get(i);
+                    if (file.getMovieFileType() == MovieFileTypeEnum.POSTER) {
+
+                        ThumbXmlVO thumbXmlPoster = new ThumbXmlVO();
+                        thumbXmlPoster.setAspect("poster");
+                        String thirdFileName = file.getThirdFileName(posterIndex++);
+                        String preview = getHead(request) + "/" + thirdFileName;
+                        thumbXmlPoster.setValue(preview);
+                        thumbXmlVOList.add(thumbXmlPoster);
+                    }
+                }
+            }
+
+
+// TODO logo           ThumbXmlVO thumbXmlClearLog = new ThumbXmlVO();
+//            thumbXmlClearLog.setAspect("poster");
+//            thumbXmlClearLog.setValue("poster.webp");
+//            thumbXmlClearLog.setPreview("poster.webp");
+//            thumbXmlVOList.add(thumbXmlClearLog);
+            movieNfoXmlVO.setThumbXmlVO(thumbXmlVOList);
+
+            FanartThumbXmlVO fanartThumbXmlVO = new FanartThumbXmlVO();
+            ArrayList<String> fanartList = new ArrayList<>();
+            int backgroundIndex = 0;
+            int jacketImageIndex = 0;
+            if (isWebdav) {
+                for (int i = 0; i < tv.getMovieFiles().size(); i++) {
+                    MovieFile file = tv.getMovieFiles().get(i);
+                    if (file.getMovieFileType() == MovieFileTypeEnum.BACKGROUND) {
+                        String thirdFileName = file.getThirdFileName(backgroundIndex++);
+                        String preview = getHead(request) + "/" + thirdFileName;
+                        fanartList.add(preview);
+                    } else if (file.getMovieFileType() == MovieFileTypeEnum.JACKET_IMG) {
+                        String thirdFileName = file.getThirdFileName(jacketImageIndex++);
+                        String preview = getHead(request) + "/" + thirdFileName;
+                        fanartList.add(preview);
+                    }
+                }
+            }
+            fanartThumbXmlVO.setThumb(fanartList);
+            movieNfoXmlVO.setFanartThumbXmlVOS(fanartThumbXmlVO);
+
+
             XmlMapper xmlMapper = new XmlMapper();
             xmlMapper.configure(ToXmlGenerator.Feature.WRITE_XML_DECLARATION, true);
             return xmlMapper.writerWithDefaultPrettyPrinter().writeValueAsString(movieNfoXmlVO);
@@ -615,10 +660,10 @@ public class TvServiceImpl extends ServiceImpl<TvMapper, Tv>
 //                    .set(MovieFile::getTvEpisodeId, null)
 //            );
 
-//TODO             subtitleInfoService.remove(new QueryWrapper<SubtitleInfo>().eq("tv_id", movieId));
-//            audioInfoService.remove(new QueryWrapper<AudioInfo>().eq("tv_id", movieId));
-//            videoInfoService.remove(new QueryWrapper<VideoInfo>().eq("tv_id", movieId));
-//            moviePreviewService.remove(new QueryWrapper<MoviePreview>().eq("tv_id", movieId));
+//TODO             subtitleInfoService.remove(new QueryWrapper<SubtitleInfo>().eq("tv_id", tvId));
+//            audioInfoService.remove(new QueryWrapper<AudioInfo>().eq("tv_id", tvId));
+//            videoInfoService.remove(new QueryWrapper<VideoInfo>().eq("tv_id", tvId));
+//            moviePreviewService.remove(new QueryWrapper<MoviePreview>().eq("tv_id", tvId));
         }
 
         tvActorService.remove(new QueryWrapper<TvActor>().eq("tv_id", tvId));
@@ -724,7 +769,7 @@ public class TvServiceImpl extends ServiceImpl<TvMapper, Tv>
         }
 
 
-        List<MovieFile> nfoList = movieFileService.selectByMovieIdAndType(tvId, MovieFileTypeEnum.NFO);
+        List<MovieFile> nfoList = movieFileService.selectByTvIdAndType(tvId, MovieFileTypeEnum.NFO);
         nfoList.forEach(v -> resourceBackupService.setNeedDelete(v.getUuid(), BackupFileTypeEnum.MOVIE_FILE.getType()));
         nfoList.stream().map(MovieFile::getFilePath).map(File::new).forEach(File::delete);
         nfoList.forEach(movieFileService::removeById);
@@ -860,7 +905,7 @@ public class TvServiceImpl extends ServiceImpl<TvMapper, Tv>
             return null;
         }
         List<Runnable> tasks = new ArrayList<>(Lists.newArrayList(
-                () -> tv.setMovieFiles(movieFileService.selectByMovieId(tvId)),
+                () -> tv.setMovieFiles(movieFileService.selectByOnlyTvId(tvId)),
                 () -> tv.setActor(tvActorService.selectAllByTvId(tvId)),
                 () -> tv.setTags(tvTagService.selectAllByTvId(tvId)),
                 () -> tv.setStudio(tvStudioService.selectAllByTvId(tvId)),

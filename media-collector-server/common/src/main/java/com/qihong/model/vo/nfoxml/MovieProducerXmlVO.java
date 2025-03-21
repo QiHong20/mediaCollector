@@ -22,4 +22,8 @@ public class MovieProducerXmlVO {
     @JacksonXmlProperty(localName = "thumb")
     private ThumbXmlVO thumb;
 
+    private String tmdbid;
+
+    private String profile;
+
 }

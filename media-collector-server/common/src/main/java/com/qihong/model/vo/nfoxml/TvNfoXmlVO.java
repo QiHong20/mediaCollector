@@ -22,6 +22,11 @@ public class TvNfoXmlVO {
      * 标题
      */
     private String title;
+    /**
+     * 原名（original movie name）
+     */
+    @JacksonXmlProperty(localName = "originaltitle")
+    private String originalTitle;
 
     /**
      * 标题
@@ -32,11 +37,7 @@ public class TvNfoXmlVO {
      * 类别
      */
     private Integer type;
-    /**
-     * 原名（original movie name）
-     */
-    @JacksonXmlProperty(localName = "originaltitle")
-    private String originalTitle;
+
     /**
      * 排序名（用以排序）
      */
@@ -82,13 +83,13 @@ public class TvNfoXmlVO {
      */
     @JacksonXmlElementWrapper(useWrapping = false)
     @JacksonXmlProperty(localName = "thumb")
-    private ThumbXmlVO thumbXmlVO;
+    private List<ThumbXmlVO> thumbXmlVO;
     /**
      * 原创图集（最热门图片）
      */
     @JacksonXmlElementWrapper(useWrapping = false)
     @JacksonXmlProperty(localName = "fanart")
-    private List<FanartThumbXmlVO> fanartThumbXmlVOS;
+    private FanartThumbXmlVO fanartThumbXmlVOS;
     /**
      * 分级
      */

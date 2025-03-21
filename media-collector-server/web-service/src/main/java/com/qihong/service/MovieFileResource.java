@@ -25,6 +25,8 @@ public class MovieFileResource extends ThirdFileResource {
 
     private Library library;
 
+    private Integer index = 0;
+
     private String movieName;
 
 
@@ -40,27 +42,21 @@ public class MovieFileResource extends ThirdFileResource {
 
     private MovieFile movieFile;
 
-    public static MovieFileResource from(MovieFile movieFile) {
+    public static MovieFileResource from(MovieFile movieFile, int index) {
 
         MovieFileResource thirdFileResource = new MovieFileResource();
+        thirdFileResource.setIndex(index);
         switch (movieFile.getMovieFileType()) {
-            case POSTER -> {
-                thirdFileResource.setFileName("poster.webp");
-            }
-            case BACKGROUND -> {
-                thirdFileResource.setFileName("background.webp");
-            }
-            case JACKET_IMG -> {
-                thirdFileResource.setFileName("jacketImg.webp");
+            case POSTER, BACKGROUND, JACKET_IMG, SUBTITLE -> {
+                thirdFileResource.setFileName(movieFile.getThirdFileName(index));
+
             }
             case VIDEO -> {
                 if (movieFile.getMovie() != null) {
-
                     thirdFileResource.setFileName(getMovieFileName(movieFile));
                 }
-
-
             }
+
             default -> {
                 thirdFileResource.setFileName(movieFile.getFileName());
             }
@@ -85,8 +81,11 @@ public class MovieFileResource extends ThirdFileResource {
     }
 
     private static String getMovieFileName(MovieFile movieFile) {
+        if (movieFile.getMovie() != null) {
+            return movieFile.getMovie().getTitle() + FileUtils.getSuffixName(movieFile.getFileName());
+        }
 
-        //TODO 返回标准名称
+
         return movieFile.getFileName();
 
     }
@@ -115,7 +114,7 @@ public class MovieFileResource extends ThirdFileResource {
 //            ITvService tvService = SpringContextUtils.getBean(ITvService.class);
 //            String nfoText = tvService.generateNfoText(tv.getId());
 //            movieFileResource.setFileSize((long) nfoText.getBytes(StandardCharsets.UTF_8).length);
-            movieFileResource.setFileName(tv.getTitle() + ".nfo");
+            movieFileResource.setFileName("tvshow.nfo");
             movieFileResource.setFilePath(movieFileResource.getFileName());
             movieFileResource.setIsNfo(true);
             movieFileResource.setTv(tv);
@@ -126,7 +125,8 @@ public class MovieFileResource extends ThirdFileResource {
             return null;
         }
     }
-    public  static String getTvMovieFileHead(Tv tv, TvSeason tvSeason, TvEpisode tvEpisode) {
+
+    public static String getTvMovieFileHead(Tv tv, TvSeason tvSeason, TvEpisode tvEpisode) {
         return "%s - S%02dE%02d - %s".formatted(tv.getTitle(), tvSeason.getNumber(), tvEpisode.getNumber(), tvEpisode.getTitle());
     }
 
@@ -174,13 +174,13 @@ public class MovieFileResource extends ThirdFileResource {
     }
 
 
-    public static MovieFileResource nfoFrom(Tv tv,TvSeason tvSeason,TvEpisode tvEpisode) {
+    public static MovieFileResource nfoFrom(Tv tv, TvSeason tvSeason, TvEpisode tvEpisode) {
         try {
             MovieFileResource movieFileResource = new MovieFileResource();
 //            ITvEpisodeService tvEpisodeService = SpringContextUtils.getBean(ITvEpisodeService.class);
 //            String nfoText = tvEpisodeService.generateNfoText(tvEpisode.getId());
 //            movieFileResource.setFileSize((long) nfoText.getBytes(StandardCharsets.UTF_8).length);
-            movieFileResource.setFileName(getTvMovieFileHead(tv,tvSeason,tvEpisode) + ".nfo");
+            movieFileResource.setFileName(getTvMovieFileHead(tv, tvSeason, tvEpisode) + ".nfo");
             movieFileResource.setFilePath(movieFileResource.getFileName());
             movieFileResource.setIsNfo(true);
             movieFileResource.setTvEpisode(tvEpisode);

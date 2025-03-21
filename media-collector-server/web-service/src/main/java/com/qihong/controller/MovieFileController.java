@@ -95,7 +95,7 @@ public class MovieFileController extends BaseController {
             return success();
         }
         movieFileService.unbind(movieFileId);
-
+        movieService.clearCache(movieFile.getMovieId());
         return success();
     }
 

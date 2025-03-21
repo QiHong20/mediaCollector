@@ -77,13 +77,13 @@ public class MovieNfoXmlVO {
      */
     @JacksonXmlElementWrapper(useWrapping = false)
     @JacksonXmlProperty(localName = "thumb")
-    private ThumbXmlVO thumbXmlVO;
+    private List<ThumbXmlVO> thumbXmlVO;
     /**
      * 原创图集（最热门图片）
      */
     @JacksonXmlElementWrapper(useWrapping = false)
     @JacksonXmlProperty(localName = "fanart")
-    private List<FanartThumbXmlVO> fanartThumbXmlVOS;
+    private FanartThumbXmlVO fanartThumbXmlVOS;
     /**
      * 分级
      */
@@ -164,16 +164,22 @@ public class MovieNfoXmlVO {
     @JacksonXmlElementWrapper(useWrapping = false)
     @JacksonXmlProperty(localName = "genre")
     private List<MovieGenreXmlVO> genre;
+
+
     /**
      * 编剧（可以有多个
      */
     @JacksonXmlElementWrapper(useWrapping = false)
-    private List<String> credits;
+    @JacksonXmlProperty(localName = "credits ")
+    private List<CreditsXmlVO> credits;
+
+
     /**
      * 导演
      */
     @JacksonXmlElementWrapper(useWrapping = false)
-    private List<String> director;
+    @JacksonXmlProperty(localName = "director ")
+    private List<DirectorXmlVO> directors;
     /**
      * 制作商;出品公司
      */

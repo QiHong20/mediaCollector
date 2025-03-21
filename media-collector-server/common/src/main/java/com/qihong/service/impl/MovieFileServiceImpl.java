@@ -144,7 +144,8 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
     @Override
     public List<MovieFile> selectByMovieIdAndType(Integer movieId, MovieFileTypeEnum... fileType) {
         List<Integer> collect = Arrays.stream(fileType).map(MovieFileTypeEnum::getType).collect(Collectors.toList());
-        return movieFileService.list(new QueryWrapper<MovieFile>().eq("movie_id", movieId).in("type", collect).orderByAsc("sort"));
+        return movieFileService.list(new QueryWrapper<MovieFile>().eq("movie_id", movieId)
+                .in("type", collect).orderByAsc("sort"));
     }
 
     @Override
@@ -226,6 +227,14 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
     }
 
     @Override
+    public boolean updateById(MovieFile entity) {
+        if (entity.getMovieId() != null) {
+            movieService.clearCache(entity.getMovieId());
+        }
+        return super.updateById(entity);
+    }
+
+    @Override
     @Transactional
     public void bind(MovieFileBindRequestVO movieFileBindRequestVO) {
         MovieFile movieFile = movieFileService.getById(movieFileBindRequestVO.getMovieFileId());
@@ -244,6 +253,7 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
             subtitleInfo.setMovieFileId(movieFile.getId());
             subtitleInfoService.save(subtitleInfo);
         }
+        movieService.clearCache(movieFile.getMovieId());
     }
 
     @Override
@@ -398,6 +408,27 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
     }
 
     @Override
+    public List<MovieFile> selectByOnlyTvIdAndType(Integer tvId, MovieFileTypeEnum... movieFileTypeEnum) {
+        List<Integer> collect = Arrays.stream(movieFileTypeEnum).map(MovieFileTypeEnum::getType).collect(Collectors.toList());
+        List<MovieFile> movieFiles = movieFileService.list(new QueryWrapper<MovieFile>()
+                .eq("tv_id", tvId)
+                .isNull("tv_season_id")
+                .isNull("tv_episode_id")
+                .in("type", collect)
+                .orderByAsc("sort"));
+        return movieFiles;
+    }
+    @Override
+    public List<MovieFile> selectByOnlyTvId(Integer tvId) {
+        List<MovieFile> movieFiles = movieFileService.list(new QueryWrapper<MovieFile>()
+                .eq("tv_id", tvId)
+                .isNull("tv_season_id")
+                .isNull("tv_episode_id")
+                .orderByAsc("sort"));
+        return movieFiles;
+    }
+
+    @Override
     public MovieFile getByOnlyTvIdAndType(Integer tvId, MovieFileTypeEnum... movieFileTypeEnum) {
         List<Integer> collect = Arrays.stream(movieFileTypeEnum).map(MovieFileTypeEnum::getType).collect(Collectors.toList());
         List<MovieFile> movieFiles = movieFileService.list(new QueryWrapper<MovieFile>()
@@ -442,7 +473,10 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
 
     @Override
     public List<MovieFile> selectByMovieId(Integer movieId) {
-        return movieFileService.list(new QueryWrapper<MovieFile>().eq("movie_id", movieId));
+        return movieFileService.list(new QueryWrapper<MovieFile>()
+                .eq("movie_id", movieId)
+                .orderByAsc("sort")
+        );
     }
 
     @Override

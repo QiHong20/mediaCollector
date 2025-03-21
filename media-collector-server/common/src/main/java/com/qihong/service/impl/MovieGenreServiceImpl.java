@@ -112,6 +112,7 @@ public class MovieGenreServiceImpl extends ServiceImpl<MovieGenreMapper, MovieGe
         if (needReAnalyse) {
             movieService.markNeedAnalysisSimilarity(movieId);
         }
+        movieService.clearCache(movieId);
         return saveList;
     }
 

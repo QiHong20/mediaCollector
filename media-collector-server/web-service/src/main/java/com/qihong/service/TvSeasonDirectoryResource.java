@@ -73,7 +73,7 @@ public class TvSeasonDirectoryResource extends ThirdFileResource {
         //添加演员文件夹
 
 
-        list.add(TvActorDirectoryResource.directory("actor", library, tvSeason));
+        list.add(TvActorDirectoryResource.directory(".actors", library, tvSeason));
 
         return list;
     }

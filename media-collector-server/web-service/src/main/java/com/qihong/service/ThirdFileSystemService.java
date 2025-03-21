@@ -219,12 +219,12 @@ public class ThirdFileSystemService {
             return MovieDirectoryResource.directory(StringUtils.join(pathArr, '/'), movieName, library);
         }
         //演员文件夹
-        if (pathArr.length - 1 == movieNameBaseIndex + 1 && StringUtils.equalsIgnoreCase(lastPathName, "actor")) {
+        if (pathArr.length - 1 == movieNameBaseIndex + 1 && StringUtils.equalsIgnoreCase(lastPathName, ".actors")) {
             return MovieActorDirectoryResource.directory(StringUtils.join(pathArr, '/'), library, movieName);
         }
         String movieFileName = pathArr[movieNameBaseIndex + 1];
         //演员文件
-        if (StringUtils.equalsIgnoreCase(movieFileName, "actor")) {
+        if (StringUtils.equalsIgnoreCase(movieFileName, ".actors")) {
             //获取演员
             String actorName = StringUtils.remove(pathArr[movieNameBaseIndex + 2], ".webp");
             actorName = StringUtils.remove(actorName, ".jpg");
@@ -263,7 +263,7 @@ public class ThirdFileSystemService {
         //根目录下一级，季文件夹、海报、NFO、演员文件夹
         if (pathArr.length - 1 == tvNameBaseIndex + 1) {
             //判断是在演员文件夹中
-            if (StringUtils.equalsIgnoreCase(lastResourceName, "actor")) {
+            if (StringUtils.equalsIgnoreCase(lastResourceName, ".actors")) {
                 return ThirdFileResource.directory(StringUtils.join(pathArr, '/'));
             }
             //判断是在季度文件夹中
@@ -279,11 +279,11 @@ public class ThirdFileSystemService {
 
         String seasonName = pathArr[tvNameBaseIndex + 1];
         //判断是在演员文件夹中
-        if (StringUtils.equalsIgnoreCase(lastResourceName, "actor")) {
+        if (StringUtils.equalsIgnoreCase(lastResourceName, ".actors")) {
             return TvActorDirectoryResource.directory(StringUtils.join(pathArr, '/'), library, tvName, FileUtils.getSeasonNumber(seasonName));
         }
         String last2 = pathArr[pathArr.length - 2];
-        if (StringUtils.equalsIgnoreCase(last2, "actor")) {
+        if (StringUtils.equalsIgnoreCase(last2, ".actors")) {
             String actorName = StringUtils.remove(lastResourceName, ".webp");
             actorName = StringUtils.remove(actorName, ".jpg");
             return TvActorPosterResource.from(StringUtils.join(pathArr, '/'), library, tvName, actorName);
@@ -300,15 +300,26 @@ public class ThirdFileSystemService {
             return null;
         }
         MovieFile movieFile = null;
-
-        if (FileUtils.isPoster(movieFileName)) {
-            movieFile = movieFileService.getByMovieIdAndType(movie.getId(), MovieFileTypeEnum.POSTER);
-
+        int index = 0;
+        if (FileUtils.isVideo(movieFileName)) {
+            //TODO 判断是不是预告片
+            List<MovieFile> movieFiles = movieFileService.selectByMovieIdAndType(movie.getId(), MovieFileTypeEnum.VIDEO);
+            movieFile = movieFiles.get(0);
+        } else if (FileUtils.isPoster(movieFileName)) {
+            index = FileUtils.getPosterIndex(movieFileName);
+            List<MovieFile> movieFiles = movieFileService.selectByMovieIdAndType(movie.getId(), MovieFileTypeEnum.POSTER);
+            movieFile = movieFiles.get(index);
         } else if (FileUtils.isBackground(movieFileName)) {
-            movieFile = movieFileService.getByMovieIdAndType(movie.getId(), MovieFileTypeEnum.BACKGROUND);
-
+            index = FileUtils.getBackgroundIndex(movieFileName);
+            List<MovieFile> movieFiles = movieFileService.selectByMovieIdAndType(movie.getId(), MovieFileTypeEnum.BACKGROUND);
+            movieFile = movieFiles.get(index);
         } else if (FileUtils.isJacketImg(movieFileName)) {
-            movieFile = movieFileService.getByMovieIdAndType(movie.getId(), MovieFileTypeEnum.JACKET_IMG);
+            index = FileUtils.getJacketImgIndex(movieFileName);
+            List<MovieFile> movieFiles = movieFileService.selectByMovieIdAndType(movie.getId(), MovieFileTypeEnum.JACKET_IMG);
+            movieFile = movieFiles.get(index);
+        } else if (FileUtils.isSubtitle(movieFileName)) {
+            //TODO
+            movieFile = movieFileService.getByMovieIdAndType(movie.getId(), MovieFileTypeEnum.SUBTITLE);
         } else if (FileUtils.isNfo(movieFileName)) {
             return MovieFileResource.nfoFrom(movie);
         } else {
@@ -320,7 +331,9 @@ public class ThirdFileSystemService {
 //            throw new RuntimeException("未找到文件");
             return null;
         }
-        return MovieFileResource.from(movieFile);
+
+
+        return MovieFileResource.from(movieFile, index);
     }
 
     private ThirdFileResource getTvMovieFile(int tvNameBaseIndex, Library library, String[] pathArr, String tvName, String movieFileName) {
@@ -340,16 +353,29 @@ public class ThirdFileSystemService {
 
 
         MovieFile movieFile = null;
-        if (FileUtils.isPoster(movieFileName)) {
-            movieFile = movieFileService.getByOnlyTvIdAndType(tv.getId(), MovieFileTypeEnum.POSTER);
-
+        int index = 0;
+     if (FileUtils.isPoster(movieFileName)) {
+            index = FileUtils.getPosterIndex(movieFileName);
+            List<MovieFile> movieFiles = movieFileService.selectByOnlyTvIdAndType(tv.getId(), MovieFileTypeEnum.POSTER);
+            movieFile = movieFiles.get(index);
+        } else if (FileUtils.isBackground(movieFileName)) {
+            index = FileUtils.getBackgroundIndex(movieFileName);
+            List<MovieFile> movieFiles = movieFileService.selectByOnlyTvIdAndType(tv.getId(), MovieFileTypeEnum.BACKGROUND);
+            movieFile = movieFiles.get(index);
+        } else if (FileUtils.isJacketImg(movieFileName)) {
+            index = FileUtils.getJacketImgIndex(movieFileName);
+            List<MovieFile> movieFiles = movieFileService.selectByOnlyTvIdAndType(tv.getId(), MovieFileTypeEnum.JACKET_IMG);
+            movieFile = movieFiles.get(index);
+        }  else if (FileUtils.isNfo(movieFileName)) {
+            return MovieFileResource.nfoFrom(tv);
         }
+
         if (movieFile == null) {
             log.error("未找到文件:{}:{}", tvName, movieFileName);
 //            throw new RuntimeException("未找到文件");
             return null;
         }
-        return MovieFileResource.from(movieFile);
+        return MovieFileResource.from(movieFile, index);
     }
 
 
@@ -398,7 +424,8 @@ public class ThirdFileSystemService {
 //            throw new RuntimeException("未找到文件");
             return null;
         }
-        return MovieFileResource.from(movieFile);
+        //TODO index
+        return MovieFileResource.from(movieFile, 0);
     }
 
     public List<ThirdFileResource> getChildList(ThirdFileResource thirdFileResource) {
@@ -543,7 +570,7 @@ public class ThirdFileSystemService {
         switch (type) {
             case "全部" -> {
                 if (pathLength == 3) {
-                    List<ThirdFileResource> list = movieService.selectByLibraryId(library.getId()).stream().map(v -> ThirdFileResource.directory(v.getTitle())).toList();
+                    List<ThirdFileResource> list = movieService.selectByLibraryId(library.getId()).stream().map(v -> ThirdFileResource.directory(v.get_title())).toList();
                     files.addAll(list);
                 }
             }
@@ -568,7 +595,7 @@ public class ThirdFileSystemService {
                     List<Genre> genreList = genreService.list(genreVO);
                     movieVO.setQueryProperty2Value(genreList.get(0).getId().toString());
 
-                    List<ThirdFileResource> list = movieService.selectMovieList(movieVO).stream().map(v -> ThirdFileResource.directory(v.getTitle())).toList();
+                    List<ThirdFileResource> list = movieService.selectMovieList(movieVO).stream().map(v -> ThirdFileResource.directory(v.get_title())).toList();
                     files.addAll(list);
                 }
 
@@ -595,7 +622,7 @@ public class ThirdFileSystemService {
                     List<Tag> actorList = tagService.list(tagVO);
                     movieVO.setQueryProperty2Value(actorList.get(0).getId().toString());
 
-                    List<ThirdFileResource> list = movieService.selectMovieList(movieVO).stream().map(v -> ThirdFileResource.directory(v.getTitle())).toList();
+                    List<ThirdFileResource> list = movieService.selectMovieList(movieVO).stream().map(v -> ThirdFileResource.directory(v.get_title())).toList();
                     files.addAll(list);
                 }
 
@@ -627,7 +654,7 @@ public class ThirdFileSystemService {
                     List<Actor> actorList = actorService.list(actorVO);
                     movieVO.setQueryProperty2Value(actorList.get(0).getId().toString());
 
-                    List<ThirdFileResource> list = movieService.selectMovieList(movieVO).stream().map(v -> ThirdFileResource.directory(v.getTitle())).toList();
+                    List<ThirdFileResource> list = movieService.selectMovieList(movieVO).stream().map(v -> ThirdFileResource.directory(v.get_title())).toList();
                     files.addAll(list);
                 }
 
@@ -649,7 +676,7 @@ public class ThirdFileSystemService {
                     }
 
                     movieVO.setQueryProperty2Value(map.get(pathArr[3]));
-                    List<ThirdFileResource> list = movieService.selectMovieList(movieVO).stream().map(v -> ThirdFileResource.directory(v.getTitle())).toList();
+                    List<ThirdFileResource> list = movieService.selectMovieList(movieVO).stream().map(v -> ThirdFileResource.directory(v.get_title())).toList();
                     files.addAll(list);
                 }
 
@@ -665,7 +692,7 @@ public class ThirdFileSystemService {
                     movieVO.setQueryProperty2("years");
                     movieVO.setQueryProperty2Value(pathArr[3]);
 
-                    List<ThirdFileResource> list = movieService.selectMovieList(movieVO).stream().map(v -> ThirdFileResource.directory(v.getTitle())).toList();
+                    List<ThirdFileResource> list = movieService.selectMovieList(movieVO).stream().map(v -> ThirdFileResource.directory(v.get_title())).toList();
                     files.addAll(list);
                 }
 
@@ -681,7 +708,7 @@ public class ThirdFileSystemService {
                     movieVO.setQueryProperty2("year");
                     movieVO.setQueryProperty2Value(pathArr[3]);
 
-                    List<ThirdFileResource> list = movieService.selectMovieList(movieVO).stream().map(v -> ThirdFileResource.directory(v.getTitle())).toList();
+                    List<ThirdFileResource> list = movieService.selectMovieList(movieVO).stream().map(v -> ThirdFileResource.directory(v.get_title())).toList();
                     files.addAll(list);
                 }
 
@@ -712,7 +739,7 @@ public class ThirdFileSystemService {
                     List<Actor> actorList = actorService.list(actorVO);
                     movieVO.setQueryProperty2Value(actorList.get(0).getId().toString());
 
-                    List<ThirdFileResource> list = movieService.selectMovieList(movieVO).stream().map(v -> ThirdFileResource.directory(v.getTitle())).toList();
+                    List<ThirdFileResource> list = movieService.selectMovieList(movieVO).stream().map(v -> ThirdFileResource.directory(v.get_title())).toList();
                     files.addAll(list);
                 }
 

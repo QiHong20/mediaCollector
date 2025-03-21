@@ -957,6 +957,19 @@ public class MovieServiceImpl extends ServiceImpl<MovieMapper, Movie> implements
     @Override
     public String generateNfoText(Integer movieId) {
         try {
+            HttpServletRequest request = SpringContextUtils.getRequest();
+            boolean isWebdav;
+            if (request != null) {
+                if (StringUtils.contains(request.getRequestURI(), "webdav")) {
+                    isWebdav = true;
+                } else {
+                    isWebdav = false;
+                }
+            } else {
+                isWebdav = false;
+            }
+
+
             Movie movie = movieService.getAllById(movieId);
 
             List<MovieFile> movieFileList = movieFileService.selectByMovieIdAndType(movieId, MovieFileTypeEnum.VIDEO);
@@ -972,8 +985,24 @@ public class MovieServiceImpl extends ServiceImpl<MovieMapper, Movie> implements
             movieNfoXmlVO.setGenre(movie.getGenres().stream().map(v -> BeanUtils.copy(v, MovieGenreXmlVO.class)).collect(Collectors.toList()));
             movieNfoXmlVO.setStudio(movie.getStudio().stream().map(v -> BeanUtils.copy(v, MovieStudioXmlVO.class)).collect(Collectors.toList()));
 
-            movieNfoXmlVO.setDirector(movie.getProducer().stream().filter(v -> RoleUtils.isDirector(v.getRole())).map(MovieProducer::getName).toList());
-            movieNfoXmlVO.setCredits(movie.getProducer().stream().filter(v -> RoleUtils.isWriter(v.getRole())).map(MovieProducer::getName).toList());
+            movieNfoXmlVO.setDirectors(movie.getProducer().stream()
+                    .filter(v -> RoleUtils.isDirector(v.getRole()))
+                    .map(v -> {
+                        DirectorXmlVO directorXmlVO = new DirectorXmlVO();
+                        directorXmlVO.setTmdbid(v.getTmdbId() != null ? v.getTmdbId().toString() : null);
+                        directorXmlVO.setValue(v.getName());
+                        return directorXmlVO;
+                    }).toList());
+            movieNfoXmlVO.setCredits(movie.getProducer().stream()
+                    .filter(v -> RoleUtils.isWriter(v.getRole()))
+                    .map(v -> {
+                        CreditsXmlVO creditsXmlVO = new CreditsXmlVO();
+                        creditsXmlVO.setTmdbid(v.getTmdbId() != null ? v.getTmdbId().toString() : null);
+                        creditsXmlVO.setValue(v.getName());
+                        return creditsXmlVO;
+
+                    })
+                    .toList());
 
             List<UniqueidXmlVO> uniqueidXmlVOList = new ArrayList<>();
             if (movie.getTmdbId() != null) {
@@ -983,53 +1012,52 @@ public class MovieServiceImpl extends ServiceImpl<MovieMapper, Movie> implements
                 tmdb.setValue(movie.getTmdbId().toString());
                 uniqueidXmlVOList.add(tmdb);
             }
+            if (StringUtils.isNotEmpty(movie.getVideoId())) {
+                UniqueidXmlVO tmdb = new UniqueidXmlVO();
+                tmdb.setType("jav");
+                tmdb.setIsDefault(true);
+                tmdb.setValue(movie.getVideoId());
+                uniqueidXmlVOList.add(tmdb);
+            }
             if (StringUtils.isNotEmpty(movie.getImdbId())) {
                 UniqueidXmlVO imdb = new UniqueidXmlVO();
                 imdb.setType("imdb");
                 imdb.setValue(movie.getImdbId());
                 uniqueidXmlVOList.add(imdb);
             }
+            if (CollectionUtils.isEmpty(uniqueidXmlVOList)) {
+                UniqueidXmlVO imdb = new UniqueidXmlVO();
+                imdb.setType("unknown");
+                imdb.setValue(movie.getId().toString());
+                uniqueidXmlVOList.add(imdb);
+            }
             movieNfoXmlVO.setUniqueidXmlVO(uniqueidXmlVOList);
             movieNfoXmlVO.setActor(movie.getActor().stream().map(v -> {
                 MovieActorXmlVO copy = BeanUtils.copy(v, MovieActorXmlVO.class);
-                try {
-                    //TODO 判断入口
-                    HttpServletRequest request = SpringContextUtils.getRequest();
-                    ThumbXmlVO thumb = new ThumbXmlVO();
-                    String requestURI = request.getRequestURI();
-                    String head = StringUtils.substring(requestURI, 0, StringUtils.lastIndexOf(requestURI, "/"));
-                    if (StringUtils.contains(head, "webdav")) {
+                copy.setTmdbid(v.getTmdbId() != null ? v.getTmdbId().toString() : null);
+                ThumbXmlVO thumb = new ThumbXmlVO();
 
-                        String preview = request.getScheme() + "://" + request.getRemoteAddr() + ":" + request.getLocalPort() + head + "/actor/" + URLUtils.encode(v.getName()) + ".webp";
+                if (isWebdav) {
+                    String preview = getHead(request) + "/.actors/" + URLUtils.encode(v.getName()) + ".webp";
 //                        thumb.setPreview(preview);
-                        thumb.setValue(preview);
-                        copy.setThumb(thumb);
-                    }
-
-                } catch (Exception e) {
-                    return copy;
+                    thumb.setValue(preview);
+                    copy.setThumb(thumb);
                 }
                 return copy;
             }).collect(Collectors.toList()));
             movieNfoXmlVO.setProducer(movie.getProducer().stream().map(v -> {
                 MovieProducerXmlVO copy = BeanUtils.copy(v, MovieProducerXmlVO.class);
-                try {
-                    //TODO 判断入口
-                    HttpServletRequest request = SpringContextUtils.getRequest();
-                    ThumbXmlVO thumb = new ThumbXmlVO();
-                    String requestURI = request.getRequestURI();
-                    String head = StringUtils.substring(requestURI, 0, StringUtils.lastIndexOf(request.getLocalPort() + requestURI, "/"));
-                    if (StringUtils.contains(head, "webdav")) {
+                copy.setTmdbid(v.getTmdbId() != null ? v.getTmdbId().toString() : null);
+                //TODO 判断入口
+                ThumbXmlVO thumb = new ThumbXmlVO();
+                if (isWebdav) {
 
-                        String preview = request.getScheme() + "://" + request.getRemoteAddr() + ":" + head + "/actor/" + URLUtils.encode(v.getName()) + ".webp";
+                    String preview = getHead(request) + "/.actors/" + URLUtils.encode(v.getName()) + ".webp";
 //                        thumb.setPreview(preview);
-                        thumb.setValue(preview);
-                        copy.setThumb(thumb);
-                    }
-
-                } catch (Exception e) {
-                    return copy;
+                    thumb.setValue(preview);
+                    copy.setThumb(thumb);
                 }
+
                 return copy;
             }).collect(Collectors.toList()));
             FileInfoXmlVO fileInfoXmlVO = new FileInfoXmlVO();
@@ -1039,13 +1067,51 @@ public class MovieServiceImpl extends ServiceImpl<MovieMapper, Movie> implements
             movieNfoXmlVO.setFileInfoXmlVO(java.util.Collections.singletonList(fileInfoXmlVO));
             movieNfoXmlVO.setPlot(StringUtils.isNotEmpty(movie.getPlot()) ? movie.getPlot() : movie.getOutline());
             movieNfoXmlVO.setDateAdded(DateUtils.format(movie.getCreateTime()));
+            List<ThumbXmlVO> thumbXmlVOList = new ArrayList<>();
+
+            int posterIndex = 0;
+            for (int i = 0; i < movie.getMovieFiles().size(); i++) {
+                MovieFile file = movie.getMovieFiles().get(i);
+                if (file.getMovieFileType() == MovieFileTypeEnum.POSTER) {
+                    if (isWebdav) {
+                        ThumbXmlVO thumbXmlPoster = new ThumbXmlVO();
+                        thumbXmlPoster.setAspect("poster");
+                        String thirdFileName = file.getThirdFileName(posterIndex++);
+                        String preview = getHead(request) + "/" + thirdFileName;
+                        thumbXmlPoster.setValue(preview);
+                        thumbXmlVOList.add(thumbXmlPoster);
+                    }
+                }
+            }
 
 
-            ThumbXmlVO thumbXmlVO = new ThumbXmlVO();
-            thumbXmlVO.setAspect("poster");
-            thumbXmlVO.setValue("poster.webp");
-            thumbXmlVO.setPreview("poster.webp");
-            movieNfoXmlVO.setThumbXmlVO(thumbXmlVO);
+// TODO logo           ThumbXmlVO thumbXmlClearLog = new ThumbXmlVO();
+//            thumbXmlClearLog.setAspect("poster");
+//            thumbXmlClearLog.setValue("poster.webp");
+//            thumbXmlClearLog.setPreview("poster.webp");
+//            thumbXmlVOList.add(thumbXmlClearLog);
+            movieNfoXmlVO.setThumbXmlVO(thumbXmlVOList);
+            FanartThumbXmlVO fanartThumbXmlVO = new FanartThumbXmlVO();
+            ArrayList<String> fanartList = new ArrayList<>();
+            int backgroundIndex = 0;
+            int jacketImageIndex = 0;
+            if (isWebdav) {
+                for (int i = 0; i < movie.getMovieFiles().size(); i++) {
+                    MovieFile file = movie.getMovieFiles().get(i);
+                    if (file.getMovieFileType() == MovieFileTypeEnum.BACKGROUND) {
+                        String thirdFileName = file.getThirdFileName(backgroundIndex++);
+                        String preview = getHead(request) + "/" + thirdFileName;
+                        fanartList.add(preview);
+                    }
+                    else if (file.getMovieFileType() == MovieFileTypeEnum.JACKET_IMG) {
+                        String thirdFileName = file.getThirdFileName(jacketImageIndex++);
+                        String preview = getHead(request) + "/" + thirdFileName;
+                        fanartList.add(preview);
+                    }
+                }
+            }
+            fanartThumbXmlVO.setThumb(fanartList);
+            movieNfoXmlVO.setFanartThumbXmlVOS(fanartThumbXmlVO);
             XmlMapper xmlMapper = new XmlMapper();
             xmlMapper.configure(ToXmlGenerator.Feature.WRITE_XML_DECLARATION, true);
             return xmlMapper.writerWithDefaultPrettyPrinter().writeValueAsString(movieNfoXmlVO);
@@ -1053,6 +1119,13 @@ public class MovieServiceImpl extends ServiceImpl<MovieMapper, Movie> implements
             log.error("error is ", e);
             throw new RuntimeException(e);
         }
+    }
+
+    public static  String getHead(HttpServletRequest request) {
+        String requestURI = request.getRequestURI();
+        String head = StringUtils.substring(requestURI, 0, StringUtils.lastIndexOf(requestURI, "/"));
+        head = request.getScheme() + "://" + request.getRemoteAddr() + ":" + request.getLocalPort() + head;
+        return head;
     }
 
     @Override

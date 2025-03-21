@@ -332,6 +332,14 @@ export default {
                   }
                 },
                 {
+                  label: "背景图片",
+                  divided: false,
+                  onClick: async () => {
+                    await this.$http.post(`/movie/file/${movieFile.id}/type/to/14`)
+                    this.$emit("changeType")
+                  }
+                },
+                {
                   label: "电影图片",
                   divided: false,
                   onClick: async () => {

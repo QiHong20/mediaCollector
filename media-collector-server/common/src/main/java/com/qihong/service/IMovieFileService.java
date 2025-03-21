@@ -188,5 +188,9 @@ public interface IMovieFileService extends IService<MovieFile> {
 
     MovieFile getByMovieIdAndFileName(Integer movieId, String fileName);
 
+    List<MovieFile> selectByOnlyTvId(Integer tvId);
+
     MovieFile getByOnlyTvIdAndType(Integer tvId, MovieFileTypeEnum... movieFileTypeEnum);
+
+    List<MovieFile> selectByOnlyTvIdAndType(Integer tvId, MovieFileTypeEnum... movieFileTypeEnum);
 }

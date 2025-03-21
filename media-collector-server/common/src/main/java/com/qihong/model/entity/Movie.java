@@ -39,7 +39,12 @@ public class Movie {
      */
     private String title;
 
+
+    @TableField(exist = false)
+    private String _title;
+
     public void setTitle(String title) {
+        this._title = title;
         this.title = FileUtils.getCanSaveFileName(title);
     }
 

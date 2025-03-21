@@ -91,6 +91,7 @@ public class MovieActorServiceImpl extends ServiceImpl<MovieActorMapper, MovieAc
             movieActor.setActorId(actor.getId());
             movieActorService.save(movieActor);
         }
+        movieService.clearCache(movieId);
 
 
     }

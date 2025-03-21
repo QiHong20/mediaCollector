@@ -298,4 +298,36 @@ public class MovieFile {
     }
 
 
+    @JsonIgnore
+    public String getThirdFileName(int index) {
+        switch (getMovieFileType()) {
+            case POSTER -> {
+                if (index <= 0) {
+                    return "poster.webp";
+                } else {
+                    return "poster%s.webp".formatted(index);
+                }
+            }
+            case BACKGROUND -> {
+                if (index <= 0) {
+                    return "background.webp";
+
+                } else {
+                    return "background%s.webp".formatted(index);
+                }
+            }
+            case JACKET_IMG -> {
+                if (index <= 0) {
+                    return "jacketImg.webp";
+
+                } else {
+                    return "jacketImg%s.webp".formatted(index);
+                }
+            }
+            case SUBTITLE -> {
+                throw new ServiceException("待实现");
+            }
+        }
+        return this.getFileName();
+    }
 }
