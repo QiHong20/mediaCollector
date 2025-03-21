@@ -639,6 +639,40 @@ public class TvServiceImpl extends ServiceImpl<TvMapper, Tv>
 //            thumbXmlVOList.add(thumbXmlClearLog);
             tvNfoXmlVO.setThumbXmlVO(thumbXmlVOList);
 
+
+            List<TvSeasonThumbXmlVO> tvSeasonThumbXmlVOList = new ArrayList<>();
+
+
+            if (isWebdav) {
+                for (TvSeason tvSeason : tvSeasons) {
+
+                    List<MovieFile> seasonMovieFileList = movieFileService.selectByOnlyTvIdAndSeasonId(tvId, tvSeason.getId());
+                    int tvSeasonPosterIndex = 0;
+                    for (int i = 0; i < seasonMovieFileList.size(); i++) {
+                        MovieFile file = seasonMovieFileList.get(i);
+                        if (file.getMovieFileType() == MovieFileTypeEnum.POSTER) {
+
+                            TvSeasonThumbXmlVO thumbXmlPoster = new TvSeasonThumbXmlVO();
+                            thumbXmlPoster.setAspect("poster");
+                            thumbXmlPoster.setSeason(tvSeason.getNumber() != null ? tvSeason.getNumber().toString() : "");
+                            thumbXmlPoster.setType("season");
+                            String thirdFileName = file.getThirdFileName(tvSeasonPosterIndex++);
+                            String preview = getHead(request) + "/" + thirdFileName;
+                            thumbXmlPoster.setValue(preview);
+                            tvSeasonThumbXmlVOList.add(thumbXmlPoster);
+                        }
+                    }
+                }
+            }
+
+
+// TODO logo           ThumbXmlVO thumbXmlClearLog = new ThumbXmlVO();
+//            thumbXmlClearLog.setAspect("poster");
+//            thumbXmlClearLog.setValue("poster.webp");
+//            thumbXmlClearLog.setPreview("poster.webp");
+//            thumbXmlVOList.add(thumbXmlClearLog);
+            tvNfoXmlVO.setTvSeasonthumb(tvSeasonThumbXmlVOList);
+
             FanartThumbXmlVO fanartThumbXmlVO = new FanartThumbXmlVO();
             ArrayList<String> fanartList = new ArrayList<>();
             int backgroundIndex = 0;

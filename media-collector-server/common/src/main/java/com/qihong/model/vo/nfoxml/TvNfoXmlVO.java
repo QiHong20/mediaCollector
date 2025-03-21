@@ -84,6 +84,13 @@ public class TvNfoXmlVO {
     @JacksonXmlElementWrapper(useWrapping = false)
     @JacksonXmlProperty(localName = "thumb")
     private List<ThumbXmlVO> thumbXmlVO;
+
+    /**
+     * 季略缩图相关
+     */
+    @JacksonXmlElementWrapper(useWrapping = false)
+    @JacksonXmlProperty(localName = "thumb")
+    private List<TvSeasonThumbXmlVO> tvSeasonthumb;
     /**
      * 原创图集（最热门图片）
      */

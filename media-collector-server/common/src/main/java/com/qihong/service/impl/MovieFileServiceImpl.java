@@ -418,6 +418,17 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
                 .orderByAsc("sort"));
         return movieFiles;
     }
+
+    @Override
+    public List<MovieFile> selectByOnlyTvIdAndSeasonId(Integer tvId, Integer tvSeasonId) {
+        List<MovieFile> movieFiles = movieFileService.list(new QueryWrapper<MovieFile>()
+                .eq("tv_id", tvId)
+                .eq("tv_season_id", tvSeasonId)
+                .isNull("tv_episode_id")
+                .orderByAsc("sort"));
+        return movieFiles;
+    }
+
     @Override
     public List<MovieFile> selectByOnlyTvId(Integer tvId) {
         List<MovieFile> movieFiles = movieFileService.list(new QueryWrapper<MovieFile>()
