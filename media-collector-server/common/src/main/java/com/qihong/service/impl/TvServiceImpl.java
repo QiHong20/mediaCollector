@@ -582,7 +582,28 @@ public class TvServiceImpl extends ServiceImpl<TvMapper, Tv>
             movieNfoXmlVO.setPlot(StringUtils.isNotEmpty(tv.getPlot()) ? tv.getPlot() : tv.getOutline());
             movieNfoXmlVO.setDateAdded(DateUtils.format(tv.getCreateTime()));
 
+            List<UniqueidXmlVO> uniqueidXmlVOList = new ArrayList<>();
+            if (tv.getTmdbId() != null) {
+                UniqueidXmlVO tmdb = new UniqueidXmlVO();
+                tmdb.setType("tmdb");
+                tmdb.setIsDefault(true);
+                tmdb.setValue(tv.getTmdbId().toString());
+                uniqueidXmlVOList.add(tmdb);
+            }
 
+            if (StringUtils.isNotEmpty(tv.getImdbId())) {
+                UniqueidXmlVO imdb = new UniqueidXmlVO();
+                imdb.setType("imdb");
+                imdb.setValue(tv.getImdbId());
+                uniqueidXmlVOList.add(imdb);
+            }
+            if (CollectionUtils.isEmpty(uniqueidXmlVOList)) {
+                UniqueidXmlVO imdb = new UniqueidXmlVO();
+                imdb.setType("unknown");
+                imdb.setValue(tv.getId().toString());
+                uniqueidXmlVOList.add(imdb);
+            }
+            movieNfoXmlVO.setUniqueidXmlVO(uniqueidXmlVOList);
             List<ThumbXmlVO> thumbXmlVOList = new ArrayList<>();
 
             int posterIndex = 0;

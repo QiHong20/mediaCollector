@@ -121,6 +121,7 @@ public class TvNfoXmlVO {
      * 唯一id
      */
     @JacksonXmlElementWrapper(useWrapping = false)
+    @JacksonXmlProperty(localName = "uniqueid ")
     private List<UniqueidXmlVO> uniqueidXmlVO;
     /**
      * 国家
