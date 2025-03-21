@@ -536,23 +536,32 @@ public class TvServiceImpl extends ServiceImpl<TvMapper, Tv>
 
 
             Tv tv = tvService.getAllById(tvId);
-            TvNfoXmlVO movieNfoXmlVO = TvNfoXmlVO.from(tv);
+            TvNfoXmlVO tvNfoXmlVO = TvNfoXmlVO.from(tv);
             //TODO 获取国家名字
             String chinese = BaseDataService.getChinese(tv.getOriginalLanguage());
             if (StringUtils.isNotEmpty(chinese)) {
-                movieNfoXmlVO.setCountry(List.of(chinese));
+                tvNfoXmlVO.setCountry(List.of(chinese));
             }
-            movieNfoXmlVO.setShowtitle(tv.getTitle());
-            movieNfoXmlVO.setOriginalTitle(tv.getOriginalTitle());
-            movieNfoXmlVO.setTags(tv.getTags().stream().map(v -> BeanUtils.copy(v, MovieTagXmlVO.class)).collect(Collectors.toList()));
-            movieNfoXmlVO.setGenre(tv.getGenres().stream().map(v -> BeanUtils.copy(v, MovieGenreXmlVO.class)).collect(Collectors.toList()));
-            movieNfoXmlVO.setStudio(tv.getStudio().stream().map(v -> BeanUtils.copy(v, MovieStudioXmlVO.class)).collect(Collectors.toList()));
+            tvNfoXmlVO.setShowtitle(tv.getTitle());
+            tvNfoXmlVO.setOriginalTitle(tv.getOriginalTitle());
+            tvNfoXmlVO.setTags(tv.getTags().stream().map(v -> BeanUtils.copy(v, MovieTagXmlVO.class)).collect(Collectors.toList()));
+            tvNfoXmlVO.setGenre(tv.getGenres().stream().map(v -> BeanUtils.copy(v, MovieGenreXmlVO.class)).collect(Collectors.toList()));
+            tvNfoXmlVO.setStudio(tv.getStudio().stream().map(v -> BeanUtils.copy(v, MovieStudioXmlVO.class)).collect(Collectors.toList()));
 
-            movieNfoXmlVO.setDirector(tv.getProducer().stream().filter(v -> RoleUtils.isDirector(v.getRole())).map(TvProducer::getName).toList());
-            movieNfoXmlVO.setCredits(tv.getProducer().stream().filter(v -> RoleUtils.isWriter(v.getRole())).map(TvProducer::getName).toList());
+            tvNfoXmlVO.setDirector(tv.getProducer().stream().filter(v -> RoleUtils.isDirector(v.getRole())).map(TvProducer::getName).toList());
+            tvNfoXmlVO.setCredits(tv.getProducer().stream().filter(v -> RoleUtils.isWriter(v.getRole())).map(TvProducer::getName).toList());
 
 
-            movieNfoXmlVO.setActor(tv.getActor().stream().map(v -> {
+            List<TvSeason> tvSeasons = tvSeasonService.selectByTvId(tvId);
+            List<TvSeasonNamedXmlVO> tvSeasonNamedXmlVOList = tvSeasons.stream().map(v -> {
+                TvSeasonNamedXmlVO tvSeasonNamedXmlVO = new TvSeasonNamedXmlVO();
+                tvSeasonNamedXmlVO.setNumber(v.getNumber() != null ? v.getNumber().toString() : "");
+                tvSeasonNamedXmlVO.setValue("第 %s 季".formatted(v.getNumber()));
+                return tvSeasonNamedXmlVO;
+            }).toList();
+            tvNfoXmlVO.setNamedSeasons(tvSeasonNamedXmlVOList);
+
+            tvNfoXmlVO.setActor(tv.getActor().stream().map(v -> {
                 MovieActorXmlVO copy = BeanUtils.copy(v, MovieActorXmlVO.class);
                 ThumbXmlVO thumb = new ThumbXmlVO();
                 if (isWebdav) {
@@ -563,7 +572,7 @@ public class TvServiceImpl extends ServiceImpl<TvMapper, Tv>
 
                 return copy;
             }).collect(Collectors.toList()));
-            movieNfoXmlVO.setProducer(tv.getProducer().stream().map(v -> {
+            tvNfoXmlVO.setProducer(tv.getProducer().stream().map(v -> {
                 MovieProducerXmlVO copy = BeanUtils.copy(v, MovieProducerXmlVO.class);
                 try {
                     //TODO 判断入口
@@ -579,8 +588,8 @@ public class TvServiceImpl extends ServiceImpl<TvMapper, Tv>
                 }
                 return copy;
             }).collect(Collectors.toList()));
-            movieNfoXmlVO.setPlot(StringUtils.isNotEmpty(tv.getPlot()) ? tv.getPlot() : tv.getOutline());
-            movieNfoXmlVO.setDateAdded(DateUtils.format(tv.getCreateTime()));
+            tvNfoXmlVO.setPlot(StringUtils.isNotEmpty(tv.getPlot()) ? tv.getPlot() : tv.getOutline());
+            tvNfoXmlVO.setDateAdded(DateUtils.format(tv.getCreateTime()));
 
             List<UniqueidXmlVO> uniqueidXmlVOList = new ArrayList<>();
             if (tv.getTmdbId() != null) {
@@ -603,7 +612,7 @@ public class TvServiceImpl extends ServiceImpl<TvMapper, Tv>
                 imdb.setValue(tv.getId().toString());
                 uniqueidXmlVOList.add(imdb);
             }
-            movieNfoXmlVO.setUniqueidXmlVO(uniqueidXmlVOList);
+            tvNfoXmlVO.setUniqueidXmlVO(uniqueidXmlVOList);
             List<ThumbXmlVO> thumbXmlVOList = new ArrayList<>();
 
             int posterIndex = 0;
@@ -628,7 +637,7 @@ public class TvServiceImpl extends ServiceImpl<TvMapper, Tv>
 //            thumbXmlClearLog.setValue("poster.webp");
 //            thumbXmlClearLog.setPreview("poster.webp");
 //            thumbXmlVOList.add(thumbXmlClearLog);
-            movieNfoXmlVO.setThumbXmlVO(thumbXmlVOList);
+            tvNfoXmlVO.setThumbXmlVO(thumbXmlVOList);
 
             FanartThumbXmlVO fanartThumbXmlVO = new FanartThumbXmlVO();
             ArrayList<String> fanartList = new ArrayList<>();
@@ -649,12 +658,12 @@ public class TvServiceImpl extends ServiceImpl<TvMapper, Tv>
                 }
             }
             fanartThumbXmlVO.setThumb(fanartList);
-            movieNfoXmlVO.setFanartThumbXmlVOS(fanartThumbXmlVO);
+            tvNfoXmlVO.setFanartThumbXmlVOS(fanartThumbXmlVO);
 
 
             XmlMapper xmlMapper = new XmlMapper();
             xmlMapper.configure(ToXmlGenerator.Feature.WRITE_XML_DECLARATION, true);
-            return xmlMapper.writerWithDefaultPrettyPrinter().writeValueAsString(movieNfoXmlVO);
+            return xmlMapper.writerWithDefaultPrettyPrinter().writeValueAsString(tvNfoXmlVO);
         } catch (Exception e) {
             log.error("error is ", e);
             throw new RuntimeException(e);

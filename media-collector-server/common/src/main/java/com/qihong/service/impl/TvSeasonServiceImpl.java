@@ -191,7 +191,7 @@ public class TvSeasonServiceImpl extends ServiceImpl<TvSeasonMapper, TvSeason>
 
     @Override
     public List<TvSeason> selectList(TvSeasonVO tvSeasonVO) {
-        QueryWrapper<TvSeason> wrapper = getWrapper(tvSeasonVO);
+        QueryWrapper<TvSeason> wrapper = this.getWrapper(tvSeasonVO);
         return this.getBaseMapper().selectTvSeasonList(wrapper);
     }
 

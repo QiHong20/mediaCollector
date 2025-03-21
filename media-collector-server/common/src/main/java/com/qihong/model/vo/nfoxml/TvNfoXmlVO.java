@@ -134,6 +134,13 @@ public class TvNfoXmlVO {
     @JacksonXmlElementWrapper(useWrapping = false)
     @JacksonXmlProperty(localName = "tag")
     private List<MovieTagXmlVO> tags;
+
+    /**
+     * 季名称
+     */
+    @JacksonXmlElementWrapper(useWrapping = false)
+    @JacksonXmlProperty(localName = "namedseason")
+    private List<TvSeasonNamedXmlVO> namedSeasons;
     /**
      * 播放状态
      */
