@@ -77,6 +77,9 @@ public class TvActor implements Serializable {
     @TableField(exist = false)
     private String alias;
 
+    @TableField(exist = false)
+    private Integer tmdbId;
+
     /**
      * 原名
      */

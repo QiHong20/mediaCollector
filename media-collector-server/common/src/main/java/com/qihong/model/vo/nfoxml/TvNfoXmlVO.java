@@ -3,7 +3,6 @@ package com.qihong.model.vo.nfoxml;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlElementWrapper;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlProperty;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlRootElement;
-import com.qihong.model.entity.Movie;
 import com.qihong.model.entity.Tv;
 import com.qihong.utils.BeanUtils;
 import lombok.Data;
@@ -85,12 +84,7 @@ public class TvNfoXmlVO {
     @JacksonXmlProperty(localName = "thumb")
     private List<ThumbXmlVO> thumbXmlVO;
 
-    /**
-     * 季略缩图相关
-     */
-    @JacksonXmlElementWrapper(useWrapping = false)
-    @JacksonXmlProperty(localName = "thumb")
-    private List<TvSeasonThumbXmlVO> tvSeasonthumb;
+
     /**
      * 原创图集（最热门图片）
      */
@@ -128,8 +122,8 @@ public class TvNfoXmlVO {
      * 唯一id
      */
     @JacksonXmlElementWrapper(useWrapping = false)
-    @JacksonXmlProperty(localName = "uniqueid ")
-    private List<UniqueidXmlVO> uniqueidXmlVO;
+    @JacksonXmlProperty(localName = "uniqueid")
+    private List<UniqueidXmlVO> uniqueidList;
     /**
      * 国家
      */
@@ -205,12 +199,12 @@ public class TvNfoXmlVO {
     @JacksonXmlProperty(localName = "actor")
     @JacksonXmlElementWrapper(useWrapping = false)
     private List<MovieActorXmlVO> actor;
-    /**
-     * 演员
-     */
-    @JacksonXmlProperty(localName = "producer")
-    @JacksonXmlElementWrapper(useWrapping = false)
-    private List<MovieProducerXmlVO> producer;
+//    /**
+//     * 演员
+//     */
+//    @JacksonXmlProperty(localName = "producer")
+//    @JacksonXmlElementWrapper(useWrapping = false)
+//    private List<MovieProducerXmlVO> producer;
     /**
      * 预告片
      */

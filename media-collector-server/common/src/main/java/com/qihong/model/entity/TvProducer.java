@@ -72,6 +72,9 @@ public class TvProducer implements RetainItem, SelectItem<Integer> {
     @TableField(fill = FieldFill.INSERT_UPDATE)
     private Date updateTime;
 
+    @TableField(exist = false)
+    private Integer tmdbId;
+
 
     @TableField(exist = false)
     private static final long serialVersionUID = 1L;

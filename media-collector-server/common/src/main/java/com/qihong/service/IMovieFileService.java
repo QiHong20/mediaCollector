@@ -195,4 +195,5 @@ public interface IMovieFileService extends IService<MovieFile> {
     List<MovieFile> selectByOnlyTvIdAndType(Integer tvId, MovieFileTypeEnum... movieFileTypeEnum);
 
     List<MovieFile> selectByOnlyTvIdAndSeasonId(Integer tvId, Integer tvSeasonId);
+    List<MovieFile> selectByOnlyTvIdAndSeasonIdAndType(Integer tvId, Integer tvSeasonId, MovieFileTypeEnum... movieFileTypeEnum);
 }

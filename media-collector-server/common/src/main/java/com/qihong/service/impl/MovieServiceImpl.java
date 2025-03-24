@@ -1045,21 +1045,21 @@ public class MovieServiceImpl extends ServiceImpl<MovieMapper, Movie> implements
                 }
                 return copy;
             }).collect(Collectors.toList()));
-            movieNfoXmlVO.setProducer(movie.getProducer().stream().map(v -> {
-                MovieProducerXmlVO copy = BeanUtils.copy(v, MovieProducerXmlVO.class);
-                copy.setTmdbid(v.getTmdbId() != null ? v.getTmdbId().toString() : null);
-                //TODO 判断入口
-                ThumbXmlVO thumb = new ThumbXmlVO();
-                if (isWebdav) {
-
-                    String preview = getHead(request) + "/.actors/" + URLUtils.encode(v.getName()) + ".webp";
-//                        thumb.setPreview(preview);
-                    thumb.setValue(preview);
-                    copy.setThumb(thumb);
-                }
-
-                return copy;
-            }).collect(Collectors.toList()));
+//            movieNfoXmlVO.setProducer(movie.getProducer().stream().map(v -> {
+//                MovieProducerXmlVO copy = BeanUtils.copy(v, MovieProducerXmlVO.class);
+//                copy.setTmdbid(v.getTmdbId() != null ? v.getTmdbId().toString() : null);
+//                //TODO 判断入口
+//                ThumbXmlVO thumb = new ThumbXmlVO();
+//                if (isWebdav) {
+//
+//                    String preview = getHead(request) + "/.actors/" + URLUtils.encode(v.getName()) + ".webp";
+////                        thumb.setPreview(preview);
+//                    thumb.setValue(preview);
+//                    copy.setThumb(thumb);
+//                }
+//
+//                return copy;
+//            }).collect(Collectors.toList()));
             FileInfoXmlVO fileInfoXmlVO = new FileInfoXmlVO();
             fileInfoXmlVO.setAudio(audioInfoService.selectByMovieFileId(movieFile.getId()).stream().map(AudioInfoXmlVO::from).toList());
             fileInfoXmlVO.setVideo(VideoInfoXmlVO.from(videoInfoService.getByMovieFileId(movieFile.getId())));
@@ -1072,6 +1072,7 @@ public class MovieServiceImpl extends ServiceImpl<MovieMapper, Movie> implements
             int posterIndex = 0;
             for (int i = 0; i < movie.getMovieFiles().size(); i++) {
                 MovieFile file = movie.getMovieFiles().get(i);
+                file.setMovie(movie);
                 if (file.getMovieFileType() == MovieFileTypeEnum.POSTER) {
                     if (isWebdav) {
                         ThumbXmlVO thumbXmlPoster = new ThumbXmlVO();
@@ -1098,6 +1099,8 @@ public class MovieServiceImpl extends ServiceImpl<MovieMapper, Movie> implements
             if (isWebdav) {
                 for (int i = 0; i < movie.getMovieFiles().size(); i++) {
                     MovieFile file = movie.getMovieFiles().get(i);
+                    file.setMovie(movie);
+
                     if (file.getMovieFileType() == MovieFileTypeEnum.BACKGROUND) {
                         String thirdFileName = file.getThirdFileName(backgroundIndex++);
                         String preview = getHead(request) + "/" + thirdFileName;

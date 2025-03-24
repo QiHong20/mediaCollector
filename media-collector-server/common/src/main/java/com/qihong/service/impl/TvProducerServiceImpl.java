@@ -69,6 +69,14 @@ public class TvProducerServiceImpl extends ServiceImpl<TvProducerMapper, TvProdu
     }
 
     @Override
+    public List<TvProducer> selectAllByTvSeasonId(Integer tvSeasonId) {
+        TvProducerVO tvProducerVO = new TvProducerVO();
+        tvProducerVO.setTvSeasonId(tvSeasonId);
+        tvProducerVO.setIsNull(List.of("`tv_producer`.tv_episode_id"));
+        return selectAllList(tvProducerVO);
+    }
+
+    @Override
     public boolean saveBatch(Collection<TvProducer> entityList) {
         this.getBaseMapper().insertBatchSomeColumn(entityList);
         return true;

@@ -34,6 +34,8 @@ public class TvEpisode implements Serializable {
      */
     private Integer tvId;
 
+    private Integer tmdbId;
+
     /**
      * 电视剧季id
      */

@@ -24,7 +24,7 @@ public class TvActorPosterResource extends ThirdFileResource {
 
     private TvActor movieActor;
 
-    public static TvActorPosterResource from(String path, Library library, TvSeason tvSeason, String actorName) {
+    public static TvActorPosterResource from(String path, Library library, Tv tv, TvSeason tvSeason, TvEpisode tvEpisode, String actorName) {
         TvActorPosterResource tvActorPosterResource = new TvActorPosterResource();
         tvActorPosterResource.setFileName(path);
         tvActorPosterResource.setFilePath(StringUtils.trim(path));
@@ -39,7 +39,16 @@ public class TvActorPosterResource extends ThirdFileResource {
 //        movieActorVO.setMovieId(movie.getId());
         TvActorVO tvActorVO = new TvActorVO();
         tvActorVO.setName(actorName);
-        tvActorVO.setTvSeasonId(tvSeason.getId());
+        if (tvSeason != null) {
+            tvActorVO.setTvSeasonId(tvSeason.getId());
+        }
+        if (tv != null) {
+            tvActorVO.setTvId(tv.getId());
+        }
+        if (tvEpisode != null) {
+            tvActorVO.setTvEpisodeId(tvEpisode.getId());
+        }
+
         List<TvActor> tvActors = tvActorService.selectAllList(tvActorVO);
 
         if (CollectionUtils.isEmpty(tvActors)) {
@@ -52,7 +61,7 @@ public class TvActorPosterResource extends ThirdFileResource {
         return tvActorPosterResource;
     }
 
-    public static TvActorPosterResource from(String path, Library library, String tvName, String actorName) {
+    public static TvActorPosterResource from(String path, Library library, String tvName, Integer seasonNumber, String actorName) {
         TvActorPosterResource movieActorPosterResource = new TvActorPosterResource();
         movieActorPosterResource.setFileName(path);
         movieActorPosterResource.setFilePath(StringUtils.trim(path));
@@ -71,6 +80,7 @@ public class TvActorPosterResource extends ThirdFileResource {
         TvActorVO tvActorVO = new TvActorVO();
         tvActorVO.setName(actorName);
         tvActorVO.setTvId(tv.getId());
+//        tvActorVO.setTvSeasonId(seasonNumber);
         List<TvActor> tvActors = tvActorService.selectAllList(tvActorVO);
 
         if (CollectionUtils.isEmpty(tvActors)) {

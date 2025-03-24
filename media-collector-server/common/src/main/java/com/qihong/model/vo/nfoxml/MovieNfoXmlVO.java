@@ -115,7 +115,7 @@ public class MovieNfoXmlVO {
      * 唯一id
      */
     @JacksonXmlElementWrapper(useWrapping = false)
-    @JacksonXmlProperty(localName = "uniqueid ")
+    @JacksonXmlProperty(localName = "uniqueid")
     private List<UniqueidXmlVO> uniqueidXmlVO;
     /**
      * 国家
@@ -191,12 +191,12 @@ public class MovieNfoXmlVO {
     @JacksonXmlProperty(localName = "actor")
     @JacksonXmlElementWrapper(useWrapping = false)
     private List<MovieActorXmlVO> actor;
-    /**
-     * 演员
-     */
-    @JacksonXmlProperty(localName = "producer")
-    @JacksonXmlElementWrapper(useWrapping = false)
-    private List<MovieProducerXmlVO> producer;
+//    /**
+//     * 演员
+//     */
+//    @JacksonXmlProperty(localName = "producer")
+//    @JacksonXmlElementWrapper(useWrapping = false)
+//    private List<MovieProducerXmlVO> producer;
     /**
      * 预告片
      */

@@ -64,4 +64,5 @@ public interface ITvProducerService extends IService<TvProducer> {
 
     void addRole(List<TvProducer> tvProducers, String roleName, List<ActorListResponseVO> collect);
 
+    List<TvProducer> selectAllByTvSeasonId(Integer id);
 }

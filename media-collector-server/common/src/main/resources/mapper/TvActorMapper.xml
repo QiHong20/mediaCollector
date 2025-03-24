@@ -36,6 +36,7 @@
         `actor`.waist,
         `actor`.hips,
         `actor`.cup,
+        `actor`.tmdb_id,
         `actor`.height,
         `actor`.hobby,
         `actor`.thumb_url,

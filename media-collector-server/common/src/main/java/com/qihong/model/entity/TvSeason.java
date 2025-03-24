@@ -34,6 +34,8 @@ public class TvSeason implements Serializable {
      */
     private Integer tvId;
 
+    private Integer tmdbId;
+
     /**
      * 影片标题
      */

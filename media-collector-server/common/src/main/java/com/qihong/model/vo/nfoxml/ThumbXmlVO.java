@@ -12,4 +12,11 @@ public class ThumbXmlVO {
     private String aspect;
     @JacksonXmlText
     private String value;
+
+    @JacksonXmlProperty(isAttribute = true, localName = "season")
+    private String season;
+
+    @JacksonXmlProperty(isAttribute = true, localName = "type")
+    private String type;
+
 }

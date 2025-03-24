@@ -1010,7 +1010,27 @@ public final class FileUtils {
      */
     public static int getPosterIndex(String fileName) {
 
-        String regex = ".*poster(\\d)\\.";
+        String regex = ".*poster(\\d+)\\.";
+
+        Pattern pattern = Pattern.compile(regex);
+        Matcher matcher = pattern.matcher(fileName);
+
+        if (matcher.find()) {
+            String number = matcher.group(1); // 提取括号内的数字
+
+            return Integer.parseInt(number);
+        } else {
+            return 0;
+        }
+    }
+
+    /**
+     * 获取海报是第几个季
+     * 比如 season01-poster1.jpg 返回1
+     */
+    public static int getPosterSeasonNumber(String fileName) {
+
+        String regex = "season(\\d+)-.*\\.";
 
         Pattern pattern = Pattern.compile(regex);
         Matcher matcher = pattern.matcher(fileName);

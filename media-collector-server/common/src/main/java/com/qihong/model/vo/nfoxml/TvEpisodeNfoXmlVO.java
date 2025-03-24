@@ -37,6 +37,31 @@ public class TvEpisodeNfoXmlVO {
      */
     @JacksonXmlProperty(localName = "originaltitle")
     private String originalTitle;
+
+    /**
+     * 唯一id
+     */
+    @JacksonXmlElementWrapper(useWrapping = false)
+    @JacksonXmlProperty(localName = "uniqueid")
+    private List<UniqueidXmlVO> uniqueidList;
+
+    @JacksonXmlProperty(localName = "showtitle")
+    private String showTitle;
+
+    /**
+     * 编剧（可以有多个
+     */
+    @JacksonXmlElementWrapper(useWrapping = false)
+    @JacksonXmlProperty(localName = "credits ")
+    private List<CreditsXmlVO> credits;
+
+
+    /**
+     * 导演
+     */
+    @JacksonXmlElementWrapper(useWrapping = false)
+    @JacksonXmlProperty(localName = "director ")
+    private List<DirectorXmlVO> directors;
     /**
      * 排序名（用以排序）
      */
@@ -82,7 +107,7 @@ public class TvEpisodeNfoXmlVO {
      */
     @JacksonXmlElementWrapper(useWrapping = false)
     @JacksonXmlProperty(localName = "thumb")
-    private ThumbXmlVO thumbXmlVO;
+    private List<ThumbXmlVO> thumbXmlVO;
     /**
      * 原创图集（最热门图片）
      */
@@ -158,16 +183,7 @@ public class TvEpisodeNfoXmlVO {
     @JacksonXmlProperty(localName = "lastplayed")
     private String lastPlayed;
 
-    /**
-     * 编剧（可以有多个
-     */
-    @JacksonXmlElementWrapper(useWrapping = false)
-    private List<String> credits;
-    /**
-     * 导演
-     */
-    @JacksonXmlElementWrapper(useWrapping = false)
-    private List<String> director;
+
 
     /**
      * 演员
@@ -175,12 +191,6 @@ public class TvEpisodeNfoXmlVO {
     @JacksonXmlProperty(localName = "actor")
     @JacksonXmlElementWrapper(useWrapping = false)
     private List<MovieActorXmlVO> actor;
-    /**
-     * 演员
-     */
-    @JacksonXmlProperty(localName = "producer")
-    @JacksonXmlElementWrapper(useWrapping = false)
-    private List<MovieProducerXmlVO> producer;
     /**
      * 预告片
      */

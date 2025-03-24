@@ -2,19 +2,15 @@ package com.qihong.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.qihong.model.entity.*;
-import com.qihong.model.enums.CartoonFileTypeEnum;
 import com.qihong.model.enums.CartoonTypeEnum;
 import com.qihong.model.enums.MovieFileTypeEnum;
 import com.qihong.model.vo.*;
 import com.qihong.utils.FileUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.jetbrains.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.io.ByteArrayInputStream;
-import java.io.InputStream;
 import java.util.*;
 
 /**
@@ -264,7 +260,7 @@ public class ThirdFileSystemService {
         if (pathArr.length - 1 == tvNameBaseIndex + 1) {
             //判断是在演员文件夹中
             if (StringUtils.equalsIgnoreCase(lastResourceName, ".actors")) {
-                return ThirdFileResource.directory(StringUtils.join(pathArr, '/'));
+                return TvActorDirectoryResource.directory(StringUtils.join(pathArr, '/'), library, tvName);
             }
             //判断是在季度文件夹中
             else if (StringUtils.contains(lastResourceName, "Season") && (tvNameBaseIndex + 1) == pathArr.length - 1) {
@@ -278,15 +274,16 @@ public class ThirdFileSystemService {
 
 
         String seasonName = pathArr[tvNameBaseIndex + 1];
+        Integer seasonNumber = FileUtils.getSeasonNumber(seasonName);
         //判断是在演员文件夹中
         if (StringUtils.equalsIgnoreCase(lastResourceName, ".actors")) {
-            return TvActorDirectoryResource.directory(StringUtils.join(pathArr, '/'), library, tvName, FileUtils.getSeasonNumber(seasonName));
+            return TvActorDirectoryResource.directory(StringUtils.join(pathArr, '/'), library, tvName, seasonNumber);
         }
         String last2 = pathArr[pathArr.length - 2];
         if (StringUtils.equalsIgnoreCase(last2, ".actors")) {
             String actorName = StringUtils.remove(lastResourceName, ".webp");
             actorName = StringUtils.remove(actorName, ".jpg");
-            return TvActorPosterResource.from(StringUtils.join(pathArr, '/'), library, tvName, actorName);
+            return TvActorPosterResource.from(StringUtils.join(pathArr, '/'), library, tvName, seasonNumber, actorName);
         }
         return this.getTvSeasonMovieFile(tvNameBaseIndex, library, pathArr, tvName, seasonName, lastResourceName);
     }
@@ -354,10 +351,21 @@ public class ThirdFileSystemService {
 
         MovieFile movieFile = null;
         int index = 0;
-     if (FileUtils.isPoster(movieFileName)) {
+        if (FileUtils.isPoster(movieFileName)) {
             index = FileUtils.getPosterIndex(movieFileName);
-            List<MovieFile> movieFiles = movieFileService.selectByOnlyTvIdAndType(tv.getId(), MovieFileTypeEnum.POSTER);
-            movieFile = movieFiles.get(index);
+            if (movieFileName.contains("season")) {
+                Integer seasonNumber = FileUtils.getPosterSeasonNumber(movieFileName);
+
+                TvSeason tvSeason = tvSeasonService.getByTvIdAndNumber(tv.getId(), seasonNumber);
+
+                List<MovieFile> movieFiles = movieFileService.selectByOnlyTvIdAndSeasonIdAndType(tv.getId(), tvSeason.getId(), MovieFileTypeEnum.POSTER);
+                movieFile = movieFiles.get(index);
+                //获取季
+            } else {
+                List<MovieFile> movieFiles = movieFileService.selectByOnlyTvIdAndType(tv.getId(), MovieFileTypeEnum.POSTER);
+                movieFile = movieFiles.get(index);
+            }
+
         } else if (FileUtils.isBackground(movieFileName)) {
             index = FileUtils.getBackgroundIndex(movieFileName);
             List<MovieFile> movieFiles = movieFileService.selectByOnlyTvIdAndType(tv.getId(), MovieFileTypeEnum.BACKGROUND);
@@ -366,7 +374,7 @@ public class ThirdFileSystemService {
             index = FileUtils.getJacketImgIndex(movieFileName);
             List<MovieFile> movieFiles = movieFileService.selectByOnlyTvIdAndType(tv.getId(), MovieFileTypeEnum.JACKET_IMG);
             movieFile = movieFiles.get(index);
-        }  else if (FileUtils.isNfo(movieFileName)) {
+        } else if (FileUtils.isNfo(movieFileName)) {
             return MovieFileResource.nfoFrom(tv);
         }
 

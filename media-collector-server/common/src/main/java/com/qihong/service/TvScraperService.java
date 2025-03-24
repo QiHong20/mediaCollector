@@ -171,6 +171,10 @@ public abstract class TvScraperService {
 
     abstract void fillTvCustomProperty(Tv tv);
 
+    abstract void fillTvEpisodeCustomProperty(TvEpisode tvEpisode, BaseTvEpisodeDetailVo episode);
+
+    abstract void fillTvSeasonCustomProperty(TvSeason tvSeason, BaseTvSeasonDetailVo season);
+
 
     abstract String getPosterUrl();
 
@@ -327,6 +331,7 @@ public abstract class TvScraperService {
                 tvSeason.setRelease(season.getReleaseDate());
                 tvSeason.setLibraryId(tv.getLibraryId());
                 tvSeason.setPremiered(season.getReleaseDate());
+                fillTvSeasonCustomProperty(tvSeason, season);
                 tvSeasonService.updateById(tvSeason);
 
                 //绑定演员
@@ -345,6 +350,7 @@ public abstract class TvScraperService {
                         tvEpisode = tvEpisodeService.init(tvSeason.getId(), episode.getEpisodeNumber());
                     }
 
+                    fillTvEpisodeCustomProperty(tvEpisode, episode);
 
                     tvEpisode.setLibraryId(tv.getLibraryId());
                     tvEpisode.setTvId(tv.getId());

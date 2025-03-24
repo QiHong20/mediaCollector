@@ -37,8 +37,6 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.File;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -563,6 +561,7 @@ public class TvServiceImpl extends ServiceImpl<TvMapper, Tv>
 
             tvNfoXmlVO.setActor(tv.getActor().stream().map(v -> {
                 MovieActorXmlVO copy = BeanUtils.copy(v, MovieActorXmlVO.class);
+                copy.setTmdbid(v.getTmdbId() != null ? v.getTmdbId().toString() : null);
                 ThumbXmlVO thumb = new ThumbXmlVO();
                 if (isWebdav) {
                     String preview = getHead(request) + "/.actors/" + URLUtils.encode(v.getName()) + ".webp";
@@ -572,22 +571,22 @@ public class TvServiceImpl extends ServiceImpl<TvMapper, Tv>
 
                 return copy;
             }).collect(Collectors.toList()));
-            tvNfoXmlVO.setProducer(tv.getProducer().stream().map(v -> {
-                MovieProducerXmlVO copy = BeanUtils.copy(v, MovieProducerXmlVO.class);
-                try {
-                    //TODO 判断入口
-                    ThumbXmlVO thumb = new ThumbXmlVO();
-                    if (isWebdav) {
-                        String preview = getHead(request) + "/.actors/" + URLUtils.encode(v.getName()) + ".webp";
-                        thumb.setValue(preview);
-                        copy.setThumb(thumb);
-                    }
-
-                } catch (Exception e) {
-                    return copy;
-                }
-                return copy;
-            }).collect(Collectors.toList()));
+//            tvNfoXmlVO.setProducer(tv.getProducer().stream().map(v -> {
+//                MovieProducerXmlVO copy = BeanUtils.copy(v, MovieProducerXmlVO.class);
+//                try {
+//                    //TODO 判断入口
+//                    ThumbXmlVO thumb = new ThumbXmlVO();
+//                    if (isWebdav) {
+//                        String preview = getHead(request) + "/.actors/" + URLUtils.encode(v.getName()) + ".webp";
+//                        thumb.setValue(preview);
+//                        copy.setThumb(thumb);
+//                    }
+//
+//                } catch (Exception e) {
+//                    return copy;
+//                }
+//                return copy;
+//            }).collect(Collectors.toList()));
             tvNfoXmlVO.setPlot(StringUtils.isNotEmpty(tv.getPlot()) ? tv.getPlot() : tv.getOutline());
             tvNfoXmlVO.setDateAdded(DateUtils.format(tv.getCreateTime()));
 
@@ -612,13 +611,14 @@ public class TvServiceImpl extends ServiceImpl<TvMapper, Tv>
                 imdb.setValue(tv.getId().toString());
                 uniqueidXmlVOList.add(imdb);
             }
-            tvNfoXmlVO.setUniqueidXmlVO(uniqueidXmlVOList);
+            tvNfoXmlVO.setUniqueidList(uniqueidXmlVOList);
             List<ThumbXmlVO> thumbXmlVOList = new ArrayList<>();
 
             int posterIndex = 0;
             if (isWebdav) {
                 for (int i = 0; i < tv.getMovieFiles().size(); i++) {
                     MovieFile file = tv.getMovieFiles().get(i);
+                    file.setTv(tv);
                     if (file.getMovieFileType() == MovieFileTypeEnum.POSTER) {
 
                         ThumbXmlVO thumbXmlPoster = new ThumbXmlVO();
@@ -640,7 +640,7 @@ public class TvServiceImpl extends ServiceImpl<TvMapper, Tv>
             tvNfoXmlVO.setThumbXmlVO(thumbXmlVOList);
 
 
-            List<TvSeasonThumbXmlVO> tvSeasonThumbXmlVOList = new ArrayList<>();
+            List<ThumbXmlVO> tvSeasonThumbXmlVOList = new ArrayList<>();
 
 
             if (isWebdav) {
@@ -650,9 +650,12 @@ public class TvServiceImpl extends ServiceImpl<TvMapper, Tv>
                     int tvSeasonPosterIndex = 0;
                     for (int i = 0; i < seasonMovieFileList.size(); i++) {
                         MovieFile file = seasonMovieFileList.get(i);
+                        file.setTv(tv);
+                        file.setTvSeason(tvSeason);
+
                         if (file.getMovieFileType() == MovieFileTypeEnum.POSTER) {
 
-                            TvSeasonThumbXmlVO thumbXmlPoster = new TvSeasonThumbXmlVO();
+                            ThumbXmlVO thumbXmlPoster = new ThumbXmlVO();
                             thumbXmlPoster.setAspect("poster");
                             thumbXmlPoster.setSeason(tvSeason.getNumber() != null ? tvSeason.getNumber().toString() : "");
                             thumbXmlPoster.setType("season");
@@ -666,12 +669,7 @@ public class TvServiceImpl extends ServiceImpl<TvMapper, Tv>
             }
 
 
-// TODO logo           ThumbXmlVO thumbXmlClearLog = new ThumbXmlVO();
-//            thumbXmlClearLog.setAspect("poster");
-//            thumbXmlClearLog.setValue("poster.webp");
-//            thumbXmlClearLog.setPreview("poster.webp");
-//            thumbXmlVOList.add(thumbXmlClearLog);
-            tvNfoXmlVO.setTvSeasonthumb(tvSeasonThumbXmlVOList);
+            thumbXmlVOList.addAll(tvSeasonThumbXmlVOList);
 
             FanartThumbXmlVO fanartThumbXmlVO = new FanartThumbXmlVO();
             ArrayList<String> fanartList = new ArrayList<>();

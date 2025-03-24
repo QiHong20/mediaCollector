@@ -4,10 +4,7 @@ import com.qihong.model.constant.SystemKeyEnum;
 import com.qihong.model.entity.*;
 import com.qihong.model.enums.TmdbImageSizeEnum;
 import com.qihong.model.enums.TvScraperTypeEnum;
-import com.qihong.model.vo.BaseTvSeasonDetailVo;
-import com.qihong.model.vo.ConfigVo;
-import com.qihong.model.vo.TmdbConfigVo;
-import com.qihong.model.vo.TvScraperMeta;
+import com.qihong.model.vo.*;
 import com.qihong.model.vo.search.base.BaseTvSearchVo;
 import com.qihong.model.vo.search.tmdb.*;
 import com.qihong.utils.JsonUtils;
@@ -146,6 +143,27 @@ public class TmdbTvScraperService extends TvScraperService {
         tv.setTmdbRate(tmdbTvDetailVo.getVoteAverage());
         tv.setOriginalTitle(tmdbTvDetailVo.getOriginalName());
         tv.setOriginalLanguage(tmdbTvDetailVo.getOriginalLanguage());
+    }
+
+    @Override
+    void fillTvEpisodeCustomProperty(TvEpisode tvEpisode, BaseTvEpisodeDetailVo episode) {
+        if (episode instanceof TmdbTvEpisodeDetailVo data) {
+            tvEpisode.setTmdbId(Integer.parseInt(data.getId()));
+        }
+        if (episode instanceof TmdbTvSeasonDetailVo.Episodes data) {
+            tvEpisode.setTmdbId(Integer.parseInt(data.getId()));
+        }
+    }
+
+    @Override
+    void fillTvSeasonCustomProperty(TvSeason tvSeason, BaseTvSeasonDetailVo season) {
+        if (season instanceof TmdbTvSeasonDetailVo data) {
+            tvSeason.setTmdbId(data.getId());
+        }
+        if (season instanceof TmdbTvDetailVo.Seasons data) {
+            tvSeason.setTmdbId(data.getId());
+        }
+
     }
 
     @Override
