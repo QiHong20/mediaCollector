@@ -1640,7 +1640,9 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
 
         @Override
         public void close() throws IOException {
-            this.currInputStream.close();
+            if (this.currInputStream != null) {
+                this.currInputStream.close();
+            }
             super.close();
         }
 //        @Override
@@ -1682,7 +1684,7 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
             }
 
             long fsId = result.fsId;
-            long startByteIndex = (long) index * partSize;
+            long startByteIndex = ((long) index * partSize)% userInfo.getMaxSize();
             String fileName = "bdpart-%s-%s".formatted(fsId, index);
             File file = this.baiDuYunService.bigFileCacheService.getFileWithOutStream(fileName, os -> {
 
