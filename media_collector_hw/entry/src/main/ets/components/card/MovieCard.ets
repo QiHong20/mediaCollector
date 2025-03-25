@@ -33,8 +33,8 @@ export struct MovieCard {
       onTransitionEnd: () => {
       }
     });
-    // HMRouterMgr.push({ pageUrl:  PageConstant.MOVIE_DETAIL, param: param});
-    HMRouterMgr.push({ pageUrl:  PageConstant.MOVIE_DETAIL, param: param, animator: animator });
+    HMRouterMgr.push({ pageUrl: PageConstant.MOVIE_DETAIL, param: param });
+    // HMRouterMgr.push({ pageUrl:  PageConstant.MOVIE_DETAIL, param: param, animator: animator });
   }
 
   async aboutToAppear(): Promise<void> {
