@@ -302,6 +302,27 @@ public class MovieFile {
     public String getThirdFileName(int index) {
         if (movie != null || (tvSeason == null && tv != null)) {
             switch (getMovieFileType()) {
+                case VIDEO -> {
+                    if (index <= 0) {
+                        return movie.getTitle() + FileUtils.getSuffixName(fileName);
+                    } else {
+                        return movie.getTitle() + "-" + index + FileUtils.getSuffixName(fileName);
+                    }
+                }
+                case VIDEO_OTHER -> {
+                    if (index <= 0) {
+                        return movie.getTitle() +"-other" + FileUtils.getSuffixName(fileName);
+                    } else {
+                        return movie.getTitle() + "-other-" + index + FileUtils.getSuffixName(fileName);
+                    }
+                }
+                case VIDEO_INTERVIEW -> {
+                    if (index <= 0) {
+                        return movie.getTitle() +"-interview"+ FileUtils.getSuffixName(fileName);
+                    } else {
+                        return movie.getTitle() + "-interview-" + index + FileUtils.getSuffixName(fileName);
+                    }
+                }
                 case POSTER -> {
                     if (index <= 0) {
                         return "poster.webp";
@@ -329,28 +350,27 @@ public class MovieFile {
                     throw new ServiceException("待实现");
                 }
             }
-        }
-        else if ((tvSeason != null && tv != null && tvEpisode == null)) {
+        } else if ((tvSeason != null && tv != null && tvEpisode == null)) {
             switch (getMovieFileType()) {
                 case POSTER -> {
                     if (index <= 0) {
                         return "season%02d-poster.webp".formatted(tvSeason.getNumber());
                     } else {
-                        return "season%02d-poster%s.webp".formatted(tvSeason.getNumber(),index);
+                        return "season%02d-poster%s.webp".formatted(tvSeason.getNumber(), index);
                     }
                 }
                 case BACKGROUND -> {
                     if (index <= 0) {
                         return "season%02d-background.webp".formatted(tvSeason.getNumber());
                     } else {
-                        return "season%02d-background%s.webp".formatted(tvSeason.getNumber(),index);
+                        return "season%02d-background%s.webp".formatted(tvSeason.getNumber(), index);
                     }
                 }
                 case JACKET_IMG -> {
                     if (index <= 0) {
                         return "season%02d-jacketImg.webp".formatted(tvSeason.getNumber());
                     } else {
-                        return "season%02d-jacketImg%s.webp".formatted(tvSeason.getNumber(),index);
+                        return "season%02d-jacketImg%s.webp".formatted(tvSeason.getNumber(), index);
                     }
                 }
 

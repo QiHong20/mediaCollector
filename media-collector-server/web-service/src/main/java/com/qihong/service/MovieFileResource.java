@@ -46,20 +46,7 @@ public class MovieFileResource extends ThirdFileResource {
 
         MovieFileResource thirdFileResource = new MovieFileResource();
         thirdFileResource.setIndex(index);
-        switch (movieFile.getMovieFileType()) {
-            case POSTER, BACKGROUND, JACKET_IMG, SUBTITLE -> {
-                thirdFileResource.setFileName(movieFile.getThirdFileName(index));
-            }
-            case VIDEO -> {
-                if (movieFile.getMovie() != null) {
-                    thirdFileResource.setFileName(getMovieFileName(movieFile));
-                }
-            }
-
-            default -> {
-                thirdFileResource.setFileName(movieFile.getFileName());
-            }
-        }
+        thirdFileResource.setFileName(movieFile.getThirdFileName(index));
         if (movieFile.getFileSize() != null) {
             thirdFileResource.setFileSize(movieFile.getFileSize());
         } else {

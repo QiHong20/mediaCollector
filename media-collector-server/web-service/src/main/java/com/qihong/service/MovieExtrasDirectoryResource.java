@@ -3,10 +3,12 @@ package com.qihong.service;
 import com.qihong.model.entity.Library;
 import com.qihong.model.entity.Movie;
 import com.qihong.model.entity.MovieActor;
+import com.qihong.model.entity.MovieFile;
 import com.qihong.utils.SpringContextUtils;
 import lombok.Data;
 import org.apache.commons.lang3.StringUtils;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Data
@@ -27,21 +29,38 @@ public class MovieExtrasDirectoryResource extends ThirdFileResource {
     }
 
     @Override
-    public List<MovieActorPosterResource> getChildList() {
+    public List<MovieFileResource> getChildList() {
         IMovieService movieService = SpringContextUtils.getBean(IMovieService.class);
-        IMovieActorService movieActorService = SpringContextUtils.getBean(IMovieActorService.class);
+        IMovieFileService movieFileService = SpringContextUtils.getBean(IMovieFileService.class);
         Movie movie = movieService.getByLibraryIdAndTitle(library.getId(), movieName);
-        //获取影片演员相关信息
-        List<MovieActor> movieActors = movieActorService.selectAllByMovieId(movie.getId());
-        List<MovieActorPosterResource> list = movieActors.stream()
-                .filter(v -> StringUtils.isNotEmpty(v.getThumbUrl()))
-                .map(actor -> {
-                    MovieActorPosterResource movieActorPosterResource =  MovieActorPosterResource.from(actor.getName() + ".webp",library,movieName,actor.getName());
-                    IResourceService resourceService = SpringContextUtils.getBean(IResourceService.class);
-                    long fileSize = resourceService.getFileSize(actor.getThumbResourceUuid());
-                    movieActorPosterResource.setFileSize(fileSize);
-                    return movieActorPosterResource;
-                }).toList();
-        return list;
+
+        List<MovieFile> movieFiles = movieFileService.selectByMovieId(movie.getId());
+        Boolean isFirstVideo = true;
+        List<MovieFileResource>target=new ArrayList<>();
+        int videoCount=1;
+        int otherCount=0;
+        int interview=0;
+        for (MovieFile movieFile : movieFiles) {
+            movieFile.setMovie(movie);
+            switch (movieFile.getMovieFileType()) {
+                case VIDEO -> {
+                    if (isFirstVideo) {
+                        isFirstVideo=false;
+                        continue;
+                    }
+                    target.add(MovieFileResource.from(movieFile, videoCount++));
+                }
+                case VIDEO_OTHER -> {
+                    target.add(MovieFileResource.from(movieFile, otherCount++));
+                }
+                case VIDEO_INTERVIEW -> {
+                    target.add(MovieFileResource.from(movieFile, interview++));
+                }
+            }
+
+        }
+
+
+        return target;
     }
 }

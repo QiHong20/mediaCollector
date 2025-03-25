@@ -1025,6 +1025,67 @@ public final class FileUtils {
     }
 
     /**
+     * 获取海报是第几个
+     * 比如 poster1.jpg 返回1
+     * poster.jpg 返回0
+     */
+    public static int getOtherIndex(String fileName) {
+
+        String regex = ".*-other\\-?(\\d+)\\.";
+
+        Pattern pattern = Pattern.compile(regex);
+        Matcher matcher = pattern.matcher(fileName);
+
+        if (matcher.find()) {
+            String number = matcher.group(1); // 提取括号内的数字
+
+            return Integer.parseInt(number);
+        } else {
+            return 0;
+        }
+    }
+    /**
+     * 获取海报是第几个
+     * 比如 poster1.jpg 返回1
+     * poster.jpg 返回0
+     */
+    public static int getInterviewIndex(String fileName) {
+
+        String regex = ".*-interview\\-?(\\d+)\\.";
+
+        Pattern pattern = Pattern.compile(regex);
+        Matcher matcher = pattern.matcher(fileName);
+
+        if (matcher.find()) {
+            String number = matcher.group(1); // 提取括号内的数字
+
+            return Integer.parseInt(number);
+        } else {
+            return 0;
+        }
+    }   /**
+     * 获取海报是第几个
+     * 比如 poster1.jpg 返回1
+     * poster.jpg 返回0
+     */
+    public static int getVideIndex(String fileName) {
+
+        String regex = ".*\\-?(\\d+)\\.";
+
+        Pattern pattern = Pattern.compile(regex);
+        Matcher matcher = pattern.matcher(fileName);
+
+        if (matcher.find()) {
+            String number = matcher.group(1); // 提取括号内的数字
+
+            return Integer.parseInt(number);
+        } else {
+            return 0;
+        }
+    }
+
+
+    /**
      * 获取海报是第几个季
      * 比如 season01-poster1.jpg 返回1
      */
@@ -1105,6 +1166,13 @@ public final class FileUtils {
         } else {
             return 0;
         }
+    }
+
+    public static boolean isOtherVideo(String movieFileName) {
+        return isVideo(movieFileName) && StringUtils.contains(movieFileName, "-other");
+    }
+    public static boolean isInterviewVideo(String movieFileName) {
+        return isVideo(movieFileName) && StringUtils.contains(movieFileName, "-interview");
     }
 
 //    public static void main(String[] args) {

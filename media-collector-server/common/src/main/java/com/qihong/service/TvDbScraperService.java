@@ -2,6 +2,7 @@ package com.qihong.service;
 
 import com.qihong.model.entity.*;
 import com.qihong.model.enums.TvScraperTypeEnum;
+import com.qihong.model.vo.BaseTvEpisodeDetailVo;
 import com.qihong.model.vo.BaseTvSeasonDetailVo;
 import com.qihong.model.vo.TvScraperMeta;
 import com.qihong.model.vo.search.base.BaseTvSearchVo;
@@ -96,6 +97,16 @@ public class TvDbScraperService extends TvScraperService {
     @Override
     void fillTvCustomProperty(Tv tv) {
 //TODO tv.setTvdbId();
+    }
+
+    @Override
+    void fillTvEpisodeCustomProperty(TvEpisode tvEpisode, BaseTvEpisodeDetailVo episode) {
+
+    }
+
+    @Override
+    void fillTvSeasonCustomProperty(TvSeason tvSeason, BaseTvSeasonDetailVo season) {
+
     }
 
     @Override

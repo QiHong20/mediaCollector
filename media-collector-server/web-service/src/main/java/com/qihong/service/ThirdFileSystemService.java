@@ -226,6 +226,14 @@ public class ThirdFileSystemService {
             actorName = StringUtils.remove(actorName, ".jpg");
             return MovieActorPosterResource.from(lastPathName, library, movieName, actorName);
         }
+        //演员文件
+        if (StringUtils.equalsIgnoreCase(movieFileName, "Extras")) {
+            if( (pathArr.length - 1 == (movieNameBaseIndex + 1))){
+                return MovieExtrasDirectoryResource.directory(StringUtils.join(pathArr, '/'), library, movieName);
+            }else{
+                return MovieExtraFileResource.from(library, movieName, lastPathName);
+            }
+        }
         return this.getMovieFileFile(library, pathArr, movieName, movieFileName);
 
     }
