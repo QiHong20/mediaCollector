@@ -1,0 +1,12 @@
+{
+  "saveGeneratedFile": false,
+  "autoObfuscation": true,
+  "customPageTemplate": [
+    {
+      "srcPath": [
+        "**/CardLongTakePageTwo.ets"
+      ],
+      "templatePath": "./template/CardLongTakeTemplate.ejs"
+    }
+  ]
+}

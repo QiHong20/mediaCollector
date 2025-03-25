@@ -580,7 +580,10 @@ export struct MovieDetailPage {
                 width: 320,
                 version: this.movieDetailViewModel.data.posterVersion
               })
-          }).width("100%").height(400)
+          })
+            .width("100%")
+            .height(400)
+            .id("poster")
           if (this.currentBreakpoint === 'xs' || this.currentBreakpoint === 'sm') {
             Row() {
               Blank()

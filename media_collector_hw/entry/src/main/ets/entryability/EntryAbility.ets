@@ -11,6 +11,7 @@ import { LogConstants } from '../common/LogConstants';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { logError, logInfo } from '../utils/LogUtils';
 import { relationalStore } from '@kit.ArkData';
+import { HMRouterTransitions } from '@hadss/hmrouter-transitions';
 
 export default class EntryAbility extends UIAbility {
   private curBp: string = '';
@@ -72,6 +73,8 @@ export default class EntryAbility extends UIAbility {
     hilog.info(0x0000, 'testTag', '%{public}s', `this.contextfilesDir is ${this.context.cacheDir}`);
     this.windowStage = windowStage
     WindowUtils.init(windowStage)
+    //一镜到底
+    HMRouterTransitions.init(windowStage);
     WebsocketService.init(this.context.getApplicationContext())
     this.windowInit()
 
@@ -247,7 +250,5 @@ ON "download_file" (
       AppStorage.setOrCreate("rdbStore", store)
     });
   }
-
-
 }
 

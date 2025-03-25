@@ -1,4 +1,5 @@
 import { HMRouterMgr } from '@hadss/hmrouter';
+import { HMRouterTransitions } from '@hadss/hmrouter-transitions';
 import { LogConstants } from '../../common/LogConstants';
 
 import { PageConstant } from '../../constant/PageConstant';
@@ -10,6 +11,7 @@ import { MovieDetailPageParam } from '../../view/movie/detail/MovieDetailPage';
 import { MovieCardViewModel } from '../../viewmodel/card/MovieCardViewModel';
 import { CoverImage } from '../CoverImage';
 import { RateSelect } from '../RateSelectComponent';
+import { util } from '@kit.ArkTS';
 
 
 @Component
@@ -18,13 +20,21 @@ import { RateSelect } from '../RateSelectComponent';
 export struct MovieCard {
   @ObjectLink data: MovieListResponseVO
   @State movieCardViewModel: MovieCardViewModel = new MovieCardViewModel();
+
+  @State posterId:string=util.generateRandomUUID(true)
   onClickHandle: Function = () => {
     let param: MovieDetailPageParam = {
       id: this.data.id,
       title: this.data.title
     }
-
-    HMRouterMgr.push({ pageUrl: PageConstant.MOVIE_DETAIL, param: param })
+    const animator = HMRouterTransitions.cardLongTake(this.posterId, 'poster', {
+      onTransitionStart: () => {
+      },
+      onTransitionEnd: () => {
+      }
+    });
+    // HMRouterMgr.push({ pageUrl:  PageConstant.MOVIE_DETAIL, param: param});
+    HMRouterMgr.push({ pageUrl:  PageConstant.MOVIE_DETAIL, param: param, animator: animator });
   }
 
   async aboutToAppear(): Promise<void> {
@@ -53,6 +63,7 @@ export struct MovieCard {
             (!!this.data.viewedPercent && this.data.viewedPercent > 0 && this.data.viewedPercent < 1)),
           progress: this.data.viewedPercent
         })
+          .id(this.posterId)
           .layoutWeight(1)
           .width("100%")
         Text(this.data.title)
