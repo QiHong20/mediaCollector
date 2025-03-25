@@ -1033,17 +1033,17 @@ public class MovieServiceImpl extends ServiceImpl<MovieMapper, Movie> implements
             }
             movieNfoXmlVO.setUniqueidXmlVO(uniqueidXmlVOList);
             movieNfoXmlVO.setActor(movie.getActor().stream().map(v -> {
-                MovieActorXmlVO copy = BeanUtils.copy(v, MovieActorXmlVO.class);
-                copy.setTmdbid(v.getTmdbId() != null ? v.getTmdbId().toString() : null);
+                MovieActorXmlVO movieActorXmlVO = BeanUtils.copy(v, MovieActorXmlVO.class);
+                movieActorXmlVO.setTmdbid(v.getTmdbId() != null ? v.getTmdbId().toString() : null);
                 ThumbXmlVO thumb = new ThumbXmlVO();
 
-                if (isWebdav) {
+                if (isWebdav&&StringUtils.isNotEmpty(v.getThumbResourceUuid())) {
                     String preview = getHead(request) + "/.actors/" + URLUtils.encode(v.getName()) + ".webp";
 //                        thumb.setPreview(preview);
                     thumb.setValue(preview);
-                    copy.setThumb(thumb);
+                    movieActorXmlVO.setThumb(thumb);
                 }
-                return copy;
+                return movieActorXmlVO;
             }).collect(Collectors.toList()));
 //            movieNfoXmlVO.setProducer(movie.getProducer().stream().map(v -> {
 //                MovieProducerXmlVO copy = BeanUtils.copy(v, MovieProducerXmlVO.class);

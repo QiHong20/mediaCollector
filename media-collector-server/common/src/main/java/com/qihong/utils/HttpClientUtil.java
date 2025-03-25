@@ -470,7 +470,11 @@ public class HttpClientUtil {
         if (response.isSuccessful()) {
             return response;
         }
-        log.error("request error {} url is {}", response.body(), url);
+        try {
+            log.error("request error {} url is {}", new String(response.body().bytes(), StandardCharsets.UTF_8), url);
+        } catch (Exception e) {
+            log.error("error is ", e);
+        }
         throw new ServiceException("request error " + response.body());
     }
 

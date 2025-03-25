@@ -8,6 +8,7 @@ import com.qihong.model.entity.MovieFile;
 import com.qihong.model.vo.MovieActorVO;
 import com.qihong.utils.SpringContextUtils;
 import lombok.Data;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 
@@ -18,6 +19,7 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Data
+@Slf4j
 public class MovieActorPosterResource extends ThirdFileResource {
 
     private Library library;
@@ -44,9 +46,14 @@ public class MovieActorPosterResource extends ThirdFileResource {
         List<MovieActor> movieActors = movieActorService.selectAllList(movieActorVO);
 
         if (CollectionUtils.isEmpty(movieActors)) {
-            throw new ServiceException("未找到该演员");
+//            throw new ServiceException("未找到该演员");
+            return null;
         }
         MovieActor movieActor = movieActors.get(0);
+        if (StringUtils.isEmpty(movieActor.getThumbResourceUuid())) {
+            log.warn("该演员没有头像:{}", movieActor.getName());
+            return null;
+        }
 
         movieActorPosterResource.setFileSize(resourceService.getFileSize(movieActor.getThumbResourceUuid()));
         movieActorPosterResource.setMovieActor(movieActor);
@@ -56,6 +63,9 @@ public class MovieActorPosterResource extends ThirdFileResource {
     @Override
     public InputStream getInputStream() {
         IResourceService resourceService = SpringContextUtils.getBean(IResourceService.class);
+        if (StringUtils.isEmpty(movieActor.getThumbResourceUuid())) {
+            return null;
+        }
         return resourceService.getResourceInputStream(movieActor.getThumbResourceUuid());
 
     }

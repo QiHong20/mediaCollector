@@ -62,7 +62,14 @@ public class VirtualFileSystemResourceFactory implements ResourceFactory {
         if (path.endsWith(".nomedia")) {
             return null;
         }
-
+        if (
+                StringUtils.endsWith(path, "/index.bdmv")
+                        || StringUtils.endsWith(path, "/VIDEO_TS.IFO")
+                        || StringUtils.endsWith(path, "/INDEX.BDM")
+        ) {
+            //不支持蓝光格式 DVD 格式
+            return null;
+        }
         log.info("返回文件:{}", path);
         ThirdFileResource resource = thirdFileSystemService.getResource(path);
         if (resource == null) {

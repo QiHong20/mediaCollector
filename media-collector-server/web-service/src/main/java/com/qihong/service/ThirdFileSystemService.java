@@ -82,6 +82,7 @@ public class ThirdFileSystemService {
         if (StringUtils.equalsIgnoreCase(filePath, "/")) {
             return ThirdFileResource.directory(filePath);
         }
+
         String[] pathArr = filePath.split("/");
         //库名称
         String libraryName = pathArr[1];
@@ -210,6 +211,7 @@ public class ThirdFileSystemService {
         String movieName = pathArr[movieNameBaseIndex];
 
         String lastPathName = pathArr[pathArr.length - 1];
+
         //电影根目录
         if (pathArr.length - 1 == movieNameBaseIndex) {
             return MovieDirectoryResource.directory(StringUtils.join(pathArr, '/'), movieName, library);
@@ -219,6 +221,7 @@ public class ThirdFileSystemService {
             return MovieActorDirectoryResource.directory(StringUtils.join(pathArr, '/'), library, movieName);
         }
         String movieFileName = pathArr[movieNameBaseIndex + 1];
+
         //演员文件
         if (StringUtils.equalsIgnoreCase(movieFileName, ".actors")) {
             //获取演员
@@ -228,9 +231,9 @@ public class ThirdFileSystemService {
         }
         //演员文件
         if (StringUtils.equalsIgnoreCase(movieFileName, "Extras")) {
-            if( (pathArr.length - 1 == (movieNameBaseIndex + 1))){
+            if ((pathArr.length - 1 == (movieNameBaseIndex + 1))) {
                 return MovieExtrasDirectoryResource.directory(StringUtils.join(pathArr, '/'), library, movieName);
-            }else{
+            } else {
                 return MovieExtraFileResource.from(library, movieName, lastPathName);
             }
         }

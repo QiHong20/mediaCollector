@@ -347,7 +347,8 @@ public class MovieFile {
                     }
                 }
                 case SUBTITLE -> {
-                    throw new ServiceException("待实现");
+                    //TODO 优化
+                    return this.getFileName();
                 }
             }
         } else if ((tvSeason != null && tv != null && tvEpisode == null)) {

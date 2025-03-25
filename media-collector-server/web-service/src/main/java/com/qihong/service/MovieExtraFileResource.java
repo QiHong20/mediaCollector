@@ -50,13 +50,15 @@ public class MovieExtraFileResource extends ThirdFileResource {
                 index = FileUtils.getInterviewIndex(movieFileName);
                 List<MovieFile> movieFiles = movieFileService.selectByMovieIdAndType(movie.getId(), MovieFileTypeEnum.VIDEO_INTERVIEW);
                 movieFile = movieFiles.get(index);
-            }else{
+            } else {
                 index = FileUtils.getVideIndex(movieFileName);
                 List<MovieFile> movieFiles = movieFileService.selectByMovieIdAndType(movie.getId(), MovieFileTypeEnum.VIDEO);
                 movieFile = movieFiles.get(index);
             }
         }
-
+        if (movieFile == null) {
+            return null;
+        }
 
         thirdFileResource.setIndex(index);
         thirdFileResource.setFileName(movieFile.getThirdFileName(index));
