@@ -1,0 +1,12 @@
+{
+  "saveGeneratedFile": false,
+  "autoObfuscation": true,
+  "customPageTemplate": [
+    {
+      "srcPath": [
+        "**/MovieDetailPage.ets"
+      ],
+      "templatePath": "./template/CardLongTakeTemplate.ejs"
+    }
+  ]
+}

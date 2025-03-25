@@ -1,9 +1,4 @@
 {
-  "scanDir": [
-    "src/main/ets/pages",
-    "src/main/ets/view",
-    "src/main/ets/components"
-  ],
   "saveGeneratedFile": false,
   "autoObfuscation": true,
   "customPageTemplate": [
@@ -11,7 +6,7 @@
       "srcPath": [
         "**/CardLongTakePageTwo.ets"
       ],
-      "templatePath": "./oh_modules/@hadss/hmrouter-transitions/ets/template/CardLongTakeTemplate.ejs"
+      "templatePath": "./template/CardLongTakeTemplate.ejs"
     }
   ]
 }
