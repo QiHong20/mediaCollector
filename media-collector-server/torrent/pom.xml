@@ -10,7 +10,7 @@
         <version>1.0.0</version>
         <relativePath>..</relativePath>
     </parent>
-    <artifactId>img-handler</artifactId>
+    <artifactId>torrent</artifactId>
     <version>1.0.0</version>
     <name>img-handler</name>
 

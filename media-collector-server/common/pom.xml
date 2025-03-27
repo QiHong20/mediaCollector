@@ -66,10 +66,10 @@
             <version>7.6</version>
         </dependency>
 
-<!--        <dependency>-->
-<!--            <groupId>com.itextpdf</groupId>-->
-<!--            <artifactId>itext7-core</artifactId>-->
-<!--        </dependency>-->
+        <!--        <dependency>-->
+        <!--            <groupId>com.itextpdf</groupId>-->
+        <!--            <artifactId>itext7-core</artifactId>-->
+        <!--        </dependency>-->
 
         <!-- https://mvnrepository.com/artifact/com.itextpdf/itext-core -->
         <dependency>
@@ -103,6 +103,12 @@
             <artifactId>img-handler</artifactId>
             <version>1.0.0</version>
         </dependency>
+        <dependency>
+            <groupId>com.qihong.mediacollector</groupId>
+            <artifactId>torrent</artifactId>
+            <version>1.0.0</version>
+        </dependency>
+
         <dependency>
             <groupId>com.qihong.mediacollector</groupId>
             <artifactId>audio-handler</artifactId>
