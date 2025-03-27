@@ -6,7 +6,6 @@
 
     <resultMap id="BaseResultMap" type="com.qihong.model.entity.DownloadTasks">
             <id property="id" column="id" jdbcType="BIGINT"/>
-            <result property="resourceId" column="resource_id" jdbcType="BIGINT"/>
             <result property="status" column="status" jdbcType="TINYINT"/>
             <result property="downloadPath" column="download_path" jdbcType="VARCHAR"/>
             <result property="progress" column="progress" jdbcType="FLOAT"/>
@@ -15,16 +14,25 @@
             <result property="downloaded" column="downloaded" jdbcType="BIGINT"/>
             <result property="peers" column="peers" jdbcType="INTEGER"/>
             <result property="seeders" column="seeders" jdbcType="INTEGER"/>
+            <result property="infoHash" column="info_hash" jdbcType="VARCHAR"/>
+            <result property="name" column="name" jdbcType="VARCHAR"/>
+            <result property="type" column="type" jdbcType="INTEGER"/>
+            <result property="files" column="files" jdbcType="VARCHAR"/>
+            <result property="totalSize" column="total_size" jdbcType="BIGINT"/>
+            <result property="fileCount" column="file_count" jdbcType="INTEGER"/>
+            <result property="description" column="description" jdbcType="VARCHAR"/>
             <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
             <result property="updateTime" column="update_time" jdbcType="TIMESTAMP"/>
             <result property="completeTime" column="complete_time" jdbcType="TIMESTAMP"/>
     </resultMap>
 
     <sql id="Base_Column_List">
-        id,resource_id,status,
-        download_path,progress,download_speed,
-        uploaded,downloaded,peers,
-        seeders,create_time,update_time,
+        id,status,download_path,
+        progress,download_speed,uploaded,
+        downloaded,peers,seeders,
+        info_hash,name,type,
+        files,total_size,file_count,
+        description,create_time,update_time,
         complete_time
     </sql>
 </mapper>

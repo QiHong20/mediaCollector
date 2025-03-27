@@ -1,16 +1,19 @@
 package com.qihong.model.entity;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.annotation.*;
+
 import java.util.Date;
+import java.util.List;
+
+import com.qihong.model.vo.DownloadFileInfo;
 import lombok.Data;
 
 /**
  * 下载任务表
+ *
  * @TableName download_tasks
  */
-@TableName(value ="download_tasks")
+@TableName(value = "download_tasks")
 @Data
 public class DownloadTasks {
     /**
@@ -18,11 +21,6 @@ public class DownloadTasks {
      */
     @TableId(type = IdType.AUTO)
     private Long id;
-
-    /**
-     * 关联的资源ID
-     */
-    private Long resourceId;
 
     /**
      * 0-等待中,1-下载中,2-已完成,3-已暂停,4-失败
@@ -50,6 +48,16 @@ public class DownloadTasks {
     private Long uploaded;
 
     /**
+     * 每个块的大小
+     */
+    private Integer pieceLength;
+
+    /**
+     * 总共的块数量
+     */
+    private Integer pieceAmount;
+
+    /**
      * 已下载量(字节)
      */
     private Long downloaded;
@@ -65,13 +73,57 @@ public class DownloadTasks {
     private Integer seeders;
 
     /**
+     * 磁力链的info_hash，40字符SHA1值
+     */
+    private String infoHash;
+
+    /**
+     * 资源名称
+     */
+    private String name;
+
+    /**
+     * 类型 1 磁力链  2 torrent
+     */
+    private Integer type;
+    /**
+     * 原始磁力链
+     */
+    private String magnetUrl;
+
+    /**
+     * 文件列表JSON格式
+     */
+    private String files;
+
+    @TableField(exist = false)
+    List<DownloadFileInfo> fileList;
+
+    /**
+     * 总大小(字节)
+     */
+    private Long totalSize;
+
+    /**
+     * 文件数量
+     */
+    private Integer fileCount;
+
+    /**
+     * 资源描述
+     */
+    private String description;
+
+    /**
      *
      */
+    @TableField(fill = FieldFill.INSERT)
     private Date createTime;
 
     /**
      *
      */
+    @TableField(fill = FieldFill.INSERT_UPDATE)
     private Date updateTime;
 
     /**

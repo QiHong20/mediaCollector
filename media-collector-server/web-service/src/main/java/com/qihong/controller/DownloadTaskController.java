@@ -1,0 +1,68 @@
+package com.qihong.controller;
+
+import com.qihong.model.entity.*;
+import com.qihong.model.vo.*;
+import com.qihong.service.*;
+import lombok.Data;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/downloadTask")
+@Slf4j
+public class DownloadTaskController extends BaseController {
+
+
+    @Autowired
+    private DownloadTasksService downloadTasksService;
+
+
+    @PostMapping("list")
+    public Result<List<DownloadListResponseVO>> page() {
+        List<DownloadTasks> list = downloadTasksService.list();
+
+
+        return success(list.stream().map(DownloadListResponseVO::from).toList());
+    }
+
+    /**
+     * 获取文件信息
+     */
+    @PostMapping("info")
+    public Result<DownloadTaskInfoResponseVO> taskInfo(@RequestBody @Validated InfoDownloadTaskRequestVO infoDownloadTaskRequestVO) {
+        if (StringUtils.contains(infoDownloadTaskRequestVO.getUrl(), "magnet")) {
+            DownloadTasks downloadTasks = downloadTasksService.magnetInfo(infoDownloadTaskRequestVO.getUrl());
+
+            return success(DownloadTaskInfoResponseVO.from(downloadTasks));
+        }
+        return success();
+    }
+
+
+    @PostMapping("add")
+    public Result<Void> addTask(@RequestBody @Validated AddDownloadTaskRequestVO addDownloadTaskRequestVO) {
+        if (StringUtils.contains(addDownloadTaskRequestVO.getUrl(), "magnet")) {
+            DownloadTasks downloadTasks = downloadTasksService.addMagnet(addDownloadTaskRequestVO);
+            downloadTasksService.start(downloadTasks.getId());
+        }
+        return success();
+    }
+
+    @Data
+    public static class PauseDownloadTaskRequestVO {
+        private Long taskId;
+    }
+
+    @PostMapping("pause")
+    public Result<Void> pause(@RequestBody @Validated PauseDownloadTaskRequestVO pauseDownloadTaskRequestVO) {
+        downloadTasksService.pause(pauseDownloadTaskRequestVO.getTaskId());
+        return success();
+    }
+
+}
+
