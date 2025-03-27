@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qihong.model.mapper.DownloadTasksMapper">
+
+    <resultMap id="BaseResultMap" type="com.qihong.model.entity.DownloadTasks">
+            <id property="id" column="id" jdbcType="BIGINT"/>
+            <result property="resourceId" column="resource_id" jdbcType="BIGINT"/>
+            <result property="status" column="status" jdbcType="TINYINT"/>
+            <result property="downloadPath" column="download_path" jdbcType="VARCHAR"/>
+            <result property="progress" column="progress" jdbcType="FLOAT"/>
+            <result property="downloadSpeed" column="download_speed" jdbcType="BIGINT"/>
+            <result property="uploaded" column="uploaded" jdbcType="BIGINT"/>
+            <result property="downloaded" column="downloaded" jdbcType="BIGINT"/>
+            <result property="peers" column="peers" jdbcType="INTEGER"/>
+            <result property="seeders" column="seeders" jdbcType="INTEGER"/>
+            <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
+            <result property="updateTime" column="update_time" jdbcType="TIMESTAMP"/>
+            <result property="completeTime" column="complete_time" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,resource_id,status,
+        download_path,progress,download_speed,
+        uploaded,downloaded,peers,
+        seeders,create_time,update_time,
+        complete_time
+    </sql>
+</mapper>
