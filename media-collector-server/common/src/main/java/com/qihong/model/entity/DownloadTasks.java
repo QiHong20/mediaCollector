@@ -7,6 +7,7 @@ import java.util.List;
 
 import com.qihong.model.vo.DownloadFileInfo;
 import lombok.Data;
+import org.libtorrent4j.TorrentInfo;
 
 /**
  * 下载任务表
@@ -90,14 +91,12 @@ public class DownloadTasks {
      * 原始磁力链
      */
     private String magnetUrl;
+//
+//    /**
+//     * 文件列表JSON格式
+//     */
+//    private String files;
 
-    /**
-     * 文件列表JSON格式
-     */
-    private String files;
-
-    @TableField(exist = false)
-    List<DownloadFileInfo> fileList;
 
     /**
      * 总大小(字节)
@@ -130,4 +129,10 @@ public class DownloadTasks {
      * 完成时间
      */
     private Date completeTime;
+
+
+    @TableField(exist = false)
+    private  List<DownloadFileInfo> fileList;
+    @TableField(exist = false)
+    private TorrentInfo torrentInfo;
 }

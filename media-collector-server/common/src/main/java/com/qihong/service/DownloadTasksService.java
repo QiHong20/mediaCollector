@@ -25,5 +25,5 @@ public interface DownloadTasksService extends IService<DownloadTasks> {
 
     List<DownloadTasks> selectByStatus(Integer status);
 
-    DownloadTasks getByInfoHex(String hex);
+    DownloadTasks getByInfoHash(String hex);
 }

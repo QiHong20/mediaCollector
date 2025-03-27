@@ -3,6 +3,7 @@ package com.qihong.controller;
 import com.qihong.model.entity.*;
 import com.qihong.model.vo.*;
 import com.qihong.service.*;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -54,13 +55,20 @@ public class DownloadTaskController extends BaseController {
     }
 
     @Data
-    public static class PauseDownloadTaskRequestVO {
+    public static class OperateDownloadTaskRequestVO {
+        @NotNull
         private Long taskId;
     }
 
     @PostMapping("pause")
-    public Result<Void> pause(@RequestBody @Validated PauseDownloadTaskRequestVO pauseDownloadTaskRequestVO) {
-        downloadTasksService.pause(pauseDownloadTaskRequestVO.getTaskId());
+    public Result<Void> pause(@RequestBody @Validated OperateDownloadTaskRequestVO operateDownloadTaskRequestVO) {
+        downloadTasksService.pause(operateDownloadTaskRequestVO.getTaskId());
+        return success();
+    }
+
+    @PostMapping("resume")
+    public Result<Void> resume(@RequestBody @Validated OperateDownloadTaskRequestVO operateDownloadTaskRequestVO) {
+        downloadTasksService.resume(operateDownloadTaskRequestVO.getTaskId());
         return success();
     }
 
