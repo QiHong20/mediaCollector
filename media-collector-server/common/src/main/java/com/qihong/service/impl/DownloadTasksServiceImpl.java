@@ -538,8 +538,6 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
             int endPieceIndex = Math.min(downloadTasks.getPieceAmount() - 1, (int) (endOffset / pieceLength) + 1);
 
 
-
-
             int nowStartIndex = startPieceIndex;
             TorrentHandle handle = this.getHandleByMagnet(downloadTasks.getMagnetUrl());
             if (handle == null) {
@@ -548,12 +546,12 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
             }
 
             long thisStart = start;
-            int splitAmount = 50;
+            int splitAmount = 20;
             while (true) {
                 nowStartIndex = nowStartIndex + splitAmount;
 
-                int endIndex = Math.min(nowStartIndex + (splitAmount-1), endPieceIndex);
-                thisStart = _readByteRange(os, handle, thisStart, nowStartIndex, endIndex, pieceLength, startOffset,  file);
+                int endIndex = Math.min(nowStartIndex + (splitAmount - 1), endPieceIndex);
+                thisStart = _readByteRange(os, handle, thisStart, nowStartIndex, endIndex, pieceLength, startOffset, file);
                 if (endIndex >= endPieceIndex) {
                     break;
                 }
@@ -564,17 +562,14 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
     }
 
     /**
-     *
-     * @param os 输出流
-     * @param handle  下载进程句柄
-     * @param thisStart  文件开始的字节下标
+     * @param os              输出流
+     * @param handle          下载进程句柄
+     * @param thisStart       文件开始的字节下标
      * @param startPieceIndex 开始的piece下标
-     * @param endPieceIndex 结束的piece下标
-     * @param pieceLength  每个piece的长度
-     * @param startOffset 开始的文件字节下标（在整个torrent文件中）
+     * @param endPieceIndex   结束的piece下标
+     * @param pieceLength     每个piece的长度
+     * @param startOffset     开始的文件字节下标（在整个torrent文件中）
      * @param file
-     * @return
-     * @throws IOException
      */
     private long _readByteRange(OutputStream os,
                                 TorrentHandle handle,
@@ -586,7 +581,7 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
                                 File file) throws IOException {
 
         boolean isOrder = true;
-        int count=0;
+        int count = 0;
         long currStart = thisStart;
         // 查询对应的piece是否已下载
         for (int index = startPieceIndex; index <= endPieceIndex; index++) {
@@ -599,7 +594,7 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
             } else {
                 if (isOrder) {
 
-                    long thisEnd = thisStart + (pieceLength - (startOffset % pieceLength) + pieceLength *        (count++));
+                    long thisEnd = thisStart + (pieceLength - (startOffset % pieceLength) + pieceLength * (count++));
                     log.info("正在传输第{}块的数据,start:{},end:{}", index, currStart, thisEnd);
                     FileUtils.copy(file, os, currStart, thisEnd);
                     currStart = thisEnd + 1;
