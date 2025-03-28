@@ -2,9 +2,12 @@ package com.qihong.service;
 
 import com.qihong.model.entity.DownloadTasks;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.qihong.model.entity.MovieFile;
 import com.qihong.model.vo.AddDownloadTaskRequestVO;
 import com.qihong.model.vo.CurrentTaskInfoVO;
 
+import java.io.IOException;
+import java.io.OutputStream;
 import java.util.List;
 
 /**
@@ -23,6 +26,17 @@ public interface DownloadTasksService extends IService<DownloadTasks> {
     DownloadTasks getByMagnetUrl(String magnetUrl);
 
     void pause(Long taskId);
+
+    /**
+     * @param os
+     * @param taskId
+     * @param fileIndex
+     * @param start     起始下标（从0开始
+     * @param end       结束下标（从0开始
+     * @throws IOException
+     */
+    void readByteRange(OutputStream os, Long taskId,Integer fileIndex, long start, long end) throws IOException;
+
 
     List<DownloadTasks> selectByStatus(Integer status);
 

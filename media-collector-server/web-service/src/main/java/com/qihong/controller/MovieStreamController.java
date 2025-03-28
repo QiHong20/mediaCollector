@@ -10,6 +10,7 @@ import com.qihong.model.enums.MovieFileSourceEnum;
 import com.qihong.model.enums.SubtitleSourceEnum;
 import com.qihong.model.enums.SubtitleTypeEnum;
 import com.qihong.service.*;
+import com.qihong.service.impl.MovieFileStreamService;
 import com.qihong.utils.FileUtils;
 import com.qihong.utils.JWTUtils;
 import com.qihong.utils.SpringContextUtils;
@@ -44,127 +45,12 @@ import java.util.zip.ZipInputStream;
 @Slf4j
 public class MovieStreamController extends BaseController {
 
-    private static final String VIDEO = "/video";
-    private static final String CONTENT_TYPE = "Content-Type";
-    private static final String CONTENT_LENGTH = "Content-Length";
-    private static final String VIDEO_CONTENT = "video/";
-    private static final String CONTENT_RANGE = "Content-Range";
-    private static final String ACCEPT_RANGES = "Accept-Ranges";
-    private static final String BYTES = "bytes";
-    //    private static final int CHUNK_SIZE = 3147000;
-    private static final int BYTE_RANGE = 1024;
-
-    @Autowired
-    private IMovieService movieService;
-
     @Autowired
     private IMovieFileService movieFileService;
 
     @Autowired
-    private IVideoInfoService videoInfoService;
+    private MovieFileStreamService movieFileStreamService;
 
-    @Autowired
-    private ISubtitleInfoService subtitleInfoService;
-
-    @Autowired
-    private FfmpegService ffmpegService;
-
-    @Autowired
-    private IResourceBackupService resourceBackupService;
-
-    @Autowired
-    private IResourceService resourceService;
-
-    @Autowired
-    private BaiDuYunService baiDuYunService;
-
-    @JwtIgnore
-    @RequestMapping(value = "subtitle/{subtitleId}/{source}/{subtitleType}")
-    public ResponseEntity<String> subtitle(@PathVariable Integer subtitleId, @PathVariable Integer source, @PathVariable String subtitleType) {
-        String text = "";
-        SubtitleTypeEnum subtitleTypeEnum = SubtitleTypeEnum.parseByMessage(subtitleType);
-        if (Objects.equals(source, SubtitleSourceEnum.EXTERNAL.getType())) {
-            SubtitleInfo subtitleInfo = subtitleInfoService.getById(subtitleId);
-            MovieFile movieFile = movieFileService.getById(subtitleInfo.getMovieFileId());
-
-            if (movieFile.getSourceTypeEnum() == MovieFileSourceEnum.LOCAL && new File(movieFile.getFilePath()).exists()) {
-                text = ffmpegService.convertSubtitleType(new File(movieFile.getFilePath()), subtitleTypeEnum);
-
-            } else if (movieFile.getSourceTypeEnum() == MovieFileSourceEnum.UPLOAD) {
-                try {
-                    Resource byUuid = resourceService.getByUuid(movieFile.getUuid());
-
-                    File tempFile = File.createTempFile(UuidUtils.getStringUuid(), FileUtils.getSuffixName(movieFile.getFileName()));
-                    FileUtils.write(Base64.decodeBase64(byUuid.getData()), tempFile);
-                    text = ffmpegService.convertSubtitleType(tempFile, subtitleTypeEnum);
-                } catch (Exception e) {
-                    throw new RuntimeException(e);
-                }
-            } else if (resourceBackupService.isBackup(movieFile.getUuid(), BackupFileTypeEnum.MOVIE_FILE.getType())) {
-                File file = baiDuYunService.getFile(movieFile.getUuid(), BackupFileTypeEnum.MOVIE_FILE.getType());
-                try {
-                    text = ffmpegService.convertSubtitleType(file, subtitleTypeEnum);
-                } catch (Exception e) {
-                    throw new RuntimeException(e);
-                }
-            }
-        } else {
-            //内嵌
-            SubtitleInfo subtitleInfo = subtitleInfoService.getById(subtitleId);
-            SubtitleTypeEnum sourceSubtitleType;
-            String format = subtitleInfo.getFormat();
-            switch (format) {
-                case "ass":
-                    sourceSubtitleType = SubtitleTypeEnum.ASS;
-                    break;
-                default:
-                case "subrip":
-                    sourceSubtitleType = SubtitleTypeEnum.SRT;
-                    break;
-            }
-            MovieFile movieFile = movieFileService.getById(subtitleInfo.getMovieFileId());
-            String subtitleContent;
-            //存在
-            if (new File(movieFile.getFilePath()).exists()) {
-                text = ffmpegService.extractSubtitle(movieFile.getId(), subtitleInfo.getIndex(), subtitleTypeEnum);
-            } else {
-                // 尝试通过百度云备份获取
-                File file = baiDuYunService.getFile(movieFile.getId().toString(), BackupFileTypeEnum.PREVIEW_SET_ZIP.getType());
-
-                try (ZipInputStream zipInputStream = new ZipInputStream(new FileInputStream(file))) {
-                    boolean isMatch = false;
-                    while (true) {
-                        ZipEntry nextEntry = zipInputStream.getNextEntry();
-                        if (nextEntry == null) {
-                            break;
-                        }
-                        if (StringUtils.equals(nextEntry.getName(), subtitleInfo.getIndex() + "." + sourceSubtitleType.tail)) {
-                            isMatch = true;
-                            String content = IOUtils.toString(zipInputStream, StandardCharsets.UTF_8);
-
-                            text = ffmpegService.convertSubtitleType(content, sourceSubtitleType, subtitleTypeEnum);
-                            break;
-                        }
-                        zipInputStream.closeEntry();
-                    }
-                    if (!isMatch) {
-                        throw new RuntimeException("未找到");
-                    }
-
-                } catch (Exception e) {
-                    log.error("error is ", e);
-                }
-
-
-//                text = ffmpegService.convertSubtitleType(subtitleContent, sourceSubtitleType, subtitleTypeEnum);
-            }
-
-        }
-
-        log.debug("subtitle is {}", text);
-        return ResponseEntity.ok()
-                .body(text);
-    }
 
 
     @JwtIgnore
@@ -223,69 +109,12 @@ public class MovieStreamController extends BaseController {
         if (!StringUtils.equalsIgnoreCase(SpringContextUtils.getRequest().getRemoteAddr(), "127.0.0.1")) {
             User parse = JWTUtils.parse(token);
         }
-
         MovieFile movieFile = movieFileService.getById(StringUtils.remove(movieFileId, ".mkv"));
-        return this.prepareContent(movieFile, httpRangeList);
+        return movieFileStreamService.prepareContent(movieFile, httpRangeList);
     }
 
 
-    /**
-     * Prepare the content.
-     *
-     * @param movieFile MovieFile.
-     * @param range     String.
-     * @return ResponseEntity.
-     */
-    private ResponseEntity<StreamingResponseBody> prepareContent(MovieFile movieFile, String range) {
-        long rangeStart = 0;
-        Long fileSize;
-//        String fileType = FileUtils.getSuffixName(filePath);
-        String fileType = "mp4";
-        StreamingResponseBody body;
-        try {
-            fileSize = movieFile.getFileSize();
-            //不分块
-            if (StringUtils.isEmpty(range)) {
-                log.info("返回影片全部内容:movieFile:{}", movieFile);
-                body = os -> movieFileService.readByteRange(os, movieFile, 0, fileSize - 1);
-                return ResponseEntity.status(HttpStatus.OK)
-                        .header(CONTENT_TYPE, VIDEO_CONTENT + fileType)
-                        .header(ACCEPT_RANGES, BYTES)
-                        .header(CONTENT_LENGTH, String.valueOf(fileSize))
-                        .body(body); // Read the object and convert it as bytes
-            } else {
-                log.info("返回影片部分内容:movieFile:{}，range:{}", movieFile.getId(), range);
-                String[] ranges = range.split("-");
-                rangeStart = Long.parseLong(ranges[0].substring(6));
-                long rangeEnd = fileSize - 1;
-                if (ranges.length > 1) {
-                    rangeEnd = Long.parseLong(ranges[1]);
-                }
-                rangeEnd = Math.min(rangeEnd, fileSize - 1);
-                long finalRangeStart1 = rangeStart;
-                long finalRangeEnd1 = rangeEnd;
-                body = os -> movieFileService.readByteRange(os, movieFile, finalRangeStart1, finalRangeEnd1);
-                final long contentLength = (rangeEnd - rangeStart) + 1;
-                HttpHeaders headers = new HttpHeaders();
-                headers.setContentType(MediaType.parseMediaType(VIDEO_CONTENT + fileType));
-                headers.setContentLength(contentLength);
 
-
-                return ResponseEntity.status(HttpStatus.PARTIAL_CONTENT)
-                        .headers(headers)
-//                        .header(CONTENT_TYPE, VIDEO_CONTENT + fileType)
-                        .header(ACCEPT_RANGES, BYTES)
-//                        .header(CONTENT_LENGTH, contentLength)
-                        .header(CONTENT_RANGE, BYTES + " " + rangeStart + "-" + rangeEnd + "/" + fileSize)
-                        .body(body);
-            }
-
-        } catch (Exception e) {
-            log.error("Exception while reading the file {}", e.getMessage(), e);
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
-        }
-
-    }
 
 
 }

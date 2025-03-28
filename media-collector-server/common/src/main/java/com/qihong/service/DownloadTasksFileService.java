@@ -13,4 +13,6 @@ public interface DownloadTasksFileService extends IService<DownloadTasksFile> {
     List<DownloadTasksFile> selectByInfoHash(String infoHash);
 
     DownloadTasksFile getByInfoHashAndIndex(String infoHash, Integer index);
+
+    DownloadTasksFile getByTaskIdAndFileIndex(Long taskId, Integer fileIndex);
 }
