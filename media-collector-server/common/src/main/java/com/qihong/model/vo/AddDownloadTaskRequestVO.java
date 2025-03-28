@@ -10,6 +10,5 @@ public class AddDownloadTaskRequestVO {
     @NotEmpty
     private String url;
 
-    @NotEmpty
     private List<String> fileList;
 }

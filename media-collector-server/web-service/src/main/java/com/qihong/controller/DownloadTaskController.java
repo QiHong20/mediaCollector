@@ -54,6 +54,14 @@ public class DownloadTaskController extends BaseController {
         return success();
     }
 
+
+
+    @PostMapping("taskInfo")
+    public Result<CurrentTaskInfoVO> info(@RequestBody @Validated OperateDownloadTaskRequestVO operateDownloadTaskRequestVO) {
+        CurrentTaskInfoVO currentTaskInfoVO = downloadTasksService.taskInfo(operateDownloadTaskRequestVO.getTaskId());
+        return success(currentTaskInfoVO);
+    }
+
     @Data
     public static class OperateDownloadTaskRequestVO {
         @NotNull
