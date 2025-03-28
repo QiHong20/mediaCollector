@@ -1,15 +1,19 @@
 package com.qihong.controller;
 
-import com.qihong.model.entity.*;
+import com.qihong.model.entity.DownloadTasks;
 import com.qihong.model.vo.*;
-import com.qihong.service.*;
+import com.qihong.service.DownloadTasksFileService;
+import com.qihong.service.DownloadTasksService;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
@@ -21,6 +25,9 @@ public class DownloadTaskController extends BaseController {
 
     @Autowired
     private DownloadTasksService downloadTasksService;
+
+    @Autowired
+    private DownloadTasksFileService downloadTasksFileService;
 
 
     @PostMapping("list")
@@ -55,7 +62,6 @@ public class DownloadTaskController extends BaseController {
     }
 
 
-
     @PostMapping("taskInfo")
     public Result<CurrentTaskInfoVO> info(@RequestBody @Validated OperateDownloadTaskRequestVO operateDownloadTaskRequestVO) {
         CurrentTaskInfoVO currentTaskInfoVO = downloadTasksService.taskInfo(operateDownloadTaskRequestVO.getTaskId());
@@ -74,11 +80,21 @@ public class DownloadTaskController extends BaseController {
         return success();
     }
 
+
     @PostMapping("resume")
     public Result<Void> resume(@RequestBody @Validated OperateDownloadTaskRequestVO operateDownloadTaskRequestVO) {
         downloadTasksService.resume(operateDownloadTaskRequestVO.getTaskId());
         return success();
     }
 
+
+    @PostMapping("delete")
+    public Result<Void> delete(@RequestBody @Validated DeleteDownloadTaskRequestVO operateDownloadTaskRequestVO) {
+
+        downloadTasksService.delete(operateDownloadTaskRequestVO);
+
+
+        return success();
+    }
 }
 

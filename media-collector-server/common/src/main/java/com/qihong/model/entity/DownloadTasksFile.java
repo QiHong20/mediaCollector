@@ -1,12 +1,10 @@
 package com.qihong.model.entity;
 
 import com.baomidou.mybatisplus.annotation.*;
-
-import java.io.File;
-import java.util.Date;
-
 import com.qihong.model.vo.FileEntityType;
 import lombok.Data;
+
+import java.util.Date;
 
 /**
  * 下载任务文件表
@@ -46,15 +44,6 @@ public class DownloadTasksFile  implements FileEntityType {
      */
     private Double progress;
 
-    /**
-     * 下载速度(B/s)
-     */
-    private Long downloadSpeed;
-
-    /**
-     * 已上传量(字节)
-     */
-    private Long uploaded;
 
     @TableField("`index`")
     private Integer index;

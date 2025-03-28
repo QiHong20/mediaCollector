@@ -1,7 +1,7 @@
 package com.qihong.service;
 
-import com.qihong.model.entity.DownloadTasksFile;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.qihong.model.entity.DownloadTasksFile;
 
 import java.io.IOException;
 import java.io.OutputStream;
@@ -19,4 +19,6 @@ public interface DownloadTasksFileService extends IService<DownloadTasksFile> {
     DownloadTasksFile getByTaskIdAndFileIndex(Long taskId, Integer fileIndex);
 
     void readByteRange(OutputStream os, DownloadTasksFile downloadTasksFile, long  start, long end)throws IOException;
+
+    List<DownloadTasksFile> selectByTaskId(Long tasksId);
 }

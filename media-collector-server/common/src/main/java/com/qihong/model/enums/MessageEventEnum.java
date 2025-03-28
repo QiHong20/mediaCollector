@@ -14,6 +14,7 @@ public enum MessageEventEnum {
     AddEntity("addEntity", "添加实体"),
     Resource("resource", "资源"),
     Task("task", "任务"),
+    DownloadTask("downloadTask", "下载任务"),
     Log("log", "日志"),
     Message("message", "消息");
 

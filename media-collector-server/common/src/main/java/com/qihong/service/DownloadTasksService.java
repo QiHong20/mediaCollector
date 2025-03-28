@@ -1,10 +1,10 @@
 package com.qihong.service;
 
-import com.qihong.model.entity.DownloadTasks;
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.qihong.model.entity.MovieFile;
+import com.qihong.model.entity.DownloadTasks;
 import com.qihong.model.vo.AddDownloadTaskRequestVO;
 import com.qihong.model.vo.CurrentTaskInfoVO;
+import com.qihong.model.vo.DeleteDownloadTaskRequestVO;
 
 import java.io.IOException;
 import java.io.OutputStream;
@@ -43,4 +43,6 @@ public interface DownloadTasksService extends IService<DownloadTasks> {
     DownloadTasks getByInfoHash(String hex);
 
     CurrentTaskInfoVO taskInfo(Long taskId);
+
+    void delete(DeleteDownloadTaskRequestVO operateDownloadTaskRequestVO);
 }

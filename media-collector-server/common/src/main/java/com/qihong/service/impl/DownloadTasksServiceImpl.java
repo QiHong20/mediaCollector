@@ -5,11 +5,11 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.qihong.model.entity.DownloadTasks;
 import com.qihong.model.entity.DownloadTasksFile;
 import com.qihong.model.mapper.DownloadTasksMapper;
-import com.qihong.model.vo.AddDownloadTaskRequestVO;
-import com.qihong.model.vo.CurrentTaskInfoVO;
-import com.qihong.model.vo.DownloadFileInfo;
+import com.qihong.model.vo.*;
+import com.qihong.service.AsyncHandleService;
 import com.qihong.service.DownloadTasksFileService;
 import com.qihong.service.DownloadTasksService;
+import com.qihong.service.MessageService;
 import com.qihong.utils.FileUtils;
 import com.qihong.utils.JsonUtils;
 import jakarta.annotation.PostConstruct;
@@ -43,12 +43,24 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
 
     private Boolean enabled = false;
 
+    @Autowired
+    private MessageService messageService;
+
+    /**
+     * 进度通知间隔
+     */
+    private final Integer progressNoticeInterval = 1000;
+    private final Integer resumeInterval = 5000;
+
     private Map<String, TorrentHandle> taskHandles = new ConcurrentHashMap<>();
     private Map<String, TaskInfoVO> taskInfos = new ConcurrentHashMap<>();
 
 
     @Autowired
     private DownloadTasksService downloadTasksService;
+
+    @Autowired
+    private AsyncHandleService asyncHandleService;
 
 
     @Autowired
@@ -66,6 +78,7 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
         private String downloadPath;
         private File resumePath;
         private Long resumeLiftTime = System.currentTimeMillis();
+        private Long progressLifeTime = System.currentTimeMillis();
         private Long resumeSaveTime = System.currentTimeMillis();
     }
 
@@ -184,18 +197,64 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
                     }
                     case SAVE_RESUME_DATA -> {
                         SaveResumeDataAlert resumeAlert = (SaveResumeDataAlert) alert;
-                        String infoHash = resumeAlert.handle().infoHash().toHex();
+                        TorrentHandle handle = resumeAlert.handle();
+                        String infoHash = handle.infoHash().toHex();
                         TaskInfoVO taskInfoVO = taskInfos.get(infoHash);
                         if (taskInfoVO != null) {
                             long l1 = System.currentTimeMillis();
-                            if (taskInfoVO.getResumeSaveTime() + 5000 < l1) {
-                                log.info("任务：{} SAVE_RESUME_DATA", resumeAlert.torrentName());
+                            if (taskInfoVO.getResumeSaveTime() + resumeInterval < l1) {
                                 log.info("任务：{} ,SAVE_RESUME_DATA peers:{} seeds:{}", resumeAlert.torrentName(), ((SaveResumeDataAlert) alert).handle().status().numPeers(), ((SaveResumeDataAlert) alert).handle().status().numSeeds());
                                 // 以infohash为文件名保存
                                 byte[] bytes = AddTorrentParams.writeResumeDataBuf(resumeAlert.params());
 //                        log.info(Entry.bdecode(bytes).toString());
                                 taskInfoVO.setResumeSaveTime(System.currentTimeMillis());
                                 FileUtils.write(bytes, taskInfoVO.getResumePath());
+                                long totalDownload = handle.status().allTimeDownload();
+                                int seeds = handle.status().numSeeds();
+                                int peers = handle.status().numPeers();
+                                long totalUpload = handle.status().allTimeUpload();
+                                double progress = handle.status().progress();
+
+                                long[] fileProgress = handle.fileProgress();
+
+                                long downloadSpeed = (totalDownload / (handle.status().activeDuration() / 1000));
+
+                                asyncHandleService.runSqlTask(o -> {
+                                    DownloadTasks downloadTasks = downloadTasksService.getByInfoHash(infoHash);
+                                    DownloadTasks downloadTasksUpdate = new DownloadTasks();
+
+                                    downloadTasksUpdate.setId(downloadTasks.getId());
+                                    downloadTasksUpdate.setSeeders(seeds);
+                                    downloadTasksUpdate.setPeers(peers);
+                                    downloadTasksUpdate.setDownloaded(totalDownload);
+                                    downloadTasksUpdate.setUploaded(totalUpload);
+                                    downloadTasksUpdate.setProgress(progress);
+                                    downloadTasksUpdate.setDownloadSpeed(downloadSpeed);
+                                    downloadTasksService.updateById(downloadTasksUpdate);
+
+
+                                    List<DownloadTasksFile> downloadTasksFiles = downloadTasksFileService.selectByTaskId(downloadTasks.getId());
+
+                                    for (int i = 0; i < fileProgress.length; i++) {
+                                        long fileProgress1 = fileProgress[i];
+
+                                        if (fileProgress1 <= 0) {
+                                            continue;
+                                        }
+
+                                        for (DownloadTasksFile downloadTasksFile : downloadTasksFiles) {
+                                            if (downloadTasksFile.getIndex() == i) {
+                                                DownloadTasksFile downloadTasksFileUpdate = new DownloadTasksFile();
+                                                downloadTasksFileUpdate.setId(downloadTasksFile.getId());
+                                                downloadTasksFileUpdate.setDownloaded(fileProgress1);
+                                                downloadTasksFileUpdate.setProgress(fileProgress1 / (double) downloadTasksFile.getFileSize());
+                                                downloadTasksFileService.updateById(downloadTasksFileUpdate);
+                                            }
+                                        }
+
+                                    }
+                                });
+
                             }
                         }
 
@@ -255,18 +314,18 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
                     case BLOCK_FINISHED -> {
                         BlockFinishedAlert a = (BlockFinishedAlert) alert;
                         TorrentHandle handle = a.handle();
-
-
                         String infoHash = handle.infoHash().toHex();
                         TaskInfoVO taskInfoVO = taskInfos.get(infoHash);
-
+                        float progress = handle.status().progress();
+                        log.debug("pieceIndex:{},blockIndex:{} Progress: {} for torrent name: {}", a.pieceIndex(), a.blockIndex(), progress, a.torrentName());
+                        String name = a.torrentName();
+                        log.debug("当前进度{}", progress);
                         if (taskInfoVO != null) {
                             long l1 = System.currentTimeMillis();
-                            if (taskInfoVO.getResumeLiftTime() + 5000 < l1) {
-                                int pp = (int) (handle.status().progress() * 100);
+                            if (taskInfoVO.getResumeLiftTime() + resumeInterval < l1) {
+                                int pp = (int) (progress * 100);
                                 log.info("pieceIndex:{},blockIndex:{} Progress: {} for torrent name: {}", a.pieceIndex(), a.blockIndex(), pp, a.torrentName());
-                                log.info("目前共下载了{}", handle.status().totalDownload());
-                                log.info("当前进度{}", handle.status().progress());
+                                log.info("当前进度{}", progress);
                                 taskInfoVO.setResumeLiftTime(System.currentTimeMillis());
                                 try {
                                     if (handle.needSaveResumeData()) {
@@ -276,6 +335,15 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
                                     log.error("error is ", e);
                                 }
                             }
+                            if (taskInfoVO.getProgressLifeTime() + progressNoticeInterval < l1) {
+                                DownloadTaskNoticeVO downloadTasks = new DownloadTaskNoticeVO();
+                                downloadTasks.setProgress(progress);
+                                downloadTasks.setName(name);
+                                downloadTasks.setInfoHash(infoHash);
+                                messageService.downloadTaskUpdate(downloadTasks);
+                                taskInfoVO.setProgressLifeTime(System.currentTimeMillis());
+                            }
+
                         }
 
                     }
@@ -588,7 +656,7 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
 
 
             if (!handle.havePiece(index)) {
-                log.info("正在设置piece：{}优先级最高", index);
+                log.info("正在设置 piece：{}优先级最高", index);
                 handle.piecePriority(index, Priority.TOP_PRIORITY);
                 isOrder = false;
             } else {
@@ -640,6 +708,36 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
         }
     }
 
+    @Override
+    public void delete(DeleteDownloadTaskRequestVO operateDownloadTaskRequestVO) {
+        downloadTasksService.pause(operateDownloadTaskRequestVO.getTaskId());
+
+        DownloadTasks downloadTasks = downloadTasksService.getById(operateDownloadTaskRequestVO.getTaskId());
+        List<DownloadTasksFile> downloadTasksFiles = downloadTasksFileService.selectByTaskId(downloadTasks.getId());
+
+        downloadTasksService.removeById(downloadTasks);
+        for (DownloadTasksFile downloadTasksFile : downloadTasksFiles) {
+            downloadTasksFileService.removeById(downloadTasksFile.getId());
+        }
+        if (operateDownloadTaskRequestVO.getNeedDeleteFiles()) {
+            File file = new File(downloadTasks.getDownloadPath(), downloadTasks.getName());
+            if (file.exists()) {
+                try {
+                    org.apache.commons.io.FileUtils.deleteDirectory(file);
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
+            }
+            File resumeFile = getResumeFile(downloadTasks);
+
+            try {
+                org.apache.commons.io.FileUtils.delete(resumeFile);
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+
+        }
+    }
 
     @Override
     public CurrentTaskInfoVO taskInfo(Long taskId) {

@@ -4,20 +4,15 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.qihong.model.entity.DownloadTasks;
 import com.qihong.model.entity.DownloadTasksFile;
-import com.qihong.service.DownloadTasksFileService;
 import com.qihong.model.mapper.DownloadTasksFileMapper;
+import com.qihong.service.DownloadTasksFileService;
 import com.qihong.service.DownloadTasksService;
-import com.qihong.utils.FileUtils;
-import org.libtorrent4j.Priority;
-import org.libtorrent4j.TorrentHandle;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.io.File;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.util.List;
-import java.util.Objects;
 
 /**
  *
@@ -56,6 +51,11 @@ public class DownloadTasksFileServiceImpl extends ServiceImpl<DownloadTasksFileM
             throw new RuntimeException("未找到该文件");
         }
         downloadTasksService.readByteRange(os, downloadTasksFile.getTaskId(), downloadTasksFile.getIndex(), start, end);
+    }
+
+    @Override
+    public List<DownloadTasksFile> selectByTaskId(Long tasksId) {
+        return downloadTasksFileService.list(new QueryWrapper<DownloadTasksFile>().eq("task_id", tasksId));
     }
 
     /**

@@ -61,8 +61,9 @@ public class MessageService {
 
     /**
      * 刷新info
+     *
      * @param entityName 实体名称
-     * @param entityIds 实体id列表
+     * @param entityIds  实体id列表
      */
     public void notifyRefreshInfo(String entityName, List<Integer> entityIds) {
         this.sendMessage(new MessageVO().setPayload(entityIds.toArray(new Integer[0])).setEvent(MessageEventEnum.RefreshEntity).setSubEvent(entityName));
@@ -70,8 +71,9 @@ public class MessageService {
 
     /**
      * 刷新info
+     *
      * @param entityName 实体名称
-     * @param entityIds 实体id列表
+     * @param entityIds  实体id列表
      */
     public void notifyRefreshInfo(String entityName, Integer... entityIds) {
         this.sendMessage(new MessageVO()
@@ -82,8 +84,9 @@ public class MessageService {
 
     /**
      * 删除
+     *
      * @param entityName 实体名称
-     * @param entityIds 实体id列表
+     * @param entityIds  实体id列表
      */
     public void notifyDeleteEntity(String entityName, Integer... entityIds) {
         this.sendMessage(new MessageVO()
@@ -93,9 +96,19 @@ public class MessageService {
     }
 
     /**
+     * 发送下载任务进度
+     */
+    public void downloadTaskUpdate(DownloadTaskNoticeVO downloadTasks) {
+        this.sendMessage(new MessageVO()
+                .setEvent(MessageEventEnum.DownloadTask)
+                .setPayload(downloadTasks));
+    }
+
+    /**
      * 添加实体
+     *
      * @param entityName 实体名称
-     * @param entityIds 实体id列表
+     * @param entityIds  实体id列表
      */
     public void notifyAddEntity(String entityName, Integer... entityIds) {
 
@@ -161,9 +174,11 @@ public class MessageService {
                 .setPayload(message));
     }
 
+
     /**
      * 通知消息已经处理
-     * @param userId 用户id
+     *
+     * @param userId    用户id
      * @param messageId 消息id
      */
     public void notifyMessageHandled(Integer userId, String messageId) {
@@ -176,6 +191,7 @@ public class MessageService {
 
     /**
      * 通知有影片需要匹配确认
+     *
      * @param userId 用户id
      */
     public void notifyMovieMatchSelect(Integer userId,
