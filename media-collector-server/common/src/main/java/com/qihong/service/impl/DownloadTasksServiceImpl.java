@@ -65,7 +65,8 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
     public static class TaskInfoVO {
         private String downloadPath;
         private File resumePath;
-        private Long resumeTime = System.currentTimeMillis();
+        private Long resumeLiftTime = System.currentTimeMillis();
+        private Long resumeSaveTime = System.currentTimeMillis();
     }
 
     @PostConstruct
@@ -183,18 +184,21 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
                     }
                     case SAVE_RESUME_DATA -> {
                         SaveResumeDataAlert resumeAlert = (SaveResumeDataAlert) alert;
-                        log.info("任务：{} SAVE_RESUME_DATA", resumeAlert.torrentName());
-                        log.info("任务：{} ,SAVE_RESUME_DATA peers:{} seeds:{}", resumeAlert.torrentName(), ((SaveResumeDataAlert) alert).handle().status().numPeers(), ((SaveResumeDataAlert) alert).handle().status().numSeeds());
-
-                        // 以infohash为文件名保存
-                        byte[] bytes = AddTorrentParams.writeResumeDataBuf(resumeAlert.params());
-
-//                        log.info(Entry.bdecode(bytes).toString());
-
-                        TaskInfoVO taskInfoVO = taskInfos.get(resumeAlert.handle().infoHash().toHex());
+                        String infoHash = resumeAlert.handle().infoHash().toHex();
+                        TaskInfoVO taskInfoVO = taskInfos.get(infoHash);
                         if (taskInfoVO != null) {
-                            FileUtils.write(bytes, taskInfoVO.getResumePath());
+                            long l1 = System.currentTimeMillis();
+                            if (taskInfoVO.getResumeSaveTime() + 5000 < l1) {
+                                log.info("任务：{} SAVE_RESUME_DATA", resumeAlert.torrentName());
+                                log.info("任务：{} ,SAVE_RESUME_DATA peers:{} seeds:{}", resumeAlert.torrentName(), ((SaveResumeDataAlert) alert).handle().status().numPeers(), ((SaveResumeDataAlert) alert).handle().status().numSeeds());
+                                // 以infohash为文件名保存
+                                byte[] bytes = AddTorrentParams.writeResumeDataBuf(resumeAlert.params());
+//                        log.info(Entry.bdecode(bytes).toString());
+                                taskInfoVO.setResumeSaveTime(System.currentTimeMillis());
+                                FileUtils.write(bytes, taskInfoVO.getResumePath());
+                            }
                         }
+
 
                     }
                     case FILE_COMPLETED -> {
@@ -209,8 +213,8 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
                         DownloadTasksFile downloadTasksFileUpdate = new DownloadTasksFile();
                         downloadTasksFileUpdate.setId(downloadTasksFile.getId());
                         downloadTasksFileUpdate.setStatus(2);
-                        downloadTasksFileService.updateById(downloadTasksFile);
-
+                        downloadTasksFileService.updateById(downloadTasksFileUpdate);
+                        handle.filePriority(fileIndex, Priority.IGNORE);
                         log.info("FILE_COMPLETED:{}", fileCompletedAlert.index());
 
 
@@ -258,12 +262,12 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
 
                         if (taskInfoVO != null) {
                             long l1 = System.currentTimeMillis();
-                            if (taskInfoVO.getResumeTime() + 5000 < l1) {
+                            if (taskInfoVO.getResumeLiftTime() + 5000 < l1) {
                                 int pp = (int) (handle.status().progress() * 100);
                                 log.info("pieceIndex:{},blockIndex:{} Progress: {} for torrent name: {}", a.pieceIndex(), a.blockIndex(), pp, a.torrentName());
                                 log.info("目前共下载了{}", handle.status().totalDownload());
                                 log.info("当前进度{}", handle.status().progress());
-                                taskInfoVO.setResumeTime(System.currentTimeMillis());
+                                taskInfoVO.setResumeLiftTime(System.currentTimeMillis());
                                 try {
                                     if (handle.needSaveResumeData()) {
                                         handle.saveResumeData();
@@ -510,9 +514,10 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
         if (downloadTasksFile == null) {
             throw new RuntimeException("未找到该文件");
         }
+        File file = new File(downloadTasksFile.getDownloadPath(), downloadTasksFile.getFilePath());
+
         if (Objects.equals(downloadTasksFile.getStatus(), 2)) {
             // 直接返回文件的start end
-            File file = new File(downloadTasksFile.getDownloadPath(), downloadTasksFile.getFilePath());
             FileUtils.copy(file, os, start, end);
         } else {
             DownloadTasks downloadTasks = downloadTasksService.getById(taskId);
@@ -531,20 +536,36 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
 
             int startPieceIndex = Math.max(0, (int) (startOffset / pieceLength));
             int endPieceIndex = Math.min(downloadTasks.getPieceAmount() - 1, (int) (endOffset / pieceLength) + 1);
-
+            int count = 0;
+            long thisStart = start;
+            boolean isOrder=true;
             // 查询对应的piece是否已下载
             for (int i = startPieceIndex; i <= endPieceIndex; i++) {
                 TorrentHandle handle = this.getHandleByMagnet(downloadTasks.getMagnetUrl());
+                if (handle == null) {
+                    downloadTasksService.start(taskId);
+                    handle = this.getHandleByMagnet(downloadTasks.getMagnetUrl());
+                }
+
 
                 if (!handle.havePiece(i)) {
                     handle.piecePriority(i, Priority.TOP_PRIORITY);
+                    isOrder=false;
+                } else {
+                    if (isOrder) {
+                        long thisEnd = thisStart + (pieceLength-(startOffset % pieceLength)+pieceLength*count++) ;
+                        log.info("正在传输第{}块的数据", i);
+                        FileUtils.copy(file, os, thisStart, thisEnd);
+                        thisStart = thisEnd+1;
+                        startPieceIndex = i;
+                    }
+
                 }
 
 
             }
-            // 查询对应的piece是否已下载
+            TorrentHandle handle = this.getHandleByMagnet(downloadTasks.getMagnetUrl());
             for (int i = startPieceIndex; i <= endPieceIndex; i++) {
-                TorrentHandle handle = this.getHandleByMagnet(downloadTasks.getMagnetUrl());
                 // 等待piece下载完成
                 while (true) {
                     try {
@@ -554,15 +575,17 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
                         throw new RuntimeException("等待piece下载时被中断", e);
                     }
                     if (handle.havePiece(i)) {
+                        // 所需piece已下载，这个piece 的数据（通过start和end计算偏移量）
+
+                        long thisEnd = thisStart + (startOffset % pieceLength) * count++;
+                        FileUtils.copy(file, os, thisStart, thisEnd);
+                        thisStart = thisEnd;
                         break;
                     }
                 }
 
             }
 
-            // 所需piece已下载，返回文件的start end
-            File file = new File(downloadTasksFile.getDownloadPath(), downloadTasksFile.getFilePath());
-            FileUtils.copy(file, os, start, end);
         }
 
 
