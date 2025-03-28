@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.annotation.*;
 import java.io.File;
 import java.util.Date;
 
+import com.qihong.model.vo.FileEntityType;
 import lombok.Data;
 
 /**
@@ -14,7 +15,7 @@ import lombok.Data;
  */
 @TableName(value = "download_tasks_file")
 @Data
-public class DownloadTasksFile {
+public class DownloadTasksFile  implements FileEntityType {
     /**
      *
      */

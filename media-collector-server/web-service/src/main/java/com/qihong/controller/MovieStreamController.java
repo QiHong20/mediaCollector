@@ -2,23 +2,13 @@ package com.qihong.controller;
 
 import com.qihong.config.JwtIgnore;
 import com.qihong.model.entity.MovieFile;
-import com.qihong.model.entity.Resource;
-import com.qihong.model.entity.SubtitleInfo;
 import com.qihong.model.entity.User;
-import com.qihong.model.enums.BackupFileTypeEnum;
-import com.qihong.model.enums.MovieFileSourceEnum;
-import com.qihong.model.enums.SubtitleSourceEnum;
-import com.qihong.model.enums.SubtitleTypeEnum;
 import com.qihong.service.*;
-import com.qihong.service.impl.MovieFileStreamService;
-import com.qihong.utils.FileUtils;
+import com.qihong.service.impl.VideoFileStreamService;
 import com.qihong.utils.JWTUtils;
 import com.qihong.utils.SpringContextUtils;
-import com.qihong.utils.UuidUtils;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.codec.binary.Base64;
-import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.bytedeco.ffmpeg.global.avcodec;
 import org.bytedeco.javacv.FFmpegFrameGrabber;
@@ -26,19 +16,10 @@ import org.bytedeco.javacv.FFmpegFrameRecorder;
 import org.bytedeco.javacv.Frame;
 import org.bytedeco.javacv.FrameRecorder;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
-
-import java.io.File;
-import java.io.FileInputStream;
-import java.nio.charset.StandardCharsets;
-import java.util.Objects;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipInputStream;
 
 @RestController
 @RequestMapping("/movie/stream")
@@ -49,7 +30,7 @@ public class MovieStreamController extends BaseController {
     private IMovieFileService movieFileService;
 
     @Autowired
-    private MovieFileStreamService movieFileStreamService;
+    private VideoFileStreamService videoFileStreamService;
 
 
 
@@ -110,8 +91,9 @@ public class MovieStreamController extends BaseController {
             User parse = JWTUtils.parse(token);
         }
         MovieFile movieFile = movieFileService.getById(StringUtils.remove(movieFileId, ".mkv"));
-        return movieFileStreamService.prepareContent(movieFile, httpRangeList);
+        return videoFileStreamService.prepareContent(movieFile, httpRangeList);
     }
+
 
 
 

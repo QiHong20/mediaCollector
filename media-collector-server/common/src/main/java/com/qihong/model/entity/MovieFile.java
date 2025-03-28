@@ -9,6 +9,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.qihong.exception.ServiceException;
 import com.qihong.model.enums.MovieFileSourceEnum;
 import com.qihong.model.enums.MovieFileTypeEnum;
+import com.qihong.model.vo.FileEntityType;
 import com.qihong.utils.FileUtils;
 import com.qihong.utils.UuidUtils;
 import lombok.Data;
@@ -27,7 +28,7 @@ import java.util.List;
 @EqualsAndHashCode(callSuper = false)
 @NoArgsConstructor
 @Slf4j
-public class MovieFile {
+public class MovieFile  implements FileEntityType {
     @TableId(type = IdType.AUTO)
     private Integer id;
 
