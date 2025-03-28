@@ -23,6 +23,7 @@ import org.libtorrent4j.swig.torrent_flags_t;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.io.File;
 import java.io.IOException;
@@ -43,6 +44,7 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
 
     private Boolean enabled = false;
 
+
     @Autowired
     private MessageService messageService;
 
@@ -51,6 +53,10 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
      */
     private final Integer progressNoticeInterval = 1000;
     private final Integer resumeInterval = 5000;
+    /**
+     * 每次下载的数量
+     */
+    private final int splitAmount = 20;
 
     private Map<String, TorrentHandle> taskHandles = new ConcurrentHashMap<>();
     private Map<String, TaskInfoVO> taskInfos = new ConcurrentHashMap<>();
@@ -203,7 +209,7 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
                         if (taskInfoVO != null) {
                             long l1 = System.currentTimeMillis();
                             if (taskInfoVO.getResumeSaveTime() + resumeInterval < l1) {
-                                log.info("任务：{} ,SAVE_RESUME_DATA peers:{} seeds:{}", resumeAlert.torrentName(), ((SaveResumeDataAlert) alert).handle().status().numPeers(), ((SaveResumeDataAlert) alert).handle().status().numSeeds());
+                                log.debug("任务：{} ,SAVE_RESUME_DATA peers:{} seeds:{}", resumeAlert.torrentName(), ((SaveResumeDataAlert) alert).handle().status().numPeers(), ((SaveResumeDataAlert) alert).handle().status().numSeeds());
                                 // 以infohash为文件名保存
                                 byte[] bytes = AddTorrentParams.writeResumeDataBuf(resumeAlert.params());
 //                        log.info(Entry.bdecode(bytes).toString());
@@ -591,6 +597,7 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
             DownloadTasks downloadTasks = downloadTasksService.getById(taskId);
             // 确定piece范围
             long pieceLength = downloadTasks.getPieceLength();
+            long pieceAmount = downloadTasks.getPieceAmount();
             //piece 范围是整个magnet累计的，需要将子文件的piece，在整个magnet文件列表内确定
 
             //计算方法：将fileIndex前的文件大小。累加到当前文件的文件大小中。并且start和end都累加之前的文件大小。除以pieceLength。得到piece范围。
@@ -614,15 +621,15 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
             }
 
             long thisStart = start;
-            int splitAmount = 20;
+
             while (true) {
-                nowStartIndex = nowStartIndex + splitAmount;
 
                 int endIndex = Math.min(nowStartIndex + (splitAmount - 1), endPieceIndex);
-                thisStart = _readByteRange(os, handle, thisStart, nowStartIndex, endIndex, pieceLength, startOffset, file);
+                thisStart = _readByteRange(os, handle, thisStart, nowStartIndex, endIndex, pieceLength, startOffset, file, pieceAmount);
                 if (endIndex >= endPieceIndex) {
                     break;
                 }
+                nowStartIndex = nowStartIndex + splitAmount;
             }
         }
 
@@ -646,7 +653,9 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
                                 int endPieceIndex,
                                 long pieceLength,
                                 long startOffset,
-                                File file) throws IOException {
+                                File file,
+                                long pieceAmount
+    ) throws IOException {
 
         boolean isOrder = true;
         int count = 0;
@@ -658,6 +667,8 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
             if (!handle.havePiece(index)) {
                 log.info("正在设置 piece：{}优先级最高", index);
                 handle.piecePriority(index, Priority.TOP_PRIORITY);
+
+
                 isOrder = false;
             } else {
                 if (isOrder) {
@@ -670,8 +681,17 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
                 }
 
             }
+        }
+        for (int i = 1; i <= splitAmount; i++) {
 
+            int nextPiece = (int) Math.min(endPieceIndex + i, pieceAmount - 1);
 
+            if (Objects.equals(nextPiece, endPieceIndex)) {
+                break;
+            }
+            if (!handle.havePiece(nextPiece)) {
+                handle.piecePriority(nextPiece, Priority.FIVE);
+            }
         }
         for (int index = startPieceIndex; index <= endPieceIndex; index++) {
             // 等待piece下载完成
@@ -685,6 +705,7 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
                 if (handle.havePiece(index)) {
                     // 所需piece已下载，这个piece 的数据（通过start和end计算偏移量）
 
+                    //TODO 合并为一个一起发送
                     long thisEnd = thisStart + (pieceLength - (startOffset % pieceLength) + pieceLength * (count++));
                     log.info("正在传输第{}块的数据,start:{},end:{}", index, currStart, thisEnd);
                     FileUtils.copy(file, os, currStart, thisEnd);
@@ -693,6 +714,17 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
                 }
             }
 
+        }
+        for (int i = 1; i <= splitAmount; i++) {
+
+            int nextPiece = (int) Math.min(endPieceIndex + i, pieceAmount - 1);
+
+            if (Objects.equals(nextPiece, endPieceIndex)) {
+                break;
+            }
+            if (!handle.havePiece(nextPiece)) {
+                handle.piecePriority(nextPiece, Priority.TOP_PRIORITY);
+            }
         }
         return currStart;
     }
@@ -709,6 +741,7 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
     }
 
     @Override
+    @Transactional
     public void delete(DeleteDownloadTaskRequestVO operateDownloadTaskRequestVO) {
         downloadTasksService.pause(operateDownloadTaskRequestVO.getTaskId());
 
@@ -723,7 +756,11 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
             File file = new File(downloadTasks.getDownloadPath(), downloadTasks.getName());
             if (file.exists()) {
                 try {
-                    org.apache.commons.io.FileUtils.deleteDirectory(file);
+                    if (file.isDirectory()) {
+                        org.apache.commons.io.FileUtils.deleteDirectory(file);
+                    } else {
+                        org.apache.commons.io.FileUtils.delete(file);
+                    }
                 } catch (IOException e) {
                     throw new RuntimeException(e);
                 }
