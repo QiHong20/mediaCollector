@@ -536,59 +536,102 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
 
             int startPieceIndex = Math.max(0, (int) (startOffset / pieceLength));
             int endPieceIndex = Math.min(downloadTasks.getPieceAmount() - 1, (int) (endOffset / pieceLength) + 1);
-            int count = 0;
-            long thisStart = start;
-            boolean isOrder=true;
-            // 查询对应的piece是否已下载
-            for (int i = startPieceIndex; i <= endPieceIndex; i++) {
-                TorrentHandle handle = this.getHandleByMagnet(downloadTasks.getMagnetUrl());
-                if (handle == null) {
-                    downloadTasksService.start(taskId);
-                    handle = this.getHandleByMagnet(downloadTasks.getMagnetUrl());
-                }
 
 
-                if (!handle.havePiece(i)) {
-                    handle.piecePriority(i, Priority.TOP_PRIORITY);
-                    isOrder=false;
-                } else {
-                    if (isOrder) {
-                        long thisEnd = thisStart + (pieceLength-(startOffset % pieceLength)+pieceLength*count++) ;
-                        log.info("正在传输第{}块的数据", i);
-                        FileUtils.copy(file, os, thisStart, thisEnd);
-                        thisStart = thisEnd+1;
-                        startPieceIndex = i;
-                    }
-
-                }
 
 
-            }
+            int nowStartIndex = startPieceIndex;
             TorrentHandle handle = this.getHandleByMagnet(downloadTasks.getMagnetUrl());
-            for (int i = startPieceIndex; i <= endPieceIndex; i++) {
-                // 等待piece下载完成
-                while (true) {
-                    try {
-                        Thread.sleep(1000); // 每秒检查一次
-                    } catch (InterruptedException e) {
-                        Thread.currentThread().interrupt();
-                        throw new RuntimeException("等待piece下载时被中断", e);
-                    }
-                    if (handle.havePiece(i)) {
-                        // 所需piece已下载，这个piece 的数据（通过start和end计算偏移量）
-
-                        long thisEnd = thisStart + (startOffset % pieceLength) * count++;
-                        FileUtils.copy(file, os, thisStart, thisEnd);
-                        thisStart = thisEnd;
-                        break;
-                    }
-                }
-
+            if (handle == null) {
+                downloadTasksService.start(taskId);
+                handle = this.getHandleByMagnet(downloadTasks.getMagnetUrl());
             }
 
+            long thisStart = start;
+            int splitAmount = 50;
+            while (true) {
+                nowStartIndex = nowStartIndex + splitAmount;
+
+                int endIndex = Math.min(nowStartIndex + (splitAmount-1), endPieceIndex);
+                thisStart = _readByteRange(os, handle, thisStart, nowStartIndex, endIndex, pieceLength, startOffset,  file);
+                if (endIndex >= endPieceIndex) {
+                    break;
+                }
+            }
         }
 
 
+    }
+
+    /**
+     *
+     * @param os 输出流
+     * @param handle  下载进程句柄
+     * @param thisStart  文件开始的字节下标
+     * @param startPieceIndex 开始的piece下标
+     * @param endPieceIndex 结束的piece下标
+     * @param pieceLength  每个piece的长度
+     * @param startOffset 开始的文件字节下标（在整个torrent文件中）
+     * @param file
+     * @return
+     * @throws IOException
+     */
+    private long _readByteRange(OutputStream os,
+                                TorrentHandle handle,
+                                long thisStart,
+                                int startPieceIndex,
+                                int endPieceIndex,
+                                long pieceLength,
+                                long startOffset,
+                                File file) throws IOException {
+
+        boolean isOrder = true;
+        int count=0;
+        long currStart = thisStart;
+        // 查询对应的piece是否已下载
+        for (int index = startPieceIndex; index <= endPieceIndex; index++) {
+
+
+            if (!handle.havePiece(index)) {
+                log.info("正在设置piece：{}优先级最高", index);
+                handle.piecePriority(index, Priority.TOP_PRIORITY);
+                isOrder = false;
+            } else {
+                if (isOrder) {
+
+                    long thisEnd = thisStart + (pieceLength - (startOffset % pieceLength) + pieceLength *        (count++));
+                    log.info("正在传输第{}块的数据,start:{},end:{}", index, currStart, thisEnd);
+                    FileUtils.copy(file, os, currStart, thisEnd);
+                    currStart = thisEnd + 1;
+                    startPieceIndex = index + 1;
+                }
+
+            }
+
+
+        }
+        for (int index = startPieceIndex; index <= endPieceIndex; index++) {
+            // 等待piece下载完成
+            while (true) {
+                try {
+                    Thread.sleep(1000); // 每秒检查一次
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    throw new RuntimeException("等待piece下载时被中断", e);
+                }
+                if (handle.havePiece(index)) {
+                    // 所需piece已下载，这个piece 的数据（通过start和end计算偏移量）
+
+                    long thisEnd = thisStart + (pieceLength - (startOffset % pieceLength) + pieceLength * (count++));
+                    log.info("正在传输第{}块的数据,start:{},end:{}", index, currStart, thisEnd);
+                    FileUtils.copy(file, os, currStart, thisEnd);
+                    currStart = thisEnd + 1;
+                    break;
+                }
+            }
+
+        }
+        return currStart;
     }
 
     @Override
