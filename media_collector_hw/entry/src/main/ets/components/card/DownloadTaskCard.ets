@@ -1,20 +1,9 @@
-import { HMRouterMgr } from '@hadss/hmrouter';
 import { LogConstants } from '../../common/LogConstants';
 
-import { PageConstant } from '../../constant/PageConstant';
 import { DownloadTaskListResponseVO } from '../../model/DownloadTaskData';
-import { LibrarySearchAllResponseVO, SourceVO } from '../../model/LibraryData';
+import { byteAmountToPretty } from '../../utils/FileUtils';
 import { HttpCancel } from '../../utils/HttpUtil';
 import { logInfo } from '../../utils/LogUtils';
-import { ActorDetailPageParam } from '../../view/actor/detail/ActorDetailPage';
-import { CartoonDetailPageParam } from '../../view/cartoon/detail/CartoonDetailPage';
-import { CollectionDetailPageParam } from '../../view/collection/detail/CollectionDetailPage';
-import { MovieDetailPageParam } from '../../view/movie/detail/MovieDetailPage';
-import { TvDetailPageParam } from '../../view/tv/detail/TvDetailPage';
-import { TvEpisodeDetailPageParam } from '../../view/tv/detail/TvEpisodeDetailPage';
-import { TypeDetailPageParam } from '../../view/typeList/TypeListPage';
-import { CoverImage } from '../CoverImage';
-import { CustomerDialogComponent } from '../dialog/CustomDialogComponent';
 
 
 @Component
@@ -23,7 +12,6 @@ import { CustomerDialogComponent } from '../dialog/CustomDialogComponent';
 export struct DownloadTaskCard {
   @ObjectLink data: DownloadTaskListResponseVO
   private httpCancel: HttpCancel = new HttpCancel()
-
 
   async aboutToAppear(): Promise<void> {
     this.httpCancel.init();
@@ -35,7 +23,25 @@ export struct DownloadTaskCard {
     logInfo(LogConstants.card, "disappear" + this.data.name)
   }
 
+  @Builder
+  progressLine() {
 
+    Row() {
+      Stack() {
+        Row()
+          .backgroundColor($r("app.color.login_code_point_color"))
+          .height("100%")
+          .width("100%")
+
+        Row()
+          .backgroundColor($r("app.color.point_color"))
+          .height("100%")
+          .width((this.data.progress * 100) + "%")
+      }.alignContent(Alignment.TopStart)
+    }
+    .height(3)
+    .width("100%")
+  }
 
   build() {
     Row({ space: 10 }) {
@@ -46,24 +52,58 @@ export struct DownloadTaskCard {
       //   .borderRadius(5)
       //   .height('100%')
       //   .width(100)
-      Column({ space: 5 }) {
-        Row({ space: 5 }) {
-          Text(this.data.name)
-            .maxLines(1)
-            .textOverflow({ overflow: TextOverflow.Ellipsis })
-            .wordBreak(WordBreak.BREAK_ALL)
-            .textAlign(TextAlign.Start)
-            .fontColor("#fff")
-            .fontSize(14)
-        }
+      Text("BT")
+        .padding(10)
+        .fontSize(20)
+        .fontWeight("bold")
+        .fontColor("#fff")
+        .borderRadius(15)
+        .backgroundColor($r("app.color.point_color"))
 
+
+      Column({ space: 5 }) {
+        //标题
         Text(this.data.name)
           .maxLines(1)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
           .wordBreak(WordBreak.BREAK_ALL)
           .textAlign(TextAlign.Start)
-          .fontColor("#ffc6c6c6")
-          .fontSize(12)
+          .fontColor("#fff")
+          .fontSize(14)
+        //进度条
+        this.progressLine()
+
+
+        //remark
+        Row({ space: 10 }) {
+          Text(`(已下载 ${this.data.completeFileCount}/${this.data.fileCount})`)
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+            .wordBreak(WordBreak.BREAK_ALL)
+            .textAlign(TextAlign.Start)
+            .fontColor($r("app.color.point_color"))
+            .fontSize(12)
+          Text(`${byteAmountToPretty(this.data.downloaded)}/${byteAmountToPretty(this.data.totalSize)}`)
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+            .wordBreak(WordBreak.BREAK_ALL)
+            .textAlign(TextAlign.Start)
+            .fontColor("#ff989898")
+            .fontSize(12)
+
+          Blank()
+
+          Text(`${this.data.status === 2 ? '已完成' :
+            this.data.status === 1 ? '正在下载' : this.data.status === 3 ? '已暂停' : '失败'}`)
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+            .wordBreak(WordBreak.BREAK_ALL)
+            .textAlign(TextAlign.Start)
+            .fontColor("#ff989898")
+            .fontSize(12)
+
+        }
+
       }
       .layoutWeight(1)
       .justifyContent(FlexAlign.Center)
@@ -72,10 +112,14 @@ export struct DownloadTaskCard {
 
       Blank()
 
-        Image($r("app.media.play"))
-          .fillColor($r("app.color.point_color"))
-          .width(25)// .padding(20)
-          .height(25)
+      Image($r("app.media.play"))
+        .fillColor($r("app.color.point_color"))
+        .width(25)// .padding(20)
+        .height(25)
+      Image($r("app.media.download"))// .fillColor($r("app.color.point_color"))
+        .fillColor("#ff727272")
+        .width(20)// .padding(20)
+        .height(20)
 
     }
     .onClick(() => {

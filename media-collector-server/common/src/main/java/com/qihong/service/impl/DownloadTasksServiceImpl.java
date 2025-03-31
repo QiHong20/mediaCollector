@@ -281,6 +281,12 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
                         downloadTasksFileUpdate.setStatus(2);
                         downloadTasksFileService.updateById(downloadTasksFileUpdate);
                         handle.filePriority(fileIndex, Priority.IGNORE);
+
+                        DownloadTasks downloadTasksUpdate = new DownloadTasks();
+
+                        downloadTasksUpdate.setId(downloadTasksFile.getTaskId());
+                        downloadTasksUpdate.setCompleteFileCount(downloadTasksFileService.countByTaskIdAndStatus(downloadTasksFile.getTaskId(), 2));
+                        downloadTasksService.updateById(downloadTasksUpdate);
                         log.info("FILE_COMPLETED:{}", fileCompletedAlert.index());
 
 

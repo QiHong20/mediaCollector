@@ -1,11 +1,15 @@
+import { HMRouterMgr } from '@hadss/hmrouter';
 import { ClickUtil } from '@pura/harmony-utils';
 import _ from '@wolfx/lodash';
+import { LogConstants } from '../common/LogConstants';
+import { PageConstant } from '../constant/PageConstant';
 import { DownloadTaskListResponseVO } from '../model/DownloadTaskData';
 import { LibraryListResponseVO } from '../model/LibraryData';
 import { DownloadTakService } from '../service/DownloadTaskService';
 import { LibraryService } from '../service/LibraryService';
 import { BaseDatasource } from '../utils/BaseDatasource';
 import { HttpCancel } from '../utils/HttpUtil';
+import { logInfo } from '../utils/LogUtils';
 
 
 export interface SearchTypeVO {
@@ -31,8 +35,17 @@ export class DownloadPageViewModel {
    */
   libraryList: Array<LibraryListResponseVO> = []
 
-  submitTask() {
+  async submitTask() {
     // DownloadTakService.getInstance().add()
+    //获取下载文件详情
+    let res =
+      await DownloadTakService.getInstance().info({ url: this.magnetInputValue }, { httpCancel: this.httpCancel })
+
+    logInfo(LogConstants.http, `正在获取种子详情${JSON.stringify(res)}`)
+    //跳转详情页面
+    HMRouterMgr.push({ pageUrl: PageConstant.DownloadTaskAddPage, param: res })
+    //详情页面确认下载文件
+
   }
 
   search() {

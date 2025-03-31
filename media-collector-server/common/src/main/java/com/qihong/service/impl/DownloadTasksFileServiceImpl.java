@@ -2,7 +2,6 @@ package com.qihong.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.qihong.model.entity.DownloadTasks;
 import com.qihong.model.entity.DownloadTasksFile;
 import com.qihong.model.mapper.DownloadTasksFileMapper;
 import com.qihong.service.DownloadTasksFileService;
@@ -58,14 +57,14 @@ public class DownloadTasksFileServiceImpl extends ServiceImpl<DownloadTasksFileM
         return downloadTasksFileService.list(new QueryWrapper<DownloadTasksFile>().eq("task_id", tasksId));
     }
 
-    /**
-     * 获取某个文件的某段字节
-     */
-    public byte[] getFileByte(Long id, long start, long end) {
-        DownloadTasks downloadTasks = downloadTasksService.getById(id);
-
-        return null;
+    @Override
+    public int countByTaskIdAndStatus(Long taskId, Integer status) {
+        return (int) downloadTasksFileService.count(new QueryWrapper<DownloadTasksFile>()
+                .eq("task_id", taskId)
+                .eq("status", status));
     }
+
+
 }
 
 

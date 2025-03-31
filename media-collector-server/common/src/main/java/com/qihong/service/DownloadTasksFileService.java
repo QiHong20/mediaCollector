@@ -21,4 +21,6 @@ public interface DownloadTasksFileService extends IService<DownloadTasksFile> {
     void readByteRange(OutputStream os, DownloadTasksFile downloadTasksFile, long  start, long end)throws IOException;
 
     List<DownloadTasksFile> selectByTaskId(Long tasksId);
+
+    int countByTaskIdAndStatus(Long taskId, Integer status);
 }

@@ -53,10 +53,10 @@ export class DownloadTaskListResponseVO {
    * 类型 1 磁力链  2 torrent
    */
   type: number = 0;
-  /**
-   * 原始磁力链
-   */
-  magnetUrl: string = '';
+  // /**
+  //  * 原始磁力链
+  //  */
+  // magnetUrl: string = '';
   /**
    * 总大小(字节)
    */
@@ -65,6 +65,10 @@ export class DownloadTaskListResponseVO {
    * 文件数量
    */
   fileCount: number = 0;
+  /**
+   * 已完成文件数量
+   */
+  completeFileCount: number = 0;
   /**
    * 资源描述
    */

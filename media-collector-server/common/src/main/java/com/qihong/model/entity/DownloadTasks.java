@@ -1,13 +1,12 @@
 package com.qihong.model.entity;
 
 import com.baomidou.mybatisplus.annotation.*;
-
-import java.util.Date;
-import java.util.List;
-
 import com.qihong.model.vo.DownloadFileInfo;
 import lombok.Data;
 import org.libtorrent4j.TorrentInfo;
+
+import java.util.Date;
+import java.util.List;
 
 /**
  * 下载任务表
@@ -107,6 +106,13 @@ public class DownloadTasks {
      * 文件数量
      */
     private Integer fileCount;
+
+
+    /**
+     * 完成的文件数量
+     */
+    private Integer completeFileCount;
+
 
     /**
      * 资源描述

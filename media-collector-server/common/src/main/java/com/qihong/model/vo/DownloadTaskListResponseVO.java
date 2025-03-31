@@ -74,10 +74,6 @@ public class DownloadTaskListResponseVO {
      * 类型 1 磁力链  2 torrent
      */
     private Integer type;
-    /**
-     * 原始磁力链
-     */
-    private String magnetUrl;
 
 
     /**
@@ -109,6 +105,11 @@ public class DownloadTaskListResponseVO {
      * 完成时间
      */
     private Date completeTime;
+
+    /**
+     * 完成的文件数量
+     */
+    private Integer completeFileCount;
 
     public static DownloadTaskListResponseVO from(DownloadTasks downloadTasks) {
         return BeanUtils.copy(downloadTasks, DownloadTaskListResponseVO.class);
