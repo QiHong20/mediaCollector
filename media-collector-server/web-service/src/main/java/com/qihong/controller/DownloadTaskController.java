@@ -4,7 +4,7 @@ import com.qihong.model.entity.DownloadTasks;
 import com.qihong.model.vo.*;
 import com.qihong.service.DownloadTasksFileService;
 import com.qihong.service.DownloadTasksService;
-import jakarta.validation.constraints.NotNull;
+import com.qihong.utils.BeanUtils;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -29,13 +29,16 @@ public class DownloadTaskController extends BaseController {
     @Autowired
     private DownloadTasksFileService downloadTasksFileService;
 
+    @Data
+    public static class DownloadTaskListRequestVO {
+        private String keyword;
+    }
 
     @PostMapping("list")
-    public Result<List<DownloadListResponseVO>> page() {
-        List<DownloadTasks> list = downloadTasksService.list();
-
-
-        return success(list.stream().map(DownloadListResponseVO::from).toList());
+    public Result<List<DownloadTaskListResponseVO>> list(@RequestBody @Validated DownloadTaskListRequestVO downloadTaskListRequestVO) {
+        DownloadTasksVO downloadTasksVO = BeanUtils.copy(downloadTaskListRequestVO, DownloadTasksVO.class);
+        List<DownloadTasks> list = downloadTasksService.selectList(downloadTasksVO);
+        return success(list.stream().map(DownloadTaskListResponseVO::from).toList());
     }
 
     /**
@@ -66,12 +69,6 @@ public class DownloadTaskController extends BaseController {
     public Result<CurrentTaskInfoVO> info(@RequestBody @Validated OperateDownloadTaskRequestVO operateDownloadTaskRequestVO) {
         CurrentTaskInfoVO currentTaskInfoVO = downloadTasksService.taskInfo(operateDownloadTaskRequestVO.getTaskId());
         return success(currentTaskInfoVO);
-    }
-
-    @Data
-    public static class OperateDownloadTaskRequestVO {
-        @NotNull
-        private Long taskId;
     }
 
     @PostMapping("pause")

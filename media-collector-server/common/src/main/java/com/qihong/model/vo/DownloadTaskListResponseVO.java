@@ -7,7 +7,7 @@ import lombok.Data;
 import java.util.Date;
 
 @Data
-public class DownloadListResponseVO {
+public class DownloadTaskListResponseVO {
     private Long id;
 
     /**
@@ -110,7 +110,7 @@ public class DownloadListResponseVO {
      */
     private Date completeTime;
 
-    public static DownloadListResponseVO from(DownloadTasks downloadTasks) {
-        return BeanUtils.copy(downloadTasks, DownloadListResponseVO.class);
+    public static DownloadTaskListResponseVO from(DownloadTasks downloadTasks) {
+        return BeanUtils.copy(downloadTasks, DownloadTaskListResponseVO.class);
     }
 }

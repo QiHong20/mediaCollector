@@ -5,6 +5,7 @@ import com.qihong.model.entity.DownloadTasks;
 import com.qihong.model.vo.AddDownloadTaskRequestVO;
 import com.qihong.model.vo.CurrentTaskInfoVO;
 import com.qihong.model.vo.DeleteDownloadTaskRequestVO;
+import com.qihong.model.vo.DownloadTasksVO;
 
 import java.io.IOException;
 import java.io.OutputStream;
@@ -45,4 +46,6 @@ public interface DownloadTasksService extends IService<DownloadTasks> {
     CurrentTaskInfoVO taskInfo(Long taskId);
 
     void delete(DeleteDownloadTaskRequestVO operateDownloadTaskRequestVO);
+
+    List<DownloadTasks> selectList(DownloadTasksVO downloadTasksVO);
 }

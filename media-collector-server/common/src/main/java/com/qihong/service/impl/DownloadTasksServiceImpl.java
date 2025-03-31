@@ -1,6 +1,7 @@
 package com.qihong.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.qihong.model.entity.DownloadTasks;
 import com.qihong.model.entity.DownloadTasksFile;
@@ -738,6 +739,12 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
             torrentHandle.pause();
 //            sessionManager.remove(torrentHandle);
         }
+    }
+
+    @Override
+    public List<DownloadTasks> selectList(DownloadTasksVO downloadTasksVO) {
+
+        return downloadTasksService.list(new QueryWrapper<DownloadTasks>().like("name", downloadTasksVO.getKeyword()));
     }
 
     @Override
