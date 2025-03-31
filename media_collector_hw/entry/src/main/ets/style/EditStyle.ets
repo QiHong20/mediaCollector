@@ -14,6 +14,7 @@ export class EditValueModifier implements AttributeModifier<TextInputAttribute> 
     instance
       .fontSize(14)
       .fontColor("#fff")
+      .placeholderColor("#fff")
       .backgroundColor($r("app.color.background_color1"))
       .width("100%")
       .textAlign(TextAlign.Start)

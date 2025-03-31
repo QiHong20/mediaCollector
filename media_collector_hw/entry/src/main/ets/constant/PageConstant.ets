@@ -34,6 +34,7 @@ export class PageConstant {
   static readonly Search: string = 'Search';
   static readonly BatchRename: string = 'BatchRename';
   static readonly Message: string = 'Message';
+  static readonly DownloadPage: string = 'Download';
   static readonly ViewLogPage: string = 'ViewLogPage';
 
 }

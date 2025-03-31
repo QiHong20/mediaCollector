@@ -1,5 +1,4 @@
-import { HMRouter, HMRouterMgr } from '@hadss/hmrouter';
-import { HMRouterTransitions } from '@hadss/hmrouter-transitions';
+import { HMRouterMgr } from '@hadss/hmrouter';
 import _ from '@wolfx/lodash';
 import { CommonConstants } from '../common/CommonConstants';
 import { PageConstant } from '../constant/PageConstant';
@@ -96,6 +95,8 @@ export struct DrawerHeaderBar {
         })
 
         Blank().hitTestBehavior(HitTestMode.None)
+
+
         if (this.taskViewModel.taskAmount > 0) {
 
           Column() {
@@ -125,6 +126,19 @@ export struct DrawerHeaderBar {
           })
 
         }
+        //离线下载
+        Column() {
+          Image($r("app.media.download"))
+            .height(CommonConstants.header_icon_width)
+            .width(CommonConstants.header_icon_width)
+            .fillColor($r("app.color.point_color"))
+        }
+        .justifyContent(FlexAlign.Center)
+        .height(CommonConstants.header_height)
+        .width(CommonConstants.header_height)
+        .onClick(() => {
+          HMRouterMgr.push({ pageUrl: PageConstant.DownloadPage })
+        })
 
         Column() {
           Image($r("app.media.message"))
