@@ -89,8 +89,9 @@ export struct DownloadPage {
             ListItem() {
               SubmitButton({ title: "提交", loading: this.searchPageViewModel.saveLoading })
                 .width("100%")
-                .onClick(() => {
-                  this.searchPageViewModel.submitTask()
+                .onClick(async () => {
+                  await this.searchPageViewModel.submitTask()
+                  this.selectController.close()
                 })
             }
           }

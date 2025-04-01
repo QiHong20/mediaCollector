@@ -32,6 +32,8 @@ export class DownloadTaskAddViewModel {
       url: this.data.magnetUrl,
       fileList: pathList
     }, { httpCancel: this.httpCancel })
+    logInfo(LogConstants.component, `添加任务成功`)
+
     //返回上一页
     this.saveLoading = false
     HMRouterMgr.pop()
