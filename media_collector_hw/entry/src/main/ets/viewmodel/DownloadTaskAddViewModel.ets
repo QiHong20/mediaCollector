@@ -1,22 +1,10 @@
-import { LogConstants } from '../common/LogConstants';
-import { MovieService } from '../service/MovieService';
-import { logError, logInfo } from '../utils/LogUtils';
 import { HttpCancel } from '../utils/HttpUtil';
-import { ClickUtil } from '@pura/harmony-utils';
-import { LibraryService } from '../service/LibraryService';
-import { BaseSelectItem } from '../model/BaseData';
-import { CollectionService } from '../service/CollectionService';
+import { DownloadTaskInfoResponseVO, TreeDownloadFileInfo } from '../model/DownloadTaskData';
+import { logInfo } from '../utils/LogUtils';
+import { LogConstants } from '../common/LogConstants';
+import { DownloadTakService } from '../service/DownloadTaskService';
 import { HMRouterMgr } from '@hadss/hmrouter';
-import { EntityEditPageParam } from '../view/movie/edit/MovieEditPage';
-import { CartoonService } from '../service/CartoonService';
-import { TvService } from '../service/TvService';
-import { DownloadTaskInfoResponseVO } from '../model/DownloadTaskData';
 
-@Observed
-export class TagSelectItem {
-  name: string = '';
-  selected: boolean = false;
-}
 
 @Observed
 export class DownloadTaskAddViewModel {
@@ -24,17 +12,55 @@ export class DownloadTaskAddViewModel {
   loading: boolean = false;
   saveLoading: boolean = false;
   areaHeight: number = 50
-
+  treeRoot: TreeDownloadFileInfo = new TreeDownloadFileInfo();
+  data: DownloadTaskInfoResponseVO = new DownloadTaskInfoResponseVO();
 
   async init(param: DownloadTaskInfoResponseVO) {
-
+    this.data = param
+    this.treeRoot = param.fileTree[0]
   }
 
   async save() {
+    //获取选中的文件
+    this.saveLoading = true
+    let selectedFiles: TreeDownloadFileInfo[] = this.getSelectedFiles([this.treeRoot])
+    let pathList = selectedFiles.map(v => v.id)
+    //提交
+    logInfo(LogConstants.component, `选中的文件：${JSON.stringify(pathList)}`)
+
+    await DownloadTakService.getInstance().add({
+      url: this.data.magnetUrl,
+      fileList: pathList
+    }, { httpCancel: this.httpCancel })
+    //返回上一页
+    this.saveLoading = false
+    HMRouterMgr.pop()
+
+
   }
 
+  getSelectedFiles(data: TreeDownloadFileInfo[]) {
+
+    let result: TreeDownloadFileInfo[] = []
+    data.forEach(v => {
+
+      if (v.isFile) {
+        if (v.selectStatus === 1) {
+          result.push(v)
+        }
+      } else {
+        if (v.children.length > 0) {
+          let t = (this.getSelectedFiles(v.children))
+          if (t.length > 0) {
+            result.push(...t)
+          }
+        }
+      }
+    })
+    return result
 
 
+  }
 
 
   destroy() {

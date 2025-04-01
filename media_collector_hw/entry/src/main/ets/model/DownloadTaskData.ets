@@ -96,7 +96,6 @@ export interface InfoDownloadTaskRequestVO {
 }
 
 
-
 @Observed
 export class DownloadTaskInfoResponseVO {
   /**
@@ -119,6 +118,7 @@ export class DownloadTaskInfoResponseVO {
    * 磁力链的info_hash，40字符SHA1值
    */
   infoHash: string = '';
+  magnetUrl: string = '';
   /**
    * 资源名称
    */
@@ -131,7 +131,85 @@ export class DownloadTaskInfoResponseVO {
    * 文件数量
    */
   fileCount: number = 0;
+  downloadFileCount: number = 0;
   fileList: DownloadFileInfoVO[] = []
+  fileTree: TreeDownloadFileInfo[] = []
+}
+
+@Observed
+export class TreeDownloadFileInfo {
+  id: string = '';
+  isFile: boolean = false;
+  /** 文件夹为空 */
+  index: number = 0;
+  fileSize: number = 0;
+  needDownload: boolean = true;
+  path: string = '';
+  open: boolean = true;
+  /**
+   * 选择状态  0 未选择 1 已选择  2 部分选择
+   */
+  selectStatus: number = 1;
+  /** 是否顶层 */
+  children: TreeDownloadFileInfo[] = [];
+  /**
+   * 父节点
+   */
+  parent?: TreeDownloadFileInfo;
+  selectedFileCount: number = 0;
+  itemCount: number = 0;
+
+  selectAll(needCheckStatus = true) {
+    this.selectStatus = 1
+    if(this.isFile){
+      this.selectedFileCount=1;
+      this.itemCount=1;
+    }
+
+
+    this.children.forEach(v => {
+      v.selectAll()
+    })
+    if (needCheckStatus) {
+      this.parent?.checkStatus()
+    }
+  }
+
+  unselectAll(needCheckStatus = true) {
+    this.selectStatus = 0
+    if(this.isFile){
+      this.selectedFileCount=0
+      this.itemCount=1;
+    }
+
+    this.children.forEach(v => {
+      v.unselectAll()
+    })
+    if (needCheckStatus) {
+      this.parent?.checkStatus()
+    }
+
+
+  }
+
+  //检查当前状态
+  checkStatus() {
+    let selectedAmount = this.children.filter(v => v.selectStatus === 1).length
+    this.selectedFileCount =
+      this.children.map(v => v.selectedFileCount ).reduce((sum, current) => sum + current, 0);
+    this.itemCount =
+      this.children.map(v => v.itemCount).reduce((sum, current) => sum + current, 0);
+    let allAmount = this.children.length
+    if (selectedAmount === 0) {
+      this.selectStatus = 0
+    } else if (selectedAmount === allAmount) {
+      this.selectStatus = 1
+    } else {
+      this.selectStatus = 2
+    }
+    this.parent?.checkStatus()
+
+  }
 }
 
 @Observed

@@ -45,13 +45,7 @@ export struct DownloadTaskCard {
 
   build() {
     Row({ space: 10 }) {
-      // CoverImage({
-      //   imageTitle: this.data.title,
-      //   imageUrl: this.getUrl()
-      // })
-      //   .borderRadius(5)
-      //   .height('100%')
-      //   .width(100)
+
       Text("BT")
         .padding(10)
         .fontSize(20)

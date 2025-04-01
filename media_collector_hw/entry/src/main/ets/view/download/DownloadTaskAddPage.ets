@@ -5,20 +5,22 @@ import { SubmitButton } from '../../components/SubmitButton';
 import { BaseDetailPage } from '../../components/BaseDetailPage';
 import { DownloadTaskAddViewModel } from '../../viewmodel/DownloadTaskAddViewModel';
 import { DownloadTaskInfoResponseVO } from '../../model/DownloadTaskData';
+import { TreeSelectComponent } from '../../components/treeSelect/TreeSelectComponent';
+import { byteAmountToPretty } from '../../utils/FileUtils';
 
 
 @Component
 @Preview
 @HMRouter({ pageUrl: PageConstant.DownloadTaskAddPage })
 export struct DownloadTaskAddPage {
-  @State entityEditViewModel: DownloadTaskAddViewModel = new DownloadTaskAddViewModel()
+  @State downloadTaskAddViewModel: DownloadTaskAddViewModel = new DownloadTaskAddViewModel()
   @StorageProp('currentBreakpoint') currentBreakpoint: string = 'sm';
   private displaySync: displaySync.DisplaySync | undefined = undefined;
   @State frame: number = 0
 
   async aboutToAppear(): Promise<void> {
     let param = HMRouterMgr.getCurrentParam() as DownloadTaskInfoResponseVO
-    await this.entityEditViewModel.init(param)
+    await this.downloadTaskAddViewModel.init(param)
     this.displaySync = displaySync.create()
     // 设置期望帧率
     const range: ExpectedFrameRateRange = {
@@ -40,7 +42,7 @@ export struct DownloadTaskAddPage {
   }
 
   aboutToDisappear(): void {
-    this.entityEditViewModel.destroy()
+    this.downloadTaskAddViewModel.destroy()
   }
 
   @Builder
@@ -49,7 +51,7 @@ export struct DownloadTaskAddPage {
       this.contentBuilder()
 
       RelativeContainer() {
-        if (this.entityEditViewModel.loading) {
+        if (this.downloadTaskAddViewModel.loading) {
           LoadingProgress()
             .height(50)
             .width(50).color($r("app.color.point_color"))
@@ -60,7 +62,7 @@ export struct DownloadTaskAddPage {
               })
         }
       }.height("100%")
-      .width("100%").hitTestBehavior(this.entityEditViewModel.loading ? HitTestMode.Default : HitTestMode.None)
+      .width("100%").hitTestBehavior(this.downloadTaskAddViewModel.loading ? HitTestMode.Default : HitTestMode.None)
 
     }
     .alignContent(Alignment.TopStart)
@@ -90,25 +92,76 @@ export struct DownloadTaskAddPage {
             },
 
           }) {
+            Column({ space: 10 }) {
+              //顶部
+              this.titleBox()
+              //分割线
+              Line().borderColor($r("app.color.point_color"))
+                .width("100%")
+                .height(5)
+              //树形
+              TreeSelectComponent({ treeRoot: this.downloadTaskAddViewModel.treeRoot })
+
+            }.align(Alignment.TopStart)
+            .width("100%")
+
           }
+          .align(Alignment.TopStart)
 
         }
+        .align(Alignment.TopStart)
         .width("100%")
       }
+      .align(Alignment.TopStart)
       .width("100%")
       .layoutWeight(1)
       .padding({ bottom: 15 })
 
       // .align(Alignment.TopStart)
 
-      SubmitButton({ title: "保存", loading: this.entityEditViewModel.saveLoading })
+      SubmitButton({ title: "保存", loading: this.downloadTaskAddViewModel.saveLoading })
         .width("100%")
         .onClick(() => {
-          this.entityEditViewModel.save()
+          this.downloadTaskAddViewModel.save()
         })
     }
     .padding(10)
 
+  }
+
+  @Builder
+  titleBox() {
+    Row({ space: 10 }) {
+
+      Text("BT")
+        .padding(10)
+        .fontSize(20)
+        .fontWeight("bold")
+        .fontColor("#fff")
+        .borderRadius(15)
+        .backgroundColor($r("app.color.point_color"))
+
+      Column({ space: 10 }) {
+        Text(this.downloadTaskAddViewModel.data.name)
+          .fontSize(20)
+          .fontWeight("bold")
+          .fontColor("#fff")
+          .width("100%")
+          .textAlign(TextAlign.Start)
+
+          Text(byteAmountToPretty(this.downloadTaskAddViewModel.data.totalSize))
+            .fontSize(10)
+            .fontWeight("bold")
+            .width("100%")
+            .fontColor("#ff9d9d9d")
+            .textAlign(TextAlign.Start)
+
+      }
+      .layoutWeight(1)
+
+    }
+    .width("100%")
+    .align(Alignment.Start)
   }
 
   build() {
