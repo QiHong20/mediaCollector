@@ -1,6 +1,7 @@
 package com.qihong.model.vo;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.qihong.model.entity.DownloadTasks;
 import com.qihong.utils.BeanUtils;
 import lombok.Data;
@@ -9,6 +10,7 @@ import org.apache.commons.lang3.StringUtils;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Data
 public class DownloadTaskInfoResponseVO {
@@ -25,6 +27,11 @@ public class DownloadTaskInfoResponseVO {
      * 每个块的大小
      */
     private Integer pieceLength;
+
+    /**
+     * 原始磁力链
+     */
+    private String magnetUrl;
 
     /**
      * 总共的块数量
@@ -52,6 +59,8 @@ public class DownloadTaskInfoResponseVO {
      * 文件数量
      */
     private Integer fileCount;
+    private Integer downloadFileCount;
+
     List<DownloadFileInfo> fileList;
     List<TreeDownloadFileInfo> fileTree;
 
@@ -72,6 +81,12 @@ public class DownloadTaskInfoResponseVO {
         private Boolean isTop;
         @JsonIgnore
         private String oriPath;
+
+        @JsonProperty("id")
+        public String getId() {
+            return oriPath;
+        }
+
         private List<TreeDownloadFileInfo> children = new ArrayList<>();
 
 
@@ -83,9 +98,9 @@ public class DownloadTaskInfoResponseVO {
         if (downloadTasks.getId() != null) {
             copy.setIsExist(true);
         }
-
-        copy.setFileTree(getFileTree(downloadTasks.getFileList()));
-
+        List<DownloadFileInfo> fileList = downloadTasks.getFileList().stream().filter(v -> !StringUtils.contains(v.getPath(), "padding_file_")).collect(Collectors.toList());
+        copy.setFileTree(getFileTree(fileList));
+        copy.setDownloadFileCount(fileList.size());
         return copy;
     }
 
@@ -99,44 +114,10 @@ public class DownloadTaskInfoResponseVO {
             if (StringUtils.contains(downloadFileInfo.getPath(), "\\")) {
 
                 String[] menus = StringUtils.split(downloadFileInfo.getPath(), "\\");
-//                String top = menus[0];
 
                 TreeDownloadFileInfo matchedNode = null;
-//                for (TreeDownloadFileInfo treeDownloadFileInfo : result) {
-//
-//                    if (StringUtils.equalsIgnoreCase(treeDownloadFileInfo.getPath(), top)) {
-//                        matchedNode = treeDownloadFileInfo;
-//                        break;
-//                    }
-//
-//                }
+
                 TreeDownloadFileInfo last = null;
-//                if (matchedNode == null) {
-//                    boolean isFirst = true;
-//                    for (int i = 0; i < menus.length; i++) {
-//                        String menu = menus[i];
-//                        TreeDownloadFileInfo treeDownloadFileInfo = new TreeDownloadFileInfo();
-//                        treeDownloadFileInfo.setIsTop(isFirst);
-//                        treeDownloadFileInfo.setOriPath(downloadFileInfo.getPath());
-//                        treeDownloadFileInfo.setPath(menu);
-//                        if ((i == menus.length - 1)) {
-//                            treeDownloadFileInfo.setIsFile(true);
-//                            treeDownloadFileInfo.setFileSize(downloadFileInfo.getFileSize());
-//                            treeDownloadFileInfo.setIndex(downloadFileInfo.getIndex());
-//                        } else {
-//                            treeDownloadFileInfo.setIsFile(false);
-//                            treeDownloadFileInfo.setFileSize(0L);
-//                        }
-//                        if (isFirst) {
-//                            result.add(treeDownloadFileInfo);
-//                        } else {
-//                            last.getChildren().add(treeDownloadFileInfo);
-//                        }
-//                        last = treeDownloadFileInfo;
-//                        isFirst = false;
-//                    }
-//
-//                } else {
                 //查找
                 boolean isAdd = false;
 
@@ -151,20 +132,6 @@ public class DownloadTaskInfoResponseVO {
                             if (StringUtils.equalsIgnoreCase(child.getPath(), menu)) {
                                 matchedNode = child;
                                 isMatched = true;
-
-//                                    TreeDownloadFileInfo treeDownloadFileInfo = new TreeDownloadFileInfo();
-//                                    treeDownloadFileInfo.setIsTop(false);
-//                                    treeDownloadFileInfo.setOriPath(downloadFileInfo.getPath());
-//                                    treeDownloadFileInfo.setPath(menu);
-//                                    if ((i == menus.length - 1)) {
-//                                        treeDownloadFileInfo.setIsFile(true);
-//                                        treeDownloadFileInfo.setFileSize(downloadFileInfo.getFileSize());
-//                                        treeDownloadFileInfo.setIndex(treeDownloadFileInfo.getIndex());
-//                                    } else {
-//                                        treeDownloadFileInfo.setIsFile(false);
-//                                        treeDownloadFileInfo.setFileSize(0L);
-//                                    }
-//                                    matchedNode.getChildren().add(treeDownloadFileInfo);
                                 break;
                             }
                         }
