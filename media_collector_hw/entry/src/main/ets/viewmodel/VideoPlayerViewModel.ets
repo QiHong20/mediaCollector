@@ -47,6 +47,8 @@ export class VideoPlayerViewModel {
    * 影片视频对象
    */
   movieFileId: number = 0;
+
+  isDownloadFile: boolean=false;
   movieId: number = 0;
   /**
    * 是否在播放
@@ -234,8 +236,22 @@ export class VideoPlayerViewModel {
 
     WindowUtils.hideStatus()
     WindowUtils.startCustomWindowBrightness()
+
+
+
+
+
     let lastPlayInfo: MovieFileLastPlayInfoResponseVO;
-    if (playerParam.movieFileId) {
+    if(playerParam.downloadTaskFileId){
+      this.movieFileId = playerParam.downloadTaskFileId
+      this.isDownloadFile=true;
+
+      this.showDownloadFile()
+
+      return;
+
+    }
+    else if (playerParam.movieFileId) {
       this.movieFileId = playerParam.movieFileId
       //获取信息
       lastPlayInfo =
@@ -343,6 +359,32 @@ export class VideoPlayerViewModel {
 
 
   }
+  showDownloadFile(){
+    if (playerParam.time) {
+      this.time = playerParam.time * 1000
+      this.progress = (playerParam.time * 1000 / (lastPlayInfo.duration * 1000)) * 100
+    } else {
+      this.time = lastPlayInfo.time * 1000
+      this.progress = (lastPlayInfo.time * 1000 / (lastPlayInfo.duration * 1000)) * 100
+    }
+
+
+    this.duration = lastPlayInfo.duration * 1000
+    this.willSeekProgress = this.progress
+    this.videoWidth = lastPlayInfo.width
+    this.videoHeight = lastPlayInfo.height
+    this.setOrientation(window.Orientation.AUTO_ROTATION_LANDSCAPE)
+
+    this.refreshBtnStatus()
+
+    // TODO 判断地址，已经下载则使用本地资源
+
+
+      this.url = `${getHost()}/downloadTaskFile/stream/play/${this.movieFileId}.mkv?token=${AppStorage.get("token") as string}`
+
+    logInfo(LogConstants.player, " video url is " + this.url)
+  }
+
 
   async getInfo() {
     let info = await MovieFileService.getInstance().movieFileInfo(this.movieFileId, { httpCancel: this.httpCancel })

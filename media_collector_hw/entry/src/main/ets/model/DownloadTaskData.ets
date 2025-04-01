@@ -61,10 +61,12 @@ export class DownloadTaskListResponseVO {
    * 总大小(字节)
    */
   totalSize: number = 0;
+  needDownloadFileSize: number = 0;
   /**
    * 文件数量
    */
   fileCount: number = 0;
+  needDownloadFileCount: number = 0;
   /**
    * 已完成文件数量
    */
@@ -161,9 +163,9 @@ export class TreeDownloadFileInfo {
 
   selectAll(needCheckStatus = true) {
     this.selectStatus = 1
-    if(this.isFile){
-      this.selectedFileCount=1;
-      this.itemCount=1;
+    if (this.isFile) {
+      this.selectedFileCount = 1;
+      this.itemCount = 1;
     }
 
 
@@ -177,9 +179,9 @@ export class TreeDownloadFileInfo {
 
   unselectAll(needCheckStatus = true) {
     this.selectStatus = 0
-    if(this.isFile){
-      this.selectedFileCount=0
-      this.itemCount=1;
+    if (this.isFile) {
+      this.selectedFileCount = 0
+      this.itemCount = 1;
     }
 
     this.children.forEach(v => {
@@ -196,7 +198,7 @@ export class TreeDownloadFileInfo {
   checkStatus() {
     let selectedAmount = this.children.filter(v => v.selectStatus === 1).length
     this.selectedFileCount =
-      this.children.map(v => v.selectedFileCount ).reduce((sum, current) => sum + current, 0);
+      this.children.map(v => v.selectedFileCount).reduce((sum, current) => sum + current, 0);
     this.itemCount =
       this.children.map(v => v.itemCount).reduce((sum, current) => sum + current, 0);
     let allAmount = this.children.length
@@ -245,6 +247,45 @@ export class AddDownloadTaskRequestVO {
 }
 
 @Observed
+export class DownloadTaskFileInfoVO {
+  id: number = 0; // Long in Java -> number in TS (or bigint if very large numbers are needed)
+
+  /**
+   * 任务的hash
+   */
+  infoHash: string = ''
+  /**
+   * 0-等待中,1-下载中,2-已完成,3-已暂停,4-失败
+   */
+  status: number = 0;
+  /**
+   * 下载保存路径
+   */
+  downloadPath: string = ''
+  /**
+   * 下载进度0-1
+   */
+  progress: number = 0;
+  /**
+   * Mapped to database column "index"
+   */
+  index: number = 0;
+  fileSize: number = 0;
+  /**
+   * 已下载量(字节)
+   */
+  downloaded: number = 0;
+  /**
+   * 资源路径
+   */
+  filePath: string = '';
+  /**
+   * 完成时间
+   */
+  completeTime: string = ''
+}
+
+@Observed
 export class CurrentTaskInfoVO {
   /**
    * 对等节点数量
@@ -274,7 +315,9 @@ export class CurrentTaskInfoVO {
    * 进度(0-1)
    */
   progress: number = 0;
+  fileList: DownloadTaskFileInfoVO[] = []
 }
+
 
 export interface OperateDownloadTaskRequestVO {
   taskId: number

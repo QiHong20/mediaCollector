@@ -1,6 +1,13 @@
 package com.qihong.model.vo;
 
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.qihong.model.entity.DownloadTasksFile;
+import com.qihong.utils.BeanUtils;
 import lombok.Data;
+
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
 
 @Data
 public class CurrentTaskInfoVO {
@@ -16,4 +23,60 @@ public class CurrentTaskInfoVO {
     private Integer uploadAmount;
     private Integer connectionAmount;
     private Float progress;
+
+    private List<DownloadTaskFileInfoVO> fileList = new ArrayList<>();
+
+    @Data
+    public static class DownloadTaskFileInfoVO {
+
+
+        private Long id;
+
+        /**
+         * 任务的hash
+         */
+        private String infoHash;
+
+        /**
+         * 0-等待中,1-下载中,2-已完成,3-已暂停,4-失败
+         */
+        private Integer status;
+
+        /**
+         * 下载保存路径
+         */
+        private String downloadPath;
+
+        /**
+         * 下载进度0-1
+         */
+        private Double progress;
+
+
+        @TableField("`index`")
+        private Integer index;
+
+
+        private Long fileSize;
+        /**
+         * 已下载量(字节)
+         */
+        private Long downloaded;
+
+
+        /**
+         * 资源路径
+         */
+        private String filePath;
+
+
+        /**
+         * 完成时间
+         */
+        private Date completeTime;
+
+        public static DownloadTaskFileInfoVO from(DownloadTasksFile downloadTasksFile) {
+            return BeanUtils.copy(downloadTasksFile, DownloadTaskFileInfoVO.class);
+        }
+    }
 }

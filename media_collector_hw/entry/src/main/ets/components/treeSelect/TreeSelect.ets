@@ -80,16 +80,6 @@ export struct TreeSelect {
                 })
             }
 
-
-            Text("选中")
-              .fontSize(14)
-              .fontColor("#fff")
-              .textAlign(TextAlign.Start)
-              .onClick(() => {
-                //TODO
-              })
-
-
             Text(this.treeData.path)
               .fontSize(14)
               .fontColor("#fff")

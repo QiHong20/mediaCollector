@@ -1,6 +1,7 @@
 package com.qihong.controller;
 
 import com.qihong.model.entity.DownloadTasks;
+import com.qihong.model.entity.DownloadTasksFile;
 import com.qihong.model.vo.*;
 import com.qihong.service.DownloadTasksFileService;
 import com.qihong.service.DownloadTasksService;
@@ -68,6 +69,8 @@ public class DownloadTaskController extends BaseController {
     @PostMapping("taskInfo")
     public Result<CurrentTaskInfoVO> info(@RequestBody @Validated OperateDownloadTaskRequestVO operateDownloadTaskRequestVO) {
         CurrentTaskInfoVO currentTaskInfoVO = downloadTasksService.taskInfo(operateDownloadTaskRequestVO.getTaskId());
+        List<DownloadTasksFile> downloadTasksFiles = downloadTasksFileService.selectByTaskId(operateDownloadTaskRequestVO.getTaskId());
+        currentTaskInfoVO.setFileList(downloadTasksFiles.stream().map(CurrentTaskInfoVO.DownloadTaskFileInfoVO::from).toList());
         return success(currentTaskInfoVO);
     }
 

@@ -54,7 +54,6 @@ public class DownloadTasksFile  implements FileEntityType {
     private Integer needDownload;
 
     private Long fileSize;
-
     /**
      * 已下载量(字节)
      */

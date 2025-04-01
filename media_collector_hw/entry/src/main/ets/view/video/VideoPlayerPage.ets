@@ -31,6 +31,7 @@ export interface PlayListItem {
 export interface PlayerParam {
   title?: string;
   movieFileId?: number;
+  downloadTaskFileId?: number;
   movieId?: number;
   tvId?: number;
   tvSeasonId?: number;

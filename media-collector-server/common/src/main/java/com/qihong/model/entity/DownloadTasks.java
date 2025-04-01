@@ -101,11 +101,13 @@ public class DownloadTasks {
      * 总大小(字节)
      */
     private Long totalSize;
+    private Long needDownloadFileSize;
 
     /**
      * 文件数量
      */
     private Integer fileCount;
+    private Integer needDownloadFileCount;
 
 
     /**

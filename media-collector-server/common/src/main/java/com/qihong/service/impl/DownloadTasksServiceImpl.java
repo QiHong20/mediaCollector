@@ -115,13 +115,16 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
         sessionManager.start();
         //初始化所有的正在下载的任务
 
-        List<DownloadTasks> downloadTasksList = downloadTasksService.list();
-        for (DownloadTasks downloadTasks : downloadTasksList) {
-            if (!Objects.equals(downloadTasks.getStatus(), 2)) {
-                downloadTasksService.start(downloadTasks.getId());
-            }
+        asyncHandleService.runSqlTask((o) -> {
+            List<DownloadTasks> downloadTasksList = downloadTasksService.list();
+            for (DownloadTasks downloadTasks : downloadTasksList) {
+                if (!Objects.equals(downloadTasks.getStatus(), 2)) {
+                    downloadTasksService.start(downloadTasks.getId());
+                }
 
-        }
+            }
+        });
+
 
 
         log.info("初始化torrent结束");
@@ -276,6 +279,9 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
                         TorrentHandle handle = fileCompletedAlert.handle();
 //                        DownloadTasks downloadTasks = downloadTasksService.getByInfoHash(hex);
                         DownloadTasksFile downloadTasksFile = downloadTasksFileService.getByInfoHashAndIndex(handle.infoHash().toHex(), fileIndex);
+                        if (!Objects.equals(downloadTasksFile.getNeedDownload(), 1)) {
+                            return;
+                        }
                         DownloadTasksFile downloadTasksFileUpdate = new DownloadTasksFile();
                         downloadTasksFileUpdate.setId(downloadTasksFile.getId());
                         downloadTasksFileUpdate.setStatus(2);
@@ -455,6 +461,8 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
         List<DownloadTasksFile> files = new ArrayList<>();
         downloadTasksService.save(downloadTasks);
 
+        long needDownloadFileSize = 0;
+        int needDownloadFileCount = 0;
         for (int i = 0; i < torrentInfo.numFiles(); i++) {
             DownloadTasksFile downloadTasksFile = new DownloadTasksFile();
             downloadTasksFile.setNeedDownload(0);
@@ -469,6 +477,8 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
                 for (String filePath : addDownloadTaskRequestVO.getFileList()) {
                     if (StringUtils.equalsIgnoreCase(filePath, downloadTasksFile.getFilePath())) {
                         downloadTasksFile.setNeedDownload(1);
+                        needDownloadFileCount++;
+                        needDownloadFileSize += downloadTasksFile.getFileSize();
                     }
                 }
             }
@@ -481,6 +491,9 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
 
 //        downloadTasks.setFiles(JsonUtils.toJson(files));
 
+        downloadTasks.setNeedDownloadFileCount(needDownloadFileCount);
+        downloadTasks.setNeedDownloadFileSize(needDownloadFileSize);
+        downloadTasksService.updateById(downloadTasks);
 
         return downloadTasks;
     }
@@ -795,13 +808,15 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
         TorrentHandle torrentHandle = getHandleByMagnet(downloadTasks.getMagnetUrl());
 
         CurrentTaskInfoVO currentTaskInfoVO = new CurrentTaskInfoVO();
-        currentTaskInfoVO.setPeerAmount(torrentHandle.status().numPeers());
-        currentTaskInfoVO.setSeedAmount(torrentHandle.status().numSeeds());
-        currentTaskInfoVO.setPieceAmount(torrentHandle.status().numPieces());
-        currentTaskInfoVO.setCompleteAmount(torrentHandle.status().numComplete());
-        currentTaskInfoVO.setUploadAmount(torrentHandle.status().numUploads());
-        currentTaskInfoVO.setConnectionAmount(torrentHandle.status().numConnections());
-        currentTaskInfoVO.setProgress(torrentHandle.status().progress());
+        if (torrentHandle != null) {
+            currentTaskInfoVO.setPeerAmount(torrentHandle.status().numPeers());
+            currentTaskInfoVO.setSeedAmount(torrentHandle.status().numSeeds());
+            currentTaskInfoVO.setPieceAmount(torrentHandle.status().numPieces());
+            currentTaskInfoVO.setCompleteAmount(torrentHandle.status().numComplete());
+            currentTaskInfoVO.setUploadAmount(torrentHandle.status().numUploads());
+            currentTaskInfoVO.setConnectionAmount(torrentHandle.status().numConnections());
+            currentTaskInfoVO.setProgress(torrentHandle.status().progress());
+        }
 
         return currentTaskInfoVO;
 

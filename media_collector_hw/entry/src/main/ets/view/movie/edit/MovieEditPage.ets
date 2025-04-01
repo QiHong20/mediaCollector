@@ -395,7 +395,6 @@ export struct EntityEditPage {
               item.selected = true;
               return item;
             })
-
           this.tagSelectDialog = DialogUtils.openCustomDrawerDialog(this.getUIContext(), () => {
             this.tagSelectBoxBuilder()
           }, param)

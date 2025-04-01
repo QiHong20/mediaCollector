@@ -1,9 +1,15 @@
+import { HMRouterMgr } from '@hadss/hmrouter';
 import { LogConstants } from '../../common/LogConstants';
+import { PageConstant } from '../../constant/PageConstant';
 
-import { DownloadTaskListResponseVO } from '../../model/DownloadTaskData';
+import { CurrentTaskInfoVO, DownloadTaskFileInfoVO, DownloadTaskListResponseVO } from '../../model/DownloadTaskData';
+import { DownloadTakService } from '../../service/DownloadTaskService';
+import { CustomDialogParam } from '../../utils/dialog/CustomDialog';
+import { DialogController, DialogUtils } from '../../utils/DialogUtils';
 import { byteAmountToPretty } from '../../utils/FileUtils';
 import { HttpCancel } from '../../utils/HttpUtil';
 import { logInfo } from '../../utils/LogUtils';
+import { PlayerParam } from '../../view/video/VideoPlayerPage';
 
 
 @Component
@@ -12,6 +18,7 @@ import { logInfo } from '../../utils/LogUtils';
 export struct DownloadTaskCard {
   @ObjectLink data: DownloadTaskListResponseVO
   private httpCancel: HttpCancel = new HttpCancel()
+  private dialogController?: DialogController
 
   async aboutToAppear(): Promise<void> {
     this.httpCancel.init();
@@ -43,6 +50,36 @@ export struct DownloadTaskCard {
     .width("100%")
   }
 
+  @Builder
+  selectDownloadFile(data: CurrentTaskInfoVO) {
+    Column() {
+      List({ space: 10 }) {
+        ForEach(data.fileList, (item: DownloadTaskFileInfoVO) => {
+          ListItem() {
+            Text(item.filePath)
+              .fontColor("#fff")
+              .onClick(()=>{
+                let param: PlayerParam = {
+                  downloadTaskFileId: item.id,
+                  title: item.filePath
+                }
+                HMRouterMgr.push({
+                  pageUrl: PageConstant.VideoPlayerPage,
+                  param
+                })
+              })
+          }
+        }, (item: DownloadTaskFileInfoVO) => JSON.stringify(item))
+
+
+      }
+
+    }
+    .width("50%")
+    .padding(20)
+    .backgroundColor($r("app.color.background_color1"))
+  }
+
   build() {
     Row({ space: 10 }) {
 
@@ -70,14 +107,14 @@ export struct DownloadTaskCard {
 
         //remark
         Row({ space: 10 }) {
-          Text(`(已下载 ${this.data.completeFileCount}/${this.data.fileCount})`)
+          Text(`(已下载 ${this.data.completeFileCount}/${this.data.needDownloadFileCount})`)
             .maxLines(1)
             .textOverflow({ overflow: TextOverflow.Ellipsis })
             .wordBreak(WordBreak.BREAK_ALL)
             .textAlign(TextAlign.Start)
             .fontColor($r("app.color.point_color"))
             .fontSize(12)
-          Text(`${byteAmountToPretty(this.data.downloaded)}/${byteAmountToPretty(this.data.totalSize)}`)
+          Text(`${byteAmountToPretty(this.data.downloaded)}/${byteAmountToPretty(this.data.needDownloadFileSize)}`)
             .maxLines(1)
             .textOverflow({ overflow: TextOverflow.Ellipsis })
             .wordBreak(WordBreak.BREAK_ALL)
@@ -87,14 +124,14 @@ export struct DownloadTaskCard {
 
           Blank()
 
-          Text(`${this.data.status === 2 ? '已完成' :
-            this.data.status === 1 ? '正在下载' : this.data.status === 3 ? '已暂停' : '失败'}`)
-            .maxLines(1)
-            .textOverflow({ overflow: TextOverflow.Ellipsis })
-            .wordBreak(WordBreak.BREAK_ALL)
-            .textAlign(TextAlign.Start)
-            .fontColor("#ff989898")
-            .fontSize(12)
+          // Text(`${this.data.status === 2 ? '已完成' :
+          //   this.data.status === 1 ? '正在下载' : this.data.status === 3 ? '已暂停' : '失败'}`)
+          //   .maxLines(1)
+          //   .textOverflow({ overflow: TextOverflow.Ellipsis })
+          //   .wordBreak(WordBreak.BREAK_ALL)
+          //   .textAlign(TextAlign.Start)
+          //   .fontColor("#ff989898")
+          //   .fontSize(12)
 
         }
 
@@ -110,11 +147,40 @@ export struct DownloadTaskCard {
         .fillColor($r("app.color.point_color"))
         .width(25)// .padding(20)
         .height(25)
-      Image($r("app.media.download"))// .fillColor($r("app.color.point_color"))
-        .fillColor("#ff727272")
-        .width(20)// .padding(20)
-        .height(20)
+        .onClick(async () => {
+          //TODO 弹出文件选择列表，选择视频则直接播放
+          let param = new CustomDialogParam()
+          param.onClose = () => {
+          }
 
+          let res =
+            await DownloadTakService.getInstance().taskInfo({ taskId: this.data.id }, { httpCancel: this.httpCancel })
+          this.dialogController =
+            DialogUtils.openCustomDialog(this.getUIContext(), () => {
+              this.selectDownloadFile(res)
+            }, param)
+
+
+        })
+      if (this.data.status === 1) {
+        Image($r("app.media.download"))// .fillColor($r("app.color.point_color"))
+          .fillColor("#ff727272")
+          .width(20)// .padding(20)
+          .height(20)
+          .onClick(() => {
+            //TODO
+          })
+      }
+
+      if (this.data.status === 3) {
+        Image($r("app.media.download_pause"))// .fillColor($r("app.color.point_color"))
+          .fillColor("#ff727272")
+          .width(20)// .padding(20)
+          .height(20)
+          .onClick(() => {
+
+          })
+      }
     }
     .onClick(() => {
       this.onClickHandle()

@@ -20,6 +20,8 @@ public class DownloadTaskListResponseVO {
      */
     private String downloadPath;
 
+    private Long needDownloadFileSize;
+
     /**
      * 下载进度0-1
      */
@@ -85,6 +87,7 @@ public class DownloadTaskListResponseVO {
      * 文件数量
      */
     private Integer fileCount;
+    private Integer needDownloadFileCount;
 
     /**
      * 资源描述
