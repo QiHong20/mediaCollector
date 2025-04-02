@@ -87,6 +87,11 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
         private Long resumeLiftTime = System.currentTimeMillis();
         private Long progressLifeTime = System.currentTimeMillis();
         private Long resumeSaveTime = System.currentTimeMillis();
+        /**
+         * 上一个进度的下载量
+         */
+        private Long lastProgressDownloaded = 0L;
+
     }
 
     @PostConstruct
@@ -340,8 +345,8 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
                         String name = a.torrentName();
                         log.debug("当前进度{}", progress);
                         if (taskInfoVO != null) {
-                            long l1 = System.currentTimeMillis();
-                            if (taskInfoVO.getResumeLiftTime() + resumeInterval < l1) {
+                            long currentTimeMillis = System.currentTimeMillis();
+                            if (taskInfoVO.getResumeLiftTime() + resumeInterval < currentTimeMillis) {
                                 int pp = (int) (progress * 100);
                                 log.info("pieceIndex:{},blockIndex:{} Progress: {} for torrent name: {}", a.pieceIndex(), a.blockIndex(), pp, a.torrentName());
                                 log.info("当前进度{}", progress);
@@ -354,13 +359,21 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
                                     log.error("error is ", e);
                                 }
                             }
-                            if (taskInfoVO.getProgressLifeTime() + progressNoticeInterval < l1) {
+                            if (taskInfoVO.getProgressLifeTime() + progressNoticeInterval < currentTimeMillis) {
+                                Long lastProgressDownloaded = taskInfoVO.getLastProgressDownloaded();
+                                long totalDownload = handle.status().totalDownload();
+                                long speed = (totalDownload - lastProgressDownloaded) / (currentTimeMillis - taskInfoVO.getProgressLifeTime()) * 1000;
+
                                 DownloadTaskNoticeVO downloadTasks = new DownloadTaskNoticeVO();
                                 downloadTasks.setProgress(progress);
                                 downloadTasks.setName(name);
+                                downloadTasks.setSpeed(speed);
                                 downloadTasks.setInfoHash(infoHash);
-                                messageService.downloadTaskUpdate(downloadTasks);
+                                if (!(lastProgressDownloaded <= 0)) {
+                                    messageService.downloadTaskUpdate(downloadTasks);
+                                }
                                 taskInfoVO.setProgressLifeTime(System.currentTimeMillis());
+                                taskInfoVO.setLastProgressDownloaded(totalDownload);
                             }
 
                         }
