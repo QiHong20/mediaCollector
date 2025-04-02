@@ -48,6 +48,10 @@ export class WebsocketService {
   private static connect() {
     WebsocketService.url = `${getWsHost()}/websocketApp`;
     logInfo(LogConstants.websocket, "正在连接" + WebsocketService.url);
+    try {
+      WebsocketService.ws.close()
+    } catch (e) {
+    }
     WebsocketService.ws.connect(WebsocketService.url, (err: BusinessError, value: boolean) => {
       if (!err) {
         logInfo(LogConstants.websocket, `websocket connect success:${WebsocketService.url},value is ${value}`);
