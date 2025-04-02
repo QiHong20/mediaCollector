@@ -2,7 +2,7 @@ import { HttpCancel } from '../utils/HttpUtil';
 import { DownloadTaskInfoResponseVO, TreeDownloadFileInfo } from '../model/DownloadTaskData';
 import { logInfo } from '../utils/LogUtils';
 import { LogConstants } from '../common/LogConstants';
-import { DownloadTakService } from '../service/DownloadTaskService';
+import { DownloadTaskService } from '../service/DownloadTaskService';
 import { HMRouterMgr } from '@hadss/hmrouter';
 
 
@@ -28,7 +28,7 @@ export class DownloadTaskAddViewModel {
     //提交
     logInfo(LogConstants.component, `选中的文件：${JSON.stringify(pathList)}`)
 
-    await DownloadTakService.getInstance().add({
+    await DownloadTaskService.getInstance().add({
       url: this.data.magnetUrl,
       fileList: pathList
     }, { httpCancel: this.httpCancel })

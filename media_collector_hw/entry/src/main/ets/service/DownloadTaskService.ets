@@ -11,14 +11,14 @@ import { AddDownloadTaskRequestVO,
   OperateDownloadTaskRequestVO } from '../model/DownloadTaskData';
 
 
-export class DownloadTakService {
-  private static instance: DownloadTakService;
+export class DownloadTaskService {
+  private static instance: DownloadTaskService;
 
-  public static getInstance(): DownloadTakService {
-    if (!DownloadTakService.instance) {
-      DownloadTakService.instance = new DownloadTakService();
+  public static getInstance(): DownloadTaskService {
+    if (!DownloadTaskService.instance) {
+      DownloadTaskService.instance = new DownloadTaskService();
     }
-    return DownloadTakService.instance;
+    return DownloadTaskService.instance;
   }
 
 

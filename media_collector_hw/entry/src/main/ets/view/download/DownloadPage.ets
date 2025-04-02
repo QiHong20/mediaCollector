@@ -10,7 +10,7 @@ import { DownloadPageViewModel } from '../../viewmodel/DownloadTaskPageViewModel
 import { DownloadTaskCard } from '../../components/card/DownloadTaskCard';
 import { DialogUtils } from '../../utils/DialogUtils';
 import { SheetDialogParam } from '../../utils/dialog/Sheet';
-import { DownloadTakService } from '../../service/DownloadTaskService';
+import { DownloadTaskService } from '../../service/DownloadTaskService';
 
 
 @HMRouter({ pageUrl: PageConstant.DownloadPage })

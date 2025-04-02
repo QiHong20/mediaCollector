@@ -10,7 +10,7 @@ import {
   TreeDownloadFileInfo
 } from '../model/DownloadTaskData';
 import { LibraryListResponseVO } from '../model/LibraryData';
-import { DownloadTakService } from '../service/DownloadTaskService';
+import { DownloadTaskService } from '../service/DownloadTaskService';
 import { LibraryService } from '../service/LibraryService';
 import { WebsocketMessage, WebsocketService } from '../service/WebsocketService';
 import { BaseDatasource } from '../utils/BaseDatasource';
@@ -63,9 +63,16 @@ export class DownloadPageViewModel {
     let downloadTaskNotice: DownloadTaskNoticeVO = data.payload as DownloadTaskNoticeVO
     this.searchDatasource.data.forEach(v => {
       if (v.infoHash === downloadTaskNotice.infoHash) {
-        v.progress = downloadTaskNotice.progress
-        v.downloadSpeed = downloadTaskNotice.speed
-        v.status = downloadTaskNotice.status
+        if(downloadTaskNotice.progress){
+          v.progress = downloadTaskNotice.progress
+        }
+        if(downloadTaskNotice.speed){
+          v.downloadSpeed = downloadTaskNotice.speed
+        }
+        if(downloadTaskNotice.status){
+          v.status = downloadTaskNotice.status
+        }
+
       }
     })
 
@@ -73,7 +80,7 @@ export class DownloadPageViewModel {
   }
 
   async deleteTask(item: DownloadTaskListResponseVO, needDeleteFile: boolean) {
-    await DownloadTakService.getInstance()
+    await DownloadTaskService.getInstance()
       .delete({ taskId: item.id, needDeleteFiles: needDeleteFile }, { httpCancel: this.httpCancel })
 
     //刷新
@@ -84,7 +91,7 @@ export class DownloadPageViewModel {
   async submitTask() {
     // 获取下载文件详情
     let res =
-      await DownloadTakService.getInstance().info({ url: this.magnetInputValue }, { httpCancel: this.httpCancel })
+      await DownloadTaskService.getInstance().info({ url: this.magnetInputValue }, { httpCancel: this.httpCancel })
     logInfo(LogConstants.http, `正在获取种子详情${JSON.stringify(res)}`)
 
     res = _.assign(new DownloadTaskInfoResponseVO(), res)
@@ -131,7 +138,7 @@ export class DownloadPageViewModel {
     ClickUtil.debounce(async () => {
       this.isSearching = true;
       let searchAllRes =
-        await DownloadTakService
+        await DownloadTaskService
           .getInstance()
           .list({ keyword: this.text }, { httpCancel: this.httpCancel })
       this.loading = false;

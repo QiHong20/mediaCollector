@@ -3,7 +3,7 @@ import { LogConstants } from '../../common/LogConstants';
 import { PageConstant } from '../../constant/PageConstant';
 
 import { CurrentTaskInfoVO, DownloadTaskFileInfoVO, DownloadTaskListResponseVO } from '../../model/DownloadTaskData';
-import { DownloadTakService } from '../../service/DownloadTaskService';
+import { DownloadTaskService } from '../../service/DownloadTaskService';
 import { CustomDialogParam } from '../../utils/dialog/CustomDialog';
 import { DialogController, DialogUtils } from '../../utils/DialogUtils';
 import { byteAmountToPretty } from '../../utils/FileUtils';
@@ -121,7 +121,7 @@ export struct DownloadTaskCard {
                   }
 
                   let res =
-                    await DownloadTakService.getInstance()
+                    await DownloadTaskService.getInstance()
                       .taskInfo({ taskId: this.data.id }, { httpCancel: this.httpCancel })
                   this.dialogController =
                     DialogUtils.openCustomDialog(this.getUIContext(), () => {
@@ -131,26 +131,34 @@ export struct DownloadTaskCard {
 
                 })
               if (this.data.status === 1) {
-                Image($r("app.media.download"))// .fillColor($r("app.color.point_color"))
-                  .fillColor("#ff727272")
-                  .width(20)// .padding(20)
-                  .height(20)
-                  .onClick(() => {
-                    //TODO
-                  })
-              }
-
-              if (this.data.status === 3) {
                 Image($r("app.media.download_pause"))// .fillColor($r("app.color.point_color"))
                   .fillColor("#ff727272")
                   .width(20)// .padding(20)
                   .height(20)
-                  .onClick(() => {
+                  .onClick(async () => {
 
+                    // 暂停
+                    await DownloadTaskService.getInstance()
+                      .pause({ taskId: this.data.id }, { httpCancel: this.httpCancel })
+                    this.data.status = 3
+                  })
+              }
+
+              if (this.data.status === 3) {
+                Image($r("app.media.download"))// .fillColor($r("app.color.point_color"))
+                  .fillColor("#ff727272")
+                  .width(20)// .padding(20)
+                  .height(20)
+                  .onClick(async () => {
+                    // 恢复
+                    await DownloadTaskService.getInstance()
+                      .resume({ taskId: this.data.id }, { httpCancel: this.httpCancel })
+                    this.data.status = 1
                   })
               }
             }
           }
+
           // //进度条
           // this.progressLine()
 
