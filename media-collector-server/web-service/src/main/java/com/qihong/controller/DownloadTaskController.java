@@ -60,7 +60,9 @@ public class DownloadTaskController extends BaseController {
     public Result<Void> addTask(@RequestBody @Validated AddDownloadTaskRequestVO addDownloadTaskRequestVO) {
         if (StringUtils.contains(addDownloadTaskRequestVO.getUrl(), "magnet")) {
             DownloadTasks downloadTasks = downloadTasksService.addMagnet(addDownloadTaskRequestVO);
-            downloadTasksService.start(downloadTasks.getId());
+            asyncHandleService.runSqlTask(o -> {
+                downloadTasksService.start(downloadTasks.getId());
+            });
         }
         return success();
     }
