@@ -84,134 +84,142 @@ export struct DownloadTaskCard {
   }
 
   build() {
-    Row({ space: 10 }) {
+    Column() {
+      Row({ space: 10 }) {
 
-      Text("BT")
-        .padding(10)
-        .fontSize(20)
-        .fontWeight("bold")
-        .fontColor("#fff")
-        .borderRadius(15)
-        .backgroundColor($r("app.color.point_color"))
-
-
-      Column({ space: 5 }) {
-        //标题
-        Text(this.data.name)
-          .maxLines(1)
-          .textOverflow({ overflow: TextOverflow.Ellipsis })
-          .wordBreak(WordBreak.BREAK_ALL)
-          .textAlign(TextAlign.Start)
+        Text("BT")
+          .padding(10)
+          .fontSize(20)
+          .fontWeight("bold")
           .fontColor("#fff")
-          .fontSize(14)
-        //进度条
-        this.progressLine()
+          .borderRadius(15)
+          .backgroundColor($r("app.color.point_color"))
 
 
-        //remark
-        Row({ space: 10 }) {
-          Text(`(已下载 ${this.data.completeFileCount}/${this.data.needDownloadFileCount})`)
-            .maxLines(1)
-            .textOverflow({ overflow: TextOverflow.Ellipsis })
-            .wordBreak(WordBreak.BREAK_ALL)
-            .textAlign(TextAlign.Start)
-            .fontColor($r("app.color.point_color"))
-            .fontSize(12)
-          Text(`${byteAmountToPretty(this.data.downloaded)}/${byteAmountToPretty(this.data.needDownloadFileSize)}`)
-            .maxLines(1)
-            .textOverflow({ overflow: TextOverflow.Ellipsis })
-            .wordBreak(WordBreak.BREAK_ALL)
-            .textAlign(TextAlign.Start)
-            .fontColor("#ff989898")
-            .fontSize(12)
+        Column({ space: 10 }) {
+          Row() {
+            //标题
+            Text(this.data.name)
+              .maxLines(1)
+              .textOverflow({ overflow: TextOverflow.Ellipsis })
+              .wordBreak(WordBreak.BREAK_ALL)
+              .textAlign(TextAlign.Start)
+              .fontColor("#fff")
+              .fontWeight("bold")
+              .fontSize(16)
+              .layoutWeight(1)
 
-          Blank()
+            Row({ space: 5 }) {
+              Image($r("app.media.play"))
+                .fillColor($r("app.color.point_color"))
+                .width(25)// .padding(20)
+                .height(25)
+                .onClick(async () => {
+                  //TODO 弹出文件选择列表，选择视频则直接播放
+                  let param = new CustomDialogParam()
+                  param.onClose = () => {
+                  }
 
-          // Text(`${this.data.status === 2 ? '已完成' :
-          //   this.data.status === 1 ? '正在下载' : this.data.status === 3 ? '已暂停' : '失败'}`)
-          //   .maxLines(1)
-          //   .textOverflow({ overflow: TextOverflow.Ellipsis })
-          //   .wordBreak(WordBreak.BREAK_ALL)
-          //   .textAlign(TextAlign.Start)
-          //   .fontColor("#ff989898")
-          //   .fontSize(12)
+                  let res =
+                    await DownloadTakService.getInstance()
+                      .taskInfo({ taskId: this.data.id }, { httpCancel: this.httpCancel })
+                  this.dialogController =
+                    DialogUtils.openCustomDialog(this.getUIContext(), () => {
+                      this.selectDownloadFile(res)
+                    }, param)
 
-        }
 
-      }
-      .layoutWeight(1)
-      .justifyContent(FlexAlign.Center)
-      .alignItems(HorizontalAlign.Start)
-      .height('100%')
-
-      Blank()
-
-      Column({ space: 5 }) {
-
-        Row({ space: 5 }) {
-          Image($r("app.media.play"))
-            .fillColor($r("app.color.point_color"))
-            .width(25)// .padding(20)
-            .height(25)
-            .onClick(async () => {
-              //TODO 弹出文件选择列表，选择视频则直接播放
-              let param = new CustomDialogParam()
-              param.onClose = () => {
+                })
+              if (this.data.status === 1) {
+                Image($r("app.media.download"))// .fillColor($r("app.color.point_color"))
+                  .fillColor("#ff727272")
+                  .width(20)// .padding(20)
+                  .height(20)
+                  .onClick(() => {
+                    //TODO
+                  })
               }
 
-              let res =
-                await DownloadTakService.getInstance()
-                  .taskInfo({ taskId: this.data.id }, { httpCancel: this.httpCancel })
-              this.dialogController =
-                DialogUtils.openCustomDialog(this.getUIContext(), () => {
-                  this.selectDownloadFile(res)
-                }, param)
+              if (this.data.status === 3) {
+                Image($r("app.media.download_pause"))// .fillColor($r("app.color.point_color"))
+                  .fillColor("#ff727272")
+                  .width(20)// .padding(20)
+                  .height(20)
+                  .onClick(() => {
+
+                  })
+              }
+            }
+          }
+          // //进度条
+          // this.progressLine()
+
+          //remark
+          Row({ space: 10 }) {
+            Text(`(已下载 ${this.data.completeFileCount}/${this.data.needDownloadFileCount})`)
+              .maxLines(1)
+              .textOverflow({ overflow: TextOverflow.Ellipsis })
+              .wordBreak(WordBreak.BREAK_ALL)
+              .textAlign(TextAlign.Start)
+              .fontColor($r("app.color.point_color"))
+              .fontSize(12)
+            Text(`${byteAmountToPretty(this.data.downloaded)}/${byteAmountToPretty(this.data.needDownloadFileSize)}`)
+              .maxLines(1)
+              .textOverflow({ overflow: TextOverflow.Ellipsis })
+              .wordBreak(WordBreak.BREAK_ALL)
+              .textAlign(TextAlign.Start)
+              .fontColor("#ff989898")
+              .fontSize(12)
 
 
-            })
-          if (this.data.status === 1) {
-            Image($r("app.media.download"))// .fillColor($r("app.color.point_color"))
-              .fillColor("#ff727272")
-              .width(20)// .padding(20)
-              .height(20)
-              .onClick(() => {
-                //TODO
-              })
+            // Text(`${this.data.status === 2 ? '已完成' :
+            //   this.data.status === 1 ? '正在下载' : this.data.status === 3 ? '已暂停' : '失败'}`)
+            //   .maxLines(1)
+            //   .textOverflow({ overflow: TextOverflow.Ellipsis })
+            //   .wordBreak(WordBreak.BREAK_ALL)
+            //   .textAlign(TextAlign.Start)
+            //   .fontColor("#ff989898")
+            //   .fontSize(12)
+
+            if (this.data.status === 1) {
+              Text(`${byteAmountToPretty(this.data.downloadSpeed)}/s`)
+                .fontSize(12)
+                .maxLines(1)
+                .textOverflow({ overflow: TextOverflow.Ellipsis })
+                .wordBreak(WordBreak.BREAK_ALL)
+                .textAlign(TextAlign.End)
+                .fontColor("#fff")
+                .layoutWeight(1)
+            }
           }
 
-          if (this.data.status === 3) {
-            Image($r("app.media.download_pause"))// .fillColor($r("app.color.point_color"))
-              .fillColor("#ff727272")
-              .width(20)// .padding(20)
-              .height(20)
-              .onClick(() => {
-
-              })
-          }
         }
+        .layoutWeight(1)
+        .justifyContent(FlexAlign.Center)
+        .alignItems(HorizontalAlign.Start)
+        .height('100%')
 
-        if (this.data.status === 1) {
-          Text(`${byteAmountToPretty(this.data.downloadSpeed)}/s`)
-            .fontSize(12)
-            .fontColor("#fff")
-        }
+        Blank()
       }
+      .onClick(() => {
+        this.onClickHandle()
+      })
+      .padding({
+        left: 10,
+        right: 10,
+        top: 10,
+        bottom: 10
+      })
+      .height('100%')
+      .borderRadius(5)
+      .width('100%')
+      .backgroundColor($r("app.color.background_color1"))
 
+      //进度条
+      this.progressLine()
     }
-    .onClick(() => {
-      this.onClickHandle()
-    })
-    .padding({
-      left: 10,
-      right: 10,
-      top: 10,
-      bottom: 10
-    })
     .height('100%')
-    .borderRadius(5)
     .width('100%')
-    .backgroundColor($r("app.color.background_color1"))
-
   }
 
   onClickHandle() {

@@ -1,26 +1,27 @@
 import { HMRouter } from '@hadss/hmrouter';
 
 import { HeaderBar } from '../../components/HeaderBar';
-import { SearchCard } from '../../components/card/SearchCard';
 import { PageConstant } from '../../constant/PageConstant';
-import { SearchPageViewModel } from '../../viewmodel/SearchPageViewModel';
 import { CustomerDialogComponent } from '../../components/dialog/CustomDialogComponent';
 import { EditValueModifier } from '../../style/EditStyle';
 import { SubmitButton } from '../../components/SubmitButton';
 import { DownloadTaskListResponseVO } from '../../model/DownloadTaskData';
 import { DownloadPageViewModel } from '../../viewmodel/DownloadTaskPageViewModel';
 import { DownloadTaskCard } from '../../components/card/DownloadTaskCard';
+import { DialogUtils } from '../../utils/DialogUtils';
+import { SheetDialogParam } from '../../utils/dialog/Sheet';
+import { DownloadTakService } from '../../service/DownloadTaskService';
 
 
 @HMRouter({ pageUrl: PageConstant.DownloadPage })
 @Component
 export struct DownloadPage {
-  @State searchPageViewModel: DownloadPageViewModel = new DownloadPageViewModel()
+  @State downloadPageViewModel: DownloadPageViewModel = new DownloadPageViewModel()
   @StorageProp("navHeight") navHeight: number = 0;
   @StorageProp('currentBreakpoint') currentBreakpoint: string = 'sm';
 
   aboutToAppear(): void {
-    this.searchPageViewModel.init()
+    this.downloadPageViewModel.init()
   }
 
   selectController = new CustomDialogController({
@@ -51,10 +52,6 @@ export struct DownloadPage {
     cornerRadius: 0,
   })
 
-
-
-
-
   @Builder
   magnetSelectBoxBuilder() {
     Column() {
@@ -82,15 +79,15 @@ export struct DownloadPage {
               TextInput({ placeholder: "请输入磁力链" })
                 .attributeModifier(new EditValueModifier())
                 .onChange((v => {
-                  this.searchPageViewModel.magnetInputValue = v
+                  this.downloadPageViewModel.magnetInputValue = v
                 }))
             }
 
             ListItem() {
-              SubmitButton({ title: "提交", loading: this.searchPageViewModel.saveLoading })
+              SubmitButton({ title: "提交", loading: this.downloadPageViewModel.saveLoading })
                 .width("100%")
                 .onClick(async () => {
-                  await this.searchPageViewModel.submitTask()
+                  await this.downloadPageViewModel.submitTask()
                   this.selectController.close()
                 })
             }
@@ -128,11 +125,11 @@ export struct DownloadPage {
         .margin({ left: 10 })
         .placeholderColor($r("app.color.text_color_unselected"))
         .onChange((text) => {
-          this.searchPageViewModel.text = text
-          this.searchPageViewModel.search()
+          this.downloadPageViewModel.text = text
+          this.downloadPageViewModel.search()
         })
       Image($r("app.media.setting"))
-        .fillColor(this.searchPageViewModel.type !== 0 ? $r("app.color.point_color") : "#ff989898")
+        .fillColor(this.downloadPageViewModel.type !== 0 ? $r("app.color.point_color") : "#ff989898")
         .height("100%")
         .onClick(() => {
           this.selectController.open()
@@ -156,7 +153,7 @@ export struct DownloadPage {
 
       //列表
       Column() {
-        if (this.searchPageViewModel.loading) {
+        if (this.downloadPageViewModel.loading) {
           Row() {
             LoadingProgress()
               .height(50)
@@ -167,9 +164,19 @@ export struct DownloadPage {
           .alignItems(VerticalAlign.Center)
         } else {
           Grid() {
-            LazyForEach(this.searchPageViewModel.searchDatasource, (item: DownloadTaskListResponseVO) => {
+            LazyForEach(this.downloadPageViewModel.searchDatasource, (item: DownloadTaskListResponseVO) => {
               GridItem() {
                 DownloadTaskCard({ data: item })
+                  .gesture(LongPressGesture().onAction(() => {
+                    let param: SheetDialogParam = new SheetDialogParam([{
+                      name: "删除", handler: (operate) => {
+                        //todo 提示是否删除源文件
+                        this.downloadPageViewModel.deleteTask(item,true)
+                        operate.close()
+                      }
+                    }]);
+                    DialogUtils.openSheetDialog(this.getUIContext(), param)
+                  }))
               }
               .width("100%")
               .height(100)

@@ -136,7 +136,7 @@ export struct VideoPlayerPage {
         .height("100%")
 
         Stack() {
-          if (!this.videoPlayerViewModel.lock) {
+          if (!this.videoPlayerViewModel.lock&&!this.videoPlayerViewModel.isDownloadFile) {
             this.createPreviewBtn();
           }
         }

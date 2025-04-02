@@ -65,12 +65,21 @@ export class DownloadPageViewModel {
       if (v.infoHash === downloadTaskNotice.infoHash) {
         v.progress = downloadTaskNotice.progress
         v.downloadSpeed = downloadTaskNotice.speed
+        v.status = downloadTaskNotice.status
       }
     })
 
 
   }
 
+  async deleteTask(item: DownloadTaskListResponseVO, needDeleteFile: boolean) {
+    await DownloadTakService.getInstance()
+      .delete({ taskId: item.id, needDeleteFiles: needDeleteFile }, { httpCancel: this.httpCancel })
+
+    //刷新
+    this.search()
+
+  }
 
   async submitTask() {
     // 获取下载文件详情
