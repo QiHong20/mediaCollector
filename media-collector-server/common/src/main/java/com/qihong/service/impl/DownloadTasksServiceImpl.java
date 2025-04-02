@@ -351,15 +351,15 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
                         //块下载完成
                         PieceFinishedAlert pieceFinishedAlert = (PieceFinishedAlert) alert;
                         TorrentHandle handle = pieceFinishedAlert.handle();
-                        log.info("任务：{} PIECE_FINISHED pieceIndex:{}", pieceFinishedAlert.torrentName(), pieceFinishedAlert.pieceIndex());
+                        log.debug("任务：{} PIECE_FINISHED pieceIndex:{}", pieceFinishedAlert.torrentName(), pieceFinishedAlert.pieceIndex());
                         progressUpdate(handle, pieceFinishedAlert.torrentName());
                     }
                     case BLOCK_FINISHED -> {
                         BlockFinishedAlert a = (BlockFinishedAlert) alert;
                         TorrentHandle handle = a.handle();
-                        log.debug("pieceIndex:{},blockIndex:{} Progress: {} for torrent name: {}", a.pieceIndex(), a.blockIndex(), handle.status().progress(), a.torrentName());
-                        log.info("pieceIndex:{},blockIndex:{} Progress: {} for torrent name: {}", a.pieceIndex(), a.blockIndex(), (int) (handle.status().progress() * 100), a.torrentName());
-                        log.info("当前进度{}", handle.status().progress());
+//                        log.debug("pieceIndex:{},blockIndex:{} Progress: {} for torrent name: {}", a.pieceIndex(), a.blockIndex(), handle.status().progress(), a.torrentName());
+//                        log.info("pieceIndex:{},blockIndex:{} Progress: {} for torrent name: {}", a.pieceIndex(), a.blockIndex(), (int) (handle.status().progress() * 100), a.torrentName());
+//                        log.info("当前进度{}", handle.status().progress());
                         progressUpdate(handle, a.torrentName());
 
                     }
@@ -453,6 +453,7 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
                 long downloadRate = handle.status().downloadRate();
                 long totalPayloadDownload = handle.status().totalPayloadDownload();
                 long speed = (totalDownload - lastProgressDownloaded) / (currentTimeMillis - taskInfoVO.getProgressLifeTime()) * 1000;
+                log.info("{}:当前进度{},下载量:{}", torrentName, progress, totalDownload);
 
                 DownloadTaskNoticeVO downloadTaskNoticeVO = new DownloadTaskNoticeVO();
                 downloadTaskNoticeVO.setProgress(progress);
