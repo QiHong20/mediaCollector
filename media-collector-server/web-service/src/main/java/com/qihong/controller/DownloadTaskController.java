@@ -69,7 +69,7 @@ public class DownloadTaskController extends BaseController {
     @PostMapping("taskInfo")
     public Result<CurrentTaskInfoVO> info(@RequestBody @Validated OperateDownloadTaskRequestVO operateDownloadTaskRequestVO) {
         CurrentTaskInfoVO currentTaskInfoVO = downloadTasksService.taskInfo(operateDownloadTaskRequestVO.getTaskId());
-        List<DownloadTasksFile> downloadTasksFiles = downloadTasksFileService.selectByTaskId(operateDownloadTaskRequestVO.getTaskId());
+        List<DownloadTasksFile> downloadTasksFiles = downloadTasksFileService.selectNeedDownloadByTaskId(operateDownloadTaskRequestVO.getTaskId());
         currentTaskInfoVO.setFileList(downloadTasksFiles.stream().map(CurrentTaskInfoVO.DownloadTaskFileInfoVO::from).toList());
         return success(currentTaskInfoVO);
     }

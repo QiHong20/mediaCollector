@@ -58,6 +58,13 @@ public class DownloadTasksFileServiceImpl extends ServiceImpl<DownloadTasksFileM
     }
 
     @Override
+    public List<DownloadTasksFile> selectNeedDownloadByTaskId(Long taskId) {
+        return downloadTasksFileService.list(new QueryWrapper<DownloadTasksFile>()
+                .eq("task_id", taskId)
+                .eq("need_download", 1));
+    }
+
+    @Override
     public int countByTaskIdAndStatus(Long taskId, Integer status) {
         return (int) downloadTasksFileService.count(new QueryWrapper<DownloadTasksFile>()
                 .eq("task_id", taskId)

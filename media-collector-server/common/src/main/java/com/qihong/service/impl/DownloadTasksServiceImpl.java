@@ -131,7 +131,6 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
         });
 
 
-
         log.info("初始化torrent结束");
 
     }
@@ -365,13 +364,14 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
                                 long totalDownload = handle.status().totalDownload();
                                 long speed = (totalDownload - lastProgressDownloaded) / (currentTimeMillis - taskInfoVO.getProgressLifeTime()) * 1000;
 
-                                DownloadTaskNoticeVO downloadTasks = new DownloadTaskNoticeVO();
-                                downloadTasks.setProgress(progress);
-                                downloadTasks.setName(name);
-                                downloadTasks.setSpeed(speed);
-                                downloadTasks.setInfoHash(infoHash);
+                                DownloadTaskNoticeVO downloadTaskNoticeVO = new DownloadTaskNoticeVO();
+                                downloadTaskNoticeVO.setProgress(progress);
+                                downloadTaskNoticeVO.setName(name);
+                                downloadTaskNoticeVO.setSpeed(speed);
+                                downloadTaskNoticeVO.setStatus(1);
+                                downloadTaskNoticeVO.setInfoHash(infoHash);
                                 if (!(lastProgressDownloaded <= 0)) {
-                                    messageService.downloadTaskUpdate(downloadTasks);
+                                    messageService.downloadTaskUpdate(downloadTaskNoticeVO);
                                 }
                                 taskInfoVO.setProgressLifeTime(System.currentTimeMillis());
                                 taskInfoVO.setLastProgressDownloaded(totalDownload);
@@ -435,6 +435,12 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
                         downloadTasksUpdate.setCompleteTime(new Date());
                         downloadTasksService.updateById(downloadTasksUpdate);
                         taskHandles.remove(torrentFinishedAlert.handle().infoHash().toHex());
+                        DownloadTaskNoticeVO downloadTaskNoticeVO = new DownloadTaskNoticeVO();
+                        downloadTaskNoticeVO.setProgress(1.0F);
+                        downloadTaskNoticeVO.setName(downloadTasks.getName());
+                        downloadTaskNoticeVO.setStatus(2);
+                        downloadTaskNoticeVO.setInfoHash(downloadTasks.getInfoHash());
+                        messageService.downloadTaskUpdate(downloadTaskNoticeVO);
                     }
 
                 }

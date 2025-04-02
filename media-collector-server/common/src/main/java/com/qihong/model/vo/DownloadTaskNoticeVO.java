@@ -9,4 +9,6 @@ public class DownloadTaskNoticeVO {
     private Float progress;
     private String name;
     private Long speed;
+
+    private Integer status;
 }
