@@ -6,14 +6,17 @@ import { PageConstant } from '../constant/PageConstant';
 import {
   DownloadTaskInfoResponseVO,
   DownloadTaskListResponseVO,
+  DownloadTaskNoticeVO,
   TreeDownloadFileInfo
 } from '../model/DownloadTaskData';
 import { LibraryListResponseVO } from '../model/LibraryData';
 import { DownloadTakService } from '../service/DownloadTaskService';
 import { LibraryService } from '../service/LibraryService';
+import { WebsocketMessage, WebsocketService } from '../service/WebsocketService';
 import { BaseDatasource } from '../utils/BaseDatasource';
 import { HttpCancel } from '../utils/HttpUtil';
 import { logInfo } from '../utils/LogUtils';
+import { WindowUtils } from '../utils/WindowUtils';
 
 
 export interface SearchTypeVO {
@@ -34,10 +37,40 @@ export class DownloadPageViewModel {
   type: number = 0;
   text: string = ''
   magnetInputValue: string = ''
+  private taskUpdateFun?: (data: WebsocketMessage) => void;
   /**
    * 库列表
    */
   libraryList: Array<LibraryListResponseVO> = []
+
+  async init() {
+    this.taskUpdateFun = (data: WebsocketMessage) => {
+      this.refreshTaskHandle(data)
+    }
+    WebsocketService.on(WindowUtils.context, `downloadTask`, this.taskUpdateFun)
+    this.libraryList = await LibraryService.getInstance().list({ httpCancel: this.httpCancel })
+    this.search()
+  }
+
+  destroy() {
+    WebsocketService.off(WindowUtils.context, `downloadTask`, this.taskUpdateFun!)
+    this.httpCancel.cancel()
+  }
+
+  refreshTaskHandle(data: WebsocketMessage) {
+    logInfo(LogConstants.component, `refreshTaskHandle${JSON.stringify(data)}`)
+
+    let downloadTaskNotice: DownloadTaskNoticeVO = data.payload as DownloadTaskNoticeVO
+    this.searchDatasource.data.forEach(v => {
+      if (v.infoHash === downloadTaskNotice.infoHash) {
+        v.progress = downloadTaskNotice.progress
+        v.downloadSpeed = downloadTaskNotice.speed
+      }
+    })
+
+
+  }
+
 
   async submitTask() {
     // 获取下载文件详情
@@ -49,13 +82,13 @@ export class DownloadPageViewModel {
     //res需要重新clone 用于双向绑定init
     let fileTree = this._initTree(res.fileTree)
     res.fileTree = fileTree
-    res.fileTree[0].selectedFileCount=res.downloadFileCount
-    res.fileTree[0].itemCount=res.downloadFileCount
+    res.fileTree[0].selectedFileCount = res.downloadFileCount
+    res.fileTree[0].itemCount = res.downloadFileCount
     //跳转详情页面
-    HMRouterMgr.push({ pageUrl: PageConstant.DownloadTaskAddPage, param: res },{
+    HMRouterMgr.push({ pageUrl: PageConstant.DownloadTaskAddPage, param: res }, {
 
       onResult: () => {
-       this.search()
+        this.search()
       }
     })
     //详情页面确认下载文件
@@ -67,12 +100,12 @@ export class DownloadPageViewModel {
       v.children = this._initTree(v.children)
 
       let res = _.assign(new TreeDownloadFileInfo(), v)
-      if(res.isFile){
-        res.selectedFileCount=1
-        res.itemCount=1
-      }else{
-        res.selectedFileCount=res.children.map(vv=>vv.selectedFileCount).reduce((sum, current) => sum + current, 0);
-        res.itemCount=res.children.map(vv=>vv.itemCount).reduce((sum, current) => sum + current, 0);
+      if (res.isFile) {
+        res.selectedFileCount = 1
+        res.itemCount = 1
+      } else {
+        res.selectedFileCount = res.children.map(vv => vv.selectedFileCount).reduce((sum, current) => sum + current, 0);
+        res.itemCount = res.children.map(vv => vv.itemCount).reduce((sum, current) => sum + current, 0);
       }
 
 
@@ -98,15 +131,6 @@ export class DownloadPageViewModel {
       }))
       this.isSearching = false;
     }, 500, "search")
-  }
-
-  destroy() {
-    this.httpCancel.cancel()
-  }
-
-  async init() {
-    this.libraryList = await LibraryService.getInstance().list({ httpCancel: this.httpCancel })
-    this.search()
   }
 }
 

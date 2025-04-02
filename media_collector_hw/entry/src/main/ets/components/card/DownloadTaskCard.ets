@@ -58,7 +58,7 @@ export struct DownloadTaskCard {
           ListItem() {
             Text(item.filePath)
               .fontColor("#fff")
-              .onClick(()=>{
+              .onClick(() => {
                 let param: PlayerParam = {
                   downloadTaskFileId: item.id,
                   title: item.filePath
@@ -143,44 +143,57 @@ export struct DownloadTaskCard {
 
       Blank()
 
-      Image($r("app.media.play"))
-        .fillColor($r("app.color.point_color"))
-        .width(25)// .padding(20)
-        .height(25)
-        .onClick(async () => {
-          //TODO 弹出文件选择列表，选择视频则直接播放
-          let param = new CustomDialogParam()
-          param.onClose = () => {
+      Column({ space: 5 }) {
+
+        Row({ space: 5 }) {
+          Image($r("app.media.play"))
+            .fillColor($r("app.color.point_color"))
+            .width(25)// .padding(20)
+            .height(25)
+            .onClick(async () => {
+              //TODO 弹出文件选择列表，选择视频则直接播放
+              let param = new CustomDialogParam()
+              param.onClose = () => {
+              }
+
+              let res =
+                await DownloadTakService.getInstance()
+                  .taskInfo({ taskId: this.data.id }, { httpCancel: this.httpCancel })
+              this.dialogController =
+                DialogUtils.openCustomDialog(this.getUIContext(), () => {
+                  this.selectDownloadFile(res)
+                }, param)
+
+
+            })
+          if (this.data.status === 1) {
+            Image($r("app.media.download"))// .fillColor($r("app.color.point_color"))
+              .fillColor("#ff727272")
+              .width(20)// .padding(20)
+              .height(20)
+              .onClick(() => {
+                //TODO
+              })
           }
 
-          let res =
-            await DownloadTakService.getInstance().taskInfo({ taskId: this.data.id }, { httpCancel: this.httpCancel })
-          this.dialogController =
-            DialogUtils.openCustomDialog(this.getUIContext(), () => {
-              this.selectDownloadFile(res)
-            }, param)
+          if (this.data.status === 3) {
+            Image($r("app.media.download_pause"))// .fillColor($r("app.color.point_color"))
+              .fillColor("#ff727272")
+              .width(20)// .padding(20)
+              .height(20)
+              .onClick(() => {
 
+              })
+          }
+        }
 
-        })
-      if (this.data.status === 1) {
-        Image($r("app.media.download"))// .fillColor($r("app.color.point_color"))
-          .fillColor("#ff727272")
-          .width(20)// .padding(20)
-          .height(20)
-          .onClick(() => {
-            //TODO
-          })
+        if (this.data.status === 1) {
+          Text(`${byteAmountToPretty(this.data.downloadSpeed)}/s`)
+            .fontSize(12)
+            .fontColor("#fff")
+        }
       }
 
-      if (this.data.status === 3) {
-        Image($r("app.media.download_pause"))// .fillColor($r("app.color.point_color"))
-          .fillColor("#ff727272")
-          .width(20)// .padding(20)
-          .height(20)
-          .onClick(() => {
-
-          })
-      }
     }
     .onClick(() => {
       this.onClickHandle()

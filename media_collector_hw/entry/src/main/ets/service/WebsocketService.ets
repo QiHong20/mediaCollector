@@ -47,7 +47,7 @@ export class WebsocketService {
 
   private static connect() {
     WebsocketService.url = `${getWsHost()}/websocketApp`;
-    logInfo(LogConstants.websocket, "正在连接"+    WebsocketService.url);
+    logInfo(LogConstants.websocket, "正在连接" + WebsocketService.url);
     WebsocketService.ws.connect(WebsocketService.url, (err: BusinessError, value: boolean) => {
       if (!err) {
         logInfo(LogConstants.websocket, `websocket connect success:${WebsocketService.url},value is ${value}`);
@@ -108,6 +108,10 @@ export class WebsocketService {
 
       case "task":
         WebsocketService.emit(`task`, data)
+        break;
+      default:
+        WebsocketService.emit(data.event, data)
+
         break;
 
 

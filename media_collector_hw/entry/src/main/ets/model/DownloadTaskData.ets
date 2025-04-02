@@ -233,6 +233,15 @@ export class DownloadFileInfoVO {
    */
   fileSize: number = 0;
 }
+@Observed
+export class DownloadTaskNoticeVO{
+  infoHash:string='';
+  progress:number=0;
+  name:string='';
+  speed:number=0;
+}
+
+
 
 @Observed
 export class AddDownloadTaskRequestVO {
