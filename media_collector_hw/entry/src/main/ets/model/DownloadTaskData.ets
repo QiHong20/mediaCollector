@@ -289,6 +289,10 @@ export class DownloadTaskFileInfoVO {
    */
   filePath: string = '';
   /**
+   * 文件名称
+   */
+  fileName: string = '';
+  /**
    * 完成时间
    */
   completeTime: string = ''

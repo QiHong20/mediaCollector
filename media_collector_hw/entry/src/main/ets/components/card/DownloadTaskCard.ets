@@ -56,17 +56,20 @@ export struct DownloadTaskCard {
       List({ space: 10 }) {
         ForEach(data.fileList, (item: DownloadTaskFileInfoVO) => {
           ListItem() {
-            Text(item.filePath)
+            Text(item.fileName)
               .fontColor("#fff")
+              .fontSize(12)
               .onClick(() => {
                 let param: PlayerParam = {
                   downloadTaskFileId: item.id,
-                  title: item.filePath
+                  title: item.fileName
                 }
+                this.dialogController?.close()
                 HMRouterMgr.push({
                   pageUrl: PageConstant.VideoPlayerPage,
                   param
                 })
+
               })
           }
         }, (item: DownloadTaskFileInfoVO) => JSON.stringify(item))
@@ -75,7 +78,7 @@ export struct DownloadTaskCard {
       }
 
     }
-    .width("50%")
+    .width("80%")
     .padding(20)
     .backgroundColor($r("app.color.background_color1"))
   }
