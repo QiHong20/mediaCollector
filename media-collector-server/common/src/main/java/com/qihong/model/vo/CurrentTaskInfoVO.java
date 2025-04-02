@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.qihong.model.entity.DownloadTasksFile;
 import com.qihong.utils.BeanUtils;
 import lombok.Data;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
 import java.util.Date;
@@ -69,6 +70,8 @@ public class CurrentTaskInfoVO {
          */
         private String filePath;
 
+        private String fileName;
+
 
         /**
          * 完成时间
@@ -76,7 +79,13 @@ public class CurrentTaskInfoVO {
         private Date completeTime;
 
         public static DownloadTaskFileInfoVO from(DownloadTasksFile downloadTasksFile) {
-            return BeanUtils.copy(downloadTasksFile, DownloadTaskFileInfoVO.class);
+            DownloadTaskFileInfoVO copy = BeanUtils.copy(downloadTasksFile, DownloadTaskFileInfoVO.class);
+            String[] split = StringUtils.split(downloadTasksFile.getFilePath(), "\\");
+
+
+            copy.setFileName(split[split.length - 1]);
+
+            return copy;
         }
     }
 }
