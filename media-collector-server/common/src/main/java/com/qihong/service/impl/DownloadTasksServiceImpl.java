@@ -804,7 +804,7 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
     @Override
     public List<DownloadTasks> selectList(DownloadTasksVO downloadTasksVO) {
 
-        return downloadTasksService.list(new QueryWrapper<DownloadTasks>().like("name", downloadTasksVO.getKeyword()));
+        return downloadTasksService.list(new QueryWrapper<DownloadTasks>().like(StringUtils.isNotEmpty(downloadTasksVO.getKeyword()), "name", downloadTasksVO.getKeyword()));
     }
 
     @Override
