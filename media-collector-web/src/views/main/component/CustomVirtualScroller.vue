@@ -172,7 +172,7 @@ export default {
       this.initItemBox(3);
     },
     isCollapse() {
-      console.log("isCollapse,", this.isCollapse)
+      console.debug("isCollapse,", this.isCollapse)
       if (!this.isSmallScreen) {
         setTimeout(() => this.initItemBox("isCollapse"), 600);
       }

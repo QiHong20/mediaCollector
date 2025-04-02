@@ -31,6 +31,14 @@ export const constantRouterMap = [
         },
         children: [
             {
+                path: 'download',
+                name: 'download',
+                component: () => import('@/views/main/Download'),
+                meta: {
+                    keepAlive: false
+                }
+            },
+            {
                 path: 'profile',
                 name: 'profile',
                 component: () => import('@/views/main/Profile'),

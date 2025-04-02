@@ -7,7 +7,7 @@
     <div class="content">
       <movie-info ref="movie"
                   :data="movieDetail"
-                  :show-play-btn="!isTouchMode"
+                  :show-play-btn="!isTouchMode&&!isSmallScreen"
                   :height-rate="posterRate"
                   :key="movieDetail.id+movieDetail.updateTime"
                   v-if="movieDetail.id&&inited"></movie-info>

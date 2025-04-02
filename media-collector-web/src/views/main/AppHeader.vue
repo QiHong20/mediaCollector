@@ -32,7 +32,7 @@
         </template>
         <el-button icon="el-icon-loading"
                    slot="reference"
-                   style="background: #33333300;border: none;color: red;"
+                   style="background: #33333300;border: none;color: red;padding-left: 2px;padding-right: 2px"
                    circle></el-button>
       </el-popover>
       <template v-if="messageList.length>0">
@@ -60,17 +60,20 @@
         </el-dropdown>
       </template>
 
-      <el-button icon="el-icon-full-screen" style="background: #33333300;border: none; "
+      <el-button icon="el-icon-download" style="background: #33333300;border: none;padding-left: 2px;padding-right: 2px "
+                 @click.stop="downloadTaskPage"
+                 circle></el-button>
+      <el-button icon="el-icon-full-screen" style="background: #33333300;border: none;padding-left: 2px;padding-right: 2px "
                  @click.stop="fullScreen"
                  circle></el-button>
-      <el-button icon="el-icon-setting" style="background: #33333300;border: none; "
+      <el-button icon="el-icon-setting" style="background: #33333300;border: none; padding-left: 2px;padding-right: 2px"
                  @click="showConfigPage"
                  circle></el-button>
 
       <el-dropdown trigger="click" @command="handleUserCommand" class="user-dropdown" placement="bottom-start">
       <span class="el-dropdown-link">
         <cover-image :height-rate="100" :show-border="true" style="width: 40px" border-radius="50%" :text-placeholder-font-size="13" :text-placeholder="usernameFirst"></cover-image>
-        <i class="el-icon-arrow-down el-icon--right"></i>
+        <i class="el-icon-arrow-down el-icon--right" v-if="!isSmallScreen"></i>
       </span>
         <el-dropdown-menu slot="dropdown">
           <el-dropdown-item class="user-head-box" command="profile">
@@ -160,7 +163,7 @@ export default {
           break;
         case "logout":
           store.dispatch("user/setToken", "");
-          ( this.$http.get('/user/info'))
+          (this.$http.get('/user/info'))
           break;
       }
 
@@ -192,6 +195,13 @@ export default {
     drawerToggle() {
       console.log("AppHeader==========drawerToggle", this.$store.state.app.isCollapse, this.$store.state.screen.isSmallScreen)
       this.$store.commit("app/drawerToggle");
+    },
+    downloadTaskPage() {
+      //跳转下载页面
+      this.$router.push({
+        path: "/main/download",
+        query: {}
+      });
     },
     fullScreen() {
       if (this.isFullScreen && document.fullscreenElement) {

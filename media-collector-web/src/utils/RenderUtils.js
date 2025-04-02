@@ -50,6 +50,7 @@ export let SizeEnum = Object.freeze({
     actorImagesLine: new SizeProperty(4, 10, 4, 10, 4, 10, 5, 10, 8, 10, 8, 10),
     collectionLine: new SizeProperty(2, 10, 4, 10, 5, 10, 5, 30, 6, 30, 8, 30),
     profileLine: new SizeProperty(2, 10, 3, 10, 4, 10, 4, 30, 5, 30, 5, 30),
+    downloadTaskLine: new SizeProperty(1, 10, 1, 10, 2, 10, 2, 30, 2, 30, 2, 30),
 
 });
 

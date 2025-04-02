@@ -73,7 +73,7 @@ export default {
         return this.$store.state.app.isCollapse;
       },
       set(v) {
-        console.log("AppDrawer isCollapse==========drawerToggle", v)
+        console.debug("AppDrawer isCollapse==========drawerToggle", v)
         this.$store.commit("app/drawerToggle");
       }
     },
