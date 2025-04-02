@@ -90,6 +90,13 @@ export default {
      * 高宽比
      */
     posterRate: Number,
+    /**
+     * 不等于0时直接使用该值作为高度
+     */
+    directLineHeight: {
+      type: Number,
+      default: 0
+    },
     itemKey: String,
     remark: String,
     viewRef: HTMLDivElement,
@@ -234,10 +241,14 @@ export default {
         this.posterWidth = posterWidth
         this.posterWidthRate = posterWidthRate
         this.gridWidth = this.gridMode ? gridWidth : this.viewWidth
-        this.posterHeight = posterHeight
-        console.debug(`计算box大小-1,this.remark=${this.remark},this.lineHeight=${lineHeight},this.offsetItemHeight=${this.offsetItemHeight},this.remarkLineAmount=${this.remarkLineAmount}`)
+        this.posterHeight = posterHeight;
+
+        console.info(`计算box大小-1,this.remark=${this.remark},this.lineHeight=${lineHeight},this.offsetItemHeight=${this.offsetItemHeight},this.remarkLineAmount=${this.remarkLineAmount}`)
         this.lineHeight = lineHeight + this.offsetItemHeight + this.remarkLineAmount * 28
-        console.debug(`计算box大小,viewWidth=${this.viewWidth},this.remark=${this.remark},this.posterWidth=${this.posterWidth},this.posterRate=${this.posterRate},this.posterHeight=${this.posterHeight}, this.posterHeight=${this.posterHeight}, this.remark=${this.remark},this.gridWidth=${this.gridWidth},this.lineHeight=${this.lineHeight}`);
+        if (this.directLineHeight > 0) {
+          this.lineHeight = this.directLineHeight;
+        }
+        console.info(`计算box大小,viewWidth=${this.viewWidth},this.remark=${this.remark},this.posterWidth=${this.posterWidth},this.posterRate=${this.posterRate},this.posterHeight=${this.posterHeight}, this.posterHeight=${this.posterHeight}, this.remark=${this.remark},this.gridWidth=${this.gridWidth},this.lineHeight=${this.lineHeight}`);
       } else {
         //垂直布局并且不是表格
         this.lineHeight = this.offsetItemHeight

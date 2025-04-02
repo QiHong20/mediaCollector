@@ -234,6 +234,95 @@ export const DEFAULT_ACTOR_DETAIL = {
     name: null,
     originalName: null,
 }
+export const DEFAULT_DOWNLOAD_TASK = {
+    id: null,
+    /**
+     * 0-等待中,1-下载中,2-已完成,3-已暂停,4-失败
+     */
+    status: null,
+    /**
+     * 下载保存路径
+     */
+    downloadPath: null,
+    /**
+     * 下载进度0-1
+     */
+    progress: 0,
+    /**
+     * 下载速度(B/s)
+     */
+    downloadSpeed: 0,
+    /**
+     * 已上传量(字节)
+     */
+    uploaded: 0,
+    /**
+     * 每个块的大小
+     */
+    pieceLength: 0,
+    /**
+     * 总共的块数量
+     */
+    pieceAmount: 0,
+    /**
+     * 已下载量(字节)
+     */
+    downloaded: 0,
+    /**
+     * 当前连接的对等节点数
+     */
+    peers: null,
+    /**
+     * 当前种子数
+     */
+    seeders: null,
+    /**
+     * 磁力链的info_hash，40字符SHA1值
+     */
+    infoHash: null,
+    /**
+     * 资源名称
+     */
+    name: null,
+    /**
+     * 类型 1 磁力链  2 torrent
+     */
+    type: 1,
+    // /**
+    //  * 原始磁力链
+    //  */
+    // magnetUrl: null
+    /**
+     * 总大小(字节)
+     */
+    totalSize: 0,
+    needDownloadFileSize: 0,
+    /**
+     * 文件数量
+     */
+    fileCount: 0,
+    needDownloadFileCount: 0,
+    /**
+     * 已完成文件数量
+     */
+    completeFileCount: 0,
+    /**
+     * 资源描述
+     */
+    description: null,
+    /**
+     * 创建时间
+     */
+    createTime: null,
+    /**
+     * 更新时间
+     */
+    updateTime: null,
+    /**
+     * 完成时间
+     */
+    completeTime: null
+}
 export const DEFAULT_MOVIE_DETAIL = {
     id: null,
     libraryId: null,

@@ -4,32 +4,18 @@
       <div class="view-history-box">
         <custom-virtual-scroller
             class="scroller"
-            :items="viewHistory"
-            :direction="'horizontal'"
+            :items="downloadTaskList"
             :size-property="SizeEnum.downloadTaskLine"
             remark="下载任务"
-            :remark-line-amount="2"
-            :poster-rate="heightRate"
+            :direct-line-height="100"
             :buffer="800"
             :viewRef="$refs.detailBox"
             item-key="id"
         >
-          <template #mask="{status:{item,imgWidth,active}}">
-            <template v-if="item.type===1">
-              <download-task-item
-                  :key="item.entityId"
-                  :movie="item"
-                  :use-background="true"
-                  :show-select-btn="false"
-                  :active="active"
-                  :show-play-btn="false"
-                  :second-desc-custom="getRemark(item)"
-                  :show-edit-btn="false"
-                  :show-second-desc="true"
-                  :cover-image-paint-handle-fun="paintFunHandle"
-                  :height-rate="heightRate"
-                  :img-width="imgWidth"></download-task-item>
-            </template>
+          <template #mask="{status:{item}}">
+            <download-task-item
+                :key="item.infoHash"
+                :download-task="item"></download-task-item>
           </template>
 
         </custom-virtual-scroller>
@@ -75,7 +61,7 @@ export default {
   data() {
     return {
       heightRate: 50,
-      viewHistory: [],
+      downloadTaskList: [],
       paintFunHandle: generateHandle(3, this.isDestroyed),
       userEditVisible: false,
       userInfo: {
@@ -142,9 +128,9 @@ export default {
       let userInfoData = (await this.$http.get('/user/info')).data
       Object.assign(this.userInfo, userInfoData);
 
-      let viewHistoryData = (await this.$http.get('/user/viewHistory')).data
-      this.viewHistory.splice(0, 99999);
-      viewHistoryData.forEach(v => this.viewHistory.push(v));
+      let downloadTaskList = (await this.$http.post('/downloadTask/list', {})).data
+      this.downloadTaskList.splice(0, 99999);
+      downloadTaskList.forEach(v => this.downloadTaskList.push(v));
     },
   }
 }
