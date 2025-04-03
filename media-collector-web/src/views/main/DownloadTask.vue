@@ -1,27 +1,29 @@
 <template>
-  <div class="main-box" ref="detailBox" style="overflow: auto">
-    <div class="profile-container">
-      <div class="view-history-box">
-        <custom-virtual-scroller
-            class="scroller"
-            :items="downloadTaskList"
-            :size-property="SizeEnum.downloadTaskLine"
-            remark="下载任务"
-            :direct-line-height="100"
-            :buffer="800"
-            :viewRef="$refs.detailBox"
-            item-key="id"
-        >
-          <template #mask="{status:{item}}">
-            <download-task-item
-                :key="item.infoHash"
-                :download-task="item"></download-task-item>
-          </template>
+  <div class="main-box" style="overflow: auto;padding: 30px">
+    <el-input v-model="where.keyword" size="mini" placeholder="" style="width: 100px;margin-left: 5px" @input="search"></el-input>
+    <el-button @click="download">下载</el-button>
 
-        </custom-virtual-scroller>
-      </div>
+    <div class="list-box" ref="detailBox">
+      <custom-virtual-scroller
+          class="scroller"
+          :items="downloadTaskList"
+          :size-property="SizeEnum.downloadTaskLine"
+          remark="下载任务"
+          :direct-line-height="100"
+          :buffer="800"
+          :viewRef="$refs.detailBox"
+          item-key="id"
+      >
+        <template #mask="{status:{item}}">
+          <download-task-item
+              :key="item.infoHash"
+              :download-task="item"></download-task-item>
+        </template>
+
+      </custom-virtual-scroller>
     </div>
-    <user-edit :visible.sync="userEditVisible" @done="init"></user-edit>
+    <download-task-file-select/>
+    <download-task-add/>
   </div>
 </template>
 
@@ -29,14 +31,16 @@
 import CustomVirtualScroller from "@/views/main/component/CustomVirtualScroller.vue";
 import {SizeEnum} from "@/utils/RenderUtils";
 import generateHandle from "@/utils/ImagePaint";
-import UserEdit from "@/views/main/user/UserEdit.vue";
 import DownloadTaskItem from "@/views/main/download/DownloadTaskItem.vue";
+import DownloadTaskFileSelect from "@/views/main/download/DownloadTaskFileSelect.vue";
+import DownloadTaskAdd from "@/views/main/download/DownloadTaskAdd.vue";
 
 export default {
-  name: 'MovieMain',
+  name: 'DownloadTask',
   components: {
+    DownloadTaskAdd,
+    DownloadTaskFileSelect,
     DownloadTaskItem,
-    UserEdit,
     CustomVirtualScroller,
   },
   props: {},
@@ -60,6 +64,9 @@ export default {
   },
   data() {
     return {
+      where: {
+        keyword: ""
+      },
       heightRate: 50,
       downloadTaskList: [],
       paintFunHandle: generateHandle(3, this.isDestroyed),
@@ -91,6 +98,13 @@ export default {
   },
 
   methods: {
+    download() {
+      this.$store.dispatch("downloadTaskAdd/show")
+    },
+
+    search() {
+
+    },
     userEdit() {
       this.userEditVisible = true;
     },
@@ -99,26 +113,6 @@ export default {
         return;
       }
       this.init();
-    },
-    getRemark(item) {
-
-      switch (item.type) {
-        case 1:
-          return item.year
-          //电视剧
-        case 3:
-          return `共${item.seasonAmount}集`
-          //电视剧季
-        case 4:
-          return `第${item.tvSeasonNumber}季·共${item.episodeAmount}集`
-          //电视剧集
-        case 5:
-          return `第${item.tvSeasonNumber}季·第${item.tvEpisodeNumber}集 - ${item.tvEpisodeTitle}`
-        case 7 :
-          return `共${item.pageAmount}页`
-      }
-
-      return item.title
     },
     isDestroyed() {
       return this._isDestroyed;

@@ -33,7 +33,7 @@ export const constantRouterMap = [
             {
                 path: 'download',
                 name: 'download',
-                component: () => import('@/views/main/Download'),
+                component: () => import('@/views/main/DownloadTask'),
                 meta: {
                     keepAlive: false
                 }

@@ -105,6 +105,9 @@ const app = {
                     }
 
                     break;
+                default:
+                    PageEventBus.$emit(data.event, data.payload);
+                    break;
             }
 
         },

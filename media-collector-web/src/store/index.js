@@ -25,6 +25,8 @@ import appSearch from './modules/appSearch';
 import entityBindCollection from './modules/entityBindCollection';
 import tvMatch from './modules/tvMatch';
 import style from './modules/style';
+import downloadTaskFileSelect from "@/store/modules/downloadTaskFileSelect";
+import downloadTaskAdd from "@/store/modules/downloadTaskAdd";
 
 
 Vue.use(Vuex)
@@ -40,6 +42,8 @@ export default new Vuex.Store({
         movieMatch,
         message,
         tvEpisodeEdit,
+        downloadTaskFileSelect,
+        downloadTaskAdd,
         tvMatch,
         actorEdit,
         collectionEdit,

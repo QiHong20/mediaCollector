@@ -320,6 +320,7 @@ export default {
       //播放列表
       playList: [],
       currIndex: 0,
+      isDownloadTaskFile: false,
       movieId: null,
       secondToTime,
     }
@@ -951,13 +952,37 @@ export default {
 
     },
     async initMovieInfo() {
+      if (this.isDownloadTaskFile) {
+        return;
+      }
       let videoInfoRes = await this.$http.post("/movie/file/parent/info/" + this.movieFileId);
       this.videoInfo = Object.assign(this.videoInfo, DEFAULT_MOVIE_DETAIL, videoInfoRes.data);
     },
-    async playEventFun({movieFileId, movieId, tvId, tvSeasonId, tvEpisodeId, time, playList, playerType}) {
-      console.log("开始播放影片", this.movieFileId, movieFileId, time);
-
-
+    /**
+     * 播放方法
+     * @param downloadTaskFileId 下载文件id
+     * @param movieFileId
+     * @param movieId
+     * @param tvId
+     * @param tvSeasonId
+     * @param tvEpisodeId
+     * @param time
+     * @param playList
+     * @param playerType
+     * @returns {Promise<void>}
+     */
+    async playEventFun({
+                         downloadTaskFileId,
+                         movieFileId,
+                         movieId,
+                         tvId,
+                         tvSeasonId,
+                         tvEpisodeId,
+                         time,
+                         playList,
+                         playerType
+                       }) {
+      console.log("开始播放影片", this.movieFileId, movieFileId, downloadTaskFileId, time);
       if (!this.isInitedVideo) {
         await this.initVideoComponent()
       }
@@ -970,17 +995,24 @@ export default {
         this.playList = []
       }
       this.currIndex = -1;
+      if (!downloadTaskFileId) {
+        this.isDownloadTaskFile = false;
+      }
 
-      if (movieFileId) {
+
+      if (downloadTaskFileId) {
+        targetMovieFileId = downloadTaskFileId;
+        this.isDownloadTaskFile = true;
+      } else if (movieFileId) {
         targetMovieFileId = movieFileId;
-        lastPlayInfo = (await this.$http.post('/movie/file/lastPlayInfo/' + movieFileId)).data
+        lastPlayInfo = (await this.$http.post('/movie/file/lastPlayInfo/' + movieFileId)).data;
       } else if (movieId) {
-        lastPlayInfo = (await this.$http.post('/movie/lastPlayInfo/' + movieId)).data
+        lastPlayInfo = (await this.$http.post('/movie/lastPlayInfo/' + movieId)).data;
         targetMovieFileId = lastPlayInfo.movieFileId;
-        this.movieId = movieId
+        this.movieId = movieId;
 
       } else if (tvId) {
-        lastPlayInfo = (await this.$http.post('/tv/lastPlayInfo/tv/' + tvId)).data
+        lastPlayInfo = (await this.$http.post('/tv/lastPlayInfo/tv/' + tvId)).data;
         targetMovieFileId = lastPlayInfo.movieFileId;
         if (this.playList.length <= 0 && lastPlayInfo.episodes) {
           this.playList = lastPlayInfo.episodes.map(v => {
@@ -991,7 +1023,7 @@ export default {
           })
         }
       } else if (tvSeasonId) {
-        lastPlayInfo = (await this.$http.post('/tv/lastPlayInfo/tvSeason/' + tvSeasonId)).data
+        lastPlayInfo = (await this.$http.post('/tv/lastPlayInfo/tvSeason/' + tvSeasonId)).data;
         targetMovieFileId = lastPlayInfo.movieFileId;
         if (this.playList.length <= 0 && lastPlayInfo.episodes) {
           this.playList = lastPlayInfo.episodes.map(v => {
@@ -1002,7 +1034,7 @@ export default {
           })
         }
       } else if (tvEpisodeId) {
-        lastPlayInfo = (await this.$http.post('/tv/lastPlayInfo/tvEpisode/' + tvEpisodeId)).data
+        lastPlayInfo = (await this.$http.post('/tv/lastPlayInfo/tvEpisode/' + tvEpisodeId)).data;
         targetMovieFileId = lastPlayInfo.movieFileId;
         if (this.playList.length <= 0 && lastPlayInfo.episodes) {
           this.playList = lastPlayInfo.episodes.map(v => {
@@ -1017,26 +1049,25 @@ export default {
       }
 
       if (playerType === 'mxPlayer') {
-        let href = `intent:${location.protocol}//${location.host}/api/movie/stream/play/${targetMovieFileId}.mkv?token=${this.token}#Intent;package=com.mxtech.videoplayer.ad;S.title=${this.videoInfo.title};end`;
+        let href = `intent:${location.protocol}//${location.host}/api/${this.isDownloadTaskFile ? 'downloadTaskFile' : 'movie'}/stream/play/${targetMovieFileId}.mkv?token=${this.token}#Intent;package=com.mxtech.videoplayer.ad;S.title=${this.videoInfo.title};end`;
         console.log(href)
         window.location.href = href
-        return ;
+        return;
       }
       if (playerType === 'potPlayer') {
 
-        // window.location.href=`intent:http://192.168.2.54:8081/api/movie/stream/play/${this.movieFileId}.m3u8#Intent;package=com.mxtech.videoplayer.ad;S.title=New%20title;end`
-        let href1 = `potplayer://${location.protocol}//${location.host}/api/movie/stream/play/${targetMovieFileId}.mkv?token=${this.token}`;
+        let href1 = `potplayer://${location.protocol}//${location.host}/api/${this.isDownloadTaskFile ? 'downloadTaskFile' : 'movie'}/stream/play/${targetMovieFileId}.mkv?token=${this.token}`;
         console.log(href1)
         window.location.href = href1
-        return ;
+        return;
       } else if (playerType === 'copy') {
-        navigator.clipboard.writeText(`${location.protocol}//${location.host}/api/movie/stream/play/${targetMovieFileId}.mkv?token=${this.token}`)
+        navigator.clipboard.writeText(`${location.protocol}//${location.host}/api/${this.isDownloadTaskFile ? 'downloadTaskFile' : 'movie'}/stream/play/${targetMovieFileId}.mkv?token=${this.token}`)
             .then(function () {
               console.log('文本已成功复制到剪贴板');
             }).catch(function (err) {
           console.error('复制失败: ', err);
         });
-        return ;
+        return;
       } else if (this.movieFileId !== targetMovieFileId) {
         this.playerStatus = 2;
         this.movieFileId = targetMovieFileId
@@ -1044,7 +1075,7 @@ export default {
         this.videoIsLoaded = false;
         this.videoIsPlaying = false;
         this.closeALlOperation();
-        await this.reloadVideo(time ? time : lastPlayInfo.time)
+        await this.reloadVideo(time ? time : lastPlayInfo ? lastPlayInfo.time : 0)
       } else {
         this.playerStatus = 2;
         await this.play()
@@ -1079,7 +1110,7 @@ export default {
       this.config = Object.assign(this.config, this.videoInfo.viewConfig);
       console.log("this.config", this.config, this.videoInfo)
       this.player.src({
-        src: `/api/movie/stream/play/${this.movieFileId}?token=${this.token}`,
+        src: `/api/${this.isDownloadTaskFile ? 'downloadTaskFile' : 'movie'}/stream/play/${this.movieFileId}?token=${this.token}`,
         type: 'video/mp4'
       });
       console.info("播放器" + this.player);
