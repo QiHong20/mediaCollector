@@ -3,7 +3,6 @@ package com.qihong.service.impl;
 import com.qihong.model.entity.DownloadTasks;
 import com.qihong.model.entity.DownloadTasksFile;
 import com.qihong.model.enums.MagnetDownloadTaskStatusEnum;
-import com.qihong.model.vo.DownloadTaskNoticeVO;
 import com.qihong.model.vo.DownloadTaskStatusVO;
 import com.qihong.service.AsyncHandleService;
 import com.qihong.service.DownloadTasksFileService;
@@ -109,6 +108,10 @@ public class DownloadEventService implements AlertListener {
                 String hex = handle.infoHash().toHex();
                 DownloadTasks downloadTasks = downloadTasksService.getByInfoHash(hex);
                 log.info("任务：{} TORRENT_PAUSED", torrentPausedAlert.torrentName());
+                DownloadTaskStatusVO taskStatus = getTaskStatus(handle);
+                taskStatus.setStatus(MagnetDownloadTaskStatusEnum.PAUSE.getType());
+                taskStatus.setDownloadSpeed(0L);
+                messageService.noticeDownloadTaskProgress(taskStatus);
                 if (downloadTasks != null) {
                     // 数据库暂停
                     DownloadTasks downloadTasksUpdate = new DownloadTasks();
@@ -119,11 +122,7 @@ public class DownloadEventService implements AlertListener {
                     //直接删除该任务（否则会自动重启？
                     this.getSessionManager().remove(handle);
 
-                    DownloadTaskNoticeVO downloadTaskNoticeVO = new DownloadTaskNoticeVO();
-                    downloadTaskNoticeVO.setStatus(downloadTasksUpdate.getStatus());
-                    downloadTaskNoticeVO.setDownloadSpeed(0L);
-                    downloadTaskNoticeVO.setInfoHash(hex);
-                    messageService.noticeDownloadTaskProgress(downloadTaskNoticeVO);
+
                 }
 
             }
@@ -135,6 +134,8 @@ public class DownloadEventService implements AlertListener {
 
                 String hex = handle.infoHash().toHex();
                 DownloadTasks downloadTasks = downloadTasksService.getByInfoHash(hex);
+                DownloadTaskStatusVO taskStatus = getTaskStatus(handle);
+
                 if (downloadTasks != null && !Objects.equals(downloadTasks.getStatus(), 2)) {
 
                     // 数据库暂停
@@ -142,12 +143,7 @@ public class DownloadEventService implements AlertListener {
                     downloadTasksUpdate.setId(downloadTasks.getId());
                     downloadTasksUpdate.setStatus(MagnetDownloadTaskStatusEnum.WAITING.getType());
                     downloadTasksService.updateById(downloadTasksUpdate);
-
-                    DownloadTaskNoticeVO downloadTaskNoticeVO = new DownloadTaskNoticeVO();
-                    downloadTaskNoticeVO.setDownloadSpeed(0L);
-                    downloadTaskNoticeVO.setStatus(downloadTasksUpdate.getStatus());
-                    downloadTaskNoticeVO.setInfoHash(hex);
-                    messageService.noticeDownloadTaskProgress(downloadTaskNoticeVO);
+                    messageService.noticeDownloadTaskProgress(taskStatus);
                 }
             }
             case SAVE_RESUME_DATA -> {
@@ -378,12 +374,11 @@ public class DownloadEventService implements AlertListener {
                 downloadTasksUpdate.setStatus(MagnetDownloadTaskStatusEnum.FINISHED.getType());
                 downloadTasksUpdate.setCompleteTime(new Date());
                 downloadTasksService.updateById(downloadTasksUpdate);
-                DownloadTaskNoticeVO downloadTaskNoticeVO = new DownloadTaskNoticeVO();
-                downloadTaskNoticeVO.setProgress(1.0F);
-                downloadTaskNoticeVO.setName(downloadTasks.getName());
-                downloadTaskNoticeVO.setStatus(downloadTasksUpdate.getStatus());
-                downloadTaskNoticeVO.setInfoHash(downloadTasks.getInfoHash());
-                messageService.noticeDownloadTaskProgress(downloadTaskNoticeVO);
+
+                DownloadTaskStatusVO taskStatus = getTaskStatus(torrentFinishedAlert.handle());
+                taskStatus.setStatus(MagnetDownloadTaskStatusEnum.FINISHED.getType());
+                taskStatus.setProgress(1.0F);
+                messageService.noticeDownloadTaskProgress(taskStatus);
             }
 
         }
@@ -439,14 +434,10 @@ public class DownloadEventService implements AlertListener {
             long totalPayloadDownload = handle.status().totalPayloadDownload();
             long speed = (totalDownload - lastProgressDownloaded) / (currentTimeMillis - downloadTaskStatusVO.getProgressLifeTime()) * 1000;
             log.info("{}:当前进度{},下载量:{}", torrentName, progress, totalDownload);
-
-            DownloadTaskNoticeVO downloadTaskNoticeVO = new DownloadTaskNoticeVO();
-            downloadTaskNoticeVO.setProgress(progress);
-            downloadTaskNoticeVO.setName(torrentName);
-            downloadTaskNoticeVO.setDownloadSpeed(speed);
-            downloadTaskNoticeVO.setInfoHash(downloadTaskStatusVO.getInfoHash());
+            downloadTaskStatusVO.setProgress(progress);
+            downloadTaskStatusVO.setDownloadSpeed(speed);
             if (!(lastProgressDownloaded <= 0)) {
-                messageService.noticeDownloadTaskProgress(downloadTaskNoticeVO);
+                messageService.noticeDownloadTaskProgress(downloadTaskStatusVO);
             }
             downloadTaskStatusVO.setProgressLifeTime(System.currentTimeMillis());
             downloadTaskStatusVO.setLastProgressDownloaded(totalDownload);

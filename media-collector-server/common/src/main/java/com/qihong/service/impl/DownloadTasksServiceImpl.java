@@ -47,11 +47,13 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
     private DownloadEventService downloadEventService;
 
 
-
     /**
      * 进度通知间隔
      */
     private final Integer progressNoticeInterval = 1000;
+    /**
+     * 恢复文件保存间隔
+     */
     private final Integer resumeInterval = 5000;
     /**
      * 每次下载的数量
@@ -183,7 +185,6 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
             downloadTasksFile.setIndex(i);
             downloadTasksFileService.save(downloadTasksFile);
         }
-
 
 
         downloadTasks.setNeedDownloadFileCount(needDownloadFileCount);
@@ -360,7 +361,7 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
      * @param endPieceIndex   结束的piece下标
      * @param pieceLength     每个piece的长度
      * @param startOffset     开始的文件字节下标（在整个torrent文件中）
-     * @param file
+     * @param file            文件
      */
     private long _readByteRange(OutputStream os,
                                 TorrentHandle handle,
