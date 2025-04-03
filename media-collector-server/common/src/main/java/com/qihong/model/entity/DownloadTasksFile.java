@@ -1,6 +1,7 @@
 package com.qihong.model.entity;
 
 import com.baomidou.mybatisplus.annotation.*;
+import com.qihong.model.enums.MagnetDownloadTaskStatusEnum;
 import com.qihong.model.vo.FileEntityType;
 import lombok.Data;
 
@@ -31,6 +32,7 @@ public class DownloadTasksFile  implements FileEntityType {
 
     /**
      * 0-等待中,1-下载中,2-已完成,3-已暂停,4-失败
+     * @see MagnetDownloadTaskStatusEnum#getType()
      */
     private Integer status;
 

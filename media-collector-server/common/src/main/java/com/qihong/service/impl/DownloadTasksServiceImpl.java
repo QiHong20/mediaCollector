@@ -255,7 +255,7 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
         for (DownloadTasksFile downloadTasksFile : downloadTasksFiles) {
 
             if (Objects.equals(downloadTasksFile.getNeedDownload(), 0)
-                    || Objects.equals(downloadTasksFile.getStatus(), 2)) {
+                    || Objects.equals(downloadTasksFile.getStatus(), MagnetDownloadTaskStatusEnum.FINISHED.getType())) {
                 priorities[downloadTasksFile.getIndex()] = Priority.IGNORE;
             } else {
                 priorities[downloadTasksFile.getIndex()] = Priority.DEFAULT;
@@ -307,7 +307,7 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
         }
         File file = new File(downloadTasksFile.getDownloadPath(), downloadTasksFile.getFilePath());
 
-        if (Objects.equals(downloadTasksFile.getStatus(), 2)) {
+        if (Objects.equals(downloadTasksFile.getStatus(), MagnetDownloadTaskStatusEnum.FINISHED.getType())) {
             // 直接返回文件的start end
             FileUtils.copy(file, os, start, end);
         } else {

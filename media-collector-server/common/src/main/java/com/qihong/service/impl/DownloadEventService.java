@@ -85,10 +85,7 @@ public class DownloadEventService implements AlertListener {
                 downloadTaskStatusVO.setInfoHash(infoHash);
                 downloadTaskStatusVO.setResumePath(downloadTasksService.getResumeFile(downloadTasks));
                 this.initTask(infoHash, downloadTaskStatusVO);
-                //设置哪些文件需要下载(设置文件优先级
-                if (Objects.equals(downloadTasks.getStatus(), 1)) {
-                    handle.resume();
-                }
+                handle.resume();
 
             }
             case LOG -> {
@@ -111,7 +108,7 @@ public class DownloadEventService implements AlertListener {
                 DownloadTaskStatusVO taskStatus = getTaskStatus(handle);
                 taskStatus.setStatus(MagnetDownloadTaskStatusEnum.PAUSE.getType());
                 taskStatus.setDownloadSpeed(0L);
-                messageService.noticeDownloadTaskProgress(taskStatus);
+                this.noticeDownloadTaskStatus(handle);
                 if (downloadTasks != null) {
                     // 数据库暂停
                     DownloadTasks downloadTasksUpdate = new DownloadTasks();
@@ -131,29 +128,26 @@ public class DownloadEventService implements AlertListener {
                 TorrentResumedAlert torrentResumedAlert = (TorrentResumedAlert) alert;
                 TorrentHandle handle = torrentResumedAlert.handle();
                 log.info("任务：{} TORRENT_RESUMED", torrentResumedAlert.torrentName());
-
                 String hex = handle.infoHash().toHex();
                 DownloadTasks downloadTasks = downloadTasksService.getByInfoHash(hex);
-                DownloadTaskStatusVO taskStatus = getTaskStatus(handle);
-
                 if (downloadTasks != null && !Objects.equals(downloadTasks.getStatus(), 2)) {
-
                     // 数据库暂停
                     DownloadTasks downloadTasksUpdate = new DownloadTasks();
                     downloadTasksUpdate.setId(downloadTasks.getId());
                     downloadTasksUpdate.setStatus(MagnetDownloadTaskStatusEnum.WAITING.getType());
                     downloadTasksService.updateById(downloadTasksUpdate);
-                    messageService.noticeDownloadTaskProgress(taskStatus);
+                    this.noticeDownloadTaskStatus(handle);
                 }
             }
+            //保存恢复信息，并且入库当前进度
             case SAVE_RESUME_DATA -> {
                 SaveResumeDataAlert resumeAlert = (SaveResumeDataAlert) alert;
                 TorrentHandle handle = resumeAlert.handle();
                 String infoHash = handle.infoHash().toHex();
                 DownloadTaskStatusVO downloadTaskStatusVO = this.getTaskStatus(infoHash);
                 if (downloadTaskStatusVO != null) {
-                    long l1 = System.currentTimeMillis();
-                    if (downloadTaskStatusVO.getResumeSaveTime() + downloadTasksService.getResumeInterval() < l1) {
+                    long now = System.currentTimeMillis();
+                    if (downloadTaskStatusVO.getResumeSaveTime() + downloadTasksService.getResumeInterval() < now) {
                         log.debug("任务：{} ,SAVE_RESUME_DATA peers:{} seeds:{}", resumeAlert.torrentName(), ((SaveResumeDataAlert) alert).handle().status().numPeers(), ((SaveResumeDataAlert) alert).handle().status().numSeeds());
                         // 以infohash为文件名保存
                         byte[] bytes = AddTorrentParams.writeResumeDataBuf(resumeAlert.params());
@@ -224,7 +218,7 @@ public class DownloadEventService implements AlertListener {
                 }
                 DownloadTasksFile downloadTasksFileUpdate = new DownloadTasksFile();
                 downloadTasksFileUpdate.setId(downloadTasksFile.getId());
-                downloadTasksFileUpdate.setStatus(2);
+                downloadTasksFileUpdate.setStatus(MagnetDownloadTaskStatusEnum.FINISHED.getType());
                 downloadTasksFileService.updateById(downloadTasksFileUpdate);
                 handle.filePriority(fileIndex, Priority.IGNORE);
 
@@ -245,8 +239,7 @@ public class DownloadEventService implements AlertListener {
             case METADATA_RECEIVED -> {
                 MetadataReceivedAlert metadataReceivedAlert = (MetadataReceivedAlert) alert;
                 TorrentHandle handle = metadataReceivedAlert.handle();
-                log.info("任务：{} METADATA_RECEIVED ,numPeers:{},numSeeds:{}",
-                        metadataReceivedAlert.torrentName(), handle.status().numPeers(), handle.status().numSeeds());
+                log.info("任务：{} METADATA_RECEIVED ,numPeers:{},numSeeds:{}", metadataReceivedAlert.torrentName(), handle.status().numPeers(), handle.status().numSeeds());
             }
             case DHT_STATS -> {
                 DhtStatsAlert dhtStatsAlert = (DhtStatsAlert) alert;
@@ -256,6 +249,7 @@ public class DownloadEventService implements AlertListener {
             case BLOCK_UPLOADED -> {
                 BlockUploadedAlert blockUploadedAlert = (BlockUploadedAlert) alert;
                 log.debug("任务：{} BLOCK_UPLOADED", blockUploadedAlert.torrentName());
+                //TODO 做种时需要
             }
             case PIECE_AVAILABILITY -> {
                 PieceAvailabilityAlert pieceAvailabilityAlert = (PieceAvailabilityAlert) alert;
@@ -270,15 +264,15 @@ public class DownloadEventService implements AlertListener {
                 PieceFinishedAlert pieceFinishedAlert = (PieceFinishedAlert) alert;
                 TorrentHandle handle = pieceFinishedAlert.handle();
                 log.debug("任务：{} PIECE_FINISHED pieceIndex:{}", pieceFinishedAlert.torrentName(), pieceFinishedAlert.pieceIndex());
-                progressUpdate(handle, pieceFinishedAlert.torrentName());
+                //上报进度
+                this.progressUpdate(handle);
             }
             case BLOCK_FINISHED -> {
-                BlockFinishedAlert a = (BlockFinishedAlert) alert;
-                TorrentHandle handle = a.handle();
-//                        log.debug("pieceIndex:{},blockIndex:{} Progress: {} for torrent name: {}", a.pieceIndex(), a.blockIndex(), handle.status().progress(), a.torrentName());
-//                        log.info("pieceIndex:{},blockIndex:{} Progress: {} for torrent name: {}", a.pieceIndex(), a.blockIndex(), (int) (handle.status().progress() * 100), a.torrentName());
-//                        log.info("当前进度{}", handle.status().progress());
-                progressUpdate(handle, a.torrentName());
+                BlockFinishedAlert blockFinishedAlert = (BlockFinishedAlert) alert;
+                log.debug("任务：{} BLOCK_FINISHED blockIndex:{} pieceIndex:{}", blockFinishedAlert.torrentName(), blockFinishedAlert.blockIndex(), blockFinishedAlert.pieceIndex());
+
+                //上报进度
+                this.progressUpdate(blockFinishedAlert.handle());
 
             }
             case STATE_UPDATE -> {
@@ -293,9 +287,8 @@ public class DownloadEventService implements AlertListener {
             case STATE_CHANGED -> {
                 StateChangedAlert stateChangedAlert = (StateChangedAlert) alert;
 
-                String infoHash = ((StateChangedAlert) alert).handle().infoHash().toHex();
                 log.info("任务：{} STATE_CHANGED , pre:{},now:{}", stateChangedAlert.torrentName(), stateChangedAlert.getPrevState().name(), stateChangedAlert.getState().name());
-                DownloadTaskStatusVO downloadTaskStatusVO = this.getTaskStatus(infoHash);
+                DownloadTaskStatusVO downloadTaskStatusVO = this.getTaskStatus(stateChangedAlert.handle());
 
                 if (downloadTaskStatusVO != null) {
                     downloadTaskStatusVO.setState(stateChangedAlert.getState());
@@ -305,16 +298,21 @@ public class DownloadEventService implements AlertListener {
                         }
                         //下载元数据中
                         case DOWNLOADING_METADATA -> {
+                            downloadTaskStatusVO.setStatus(MagnetDownloadTaskStatusEnum.WAITING.getType());
                         }
                         //检查恢复数据
                         case CHECKING_RESUME_DATA -> {
+                            downloadTaskStatusVO.setStatus(MagnetDownloadTaskStatusEnum.WAITING.getType());
                         }
                         //检查文件
                         case CHECKING_FILES -> {
+                            downloadTaskStatusVO.setStatus(MagnetDownloadTaskStatusEnum.WAITING.getType());
+                            downloadTaskStatusVO.setCheckFileProgress(0.0f);
                         }
                         //下载中
                         case DOWNLOADING -> {
-                            DownloadTasks downloadTasks = downloadTasksService.getByInfoHash(infoHash);
+                            downloadTaskStatusVO.setStatus(MagnetDownloadTaskStatusEnum.DOWNLOADING.getType());
+                            DownloadTasks downloadTasks = downloadTasksService.getByInfoHash(downloadTaskStatusVO.getInfoHash());
                             DownloadTasks downloadTasksUpdate = new DownloadTasks();
                             downloadTasksUpdate.setId(downloadTasks.getId());
                             downloadTasksUpdate.setStatus(MagnetDownloadTaskStatusEnum.DOWNLOADING.getType());
@@ -322,6 +320,7 @@ public class DownloadEventService implements AlertListener {
                         }
                         //下载完成
                         case FINISHED -> {
+                            downloadTaskStatusVO.setStatus(MagnetDownloadTaskStatusEnum.FINISHED.getType());
                         }
                         //做种中
                         case SEEDING -> {
@@ -367,6 +366,7 @@ public class DownloadEventService implements AlertListener {
             }
             case TORRENT_FINISHED -> {
                 TorrentFinishedAlert torrentFinishedAlert = (TorrentFinishedAlert) alert;
+                TorrentHandle handle = torrentFinishedAlert.handle();
                 log.info("任务：{} TORRENT_FINISHED", torrentFinishedAlert.torrentName());
                 DownloadTasks downloadTasks = downloadTasksService.getByInfoHash(torrentFinishedAlert.handle().infoHash().toHex());
                 DownloadTasks downloadTasksUpdate = new DownloadTasks();
@@ -378,7 +378,7 @@ public class DownloadEventService implements AlertListener {
                 DownloadTaskStatusVO taskStatus = getTaskStatus(torrentFinishedAlert.handle());
                 taskStatus.setStatus(MagnetDownloadTaskStatusEnum.FINISHED.getType());
                 taskStatus.setProgress(1.0F);
-                messageService.noticeDownloadTaskProgress(taskStatus);
+                this.noticeDownloadTaskStatus(handle);
             }
 
         }
@@ -392,19 +392,19 @@ public class DownloadEventService implements AlertListener {
     }
 
 
-    private void progressUpdate(TorrentHandle handle, String torrentName) {
+    private void progressUpdate(TorrentHandle handle) {
 
         DownloadTaskStatusVO downloadTaskStatusVO = this.getTaskStatus(handle);
 
         switch (downloadTaskStatusVO.getState()) {
-            case DOWNLOADING -> this.updateDownloadingProgress(handle, torrentName);
-            case CHECKING_FILES -> this.updateCheckFileProgress(handle, torrentName);
+            case DOWNLOADING -> this.updateDownloadingProgress(handle);
+            case CHECKING_FILES -> this.updateCheckFileProgress(handle);
         }
 
 
     }
 
-    private void updateCheckFileProgress(TorrentHandle handle, String torrentName) {
+    private void updateCheckFileProgress(TorrentHandle handle) {
         DownloadTaskStatusVO downloadTaskStatusVO = this.getTaskStatus(handle);
         float progress = handle.status().progress();
         log.debug("当前检查文件进度{}", progress);
@@ -412,11 +412,11 @@ public class DownloadEventService implements AlertListener {
             return;
         }
         downloadTaskStatusVO.setCheckFileProgress(progress);
-        messageService.noticeDownloadTaskProgress(downloadTaskStatusVO);
+        this.noticeDownloadTaskStatus(handle);
     }
 
 
-    private void updateDownloadingProgress(TorrentHandle handle, String torrentName) {
+    private void updateDownloadingProgress(TorrentHandle handle) {
         DownloadTaskStatusVO downloadTaskStatusVO = this.getTaskStatus(handle);
         float progress = handle.status().progress();
         log.debug("当前进度{}", progress);
@@ -443,16 +443,25 @@ public class DownloadEventService implements AlertListener {
             long downloadRate = handle.status().downloadRate();
             long totalPayloadDownload = handle.status().totalPayloadDownload();
             long speed = (totalDownload - lastProgressDownloaded) / (currentTimeMillis - downloadTaskStatusVO.getProgressLifeTime()) * 1000;
-            log.info("{}:当前进度{},下载量:{}", torrentName, progress, totalDownload);
+            log.info("{}:当前进度{},下载量:{}", downloadTaskStatusVO.getName(), progress, totalDownload);
             downloadTaskStatusVO.setProgress(progress);
             downloadTaskStatusVO.setDownloadSpeed(speed);
-                messageService.noticeDownloadTaskProgress(downloadTaskStatusVO);
             downloadTaskStatusVO.setProgressLifeTime(System.currentTimeMillis());
             downloadTaskStatusVO.setLastProgressDownloaded(totalDownload);
+            this.noticeDownloadTaskStatus(handle);
         }
 
     }
 
+    /**
+     * 推送任务状态
+     *
+     * @param torrentHandle 任务句柄
+     */
+    private void noticeDownloadTaskStatus(TorrentHandle torrentHandle) {
+        DownloadTaskStatusVO taskStatus = getTaskStatus(torrentHandle);
+        messageService.noticeDownloadTaskStatus(taskStatus);
+    }
 }
 
 

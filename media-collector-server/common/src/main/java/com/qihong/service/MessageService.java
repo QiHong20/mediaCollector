@@ -98,7 +98,7 @@ public class MessageService {
     /**
      * 发送下载任务进度
      */
-    public void noticeDownloadTaskProgress(DownloadTaskStatusVO downloadTasks) {
+    public void noticeDownloadTaskStatus(DownloadTaskStatusVO downloadTasks) {
         this.sendMessage(new MessageVO()
                 .setEvent(MessageEventEnum.DownloadTask)
                 .setPayload(downloadTasks));
