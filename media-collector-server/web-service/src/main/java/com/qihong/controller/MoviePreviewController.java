@@ -165,6 +165,9 @@ public class MoviePreviewController extends BaseController {
     public Result<List<MoviePreviewListResponseVO>> movieFilePreviewList(@PathVariable("movieFileId") Integer movieFileId) {
 
         MovieFile movieFile = movieFileService.getById(movieFileId);
+        if (movieFile == null) {
+            return success(new ArrayList<>());
+        }
         List<MoviePreviewListResponseVO> list = new ArrayList<>();
 
         List<MoviePreview> moviePreviews = moviePreviewService.selectByMovieFileIdAndRole(movieFile.getId(), MoviePreviewRoleEnum.PART);
