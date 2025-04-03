@@ -1,0 +1,461 @@
+package com.qihong.service.impl;
+
+import com.qihong.model.entity.DownloadTasks;
+import com.qihong.model.entity.DownloadTasksFile;
+import com.qihong.model.enums.MagnetDownloadTaskStatusEnum;
+import com.qihong.model.vo.DownloadTaskNoticeVO;
+import com.qihong.model.vo.DownloadTaskStatusVO;
+import com.qihong.service.AsyncHandleService;
+import com.qihong.service.DownloadTasksFileService;
+import com.qihong.service.DownloadTasksService;
+import com.qihong.service.MessageService;
+import com.qihong.utils.FileUtils;
+import com.qihong.utils.JsonUtils;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+import org.libtorrent4j.*;
+import org.libtorrent4j.alerts.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ *
+ */
+@Service
+@Slf4j
+public class DownloadEventService implements AlertListener {
+
+    @Autowired
+    private DownloadTasksService downloadTasksService;
+
+    @Autowired
+    private MessageService messageService;
+
+    @Autowired
+    private DownloadTasksFileService downloadTasksFileService;
+
+    @Autowired
+    private AsyncHandleService asyncHandleService;
+
+    private final Map<String, DownloadTaskStatusVO> taskStatusMap = new ConcurrentHashMap<>();
+
+    private void initTask(String infoHash, DownloadTaskStatusVO downloadTaskStatusVO) {
+        taskStatusMap.put(infoHash, downloadTaskStatusVO);
+    }
+
+    private DownloadTaskStatusVO getTaskStatus(String infoHash) {
+        return taskStatusMap.get(infoHash);
+    }
+
+    private DownloadTaskStatusVO getTaskStatus(TorrentHandle handle) {
+        return taskStatusMap.get(handle.infoHash().toHex());
+    }
+
+    @Override
+    public int[] types() {
+        return null;
+    }
+
+    private SessionManager getSessionManager() {
+        return downloadTasksService.getSessionManager();
+    }
+
+    @Override
+    public void alert(Alert<?> alert) {
+        AlertType type = alert.type();
+
+
+        switch (type) {
+            case ADD_TORRENT -> {
+                AddTorrentAlert addTorrentAlert = (AddTorrentAlert) alert;
+                TorrentHandle handle = addTorrentAlert.handle();
+                log.info("任务：{} ADD_TORRENT", addTorrentAlert.torrentName());
+
+                String infoHash = handle.infoHash().toHex();
+                DownloadTasks downloadTasks = downloadTasksService.getByInfoHash(infoHash);
+
+                DownloadTaskStatusVO downloadTaskStatusVO = new DownloadTaskStatusVO();
+                downloadTaskStatusVO.setDownloadPath(downloadTasks.getDownloadPath());
+                downloadTaskStatusVO.setName(addTorrentAlert.torrentName());
+                downloadTaskStatusVO.setInfoHash(infoHash);
+                downloadTaskStatusVO.setResumePath(downloadTasksService.getResumeFile(downloadTasks));
+                this.initTask(infoHash, downloadTaskStatusVO);
+                //设置哪些文件需要下载(设置文件优先级
+                if (Objects.equals(downloadTasks.getStatus(), 1)) {
+                    handle.resume();
+                }
+
+            }
+            case LOG -> {
+                LogAlert logAlert = (LogAlert) alert;
+                log.info("torrent LOG:{}", logAlert.logMessage());
+            }
+            case METADATA_FAILED -> {
+                if (alert instanceof MetadataFailedAlert metadataFailedAlert) {
+                    log.info("任务：{} METADATA_FAILED", metadataFailedAlert.torrentName());
+                } else {
+                    log.error("错误的类型");
+                }
+            }
+            case TORRENT_PAUSED -> {
+                TorrentPausedAlert torrentPausedAlert = (TorrentPausedAlert) alert;
+                TorrentHandle handle = torrentPausedAlert.handle();
+                String hex = handle.infoHash().toHex();
+                DownloadTasks downloadTasks = downloadTasksService.getByInfoHash(hex);
+                log.info("任务：{} TORRENT_PAUSED", torrentPausedAlert.torrentName());
+                if (downloadTasks != null) {
+                    // 数据库暂停
+                    DownloadTasks downloadTasksUpdate = new DownloadTasks();
+                    downloadTasksUpdate.setId(downloadTasks.getId());
+                    downloadTasksUpdate.setStatus(MagnetDownloadTaskStatusEnum.PAUSE.getType());
+                    downloadTasksService.updateById(downloadTasksUpdate);
+
+                    //直接删除该任务（否则会自动重启？
+                    this.getSessionManager().remove(handle);
+
+                    DownloadTaskNoticeVO downloadTaskNoticeVO = new DownloadTaskNoticeVO();
+                    downloadTaskNoticeVO.setStatus(downloadTasksUpdate.getStatus());
+                    downloadTaskNoticeVO.setDownloadSpeed(0L);
+                    downloadTaskNoticeVO.setInfoHash(hex);
+                    messageService.noticeDownloadTaskProgress(downloadTaskNoticeVO);
+                }
+
+            }
+            case TORRENT_RESUMED -> {
+
+                TorrentResumedAlert torrentResumedAlert = (TorrentResumedAlert) alert;
+                TorrentHandle handle = torrentResumedAlert.handle();
+                log.info("任务：{} TORRENT_RESUMED", torrentResumedAlert.torrentName());
+
+                String hex = handle.infoHash().toHex();
+                DownloadTasks downloadTasks = downloadTasksService.getByInfoHash(hex);
+                if (downloadTasks != null && !Objects.equals(downloadTasks.getStatus(), 2)) {
+
+                    // 数据库暂停
+                    DownloadTasks downloadTasksUpdate = new DownloadTasks();
+                    downloadTasksUpdate.setId(downloadTasks.getId());
+                    downloadTasksUpdate.setStatus(MagnetDownloadTaskStatusEnum.WAITING.getType());
+                    downloadTasksService.updateById(downloadTasksUpdate);
+
+                    DownloadTaskNoticeVO downloadTaskNoticeVO = new DownloadTaskNoticeVO();
+                    downloadTaskNoticeVO.setDownloadSpeed(0L);
+                    downloadTaskNoticeVO.setStatus(downloadTasksUpdate.getStatus());
+                    downloadTaskNoticeVO.setInfoHash(hex);
+                    messageService.noticeDownloadTaskProgress(downloadTaskNoticeVO);
+                }
+            }
+            case SAVE_RESUME_DATA -> {
+                SaveResumeDataAlert resumeAlert = (SaveResumeDataAlert) alert;
+                TorrentHandle handle = resumeAlert.handle();
+                String infoHash = handle.infoHash().toHex();
+                DownloadTaskStatusVO downloadTaskStatusVO = this.getTaskStatus(infoHash);
+                if (downloadTaskStatusVO != null) {
+                    long l1 = System.currentTimeMillis();
+                    if (downloadTaskStatusVO.getResumeSaveTime() + downloadTasksService.getResumeInterval() < l1) {
+                        log.debug("任务：{} ,SAVE_RESUME_DATA peers:{} seeds:{}", resumeAlert.torrentName(), ((SaveResumeDataAlert) alert).handle().status().numPeers(), ((SaveResumeDataAlert) alert).handle().status().numSeeds());
+                        // 以infohash为文件名保存
+                        byte[] bytes = AddTorrentParams.writeResumeDataBuf(resumeAlert.params());
+//                        log.info(Entry.bdecode(bytes).toString());
+                        downloadTaskStatusVO.setResumeSaveTime(System.currentTimeMillis());
+                        FileUtils.write(bytes, downloadTaskStatusVO.getResumePath());
+                        long totalDownload = handle.status().allTimeDownload();
+                        int seeds = handle.status().numSeeds();
+                        int peers = handle.status().numPeers();
+                        long totalUpload = handle.status().allTimeUpload();
+                        double progress = handle.status().progress();
+                        long[] fileProgress = handle.fileProgress();
+
+                        long downloadSpeed = (totalDownload / (handle.status().activeDuration() / 1000));
+
+                        asyncHandleService.runSqlTask(o -> {
+                            DownloadTasks downloadTasks = downloadTasksService.getByInfoHash(infoHash);
+                            DownloadTasks downloadTasksUpdate = new DownloadTasks();
+
+                            downloadTasksUpdate.setId(downloadTasks.getId());
+                            downloadTasksUpdate.setSeeders(seeds);
+                            downloadTasksUpdate.setPeers(peers);
+                            downloadTasksUpdate.setDownloaded(totalDownload);
+                            downloadTasksUpdate.setUploaded(totalUpload);
+                            downloadTasksUpdate.setProgress(progress);
+                            downloadTasksUpdate.setDownloadSpeed(downloadSpeed);
+                            downloadTasksService.updateById(downloadTasksUpdate);
+
+
+                            List<DownloadTasksFile> downloadTasksFiles = downloadTasksFileService.selectByTaskId(downloadTasks.getId());
+
+                            for (int i = 0; i < fileProgress.length; i++) {
+                                long fileProgress1 = fileProgress[i];
+
+                                if (fileProgress1 <= 0) {
+                                    continue;
+                                }
+
+                                for (DownloadTasksFile downloadTasksFile : downloadTasksFiles) {
+                                    if (downloadTasksFile.getIndex() == i) {
+                                        DownloadTasksFile downloadTasksFileUpdate = new DownloadTasksFile();
+                                        downloadTasksFileUpdate.setId(downloadTasksFile.getId());
+                                        downloadTasksFileUpdate.setDownloaded(fileProgress1);
+                                        downloadTasksFileUpdate.setProgress(fileProgress1 / (double) downloadTasksFile.getFileSize());
+                                        downloadTasksFileService.updateById(downloadTasksFileUpdate);
+                                    }
+                                }
+
+                            }
+                        });
+
+                    }
+                }
+
+
+            }
+            case FILE_COMPLETED -> {
+                FileCompletedAlert fileCompletedAlert = (FileCompletedAlert) alert;
+                log.info("任务：{} 其中一个文件下载完成", fileCompletedAlert.torrentName());
+
+                int fileIndex = fileCompletedAlert.index();
+
+                TorrentHandle handle = fileCompletedAlert.handle();
+//                        DownloadTasks downloadTasks = downloadTasksService.getByInfoHash(hex);
+                DownloadTasksFile downloadTasksFile = downloadTasksFileService.getByInfoHashAndIndex(handle.infoHash().toHex(), fileIndex);
+                if (!Objects.equals(downloadTasksFile.getNeedDownload(), 1)) {
+                    return;
+                }
+                DownloadTasksFile downloadTasksFileUpdate = new DownloadTasksFile();
+                downloadTasksFileUpdate.setId(downloadTasksFile.getId());
+                downloadTasksFileUpdate.setStatus(2);
+                downloadTasksFileService.updateById(downloadTasksFileUpdate);
+                handle.filePriority(fileIndex, Priority.IGNORE);
+
+                DownloadTasks downloadTasksUpdate = new DownloadTasks();
+
+                downloadTasksUpdate.setId(downloadTasksFile.getTaskId());
+                downloadTasksUpdate.setCompleteFileCount(downloadTasksFileService.countByTaskIdAndStatus(downloadTasksFile.getTaskId(), 2));
+                downloadTasksService.updateById(downloadTasksUpdate);
+                log.info("FILE_COMPLETED:{}", fileCompletedAlert.index());
+
+
+            }
+            case FILE_PROGRESS -> {
+                FileProgressAlert fileProgressAlert = (FileProgressAlert) alert;
+                log.info("任务：{} FILE_PROGRESS", fileProgressAlert.torrentName());
+
+            }
+            case METADATA_RECEIVED -> {
+                MetadataReceivedAlert metadataReceivedAlert = (MetadataReceivedAlert) alert;
+                TorrentHandle handle = metadataReceivedAlert.handle();
+                log.info("任务：{} METADATA_RECEIVED ,numPeers:{},numSeeds:{}",
+                        metadataReceivedAlert.torrentName(), handle.status().numPeers(), handle.status().numSeeds());
+            }
+            case DHT_STATS -> {
+                DhtStatsAlert dhtStatsAlert = (DhtStatsAlert) alert;
+                log.info("任务：{} DHT_STATS", dhtStatsAlert);
+            }
+
+            case BLOCK_UPLOADED -> {
+                BlockUploadedAlert blockUploadedAlert = (BlockUploadedAlert) alert;
+                log.debug("任务：{} BLOCK_UPLOADED", blockUploadedAlert.torrentName());
+            }
+            case PIECE_AVAILABILITY -> {
+                PieceAvailabilityAlert pieceAvailabilityAlert = (PieceAvailabilityAlert) alert;
+                log.info("任务：{} PIECE_AVAILABILITY", pieceAvailabilityAlert.torrentName());
+            }
+            case PIECE_INFO -> {
+                PieceInfoAlert pieceInfoAlert = (PieceInfoAlert) alert;
+                log.info("任务：{} PIECE_INFO", pieceInfoAlert.torrentName());
+            }
+            case PIECE_FINISHED -> {
+                //块下载完成
+                PieceFinishedAlert pieceFinishedAlert = (PieceFinishedAlert) alert;
+                TorrentHandle handle = pieceFinishedAlert.handle();
+                log.debug("任务：{} PIECE_FINISHED pieceIndex:{}", pieceFinishedAlert.torrentName(), pieceFinishedAlert.pieceIndex());
+                progressUpdate(handle, pieceFinishedAlert.torrentName());
+            }
+            case BLOCK_FINISHED -> {
+                BlockFinishedAlert a = (BlockFinishedAlert) alert;
+                TorrentHandle handle = a.handle();
+//                        log.debug("pieceIndex:{},blockIndex:{} Progress: {} for torrent name: {}", a.pieceIndex(), a.blockIndex(), handle.status().progress(), a.torrentName());
+//                        log.info("pieceIndex:{},blockIndex:{} Progress: {} for torrent name: {}", a.pieceIndex(), a.blockIndex(), (int) (handle.status().progress() * 100), a.torrentName());
+//                        log.info("当前进度{}", handle.status().progress());
+                progressUpdate(handle, a.torrentName());
+
+            }
+            case STATE_UPDATE -> {
+                StateUpdateAlert a = (StateUpdateAlert) alert;
+
+                List<TorrentStatus> status = a.status();
+                for (TorrentStatus s : status) {
+                    log.info("任务 ： status: {}", JsonUtils.toJson(s));
+                }
+
+            }
+            case STATE_CHANGED -> {
+                StateChangedAlert stateChangedAlert = (StateChangedAlert) alert;
+
+                String infoHash = ((StateChangedAlert) alert).handle().infoHash().toHex();
+                log.info("任务：{} STATE_CHANGED , pre:{},now:{}", stateChangedAlert.torrentName(), stateChangedAlert.getPrevState().name(), stateChangedAlert.getState().name());
+                DownloadTaskStatusVO downloadTaskStatusVO = this.getTaskStatus(infoHash);
+
+                if (downloadTaskStatusVO != null) {
+                    downloadTaskStatusVO.setState(stateChangedAlert.getState());
+                    switch (stateChangedAlert.getState()) {
+                        case UNKNOWN -> {
+                            log.error("任务:{},未知的状态", stateChangedAlert.torrentName());
+                        }
+                        //下载元数据中
+                        case DOWNLOADING_METADATA -> {
+                        }
+                        //检查恢复数据
+                        case CHECKING_RESUME_DATA -> {
+                        }
+                        //检查文件
+                        case CHECKING_FILES -> {
+                        }
+                        //下载中
+                        case DOWNLOADING -> {
+                            DownloadTasks downloadTasks = downloadTasksService.getByInfoHash(infoHash);
+                            DownloadTasks downloadTasksUpdate = new DownloadTasks();
+                            downloadTasksUpdate.setId(downloadTasks.getId());
+                            downloadTasksUpdate.setStatus(MagnetDownloadTaskStatusEnum.DOWNLOADING.getType());
+                            downloadTasksService.updateById(downloadTasksUpdate);
+                        }
+                        //下载完成
+                        case FINISHED -> {
+                        }
+                        //做种中
+                        case SEEDING -> {
+                        }
+
+                    }
+
+                }
+            }
+            case TORRENT_CHECKED -> {
+                TorrentCheckedAlert torrentCheckedAlert = (TorrentCheckedAlert) alert;
+                log.info("任务：{} TORRENT_CHECKED", torrentCheckedAlert.torrentName());
+            }
+
+
+            case SAVE_RESUME_DATA_FAILED -> {
+                SaveResumeDataFailedAlert saveResumeDataFailedAlert = (SaveResumeDataFailedAlert) alert;
+                log.info("任务：{} SAVE_RESUME_DATA_FAILED", saveResumeDataFailedAlert.torrentName());
+            }
+
+            case PEER_CONNECT -> {
+                PeerConnectAlert peerConnectAlert = (PeerConnectAlert) alert;
+                String torrentName = peerConnectAlert.torrentName();
+                if (StringUtils.startsWith(torrentName, "fetch_magnet")) {
+                    return;
+                }
+                log.debug("任务：{}  PEER_CONNECT:{}", torrentName, peerConnectAlert.endpoint());
+                this.refreshPeerNums(peerConnectAlert.handle());
+            }
+            case PEER_DISCONNECTED -> {
+                PeerDisconnectedAlert peerDisconnectedAlert = (PeerDisconnectedAlert) alert;
+                String torrentName = peerDisconnectedAlert.torrentName();
+                if (StringUtils.startsWith(torrentName, "fetch_magnet")) {
+                    return;
+                }
+                log.debug("任务：{}  PEER_DISCONNECTED :{}", torrentName, peerDisconnectedAlert.endpoint());
+                this.refreshPeerNums(peerDisconnectedAlert.handle());
+            }
+            case PEER_INFO -> {
+                PeerInfoAlert peerInfoAlert = (PeerInfoAlert) alert;
+                log.info("任务：{} PEER_INFO", peerInfoAlert.torrentName());
+                this.refreshPeerNums(peerInfoAlert.handle());
+            }
+            case TORRENT_FINISHED -> {
+                TorrentFinishedAlert torrentFinishedAlert = (TorrentFinishedAlert) alert;
+                log.info("任务：{} TORRENT_FINISHED", torrentFinishedAlert.torrentName());
+                DownloadTasks downloadTasks = downloadTasksService.getByInfoHash(torrentFinishedAlert.handle().infoHash().toHex());
+                DownloadTasks downloadTasksUpdate = new DownloadTasks();
+                downloadTasksUpdate.setId(downloadTasks.getId());
+                downloadTasksUpdate.setStatus(MagnetDownloadTaskStatusEnum.FINISHED.getType());
+                downloadTasksUpdate.setCompleteTime(new Date());
+                downloadTasksService.updateById(downloadTasksUpdate);
+                DownloadTaskNoticeVO downloadTaskNoticeVO = new DownloadTaskNoticeVO();
+                downloadTaskNoticeVO.setProgress(1.0F);
+                downloadTaskNoticeVO.setName(downloadTasks.getName());
+                downloadTaskNoticeVO.setStatus(downloadTasksUpdate.getStatus());
+                downloadTaskNoticeVO.setInfoHash(downloadTasks.getInfoHash());
+                messageService.noticeDownloadTaskProgress(downloadTaskNoticeVO);
+            }
+
+        }
+    }
+
+    private void refreshPeerNums(TorrentHandle handle) {
+        DownloadTaskStatusVO taskStatus = getTaskStatus(handle);
+        if (taskStatus != null) {
+            taskStatus.setPeers(handle.status().numPeers());
+        }
+    }
+
+
+    private void progressUpdate(TorrentHandle handle, String torrentName) {
+
+        DownloadTaskStatusVO downloadTaskStatusVO = this.getTaskStatus(handle);
+
+        switch (downloadTaskStatusVO.getState()) {
+            case DOWNLOADING -> {
+                this.updateDownloadProgress(handle, torrentName);
+            }
+
+        }
+
+
+    }
+
+    private void updateDownloadProgress(TorrentHandle handle, String torrentName) {
+        DownloadTaskStatusVO downloadTaskStatusVO = this.getTaskStatus(handle);
+        float progress = handle.status().progress();
+        log.debug("当前进度{}", progress);
+        if (downloadTaskStatusVO == null) {
+            return;
+        }
+        long currentTimeMillis = System.currentTimeMillis();
+        if (downloadTaskStatusVO.getResumeLiftTime() + downloadTasksService.getResumeInterval() < currentTimeMillis) {
+
+
+            downloadTaskStatusVO.setResumeLiftTime(System.currentTimeMillis());
+            try {
+                if (handle.needSaveResumeData()) {
+                    handle.saveResumeData();
+                }
+            } catch (Exception e) {
+                log.error("error is ", e);
+            }
+        }
+        if (downloadTaskStatusVO.getProgressLifeTime() + downloadTasksService.getProgressNoticeInterval() < currentTimeMillis) {
+            Long lastProgressDownloaded = downloadTaskStatusVO.getLastProgressDownloaded();
+            long totalDownload = handle.status().totalDownload();
+            long allTimeDownload = handle.status().allTimeDownload();
+            long downloadRate = handle.status().downloadRate();
+            long totalPayloadDownload = handle.status().totalPayloadDownload();
+            long speed = (totalDownload - lastProgressDownloaded) / (currentTimeMillis - downloadTaskStatusVO.getProgressLifeTime()) * 1000;
+            log.info("{}:当前进度{},下载量:{}", torrentName, progress, totalDownload);
+
+            DownloadTaskNoticeVO downloadTaskNoticeVO = new DownloadTaskNoticeVO();
+            downloadTaskNoticeVO.setProgress(progress);
+            downloadTaskNoticeVO.setName(torrentName);
+            downloadTaskNoticeVO.setDownloadSpeed(speed);
+            downloadTaskNoticeVO.setInfoHash(downloadTaskStatusVO.getInfoHash());
+            if (!(lastProgressDownloaded <= 0)) {
+                messageService.noticeDownloadTaskProgress(downloadTaskNoticeVO);
+            }
+            downloadTaskStatusVO.setProgressLifeTime(System.currentTimeMillis());
+            downloadTaskStatusVO.setLastProgressDownloaded(totalDownload);
+        }
+
+    }
+
+}
+
+
+
+

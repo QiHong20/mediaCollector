@@ -6,7 +6,9 @@ import com.qihong.model.vo.AddDownloadTaskRequestVO;
 import com.qihong.model.vo.CurrentTaskInfoVO;
 import com.qihong.model.vo.DeleteDownloadTaskRequestVO;
 import com.qihong.model.vo.DownloadTasksVO;
+import org.libtorrent4j.SessionManager;
 
+import java.io.File;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.util.List;
@@ -28,6 +30,10 @@ public interface DownloadTasksService extends IService<DownloadTasks> {
 
     void pause(Long taskId);
 
+    SessionManager getSessionManager();
+
+    File getResumeFile(DownloadTasks downloadTasksNew);
+
     /**
      * @param os
      * @param taskId
@@ -48,4 +54,8 @@ public interface DownloadTasksService extends IService<DownloadTasks> {
     void delete(DeleteDownloadTaskRequestVO operateDownloadTaskRequestVO);
 
     List<DownloadTasks> selectList(DownloadTasksVO downloadTasksVO);
+
+    int getResumeInterval();
+
+    int getProgressNoticeInterval();
 }
