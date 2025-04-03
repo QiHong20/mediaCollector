@@ -239,7 +239,7 @@ export class DownloadTaskNoticeVO {
   infoHash: string = '';
   progress: number = 0;
   name: string = '';
-  speed: number = 0;
+  downloadSpeed: number = 0;
   status: number = 0;
 }
 

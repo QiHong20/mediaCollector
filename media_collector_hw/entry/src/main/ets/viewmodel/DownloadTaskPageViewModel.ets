@@ -66,8 +66,8 @@ export class DownloadPageViewModel {
         if(downloadTaskNotice.progress){
           v.progress = downloadTaskNotice.progress
         }
-        if(downloadTaskNotice.speed){
-          v.downloadSpeed = downloadTaskNotice.speed
+        if(downloadTaskNotice.downloadSpeed){
+          v.downloadSpeed = downloadTaskNotice.downloadSpeed
         }
         if(downloadTaskNotice.status){
           v.status = downloadTaskNotice.status
