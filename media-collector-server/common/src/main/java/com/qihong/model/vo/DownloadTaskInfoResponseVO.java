@@ -84,7 +84,7 @@ public class DownloadTaskInfoResponseVO {
 
         @JsonProperty("id")
         public String getId() {
-            return oriPath;
+            return oriPath + (isFile ? "" : "_path");
         }
 
         private List<TreeDownloadFileInfo> children = new ArrayList<>();

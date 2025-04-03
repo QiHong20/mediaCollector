@@ -8,7 +8,7 @@ public class DownloadTaskNoticeVO {
     private String infoHash;
     private Float progress;
     private String name;
-    private Long speed;
+    private Long downloadSpeed;
 
     private Integer status;
 }

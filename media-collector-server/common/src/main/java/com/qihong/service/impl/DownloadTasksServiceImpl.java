@@ -91,6 +91,10 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
          * 上一个进度的下载量
          */
         private Long lastProgressDownloaded = 0L;
+        /**
+         * 当前状态
+         */
+        private TorrentStatus.State state;
 
     }
 
@@ -189,13 +193,15 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
                             downloadTasksUpdate.setId(downloadTasks.getId());
                             downloadTasksUpdate.setStatus(3);
                             downloadTasksService.updateById(downloadTasksUpdate);
+
+                            //直接删除该任务（否则会自动重启？
                             sessionManager.remove(handle);
 
                             DownloadTaskNoticeVO downloadTaskNoticeVO = new DownloadTaskNoticeVO();
                             downloadTaskNoticeVO.setStatus(3);
-                            downloadTaskNoticeVO.setSpeed(0L);
+                            downloadTaskNoticeVO.setDownloadSpeed(0L);
                             downloadTaskNoticeVO.setInfoHash(hex);
-                            messageService.downloadTaskUpdate(downloadTaskNoticeVO);
+                            messageService.noticeDownloadTaskProgress(downloadTaskNoticeVO);
                         }
 
                     }
@@ -216,10 +222,10 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
                             downloadTasksService.updateById(downloadTasksUpdate);
 
                             DownloadTaskNoticeVO downloadTaskNoticeVO = new DownloadTaskNoticeVO();
-                            downloadTaskNoticeVO.setSpeed(0L);
+                            downloadTaskNoticeVO.setDownloadSpeed(0L);
                             downloadTaskNoticeVO.setStatus(1);
                             downloadTaskNoticeVO.setInfoHash(hex);
-                            messageService.downloadTaskUpdate(downloadTaskNoticeVO);
+                            messageService.noticeDownloadTaskProgress(downloadTaskNoticeVO);
                         }
                     }
                     case SAVE_RESUME_DATA -> {
@@ -241,7 +247,6 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
                                 int peers = handle.status().numPeers();
                                 long totalUpload = handle.status().allTimeUpload();
                                 double progress = handle.status().progress();
-
                                 long[] fileProgress = handle.fileProgress();
 
                                 long downloadSpeed = (totalDownload / (handle.status().activeDuration() / 1000));
@@ -372,18 +377,23 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
                         }
 
                     }
+                    case STATE_CHANGED -> {
+                        StateChangedAlert stateChangedAlert = (StateChangedAlert) alert;
+
+                        String infoHex = ((StateChangedAlert) alert).handle().infoHash().toHex();
+                        log.info("任务：{} STATE_CHANGED , pre:{},now:{}", stateChangedAlert.torrentName(), stateChangedAlert.getPrevState().name(), stateChangedAlert.getState().name());
+                        TaskInfoVO taskInfoVO = taskInfos.get(infoHex);
+
+                        if (taskInfoVO != null) {
+                            taskInfoVO.setState(stateChangedAlert.getState());
+                        }
+                    }
                     case TORRENT_CHECKED -> {
                         TorrentCheckedAlert torrentCheckedAlert = (TorrentCheckedAlert) alert;
                         log.info("任务：{} TORRENT_CHECKED", torrentCheckedAlert.torrentName());
-
-
                     }
 
-                    case STATE_CHANGED -> {
-                        StateChangedAlert stateChangedAlert = (StateChangedAlert) alert;
-                        log.info("任务：{} STATE_CHANGED , pre:{},now:{}", stateChangedAlert.torrentName(), stateChangedAlert.getPrevState().name(), stateChangedAlert.getState().name());
 
-                    }
                     case SAVE_RESUME_DATA_FAILED -> {
                         SaveResumeDataFailedAlert saveResumeDataFailedAlert = (SaveResumeDataFailedAlert) alert;
                         log.info("任务：{} SAVE_RESUME_DATA_FAILED", saveResumeDataFailedAlert.torrentName());
@@ -419,7 +429,7 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
                         downloadTaskNoticeVO.setName(downloadTasks.getName());
                         downloadTaskNoticeVO.setStatus(2);
                         downloadTaskNoticeVO.setInfoHash(downloadTasks.getInfoHash());
-                        messageService.downloadTaskUpdate(downloadTaskNoticeVO);
+                        messageService.noticeDownloadTaskProgress(downloadTaskNoticeVO);
                     }
 
                 }
@@ -431,8 +441,13 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
         float progress = handle.status().progress();
         String infoHash = handle.infoHash().toHex();
         TaskInfoVO taskInfoVO = taskInfos.get(infoHash);
+
+
         log.debug("当前进度{}", progress);
         if (taskInfoVO != null) {
+            if (taskInfoVO.getState() != TorrentStatus.State.DOWNLOADING) {
+                return;
+            }
             long currentTimeMillis = System.currentTimeMillis();
             if (taskInfoVO.getResumeLiftTime() + resumeInterval < currentTimeMillis) {
 
@@ -458,10 +473,10 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
                 DownloadTaskNoticeVO downloadTaskNoticeVO = new DownloadTaskNoticeVO();
                 downloadTaskNoticeVO.setProgress(progress);
                 downloadTaskNoticeVO.setName(torrentName);
-                downloadTaskNoticeVO.setSpeed(speed);
+                downloadTaskNoticeVO.setDownloadSpeed(speed);
                 downloadTaskNoticeVO.setInfoHash(infoHash);
                 if (!(lastProgressDownloaded <= 0)) {
-                    messageService.downloadTaskUpdate(downloadTaskNoticeVO);
+                    messageService.noticeDownloadTaskProgress(downloadTaskNoticeVO);
                 }
                 taskInfoVO.setProgressLifeTime(System.currentTimeMillis());
                 taskInfoVO.setLastProgressDownloaded(totalDownload);

@@ -1,6 +1,7 @@
 package com.qihong.model.entity;
 
 import com.baomidou.mybatisplus.annotation.*;
+import com.qihong.model.enums.MagnetDownloadTaskStatusEnum;
 import com.qihong.model.vo.DownloadFileInfo;
 import lombok.Data;
 import org.libtorrent4j.TorrentInfo;
@@ -23,9 +24,11 @@ public class DownloadTasks {
     private Long id;
 
     /**
-     * 0-等待中,1-下载中,2-已完成,3-已暂停,4-失败
+     * 状态
+     * @see MagnetDownloadTaskStatusEnum#getType()
      */
     private Integer status;
+
 
     /**
      * 下载保存路径
@@ -140,7 +143,7 @@ public class DownloadTasks {
 
 
     @TableField(exist = false)
-    private  List<DownloadFileInfo> fileList;
+    private List<DownloadFileInfo> fileList;
     @TableField(exist = false)
     private TorrentInfo torrentInfo;
 }
