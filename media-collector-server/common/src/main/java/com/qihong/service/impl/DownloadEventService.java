@@ -397,16 +397,26 @@ public class DownloadEventService implements AlertListener {
         DownloadTaskStatusVO downloadTaskStatusVO = this.getTaskStatus(handle);
 
         switch (downloadTaskStatusVO.getState()) {
-            case DOWNLOADING -> {
-                this.updateDownloadProgress(handle, torrentName);
-            }
-
+            case DOWNLOADING -> this.updateDownloadingProgress(handle, torrentName);
+            case CHECKING_FILES -> this.updateCheckFileProgress(handle, torrentName);
         }
 
 
     }
 
-    private void updateDownloadProgress(TorrentHandle handle, String torrentName) {
+    private void updateCheckFileProgress(TorrentHandle handle, String torrentName) {
+        DownloadTaskStatusVO downloadTaskStatusVO = this.getTaskStatus(handle);
+        float progress = handle.status().progress();
+        log.debug("当前检查文件进度{}", progress);
+        if (downloadTaskStatusVO == null) {
+            return;
+        }
+        downloadTaskStatusVO.setCheckFileProgress(progress);
+        messageService.noticeDownloadTaskProgress(downloadTaskStatusVO);
+    }
+
+
+    private void updateDownloadingProgress(TorrentHandle handle, String torrentName) {
         DownloadTaskStatusVO downloadTaskStatusVO = this.getTaskStatus(handle);
         float progress = handle.status().progress();
         log.debug("当前进度{}", progress);
@@ -436,9 +446,7 @@ public class DownloadEventService implements AlertListener {
             log.info("{}:当前进度{},下载量:{}", torrentName, progress, totalDownload);
             downloadTaskStatusVO.setProgress(progress);
             downloadTaskStatusVO.setDownloadSpeed(speed);
-            if (!(lastProgressDownloaded <= 0)) {
                 messageService.noticeDownloadTaskProgress(downloadTaskStatusVO);
-            }
             downloadTaskStatusVO.setProgressLifeTime(System.currentTimeMillis());
             downloadTaskStatusVO.setLastProgressDownloaded(totalDownload);
         }

@@ -49,11 +49,15 @@ public class DownloadTaskStatusVO {
     /**
      * 下载速度
      */
-    private Long downloadSpeed = 0;
+    private Long downloadSpeed = 0L;
     /**
      * 当前进度
      */
     private Float progress;
+    /**
+     * 检查文件进度
+     */
+    private Float checkFileProgress;
 
     @JsonProperty("torrentState")
     public String torrentState() {
