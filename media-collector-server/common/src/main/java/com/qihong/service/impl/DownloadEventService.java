@@ -147,12 +147,12 @@ public class DownloadEventService implements AlertListener {
                 DownloadTaskStatusVO downloadTaskStatusVO = this.getTaskStatus(infoHash);
                 if (downloadTaskStatusVO != null) {
                     long now = System.currentTimeMillis();
-                    if (downloadTaskStatusVO.getResumeSaveTime() + downloadTasksService.getResumeInterval() < now) {
+                    if (downloadTaskStatusVO.getLastSaveResumeDataTime() + downloadTasksService.getResumeInterval() < now) {
                         log.debug("任务：{} ,SAVE_RESUME_DATA peers:{} seeds:{}", resumeAlert.torrentName(), ((SaveResumeDataAlert) alert).handle().status().numPeers(), ((SaveResumeDataAlert) alert).handle().status().numSeeds());
                         // 以infohash为文件名保存
                         byte[] bytes = AddTorrentParams.writeResumeDataBuf(resumeAlert.params());
 //                        log.info(Entry.bdecode(bytes).toString());
-                        downloadTaskStatusVO.setResumeSaveTime(System.currentTimeMillis());
+                        downloadTaskStatusVO.setLastSaveResumeDataTime(System.currentTimeMillis());
                         FileUtils.write(bytes, downloadTaskStatusVO.getResumePath());
                         long totalDownload = handle.status().allTimeDownload();
                         int seeds = handle.status().numSeeds();
@@ -362,6 +362,9 @@ public class DownloadEventService implements AlertListener {
             case PEER_INFO -> {
                 PeerInfoAlert peerInfoAlert = (PeerInfoAlert) alert;
                 log.info("任务：{} PEER_INFO", peerInfoAlert.torrentName());
+                if (StringUtils.startsWith(peerInfoAlert.torrentName(), "fetch_magnet")) {
+                    return;
+                }
                 this.refreshPeerNums(peerInfoAlert.handle());
             }
             case TORRENT_FINISHED -> {
@@ -424,10 +427,9 @@ public class DownloadEventService implements AlertListener {
             return;
         }
         long currentTimeMillis = System.currentTimeMillis();
-        if (downloadTaskStatusVO.getResumeLiftTime() + downloadTasksService.getResumeInterval() < currentTimeMillis) {
+        if (downloadTaskStatusVO.getLastSaveResumeDataTime() + downloadTasksService.getResumeInterval() < currentTimeMillis) {
 
 
-            downloadTaskStatusVO.setResumeLiftTime(System.currentTimeMillis());
             try {
                 if (handle.needSaveResumeData()) {
                     handle.saveResumeData();
@@ -436,17 +438,17 @@ public class DownloadEventService implements AlertListener {
                 log.error("error is ", e);
             }
         }
-        if (downloadTaskStatusVO.getProgressLifeTime() + downloadTasksService.getProgressNoticeInterval() < currentTimeMillis) {
+        if (downloadTaskStatusVO.getLastNoticeTime() + downloadTasksService.getProgressNoticeInterval() < currentTimeMillis) {
             Long lastProgressDownloaded = downloadTaskStatusVO.getLastProgressDownloaded();
             long totalDownload = handle.status().totalDownload();
             long allTimeDownload = handle.status().allTimeDownload();
             long downloadRate = handle.status().downloadRate();
             long totalPayloadDownload = handle.status().totalPayloadDownload();
-            long speed = (totalDownload - lastProgressDownloaded) / (currentTimeMillis - downloadTaskStatusVO.getProgressLifeTime()) * 1000;
+            long speed = (totalDownload - lastProgressDownloaded) / (currentTimeMillis - downloadTaskStatusVO.getLastNoticeTime()) * 1000;
             log.info("{}:当前进度{},下载量:{}", downloadTaskStatusVO.getName(), progress, totalDownload);
             downloadTaskStatusVO.setProgress(progress);
             downloadTaskStatusVO.setDownloadSpeed(speed);
-            downloadTaskStatusVO.setProgressLifeTime(System.currentTimeMillis());
+            downloadTaskStatusVO.setLastNoticeTime(System.currentTimeMillis());
             downloadTaskStatusVO.setLastProgressDownloaded(totalDownload);
             this.noticeDownloadTaskStatus(handle);
         }

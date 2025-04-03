@@ -23,11 +23,9 @@ public class DownloadTaskStatusVO {
      */
     private String infoHash;
     @JsonIgnore
-    private Long resumeLiftTime = System.currentTimeMillis();
+    private Long lastNoticeTime = System.currentTimeMillis();
     @JsonIgnore
-    private Long progressLifeTime = System.currentTimeMillis();
-    @JsonIgnore
-    private Long resumeSaveTime = System.currentTimeMillis();
+    private Long lastSaveResumeDataTime = System.currentTimeMillis();
     /**
      * 上一个进度的下载量
      */
