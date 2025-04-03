@@ -119,9 +119,6 @@ export default {
     },
 
     async init() {
-      let userInfoData = (await this.$http.get('/user/info')).data
-      Object.assign(this.userInfo, userInfoData);
-
       let downloadTaskList = (await this.$http.post('/downloadTask/list', {})).data
       this.downloadTaskList.splice(0, 99999);
       downloadTaskList.forEach(v => this.downloadTaskList.push(v));
