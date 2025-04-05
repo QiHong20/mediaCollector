@@ -82,6 +82,9 @@ public class DownloadEventService implements AlertListener {
                 DownloadTaskStatusVO downloadTaskStatusVO = new DownloadTaskStatusVO();
                 downloadTaskStatusVO.setDownloadPath(downloadTasks.getDownloadPath());
                 downloadTaskStatusVO.setName(addTorrentAlert.torrentName());
+                downloadTaskStatusVO.setNeedDownloadFileCount(downloadTasks.getNeedDownloadFileCount());
+                downloadTaskStatusVO.setCompleteFileCount(downloadTasks.getCompleteFileCount());
+                downloadTaskStatusVO.setNeedDownloadFileSize(downloadTasks.getNeedDownloadFileSize());
                 downloadTaskStatusVO.setInfoHash(infoHash);
                 downloadTaskStatusVO.setResumePath(downloadTasksService.getResumeFile(downloadTasks));
                 this.initTask(infoHash, downloadTaskStatusVO);
@@ -168,8 +171,6 @@ public class DownloadEventService implements AlertListener {
                             DownloadTasks downloadTasksUpdate = new DownloadTasks();
 
                             downloadTasksUpdate.setId(downloadTasks.getId());
-                            downloadTasksUpdate.setSeeders(seeds);
-                            downloadTasksUpdate.setPeers(peers);
                             downloadTasksUpdate.setDownloaded(totalDownload);
                             downloadTasksUpdate.setUploaded(totalUpload);
                             downloadTasksUpdate.setProgress(progress);
@@ -249,7 +250,7 @@ public class DownloadEventService implements AlertListener {
             case BLOCK_UPLOADED -> {
                 BlockUploadedAlert blockUploadedAlert = (BlockUploadedAlert) alert;
                 log.debug("任务：{} BLOCK_UPLOADED", blockUploadedAlert.torrentName());
-                //TODO 做种时需要
+                this.noticeDownloadTaskDownloadingStatus(blockUploadedAlert.handle());
             }
             case PIECE_AVAILABILITY -> {
                 PieceAvailabilityAlert pieceAvailabilityAlert = (PieceAvailabilityAlert) alert;
@@ -349,6 +350,7 @@ public class DownloadEventService implements AlertListener {
                 }
                 log.debug("任务：{}  PEER_CONNECT:{}", torrentName, peerConnectAlert.endpoint());
                 this.refreshPeerNums(peerConnectAlert.handle());
+                this.noticeDownloadTaskDownloadingStatus(peerConnectAlert.handle());
             }
             case PEER_DISCONNECTED -> {
                 PeerDisconnectedAlert peerDisconnectedAlert = (PeerDisconnectedAlert) alert;
@@ -358,6 +360,7 @@ public class DownloadEventService implements AlertListener {
                 }
                 log.debug("任务：{}  PEER_DISCONNECTED :{}", torrentName, peerDisconnectedAlert.endpoint());
                 this.refreshPeerNums(peerDisconnectedAlert.handle());
+                this.noticeDownloadTaskDownloadingStatus(peerDisconnectedAlert.handle());
             }
             case PEER_INFO -> {
                 PeerInfoAlert peerInfoAlert = (PeerInfoAlert) alert;
@@ -391,6 +394,12 @@ public class DownloadEventService implements AlertListener {
         DownloadTaskStatusVO taskStatus = getTaskStatus(handle);
         if (taskStatus != null) {
             taskStatus.setPeers(handle.status().numPeers());
+            taskStatus.setSeeds(handle.status().numSeeds());
+            taskStatus.setComplete(handle.status().numComplete());
+            taskStatus.setConnections(handle.status().numConnections());
+            taskStatus.setPieces(handle.status().numPieces());
+            taskStatus.setUploads(handle.status().numUploads());
+            taskStatus.setIncomplete(handle.status().numIncomplete());
         }
     }
 
@@ -421,8 +430,7 @@ public class DownloadEventService implements AlertListener {
 
     private void updateDownloadingProgress(TorrentHandle handle) {
         DownloadTaskStatusVO downloadTaskStatusVO = this.getTaskStatus(handle);
-        float progress = handle.status().progress();
-        log.debug("当前进度{}", progress);
+
         if (downloadTaskStatusVO == null) {
             return;
         }
@@ -438,20 +446,9 @@ public class DownloadEventService implements AlertListener {
                 log.error("error is ", e);
             }
         }
-        if (downloadTaskStatusVO.getLastNoticeTime() + downloadTasksService.getProgressNoticeInterval() < currentTimeMillis) {
-            Long lastProgressDownloaded = downloadTaskStatusVO.getLastProgressDownloaded();
-            long totalDownload = handle.status().totalDownload();
-            long allTimeDownload = handle.status().allTimeDownload();
-            long downloadRate = handle.status().downloadRate();
-            long totalPayloadDownload = handle.status().totalPayloadDownload();
-            long speed = (totalDownload - lastProgressDownloaded) / (currentTimeMillis - downloadTaskStatusVO.getLastNoticeTime()) * 1000;
-            log.info("{}:当前进度{},下载量:{}", downloadTaskStatusVO.getName(), progress, totalDownload);
-            downloadTaskStatusVO.setProgress(progress);
-            downloadTaskStatusVO.setDownloadSpeed(speed);
-            downloadTaskStatusVO.setLastNoticeTime(System.currentTimeMillis());
-            downloadTaskStatusVO.setLastProgressDownloaded(totalDownload);
-            this.noticeDownloadTaskStatus(handle);
-        }
+
+        this.noticeDownloadTaskDownloadingStatus(handle);
+
 
     }
 
@@ -463,6 +460,39 @@ public class DownloadEventService implements AlertListener {
     private void noticeDownloadTaskStatus(TorrentHandle torrentHandle) {
         DownloadTaskStatusVO taskStatus = getTaskStatus(torrentHandle);
         messageService.noticeDownloadTaskStatus(taskStatus);
+    }
+
+    /**
+     * 推送任务状态(存在最小间隔)
+     *
+     * @param handle 任务句柄
+     */
+    private void noticeDownloadTaskDownloadingStatus(TorrentHandle handle) {
+        DownloadTaskStatusVO downloadTaskStatusVO = getTaskStatus(handle);
+        float progress = handle.status().progress();
+        log.debug("当前进度{}", progress);
+        long currentTimeMillis = System.currentTimeMillis();
+        if (downloadTaskStatusVO.getLastNoticeTime() + downloadTasksService.getProgressNoticeInterval() < currentTimeMillis) {
+            Long lastProgressDownloaded = downloadTaskStatusVO.getLastProgressDownloaded();
+            Long lastProgressUploaded = downloadTaskStatusVO.getLastProgressUploaded();
+            long totalUpload = handle.status().totalUpload();
+            long totalDownload = handle.status().totalDownload();
+            long allTimeDownload = handle.status().allTimeDownload();
+            long totalPayloadDownload = handle.status().totalPayloadDownload();
+            long downloadRate = handle.status().downloadRate();
+            long uploadRate = handle.status().uploadRate();
+//            long downloadSpeed = (totalDownload - lastProgressDownloaded) / (currentTimeMillis - downloadTaskStatusVO.getLastNoticeTime()) * 1000;
+//            long uploadSpeed = (totalUpload - lastProgressUploaded) / (currentTimeMillis - downloadTaskStatusVO.getLastNoticeTime()) * 1000;
+            log.info("{}:当前进度{},下载量:{}", downloadTaskStatusVO.getName(), progress, totalDownload);
+            downloadTaskStatusVO.setProgress(progress);
+            downloadTaskStatusVO.setDownloaded((long) (progress * downloadTaskStatusVO.getNeedDownloadFileSize()));
+            downloadTaskStatusVO.setUploaded(totalUpload);
+            downloadTaskStatusVO.setDownloadSpeed(downloadRate);
+            downloadTaskStatusVO.setUploadSpeed(uploadRate);
+            downloadTaskStatusVO.setLastNoticeTime(currentTimeMillis);
+            downloadTaskStatusVO.setLastProgressDownloaded(totalDownload);
+            messageService.noticeDownloadTaskStatus(downloadTaskStatusVO);
+        }
     }
 }
 

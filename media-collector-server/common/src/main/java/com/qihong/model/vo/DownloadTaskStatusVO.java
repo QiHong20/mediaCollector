@@ -18,6 +18,10 @@ public class DownloadTaskStatusVO {
      * 任务名称
      */
     private String name;
+
+    private Long needDownloadFileSize;
+    private Integer needDownloadFileCount;
+    private Integer completeFileCount;
     /**
      * infoHash
      */
@@ -31,13 +35,42 @@ public class DownloadTaskStatusVO {
      */
     private Long lastProgressDownloaded = 0L;
     /**
+     * 上一次的上传量
+     */
+    private Long lastProgressUploaded = 0L;
+    /**
      * 当前状态
      */
     private TorrentStatus.State state;
     /**
-     * 节点数
+     *下载连接数（当前正在下载的 Peer 数量，包括普通 Peer + Seed）
      */
     private Integer peers;
+    /**
+     * 当前连接的 Seed（种子节点）数量（已完成下载的节点）。
+     */
+    private Integer seeds;
+    /**
+     * 已完成下载的 Peer 数量（即有多少 Peer 已经下载完毕）。
+     */
+    private Integer complete;
+    /**
+     * 已下载的片段（Piece）数量
+     */
+    private Integer pieces;
+
+    /**
+     * 当前总连接数（包括 Peer 和 Seed）。
+     */
+    private Integer connections;
+    /**
+     * 当前上传连接数（正在向其他 Peer 上传数据的连接数）。
+     */
+    private Integer uploads;
+    /**
+     * 未完成下载的 Peer 数量（仍在下载中的 Peer）。
+     */
+    private Integer incomplete;
     /**
      * 当前状态
      *
@@ -49,9 +82,21 @@ public class DownloadTaskStatusVO {
      */
     private Long downloadSpeed = 0L;
     /**
+     * 上传速度
+     */
+    private Long uploadSpeed = 0L;
+    /**
      * 当前进度
      */
     private Float progress;
+    /**
+     * 总下载量
+     */
+    private Long downloaded;
+    /**
+     * 总上传量
+     */
+    private Long uploaded;
     /**
      * 检查文件进度
      */

@@ -65,15 +65,7 @@ public class DownloadTasks {
      */
     private Long downloaded;
 
-    /**
-     * 当前连接的对等节点数
-     */
-    private Integer peers;
 
-    /**
-     * 当前种子数
-     */
-    private Integer seeders;
 
     /**
      * 磁力链的info_hash，40字符SHA1值
