@@ -97,6 +97,8 @@ public class DownloadTaskStatusVO {
      * 总上传量
      */
     private Long uploaded;
+    @JsonIgnore
+    private Long initUploaded;
     /**
      * 检查文件进度
      */

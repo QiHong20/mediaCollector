@@ -82,6 +82,7 @@ public class DownloadEventService implements AlertListener {
                 DownloadTaskStatusVO downloadTaskStatusVO = new DownloadTaskStatusVO();
                 downloadTaskStatusVO.setDownloadPath(downloadTasks.getDownloadPath());
                 downloadTaskStatusVO.setName(addTorrentAlert.torrentName());
+                downloadTaskStatusVO.setInitUploaded(downloadTasks.getUploaded());
                 downloadTaskStatusVO.setNeedDownloadFileCount(downloadTasks.getNeedDownloadFileCount());
                 downloadTaskStatusVO.setCompleteFileCount(downloadTasks.getCompleteFileCount());
                 downloadTaskStatusVO.setNeedDownloadFileSize(downloadTasks.getNeedDownloadFileSize());
@@ -154,27 +155,21 @@ public class DownloadEventService implements AlertListener {
                         log.debug("任务：{} ,SAVE_RESUME_DATA peers:{} seeds:{}", resumeAlert.torrentName(), ((SaveResumeDataAlert) alert).handle().status().numPeers(), ((SaveResumeDataAlert) alert).handle().status().numSeeds());
                         // 以infohash为文件名保存
                         byte[] bytes = AddTorrentParams.writeResumeDataBuf(resumeAlert.params());
-//                        log.info(Entry.bdecode(bytes).toString());
                         downloadTaskStatusVO.setLastSaveResumeDataTime(System.currentTimeMillis());
                         FileUtils.write(bytes, downloadTaskStatusVO.getResumePath());
-                        long totalDownload = handle.status().allTimeDownload();
-                        int seeds = handle.status().numSeeds();
-                        int peers = handle.status().numPeers();
-                        long totalUpload = handle.status().allTimeUpload();
-                        double progress = handle.status().progress();
                         long[] fileProgress = handle.fileProgress();
 
-                        long downloadSpeed = (totalDownload / (handle.status().activeDuration() / 1000));
 
+                        DownloadTaskStatusVO taskStatus = getTaskStatus(handle);
                         asyncHandleService.runSqlTask(o -> {
                             DownloadTasks downloadTasks = downloadTasksService.getByInfoHash(infoHash);
                             DownloadTasks downloadTasksUpdate = new DownloadTasks();
 
                             downloadTasksUpdate.setId(downloadTasks.getId());
-                            downloadTasksUpdate.setDownloaded(totalDownload);
-                            downloadTasksUpdate.setUploaded(totalUpload);
-                            downloadTasksUpdate.setProgress(progress);
-                            downloadTasksUpdate.setDownloadSpeed(downloadSpeed);
+                            downloadTasksUpdate.setDownloaded(taskStatus.getDownloaded());
+                            downloadTasksUpdate.setUploaded(taskStatus.getUploaded());
+                            downloadTasksUpdate.setProgress(Double.valueOf(taskStatus.getProgress()));
+                            downloadTasksUpdate.setDownloadSpeed(taskStatus.getDownloadSpeed());
                             downloadTasksService.updateById(downloadTasksUpdate);
 
 
@@ -486,7 +481,7 @@ public class DownloadEventService implements AlertListener {
             log.info("{}:当前进度{},下载量:{}", downloadTaskStatusVO.getName(), progress, totalDownload);
             downloadTaskStatusVO.setProgress(progress);
             downloadTaskStatusVO.setDownloaded((long) (progress * downloadTaskStatusVO.getNeedDownloadFileSize()));
-            downloadTaskStatusVO.setUploaded(totalUpload);
+            downloadTaskStatusVO.setUploaded(totalUpload + downloadTaskStatusVO.getInitUploaded());
             downloadTaskStatusVO.setDownloadSpeed(downloadRate);
             downloadTaskStatusVO.setUploadSpeed(uploadRate);
             downloadTaskStatusVO.setLastNoticeTime(currentTimeMillis);
