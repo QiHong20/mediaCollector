@@ -272,6 +272,12 @@ export const DEFAULT_DOWNLOAD_TASK = {
      * 当前连接的对等节点数
      */
     peers: null,
+    uploads: null,
+    seeds: null,
+    complete: null,
+    pieces: null,
+    connections: null,
+    incomplete: null,
     /**
      * 当前种子数
      */
