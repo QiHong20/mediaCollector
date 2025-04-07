@@ -252,6 +252,7 @@ export const DEFAULT_DOWNLOAD_TASK = {
      * 下载速度(B/s)
      */
     downloadSpeed: 0,
+    uploadSpeed: 0,
     /**
      * 已上传量(字节)
      */
@@ -271,8 +272,8 @@ export const DEFAULT_DOWNLOAD_TASK = {
     /**
      * 当前连接的对等节点数
      */
-    peers: null,
-    uploads: null,
+    peers: 0,
+    uploads: 0,
     seeds: null,
     complete: null,
     pieces: null,

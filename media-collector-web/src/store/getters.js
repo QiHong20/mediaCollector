@@ -11,6 +11,7 @@ const getters = {
     movieEdit: state => state.movieEdit,
     downloadTaskFileSelect: state => state.downloadTaskFileSelect,
     downloadTaskAdd: state => state.downloadTaskAdd,
+    downloadTaskSetting: state => state.downloadTaskSetting,
     actorEdit: state => state.actorEdit,
     tvEpisodeEdit: state => state.tvEpisodeEdit,
     cartoonEdit: state => state.cartoonEdit,

@@ -2,6 +2,7 @@
   <div class="main-box" style="overflow: auto;padding: 30px">
     <el-input v-model="where.keyword" size="mini" placeholder="" style="width: 100px;margin-left: 5px" @input="search"></el-input>
     <el-button @click="download">下载</el-button>
+    <el-button @click="setting">设置</el-button>
 
     <div class="list-box" ref="detailBox">
       <custom-virtual-scroller
@@ -24,6 +25,7 @@
     </div>
     <download-task-file-select/>
     <download-task-add/>
+    <download-task-setting/>
   </div>
 </template>
 
@@ -34,10 +36,12 @@ import generateHandle from "@/utils/ImagePaint";
 import DownloadTaskItem from "@/views/main/download/DownloadTaskItem.vue";
 import DownloadTaskFileSelect from "@/views/main/download/DownloadTaskFileSelect.vue";
 import DownloadTaskAdd from "@/views/main/download/DownloadTaskAdd.vue";
+import DownloadTaskSetting from "@/views/main/download/DownloadTaskSetting.vue";
 
 export default {
   name: 'DownloadTask',
   components: {
+    DownloadTaskSetting,
     DownloadTaskAdd,
     DownloadTaskFileSelect,
     DownloadTaskItem,
@@ -100,6 +104,9 @@ export default {
   methods: {
     download() {
       this.$store.dispatch("downloadTaskAdd/show")
+    },
+    setting() {
+      this.$store.dispatch("downloadTaskSetting/show")
     },
 
     search() {

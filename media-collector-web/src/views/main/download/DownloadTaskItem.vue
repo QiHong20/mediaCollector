@@ -6,34 +6,54 @@
       <div style="display: flex;flex-direction: row;width: 100%;height:100%;column-gap: 10px;box-sizing: border-box;padding-right: 10px">
 
         <span class="download-icon">BT</span>
-        <div style="display: flex;flex-direction: column;flex-grow: 1;">
-          <div style="display: flex;flex-direction: row">
+        <div style="display: flex;flex-direction: row;flex-grow: 1;">
+          <div style="display: flex;flex-direction: column;flex-grow: 1;">
+
             <span style="color: #ffffff;font-size: 16pt;flex-grow: 1;">{{ downloadTaskData.name }}</span>
-            <i class="el-icon-video-play download-operate-icon" @click.stop="play"></i>
-            <i class="el-icon-download download-operate-icon" @click.stop="resume" v-if="downloadTaskData.status===3"></i>
-            <i class="el-icon-video-pause download-operate-icon" @click.stop="pause" v-if="downloadTaskData.status===1"></i>
-          </div>
-          <div style="display: flex;flex-direction: row;flex-grow: 1;">
+            <div style="display: flex;flex-direction: row;flex-grow: 1;align-items: center;">
           <span style="color: #bfbfbf;font-size: 10pt">(已下载{{
               downloadTaskData.completeFileCount
             }}/{{ downloadTaskData.needDownloadFileCount }})</span>
-            <span style="color: #bfbfbf;font-size: 10pt">{{
-                byteAmountToPretty(downloadTaskData.downloaded)
-              }}/ {{ byteAmountToPretty(downloadTaskData.needDownloadFileSize) }}</span>
-            <div v-if="downloadTaskData.status===1">
+              <span style="color: #bfbfbf;font-size: 10pt">{{
+                  byteAmountToPretty(downloadTaskData.downloaded)
+                }}/ {{ byteAmountToPretty(downloadTaskData.needDownloadFileSize) }}</span>
+              <div v-if="downloadTaskData.status===1" style="color: #3498db">
+                <i class="el-icon-caret-bottom "></i>
+                <span style="font-size: 8pt">
+                {{ downloadTaskData.peers }}
+              </span>
+
+              </div>
+              <div v-if="downloadTaskData.status===1" style="color: #e67e22">
+                <i class="el-icon-caret-top "></i>
+                <span style="font-size: 8pt">
+              {{ downloadTaskData.seeds }}
+                </span>
+              </div>
+            </div>
+
+
+          </div>
+
+
+          <div style="display: flex;flex-direction: column">
+            <div style="display: flex;flex-direction: row">
+              <i class="el-icon-video-play download-operate-icon" @click.stop="play"></i>
+              <i class="el-icon-download download-operate-icon" @click.stop="resume" v-if="downloadTaskData.status===3"></i>
+              <i class="el-icon-video-pause download-operate-icon" @click.stop="pause" v-if="downloadTaskData.status===1"></i>
+            </div>
+            <div v-if="downloadTaskData.status===1" style="color: #3498db">
               <i class="el-icon-caret-bottom "></i>
-              {{ downloadTaskData.peers }}
+              <span style="color: #ffffff;flex-grow: 1;font-size: 10pt;text-align: right;">{{
+                  byteAmountToPretty(downloadTaskData.downloadSpeed)
+                }}/s</span>
             </div>
-            <div v-if="downloadTaskData.status===1">
+            <div style="color: #e67e22" v-if="downloadTaskData.status===1||downloadTaskData.status===4">
               <i class="el-icon-caret-top "></i>
-              {{ downloadTaskData.uploads }}
+              <span style="color: #ffffff;flex-grow: 1;font-size: 10pt;text-align: right;">{{
+                  byteAmountToPretty(downloadTaskData.uploadSpeed)
+                }}/s</span>
             </div>
-
-
-            <span style="color: #ffffff;flex-grow: 1;font-size: 10pt;text-align: right;" v-if="downloadTaskData.status===1">{{
-                byteAmountToPretty(downloadTaskData.downloadSpeed)
-              }}/s</span>
-
           </div>
 
 
