@@ -3,19 +3,23 @@
       :append-to-body="true"
       :modal-append-to-body="true"
       :visible="visible"
+      :center="true"
       :show-close="false"
       :width="isSmallScreen?'95%':'70%'"
       @update:visible="updateVisible"
   >
-    <div v-loading="!inited" style="height: 400px;overflow-y: auto">
+    <div v-loading="!inited" style="max-height: 400px;overflow-y: auto;padding-bottom:30px ">
       <template v-for="item in downloadTaskFileList">
         <div :key="item.id" style="display: flex;flex-direction: row;    justify-content: space-between;">
           <div style="display: flex;flex-direction: column;  ">
-            <div>{{ item.fileName }}</div>
-            <div>{{ byteAmountToPretty(item.fileSize) }}</div>
+            <div style="font-size: 16pt">{{ item.fileName }}</div>
+            <div style="color: #a3a3a3">{{ byteAmountToPretty(item.downloaded) }}/{{
+                byteAmountToPretty(item.fileSize)
+              }}
+            </div>
           </div>
-          <div style="align-items: center;
-    align-content: center;" @click="playFile(item)">播放
+          <div style="align-items: center;align-content: center;" @click="playFile(item)">
+            <i class="el-icon-video-play download-operate-icon" style="font-size: 18pt"></i>
           </div>
         </div>
       </template>

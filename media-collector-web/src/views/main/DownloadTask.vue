@@ -1,9 +1,9 @@
 <template>
-  <div class="main-box" style="overflow: auto;padding: 30px">
-    <el-row>
+  <div class="main-box" style="overflow: auto;" :style="{padding: isSmallScreen?'0px':'30px'}">
+    <el-row :style="{padding: isSmallScreen?'10px':'20px'}">
       <el-input v-model="where.keyword" size="mini" placeholder="" style="width: 100px;margin-left: 5px" @input="search"></el-input>
       <el-button icon="el-icon-plus" style="background: #33333300;border: none;padding-left: 2px;padding-right: 2px;margin-left: 10px "
-                 @click.stop="setting"
+                 @click.stop="download"
                  circle></el-button>
       <el-button icon="el-icon-s-tools" style="background: #33333300;border: none;padding-left: 2px;padding-right: 2px "
                  @click.stop="setting"
@@ -56,6 +56,9 @@ export default {
   computed: {
     SizeEnum() {
       return SizeEnum
+    },
+    isSmallScreen() {
+      return this.$store.state.screen.isSmallScreen;
     },
     libraryId() {
       return this.$store.state.app.libraryId

@@ -201,23 +201,4 @@ export default {
 </script>
 
 <style lang="scss">
-.download-icon {
-  align-items: center;
-  color: #fff;
-  padding: 10px;
-  background: #008080;
-  border-radius: 11px;
-  font-weight: bold;
-  font-size: 15pt;
-  align-content: center;
-}
-
-.download-task-item {
-  height: 100%;
-}
-
-.download-operate-icon {
-  font-size: 16pt;
-  color: #ffffff;
-}
 </style>
