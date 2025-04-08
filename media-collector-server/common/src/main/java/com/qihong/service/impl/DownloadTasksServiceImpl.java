@@ -41,7 +41,7 @@ import java.util.Objects;
 public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, DownloadTasks>
         implements DownloadTasksService {
 
-    @Value("${libtorrnet4j.path:}")
+    @Value("${libtorrent4j.path:}")
     private String dllPath;
 
     private Boolean enabled = false;
