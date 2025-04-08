@@ -908,9 +908,17 @@ public final class FileUtils {
      * 创建硬链接
      */
     public static void createHardLink(File src, File dest) {
+        if (src == null || dest == null) {
+            throw new IllegalArgumentException("Source and destination files cannot be null");
+        }
+        if (!src.exists() || !src.isFile()) {
+            throw new IllegalArgumentException("Source file must exist and be a regular file");
+        }
         try {
+
             Files.createLink(src.toPath(), dest.toPath());
         } catch (Exception e) {
+            log.error("Failed to create hard link from {} to {}", src.getAbsolutePath(), dest.getAbsolutePath(), e);
             throw new RuntimeException(e);
         }
     }
