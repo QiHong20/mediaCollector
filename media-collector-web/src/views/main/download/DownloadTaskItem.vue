@@ -2,14 +2,14 @@
   <div class="download-task-item"
        @contextmenu.prevent="contextMenu"
        v-loading="loading">
-    <div style="display: flex;flex-direction: column;width: 100%;height:100%;row-gap: 10px;box-sizing: border-box;padding-right: 10px">
-      <div style="display: flex;flex-direction: row;width: 100%;height:100%;column-gap: 10px;box-sizing: border-box;padding-right: 10px">
+    <div style="display: flex;flex-direction: column;width: 100%;height:100%;row-gap: 10px;box-sizing: border-box;padding: 10px">
+      <div style="display: flex;flex-direction: row;width: 100%;height:100%;column-gap: 10px;box-sizing: border-box;align-content: center;">
 
         <span class="download-icon">BT</span>
         <div style="display: flex;flex-direction: row;flex-grow: 1;">
-          <div style="display: flex;flex-direction: column;flex-grow: 1;">
+          <div class='download-task-title' style="display: flex;flex-direction: column;flex-grow: 1;row-gap: 10px;">
 
-            <span style="color: #ffffff;font-size: 16pt;flex-grow: 1;">{{ downloadTaskData.name }}</span>
+            <span style="color: #ffffff;font-size: 18pt;flex-grow: 1;">{{ downloadTaskData.name }}</span>
             <div style="display: flex;flex-direction: row;flex-grow: 1;align-items: center;">
           <span style="color: #bfbfbf;font-size: 10pt">(已下载{{
               downloadTaskData.completeFileCount
@@ -36,21 +36,21 @@
           </div>
 
 
-          <div style="display: flex;flex-direction: column">
-            <div style="display: flex;flex-direction: row">
+          <div class='download-task-item-right-box' style="display: flex;flex-direction: column;justify-content: space-around">
+            <div class='btn-group' style="display: flex;flex-direction: row;justify-content: right">
               <i class="el-icon-video-play download-operate-icon" @click.stop="play"></i>
               <i class="el-icon-download download-operate-icon" @click.stop="resume" v-if="downloadTaskData.status===3"></i>
               <i class="el-icon-video-pause download-operate-icon" @click.stop="pause" v-if="downloadTaskData.status===1"></i>
             </div>
             <div v-if="downloadTaskData.status===1" style="color: #3498db">
               <i class="el-icon-caret-bottom "></i>
-              <span style="color: #ffffff;flex-grow: 1;font-size: 10pt;text-align: right;">{{
+              <span style="color: #ffffff;flex-grow: 1;font-size: 8pt;text-align: right;">{{
                   byteAmountToPretty(downloadTaskData.downloadSpeed)
                 }}/s</span>
             </div>
             <div style="color: #e67e22" v-if="downloadTaskData.status===1||downloadTaskData.status===4">
               <i class="el-icon-caret-top "></i>
-              <span style="color: #ffffff;flex-grow: 1;font-size: 10pt;text-align: right;">{{
+              <span style="color: #ffffff;flex-grow: 1;font-size: 8pt;text-align: right;">{{
                   byteAmountToPretty(downloadTaskData.uploadSpeed)
                 }}/s</span>
             </div>
@@ -209,7 +209,11 @@ export default {
   border-radius: 11px;
   font-weight: bold;
   font-size: 15pt;
+  align-content: center;
+}
 
+.download-task-item {
+  height: 100%;
 }
 
 .download-operate-icon {

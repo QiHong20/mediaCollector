@@ -20,6 +20,7 @@
       <div
           v-if="active"
           :class="{logClass:false,placeholder:!active}"
+          style="height: 100%;"
           :style="{paddingLeft: gridMode?((gridWidth-posterWidth)/2+'px'):'0px',paddingRight: gridMode?((gridWidth-posterWidth)/2+'px'):'0px'}"
       >
 

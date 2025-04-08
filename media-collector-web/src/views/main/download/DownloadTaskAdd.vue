@@ -102,8 +102,8 @@ export default {
     async download2() {
       //具体下载
       console.log("准备下载", this.checkedFile);
-      // await this.$http.post("/downloadTask/add", {url: this.url, fileList: this.checkedFile})
-      // this.$store.dispatch("downloadTaskAdd/hide")
+      await this.$http.post("/downloadTask/add", {url: this.url, fileList: this.checkedFile})
+      this.$store.dispatch("downloadTaskAdd/hide")
     },
     async download1() {
 

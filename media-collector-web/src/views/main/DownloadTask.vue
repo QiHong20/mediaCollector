@@ -1,9 +1,14 @@
 <template>
   <div class="main-box" style="overflow: auto;padding: 30px">
-    <el-input v-model="where.keyword" size="mini" placeholder="" style="width: 100px;margin-left: 5px" @input="search"></el-input>
-    <el-button @click="download">下载</el-button>
-    <el-button @click="setting">设置</el-button>
-
+    <el-row>
+      <el-input v-model="where.keyword" size="mini" placeholder="" style="width: 100px;margin-left: 5px" @input="search"></el-input>
+      <el-button icon="el-icon-plus" style="background: #33333300;border: none;padding-left: 2px;padding-right: 2px;margin-left: 10px "
+                 @click.stop="setting"
+                 circle></el-button>
+      <el-button icon="el-icon-s-tools" style="background: #33333300;border: none;padding-left: 2px;padding-right: 2px "
+                 @click.stop="setting"
+                 circle></el-button>
+    </el-row>
     <div class="list-box" ref="detailBox">
       <custom-virtual-scroller
           class="scroller"
