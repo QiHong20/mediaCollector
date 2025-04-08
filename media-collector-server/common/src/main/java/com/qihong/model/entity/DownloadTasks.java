@@ -28,6 +28,10 @@ public class DownloadTasks {
      * @see MagnetDownloadTaskStatusEnum#getType()
      */
     private Integer status;
+    /**
+     * 是否下载完成
+     */
+    private Integer finished;
 
 
     /**

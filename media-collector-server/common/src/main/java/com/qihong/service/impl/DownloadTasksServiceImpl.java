@@ -107,13 +107,16 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
 
         enabled = true;
         sessionManager.start();
-        config();
         //初始化所有的正在下载的任务
 
         asyncHandleService.runSqlTask((o) -> {
+            config();
             List<DownloadTasks> downloadTasksList = downloadTasksService.list();
             for (DownloadTasks downloadTasks : downloadTasksList) {
-                if (!Objects.equals(downloadTasks.getStatus(), 2)) {
+                DownloadTasksConfigVO config = getConfig();
+                if (config.getNeedSeeds()) {
+                    downloadTasksService.start(downloadTasks.getId());
+                } else if (!Objects.equals(downloadTasks.getFinished(), 1)) {
                     downloadTasksService.start(downloadTasks.getId());
                 }
 
@@ -145,6 +148,10 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
         private String proxy;
         private String connectionTimeout;
         private String maxConnections;
+        /**
+         * 是否做种
+         */
+        private Boolean needSeeds = false;
         private Boolean dhtEnabled = false;
         private Boolean pexEnabled = false;
         private Boolean lsdEnabled = false;
@@ -172,8 +179,30 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
         if (downloadTasksConfigVO.getMaxUploadSpeed() > 0) {
             sessionManager.uploadRateLimit(downloadTasksConfigVO.getMaxUploadSpeed() * 1024);
         }
+        if (downloadTasksConfigVO.getNeedSeeds()) {
+            // 启动已完成并且不在运行的
+            List<DownloadTasks> completedTasks = downloadTasksService.selectFinished();
+            for (DownloadTasks task : completedTasks) {
+                TorrentHandle handle = getHandleByMagnet(task.getMagnetUrl());
+//                TorrentHandle handle = sessionManager.find(task.getInfoHash());
+                if (handle == null) {
+                    downloadTasksService.startSeed(task.getId());
+                }
+            }
+        } else {
+            // 关闭已完成的
+            List<DownloadTasks> completedTasks = downloadTasksService.selectFinished();
+            for (DownloadTasks task : completedTasks) {
+                TorrentHandle handle = getHandleByMagnet(task.getMagnetUrl());
+                if (handle != null) {
+                    downloadTasksService.pause(task.getId());
+                }
+            }
+        }
+
     }
 
+    @Override
     public DownloadTasksConfigVO getConfig() {
         return configService.getValue(SystemKeyEnum.DOWNLOAD_TASK.section, "config", DownloadTasksConfigVO.class);
     }
@@ -292,6 +321,15 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
     /**
      * 启动任务
      */
+    @Override
+    public void startSeed(Long id) {
+        downloadTasksService.start(id);
+        DownloadTasks downloadTasksUpdate = new DownloadTasks();
+        downloadTasksUpdate.setId(id);
+        downloadTasksUpdate.setStatus(MagnetDownloadTaskStatusEnum.SEEDING.getType());
+        downloadTasksService.updateById(downloadTasksUpdate);
+    }
+
     @Override
     public void start(Long id) {
         DownloadTasks downloadTasks = downloadTasksService.getById(id);
@@ -562,7 +600,7 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
                 currentTaskInfoVO.setCompleteAmount(torrentHandle.status().numComplete());
                 currentTaskInfoVO.setUploadAmount(torrentHandle.status().numUploads());
                 currentTaskInfoVO.setConnectionAmount(torrentHandle.status().numConnections());
-                currentTaskInfoVO.setProgress(torrentHandle.status().progress());
+                currentTaskInfoVO.setProgress((double) torrentHandle.status().progress());
             }
         }
 
@@ -587,6 +625,11 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
     @Override
     public List<DownloadTasks> selectByStatus(Integer status) {
         return downloadTasksService.list(new LambdaQueryWrapper<DownloadTasks>().eq(DownloadTasks::getStatus, status));
+    }
+
+    @Override
+    public List<DownloadTasks> selectFinished() {
+        return downloadTasksService.list(new LambdaQueryWrapper<DownloadTasks>().eq(DownloadTasks::getFinished, 1));
     }
 
     @Override

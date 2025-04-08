@@ -23,7 +23,7 @@ public class CurrentTaskInfoVO {
 
     private Integer uploadAmount;
     private Integer connectionAmount;
-    private Float progress;
+    private Double progress;
 
     private List<DownloadTaskFileInfoVO> fileList = new ArrayList<>();
 

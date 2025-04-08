@@ -6,6 +6,7 @@ import com.qihong.model.vo.AddDownloadTaskRequestVO;
 import com.qihong.model.vo.CurrentTaskInfoVO;
 import com.qihong.model.vo.DeleteDownloadTaskRequestVO;
 import com.qihong.model.vo.DownloadTasksVO;
+import com.qihong.service.impl.DownloadTasksServiceImpl;
 import org.libtorrent4j.SessionManager;
 
 import java.io.File;
@@ -18,9 +19,13 @@ import java.util.List;
  */
 public interface DownloadTasksService extends IService<DownloadTasks> {
 
+    DownloadTasksServiceImpl.DownloadTasksConfigVO getConfig();
+
     DownloadTasks addMagnet(AddDownloadTaskRequestVO addDownloadTaskRequestVO);
 
     DownloadTasks magnetInfo(String magnetUrl);
+
+    void startSeed(Long id);
 
     void start(Long id);
 
@@ -46,6 +51,8 @@ public interface DownloadTasksService extends IService<DownloadTasks> {
 
 
     List<DownloadTasks> selectByStatus(Integer status);
+
+    List<DownloadTasks> selectFinished();
 
     DownloadTasks getByInfoHash(String hex);
 

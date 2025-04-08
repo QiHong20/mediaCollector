@@ -64,6 +64,7 @@ public class DownloadTaskInfoResponseVO {
     List<DownloadFileInfo> fileList;
     List<TreeDownloadFileInfo> fileTree;
 
+
     @Data
     public static class TreeDownloadFileInfo {
         private Boolean isFile;

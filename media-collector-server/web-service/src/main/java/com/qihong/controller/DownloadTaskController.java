@@ -5,6 +5,7 @@ import com.qihong.model.entity.DownloadTasksFile;
 import com.qihong.model.vo.*;
 import com.qihong.service.DownloadTasksFileService;
 import com.qihong.service.DownloadTasksService;
+import com.qihong.service.impl.DownloadEventService;
 import com.qihong.utils.BeanUtils;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
@@ -28,6 +29,9 @@ public class DownloadTaskController extends BaseController {
     private DownloadTasksService downloadTasksService;
 
     @Autowired
+    private DownloadEventService downloadEventService;
+
+    @Autowired
     private DownloadTasksFileService downloadTasksFileService;
 
     @Data
@@ -39,7 +43,17 @@ public class DownloadTaskController extends BaseController {
     public Result<List<DownloadTaskListResponseVO>> list(@RequestBody @Validated DownloadTaskListRequestVO downloadTaskListRequestVO) {
         DownloadTasksVO downloadTasksVO = BeanUtils.copy(downloadTaskListRequestVO, DownloadTasksVO.class);
         List<DownloadTasks> list = downloadTasksService.selectList(downloadTasksVO);
-        return success(list.stream().map(DownloadTaskListResponseVO::from).toList());
+
+
+        return success(list.stream().map(v -> {
+            DownloadTaskListResponseVO from = DownloadTaskListResponseVO.from(v);
+
+            DownloadTaskStatusVO taskStatus = downloadEventService.getTaskStatus(v.getInfoHash());
+            if (taskStatus != null) {
+                BeanUtils.copy(taskStatus, from);
+            }
+            return from;
+        }).toList());
     }
 
     /**
@@ -49,8 +63,13 @@ public class DownloadTaskController extends BaseController {
     public Result<DownloadTaskInfoResponseVO> taskInfo(@RequestBody @Validated InfoDownloadTaskRequestVO infoDownloadTaskRequestVO) {
         if (StringUtils.contains(infoDownloadTaskRequestVO.getUrl(), "magnet")) {
             DownloadTasks downloadTasks = downloadTasksService.magnetInfo(infoDownloadTaskRequestVO.getUrl());
+            DownloadTaskInfoResponseVO from = DownloadTaskInfoResponseVO.from(downloadTasks);
+            DownloadTaskStatusVO taskStatus = downloadEventService.getTaskStatus(downloadTasks.getInfoHash());
+            if (taskStatus != null) {
+                BeanUtils.copy(taskStatus, from);
 
-            return success(DownloadTaskInfoResponseVO.from(downloadTasks));
+            }
+            return success(from);
         }
         return success();
     }

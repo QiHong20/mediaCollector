@@ -2,30 +2,21 @@ package com.qihong.model.vo;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.qihong.model.enums.MagnetDownloadTaskStatusEnum;
+import com.qihong.model.entity.DownloadTasks;
 import lombok.Data;
 import org.libtorrent4j.TorrentStatus;
 
 import java.io.File;
 
 @Data
-public class DownloadTaskStatusVO {
+public class DownloadTaskStatusVO extends DownloadTasks {
     @JsonIgnore
     private String downloadPath;
     @JsonIgnore
     private File resumePath;
-    /**
-     * 任务名称
-     */
-    private String name;
 
-    private Long needDownloadFileSize;
-    private Integer needDownloadFileCount;
-    private Integer completeFileCount;
-    /**
-     * infoHash
-     */
-    private String infoHash;
+
+
     @JsonIgnore
     private Long lastNoticeTime = System.currentTimeMillis();
     @JsonIgnore
@@ -43,7 +34,7 @@ public class DownloadTaskStatusVO {
      */
     private TorrentStatus.State state;
     /**
-     *下载连接数（当前正在下载的 Peer 数量，包括普通 Peer + Seed）
+     * 下载连接数（当前正在下载的 Peer 数量，包括普通 Peer + Seed）
      */
     private Integer peers;
     /**
@@ -71,12 +62,11 @@ public class DownloadTaskStatusVO {
      * 未完成下载的 Peer 数量（仍在下载中的 Peer）。
      */
     private Integer incomplete;
+
     /**
-     * 当前状态
-     *
-     * @see MagnetDownloadTaskStatusEnum#getType()
+     * 是否做种中
      */
-    private Integer status;
+    private Boolean seeding = false;
     /**
      * 下载速度
      */
@@ -85,24 +75,13 @@ public class DownloadTaskStatusVO {
      * 上传速度
      */
     private Long uploadSpeed = 0L;
-    /**
-     * 当前进度
-     */
-    private Float progress;
-    /**
-     * 总下载量
-     */
-    private Long downloaded;
-    /**
-     * 总上传量
-     */
-    private Long uploaded;
+
     @JsonIgnore
     private Long initUploaded;
     /**
      * 检查文件进度
      */
-    private Float checkFileProgress;
+    private Double checkFileProgress;
 
     @JsonProperty("torrentState")
     public String torrentState() {

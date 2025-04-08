@@ -1,9 +1,13 @@
 package com.qihong.model.vo;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.qihong.model.entity.DownloadTasks;
 import com.qihong.utils.BeanUtils;
 import lombok.Data;
+import org.libtorrent4j.TorrentStatus;
 
+import java.io.File;
 import java.util.Date;
 
 @Data
@@ -16,9 +20,10 @@ public class DownloadTaskListResponseVO {
     private Integer status;
 
     /**
-     * 下载保存路径
+     * 是否下载完成
      */
-    private String downloadPath;
+    private Integer finished;
+
 
     private Long needDownloadFileSize;
 
@@ -113,6 +118,80 @@ public class DownloadTaskListResponseVO {
      * 完成的文件数量
      */
     private Integer completeFileCount;
+
+
+    @JsonIgnore
+    private String downloadPath;
+    @JsonIgnore
+    private File resumePath;
+
+
+    @JsonIgnore
+    private Long lastNoticeTime = System.currentTimeMillis();
+    @JsonIgnore
+    private Long lastSaveResumeDataTime = System.currentTimeMillis();
+    /**
+     * 上一个进度的下载量
+     */
+    private Long lastProgressDownloaded = 0L;
+    /**
+     * 上一次的上传量
+     */
+    private Long lastProgressUploaded = 0L;
+    /**
+     * 当前状态
+     */
+    private TorrentStatus.State state;
+
+    /**
+     * 当前连接的 Seed（种子节点）数量（已完成下载的节点）。
+     */
+    private Integer seeds;
+    /**
+     * 已完成下载的 Peer 数量（即有多少 Peer 已经下载完毕）。
+     */
+    private Integer complete;
+    /**
+     * 已下载的片段（Piece）数量
+     */
+    private Integer pieces;
+
+    /**
+     * 当前总连接数（包括 Peer 和 Seed）。
+     */
+    private Integer connections;
+    /**
+     * 当前上传连接数（正在向其他 Peer 上传数据的连接数）。
+     */
+    private Integer uploads;
+    /**
+     * 未完成下载的 Peer 数量（仍在下载中的 Peer）。
+     */
+    private Integer incomplete;
+
+    /**
+     * 是否做种中
+     */
+    private Boolean seeding = false;
+
+    /**
+     * 上传速度
+     */
+    private Long uploadSpeed = 0L;
+
+
+    /**
+     * 检查文件进度
+     */
+    private Double checkFileProgress;
+
+    @JsonProperty("torrentState")
+    public String torrentState() {
+        if (state != null) {
+            return state.name();
+        }
+        return "";
+    }
 
     public static DownloadTaskListResponseVO from(DownloadTasks downloadTasks) {
         return BeanUtils.copy(downloadTasks, DownloadTaskListResponseVO.class);

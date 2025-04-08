@@ -24,7 +24,7 @@ public enum MagnetDownloadTaskStatusEnum {
      */
     PAUSE(3, "已暂停"),
     /**
-     * 失败
+     * 做种中
      */
     SEEDING(4, "做种中"),
     /**
