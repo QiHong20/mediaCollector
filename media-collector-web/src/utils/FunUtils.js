@@ -239,7 +239,10 @@ export const DEFAULT_DOWNLOAD_TASK = {
     /**
      * 0-等待中,1-下载中,2-已完成,3-已暂停,4-失败
      */
-    status: null,
+    status: 0,
+    state: '',
+    torrentState: '',
+    seeding: false,
     /**
      * 下载保存路径
      */
@@ -249,9 +252,14 @@ export const DEFAULT_DOWNLOAD_TASK = {
      */
     progress: 0,
     /**
+     * 是否已完成
+     */
+    finished: 0,
+    /**
      * 下载速度(B/s)
      */
     downloadSpeed: 0,
+    checkFileProgress: 0,
     uploadSpeed: 0,
     /**
      * 已上传量(字节)

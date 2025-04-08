@@ -31,6 +31,13 @@
             <el-form-item label="同时下载任务数">
               <el-input v-model="settingInfo.maxConcurrentDownloads"></el-input>
             </el-form-item>
+            <el-form-item label="下载完成后是否做种">
+              <el-switch
+                  v-model="settingInfo.needSeeds"
+                  :active-value="true"
+                  :inactive-value="false">
+              </el-switch>
+            </el-form-item>
           </el-form>
         </el-tab-pane>
 
@@ -144,6 +151,7 @@ export default {
         maxUploadSpeed: -1,
         //最大同时下载任务数
         maxConcurrentDownloads: '',
+        needSeeds: false,
         //监听端口范围
         portRange: '',
         proxy: '',

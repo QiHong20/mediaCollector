@@ -10,6 +10,17 @@
           <div class='download-task-title' style="display: flex;flex-direction: column;flex-grow: 1;row-gap: 10px;">
 
             <span style="color: #ffffff;font-size: 18pt;flex-grow: 1;">{{ downloadTaskData.name }}</span>
+            <template v-if="downloadTaskData.status===0">
+              <template v-if="downloadTaskData.state==='CHECKING_FILES'">
+                <span style="color: #979797;font-size: 8pt;flex-grow: 1;">检查文件中:{{ getCheckFileProgress() }}%</span>
+              </template>
+            </template>
+            <template v-else-if="downloadTaskData.state==='DOWNLOADING'">
+              <span style="color: #979797;font-size: 8pt;flex-grow: 1;">正在下载</span>
+            </template>
+            <template v-else-if="downloadTaskData.state==='SEEDING'">
+              <span style="color: #979797;font-size: 8pt;flex-grow: 1;">正在做种</span>
+            </template>
             <div style="display: flex;flex-direction: row;flex-grow: 1;align-items: center;">
           <span style="color: #bfbfbf;font-size: 10pt">(已下载{{
               downloadTaskData.completeFileCount
@@ -17,14 +28,14 @@
               <span style="color: #bfbfbf;font-size: 10pt">{{
                   byteAmountToPretty(downloadTaskData.downloaded)
                 }}/ {{ byteAmountToPretty(downloadTaskData.needDownloadFileSize) }}</span>
-              <div v-if="downloadTaskData.status===1" style="color: #3498db">
+              <div v-if="downloadTaskData.status===1||downloadTaskData.seeding" style="color: #3498db">
                 <i class="el-icon-caret-bottom "></i>
                 <span style="font-size: 8pt">
                 {{ downloadTaskData.peers }}
               </span>
 
               </div>
-              <div v-if="downloadTaskData.status===1" style="color: #e67e22">
+              <div v-if="downloadTaskData.status===1||downloadTaskData.seeding" style="color: #e67e22">
                 <i class="el-icon-caret-top "></i>
                 <span style="font-size: 8pt">
               {{ downloadTaskData.seeds }}
@@ -39,8 +50,8 @@
           <div class='download-task-item-right-box' style="display: flex;flex-direction: column;justify-content: space-around">
             <div class='btn-group' style="display: flex;flex-direction: row;justify-content: right">
               <i class="el-icon-video-play download-operate-icon" @click.stop="play"></i>
-              <i class="el-icon-download download-operate-icon" @click.stop="resume" v-if="downloadTaskData.status===3"></i>
-              <i class="el-icon-video-pause download-operate-icon" @click.stop="pause" v-if="downloadTaskData.status===1"></i>
+              <i class="el-icon-download download-operate-icon" @click.stop="resume" v-if="downloadTaskData.status===3&&downloadTaskData.finished!==1"></i>
+              <i class="el-icon-video-pause download-operate-icon" @click.stop="pause" v-if="downloadTaskData.status===1&&downloadTaskData.finished!==1"></i>
             </div>
             <div v-if="downloadTaskData.status===1" style="color: #3498db">
               <i class="el-icon-caret-bottom "></i>
@@ -48,7 +59,7 @@
                   byteAmountToPretty(downloadTaskData.downloadSpeed)
                 }}/s</span>
             </div>
-            <div style="color: #e67e22" v-if="downloadTaskData.status===1||downloadTaskData.status===4">
+            <div style="color: #e67e22" v-if="downloadTaskData.status===1||downloadTaskData.seeding">
               <i class="el-icon-caret-top "></i>
               <span style="color: #ffffff;flex-grow: 1;font-size: 8pt;text-align: right;">{{
                   byteAmountToPretty(downloadTaskData.uploadSpeed)
@@ -109,6 +120,9 @@ export default {
     this.downloadTaskData = Object.assign(this.downloadTaskData, this.downloadTask)
   },
   methods: {
+    getCheckFileProgress() {
+      return (this.downloadTaskData.checkFileProgress * 100).toFixed(2);
+    },
     byteAmountToPretty,
     downloadTaskUpdate(item) {
       if (item.infoHash !== this.downloadTaskData.infoHash) {
@@ -171,12 +185,10 @@ export default {
         zIndex: 3, // 菜单样式 z-index
         minWidth: 20, // 主菜单最小宽度
         items: [
-
           {
             label: "删除",
             divided: false,
             onClick: () => {
-
               this.$confirm('确认删除, 是否继续?', '提示', {
                 confirmButtonText: '确定',
                 cancelButtonText: '取消',
