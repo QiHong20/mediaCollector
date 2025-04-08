@@ -478,7 +478,7 @@ public class DownloadEventService implements AlertListener {
             long uploadRate = handle.status().uploadRate();
 //            long downloadSpeed = (totalDownload - lastProgressDownloaded) / (currentTimeMillis - downloadTaskStatusVO.getLastNoticeTime()) * 1000;
 //            long uploadSpeed = (totalUpload - lastProgressUploaded) / (currentTimeMillis - downloadTaskStatusVO.getLastNoticeTime()) * 1000;
-            log.info("{}:当前进度{},下载量:{}", downloadTaskStatusVO.getName(), progress, totalDownload);
+            log.info("{}:当前进度{},下载速度:{},上传速度:{}", downloadTaskStatusVO.getName(), progress, downloadRate / 1024 + "KB/s", uploadRate / 1024 + "KB/s");
             downloadTaskStatusVO.setProgress(progress);
             downloadTaskStatusVO.setDownloaded((long) (progress * downloadTaskStatusVO.getNeedDownloadFileSize()));
             downloadTaskStatusVO.setUploaded(totalUpload + downloadTaskStatusVO.getInitUploaded());

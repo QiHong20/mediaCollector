@@ -58,4 +58,9 @@ public interface DownloadTasksService extends IService<DownloadTasks> {
     int getResumeInterval();
 
     int getProgressNoticeInterval();
+
+    /**
+     * 配置有修改
+     */
+    void config();
 }

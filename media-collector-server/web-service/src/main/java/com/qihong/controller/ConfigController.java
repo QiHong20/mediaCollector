@@ -41,6 +41,9 @@ public class ConfigController extends BaseController {
     @Autowired
     private List<FileCacheService> fileCacheServiceList;
 
+    @Autowired
+    private DownloadTasksService downloadTasksService;
+
 
     /**
      * 获取
@@ -102,6 +105,9 @@ public class ConfigController extends BaseController {
                     case "cachePath":
                         fileCacheServiceList.forEach(FileCacheService::changeCacheFile);
                 }
+            }
+            case DOWNLOAD_TASK -> {
+                downloadTasksService.config();
             }
             case SHARE -> {
                 switch (key) {

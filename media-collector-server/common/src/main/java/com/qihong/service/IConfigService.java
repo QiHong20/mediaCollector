@@ -32,4 +32,6 @@ public interface IConfigService {
     void setValue(String section, String key, String defaultV);
 
     List<SysConfig> selectBySection(String section);
+
+    <T> T getValue(String section, String config, Class<T> clazz);
 }

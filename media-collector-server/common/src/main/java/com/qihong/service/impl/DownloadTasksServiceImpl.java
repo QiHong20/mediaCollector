@@ -3,6 +3,7 @@ package com.qihong.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.qihong.model.constant.SystemKeyEnum;
 import com.qihong.model.entity.DownloadTasks;
 import com.qihong.model.entity.DownloadTasksFile;
 import com.qihong.model.enums.MagnetDownloadTaskStatusEnum;
@@ -11,8 +12,10 @@ import com.qihong.model.vo.*;
 import com.qihong.service.AsyncHandleService;
 import com.qihong.service.DownloadTasksFileService;
 import com.qihong.service.DownloadTasksService;
+import com.qihong.service.IConfigService;
 import com.qihong.utils.FileUtils;
 import jakarta.annotation.PostConstruct;
+import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -46,6 +49,8 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
     @Autowired
     private DownloadEventService downloadEventService;
 
+    @Autowired
+    private IConfigService configService;
 
     /**
      * 进度通知间隔
@@ -102,6 +107,7 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
 
         enabled = true;
         sessionManager.start();
+        config();
         //初始化所有的正在下载的任务
 
         asyncHandleService.runSqlTask((o) -> {
@@ -127,6 +133,49 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
     @Override
     public int getProgressNoticeInterval() {
         return progressNoticeInterval;
+    }
+
+    @Data
+    public static class DownloadTasksConfigVO {
+        private String downloadPath;
+        private Integer maxDownloadSpeed = -1;
+        private Integer maxUploadSpeed = -1;
+        private String maxConcurrentDownloads;
+        private String portRange;
+        private String proxy;
+        private String connectionTimeout;
+        private String maxConnections;
+        private Boolean dhtEnabled = false;
+        private Boolean pexEnabled = false;
+        private Boolean lsdEnabled = false;
+        private String encryptionMode = "preferred";
+        private String uploadSlots;
+        private String seedRatioLimit;
+        private String diskCacheSize;
+        private Boolean fileAllocation = false;
+        private String filePriority;
+        private String postDownloadAction = "none";
+        private String scheduledTasks;
+        private Boolean autoDeleteSeed = false;
+    }
+
+    @Override
+    public void config() {
+        if (!isEnabled()) {
+            return;
+        }
+        DownloadTasksConfigVO downloadTasksConfigVO = getConfig();
+        if (downloadTasksConfigVO.getMaxDownloadSpeed() > 0) {
+            sessionManager.downloadRateLimit(downloadTasksConfigVO.getMaxDownloadSpeed() * 1024);
+        }
+
+        if (downloadTasksConfigVO.getMaxUploadSpeed() > 0) {
+            sessionManager.uploadRateLimit(downloadTasksConfigVO.getMaxUploadSpeed() * 1024);
+        }
+    }
+
+    public DownloadTasksConfigVO getConfig() {
+        return configService.getValue(SystemKeyEnum.DOWNLOAD_TASK.section, "config", DownloadTasksConfigVO.class);
     }
 
     @Override
@@ -156,7 +205,8 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
         downloadTasks.setStatus(MagnetDownloadTaskStatusEnum.WAITING.getType());
         downloadTasks.setPieceAmount(torrentInfo.numPieces());
         //TODO 优化存储位置
-        downloadTasks.setDownloadPath("D://testTorrent");
+        downloadTasks.setDownloadPath(getConfig().getDownloadPath());
+
         downloadTasks.setPieceLength(torrentInfo.pieceLength());
         downloadTasksService.save(downloadTasks);
 
@@ -222,7 +272,7 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
         downloadTasks.setFileCount(torrentInfo.numFiles());
         downloadTasks.setPieceAmount(torrentInfo.numPieces());
         //TODO 优化存储位置
-        downloadTasks.setDownloadPath("D://testTorrent");
+        downloadTasks.setDownloadPath(getConfig().getDownloadPath());
         downloadTasks.setPieceLength(torrentInfo.pieceLength());
         List<DownloadFileInfo> files = new ArrayList<>();
         for (int i = 0; i < torrentInfo.numFiles(); i++) {
