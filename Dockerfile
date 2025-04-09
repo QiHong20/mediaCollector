@@ -10,8 +10,8 @@ FROM bitnami/mysql
 USER root
 
 RUN apt update
-RUN apt-get install -y openjdk-17-jdk
 RUN apt-get install -y   nginx
+RUN apt-get install -y openjdk-21-jdk
 
 # 确保 nginx 配置文件对其他用户可读
 RUN chmod -R o+r /etc/nginx
