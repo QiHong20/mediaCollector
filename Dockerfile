@@ -11,7 +11,9 @@ USER root
 
 RUN apt update
 RUN apt-get install -y   nginx
-RUN apt-get install -y openjdk-21-jdk
+#RUN apt-get install -y openjdk-21-jdk
+
+
 
 # 确保 nginx 配置文件对其他用户可读
 RUN chmod -R o+r /etc/nginx
@@ -30,6 +32,9 @@ RUN mkdir -p /run && \
 
 #RUN mkdir /data/ffmpeg
 
+
+
+
 RUN mkdir /data
 RUN mkdir /data/java
 RUN mkdir /data/java/config
@@ -46,9 +51,20 @@ RUN ln -s /data/ffmpeg/ffprobe /usr/local/bin/ffprobe
 RUN ln -s /data/ffmpeg/ffplay /usr/local/bin/ffplay
 
 
+
+
 RUN chown -R 1001:1001 /data
 RUN mkdir -p /cache && \
     chown -R 1001:1001 /cache
+
+ADD dockerResource/jdk-21_linux-x64_bin.tar.gz /data/
+RUN mv /data/jdk-* /data/jdk
+# 设置 JAVA_HOME 环境变量
+ENV JAVA_HOME=/data/jdk
+
+# 将 JDK 的 bin 目录添加到 PATH 环境变量
+ENV PATH=$JAVA_HOME/bin:$PATH
+
 
 #数据库文件
 COPY sql/v0.0.1/init.sql /docker-entrypoint-initdb.d/init.sql

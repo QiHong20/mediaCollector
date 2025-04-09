@@ -1,7 +1,14 @@
 # 制作镜像
 
-    docker build -t media-collector:v1 .
+    docker build -t media-collector:v2 .
 
+# 打包镜像
+
+    docker save -o media-collector-v2.tar media-collector:v2
+
+# 使用打包的镜像
+
+    docker load -i media-collector-v2.tar
 # 启动容器
 
 ## 默认方式
