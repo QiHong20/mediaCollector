@@ -6,7 +6,6 @@ import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import com.google.common.cache.Weigher;
-import com.qihong.common.is.ResourceBackFileInputStream;
 import com.qihong.common.task.FfmpegTask;
 import com.qihong.common.task.executor.BaseTask;
 import com.qihong.interceptor.LogInterceptor;
@@ -36,7 +35,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.io.*;
+import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Collection;
 import java.util.Objects;
@@ -436,7 +438,7 @@ public class ResourceServiceImpl extends ServiceImpl<ResourceMapper, Resource>
 
     @Override
     public File getTempFile(Integer libraryId, String uuid, String suffix) {
-        File tempFile = new File(".tmp");
+        File tempFile = new File("/tmp");
 
         Library library = libraryService.getById(libraryId);
 

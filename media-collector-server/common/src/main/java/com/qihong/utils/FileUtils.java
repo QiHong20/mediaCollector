@@ -781,7 +781,7 @@ public final class FileUtils {
         try (FileOutputStream fileOutputStream = new FileOutputStream(file)) {
             IOUtils.write(data, fileOutputStream);
         } catch (Exception e) {
-            log.error("write异常:{}", file.toString());
+            log.error("write异常:{}", file.getAbsolutePath());
             throw new RuntimeException(e);
         }
     }
@@ -791,7 +791,7 @@ public final class FileUtils {
         try (FileOutputStream fileOutputStream = new FileOutputStream(file)) {
             IOUtils.copy(fis, fileOutputStream);
         } catch (Exception e) {
-            log.error("write异常:{}", file.toString());
+            log.error("write异常:{}", file.getAbsolutePath());
             throw new RuntimeException(e);
         }
     }
