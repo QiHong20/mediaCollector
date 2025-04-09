@@ -1,9 +1,9 @@
 #!/bin/bash
  echo $MYSQL_ROOT_PASSWORD
-
-#su  mysql -c 'mysqld'
 #运行 mysql
-/entrypoint.sh mysqld  &
+#/opt/bitnami/scripts/mysql/entrypoint.sh  /opt/bitnami/scripts/mysql/run.sh  &
+ /opt/bitnami/scripts/mysql/entrypoint.sh  /opt/bitnami/scripts/mysql/run.sh  &
+
 #运行 nginx
 nginx
 
@@ -23,20 +23,20 @@ done
 
 
 #初始化mysql数据库
-if [ -z "$(mysql -uroot -p$MYSQL_ROOT_PASSWORD -e 'SHOW DATABASES LIKE "media_collector";')" ]; then
-    echo "Database media_collector does not exist. Initializing database..."
-
-    #创建数据库
-    mysql -uroot -p$MYSQL_ROOT_PASSWORD -e "CREATE DATABASE media_collector;"
-    #运行脚本
-    mysql -uroot -p$MYSQL_ROOT_PASSWORD media_collector < /data/init.sql
-    echo "Database media_collector initialized."
-else
-    echo "Database media_collector already exists. Skipping initialization."
-fi
+#if [ -z "$(mysql -uroot -p$MYSQL_ROOT_PASSWORD -e 'SHOW DATABASES LIKE "media_collector";')" ]; then
+#    echo "Database media_collector does not exist. Initializing database..."
+#
+#    #创建数据库
+#    mysql -uroot -p$MYSQL_ROOT_PASSWORD -e "CREATE DATABASE media_collector;"
+#    #运行脚本
+#    mysql -uroot -p$MYSQL_ROOT_PASSWORD media_collector < /data/init.sql
+#    echo "Database media_collector initialized."
+#else
+#    echo "Database media_collector already exists. Skipping initialization."
+#fi
 # sleep 1000
 
 #java -Dfile.encoding=utf-8 --add-opens java.base/java.lang=ALL-UNNAMED -jar /data/java/media-collector.jar &
 # sleep 1000
 
-java -Dfile.encoding=utf-8 --add-opens java.base/java.lang=ALL-UNNAMED -jar /data/java/media-collector.jar
+java -Dfile.encoding=utf-8 --add-opens java.base/java.lang=ALL-UNNAMED -jar /data/java/media-collector.jar --spring.profiles.active=docker

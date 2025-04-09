@@ -22,7 +22,7 @@
         <project.build.jdk>${java.version}</project.build.jdk>
         <javafx-controls.version>17.0.2</javafx-controls.version>
         <jsoup.version>1.17.2</jsoup.version>
-        <mysql.version>8.3.0</mysql.version>
+        <mysql.version>9.2.0</mysql.version>
         <kuromoji-unidic.version>0.9.0</kuromoji-unidic.version>
         <h2.version>1.4.200</h2.version>
         <java-jwt.version>3.10.3</java-jwt.version>
