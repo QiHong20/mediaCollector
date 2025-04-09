@@ -34,20 +34,21 @@ RUN mkdir /data
 RUN mkdir /data/java
 RUN mkdir /data/java/config
 RUN mkdir /data/media-collector
-RUN #mkdir /docker-entrypoint-startdb.d
+#RUN mkdir /docker-entrypoint-startdb.d
 
 ADD dockerResource/ffmpeg-*.tar.xz /data/
 #RUN wget https://johnvansickle.com/ffmpeg/builds/ffmpeg-git-amd64-static.tar.xz /tmp/ffmpeg.tar.xz
 
-## 解压 ffmpeg-git-amd64-static.tar.xz
-RUN #tar -xvf /tmp/ffmpeg.tar.xz -C /data/
 RUN mv /data/ffmpeg-* /data/ffmpeg
-#RUN rm /data/ffmpeg/ffmpeg-git-amd64-static.tar.xz
 ## 从构建阶段复制 ffmpeg 可执行文件
 RUN ln -s /data/ffmpeg/ffmpeg /usr/local/bin/ffmpeg
 RUN ln -s /data/ffmpeg/ffprobe /usr/local/bin/ffprobe
 RUN ln -s /data/ffmpeg/ffplay /usr/local/bin/ffplay
 
+
+RUN chown -R 1001:1001 /data
+RUN mkdir -p /cache && \
+    chown -R 1001:1001 /cache
 
 #数据库文件
 COPY sql/v0.0.1/init.sql /docker-entrypoint-initdb.d/init.sql
@@ -62,11 +63,14 @@ COPY media-collector-server/web-service/target/media-collector.jar /data/java/me
 
 
 #前端文件，可以直接映射
-COPY dockerResource/startup.sh /startup.sh
-RUN chmod -R 777 /startup.sh
+
 #后端文件
 #COPY ./media-collector.jar /data/java/media-collector.jar
 COPY dockerResource/application.properties /data/java/config/application.properties
+
+
+COPY dockerResource/startup.sh /data/startup.sh
+RUN chmod -R 777 /data/startup.sh
 ENV LANG=C.UTF-8
 ENV TZ=Asia/Shanghai
 ENV MYSQL_ROOT_USER=root
@@ -79,4 +83,4 @@ ENV MYSQL_DATABASE=media_collector
 
 EXPOSE 80
 USER 1001
-ENTRYPOINT ["/startup.sh"]
+ENTRYPOINT ["/data/startup.sh"]
