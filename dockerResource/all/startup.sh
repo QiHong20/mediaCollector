@@ -24,4 +24,5 @@ until mysql -uroot -p$MYSQL_ROOT_PASSWORD -e "USE $MYSQL_DATABASE; SHOW TABLES L
 done
 echo "Waiting for MySQL to be restart..."
 sleep 5
-java -Dfile.encoding=utf-8 --add-opens java.base/java.lang=ALL-UNNAMED -jar /data/java/media-collector.jar --spring.profiles.active=docker
+java -Dfile.encoding=utf-8 --add-opens java.base/java.lang=ALL-UNNAMED -jar /data/java/media-collector.jar --spring.profiles.active=docker --spring.config.additional-location=/data/java/
+

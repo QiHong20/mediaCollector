@@ -30,13 +30,12 @@ RUN mkdir -p /run && \
     chown -R 1001:1001 /run
 
 
-#RUN mkdir /data/ffmpeg
-
-
-
 
 RUN mkdir /data
 RUN mkdir /data/java
+RUN mkdir /data/ffmpeg
+RUN mkdir /data/libtorrent4j
+RUN mkdir /data/scripts
 RUN mkdir /data/java/config
 RUN mkdir /data/media-collector
 #RUN mkdir /docker-entrypoint-startdb.d
@@ -68,8 +67,8 @@ ENV PATH=$JAVA_HOME/bin:$PATH
 
 #数据库文件
 COPY sql/v0.0.1/init.sql /docker-entrypoint-initdb.d/init.sql
-COPY dockerResource/nginx.conf /etc/nginx/nginx.conf
-COPY dockerResource/libtorrent4j.so /data/libtorrent4j.so
+COPY dockerResource/all/nginx.conf /etc/nginx/nginx.conf
+COPY dockerResource/libtorrent4j.so /data/libtorrent4j/libtorrent4j.so
 
 COPY media-collector-web/dist /data/media-collector
 COPY media-collector-server/web-service/target/media-collector.jar /data/java/media-collector.jar
@@ -85,8 +84,8 @@ COPY media-collector-server/web-service/target/media-collector.jar /data/java/me
 COPY dockerResource/application.properties /data/java/config/application.properties
 
 
-COPY dockerResource/startup.sh /data/startup.sh
-RUN chmod -R 777 /data/startup.sh
+COPY dockerResource/all/startup.sh /data/scripts/startup.sh
+RUN chmod -R 777 /data/scripts/startup.sh
 ENV LANG=C.UTF-8
 ENV TZ=Asia/Shanghai
 ENV MYSQL_ROOT_USER=root
@@ -99,4 +98,4 @@ ENV MYSQL_DATABASE=media_collector
 
 EXPOSE 80
 USER 1001
-ENTRYPOINT ["/data/startup.sh"]
+ENTRYPOINT ["/data/scripts/startup.sh"]
