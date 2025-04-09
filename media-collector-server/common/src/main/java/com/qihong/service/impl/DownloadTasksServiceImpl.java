@@ -14,7 +14,6 @@ import com.qihong.service.DownloadTasksFileService;
 import com.qihong.service.DownloadTasksService;
 import com.qihong.service.IConfigService;
 import com.qihong.utils.FileUtils;
-import jakarta.annotation.PostConstruct;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
@@ -23,6 +22,8 @@ import org.libtorrent4j.*;
 import org.libtorrent4j.swig.torrent_flags_t;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.ApplicationArguments;
+import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -39,7 +40,7 @@ import java.util.Objects;
 @Service
 @Slf4j
 public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, DownloadTasks>
-        implements DownloadTasksService {
+        implements DownloadTasksService, ApplicationRunner {
 
     @Value("${libtorrent4j.path:}")
     private String dllPath;
@@ -83,14 +84,24 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
         return enabled;
     }
 
-    @PostConstruct
-    public void init() {
+
+    @Override
+    public int getResumeInterval() {
+        return resumeInterval;
+    }
+
+    @Override
+    public int getProgressNoticeInterval() {
+        return progressNoticeInterval;
+    }
+
+    @Override
+    public void run(ApplicationArguments args) throws Exception {
+        log.info("torrent4jDll is {}", dllPath);
         if (StringUtils.isEmpty(dllPath)) {
-            enabled = false;
             return;
         }
         if (!FileUtils.isExist(dllPath)) {
-            enabled = false;
             return;
         }
         log.info("正在初始化torrent");
@@ -125,17 +136,6 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
 
 
         log.info("初始化torrent结束");
-
-    }
-
-    @Override
-    public int getResumeInterval() {
-        return resumeInterval;
-    }
-
-    @Override
-    public int getProgressNoticeInterval() {
-        return progressNoticeInterval;
     }
 
     @Data
