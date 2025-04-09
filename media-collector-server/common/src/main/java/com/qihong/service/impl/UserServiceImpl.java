@@ -10,6 +10,7 @@ import com.qihong.bcrypt.BCryptPasswordEncoder;
 import com.qihong.model.entity.User;
 import com.qihong.model.mapper.UserMapper;
 import com.qihong.model.vo.UserAuthenticationVO;
+import com.qihong.service.AsyncHandleService;
 import com.qihong.service.DnsService;
 import com.qihong.service.IUserService;
 import jakarta.annotation.PostConstruct;
@@ -37,36 +38,41 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
     @Autowired
     private IUserService userService;
 
+    @Autowired
+    private AsyncHandleService asyncHandleService;
+
 
     @PostConstruct
     public void init() {
 
-        //TODO 待优化，界面，初始化用户
+        asyncHandleService.runSqlTask((o) -> {
+            //TODO 待优化，界面，初始化用户
 
-        long count = userService.count();
+            long count = userService.count();
 
-        if (count <= 0) {
-            User entity = new User();
-            entity.setUsername("admin");
-            entity.setPassword(bCryptPasswordEncoder.encode("admin"));
-            entity.setShowNsfwCode("admin");
-            entity.setCode(bCryptPasswordEncoder.encode("1234"));
-            entity.setType(1);
-            userService.save(entity);
-        }
+            if (count <= 0) {
+                User entity = new User();
+                entity.setUsername("admin");
+                entity.setPassword(bCryptPasswordEncoder.encode("admin"));
+                entity.setShowNsfwCode("admin");
+                entity.setCode(bCryptPasswordEncoder.encode("1234"));
+                entity.setType(1);
+                userService.save(entity);
+            }
 
-        cache = CacheBuilder.newBuilder()
-                //最大权重 此处权重用字节数量代替(300MB)
-                .maximumWeight(1024)
-                //计算权重 - 获取resource字节
-                .weigher((Weigher<Integer, User>) (s, resource) -> 1)
+            cache = CacheBuilder.newBuilder()
+                    //最大权重 此处权重用字节数量代替(300MB)
+                    .maximumWeight(1024)
+                    //计算权重 - 获取resource字节
+                    .weigher((Weigher<Integer, User>) (s, resource) -> 1)
 //            .expireAfterWrite(5L, TimeUnit.MINUTES)
-                .build(new CacheLoader<>() {
-                    @Override
-                    public User load(@NotNull Integer key) {
-                        return userService.getById(key);
-                    }
-                });
+                    .build(new CacheLoader<>() {
+                        @Override
+                        public User load(@NotNull Integer key) {
+                            return userService.getById(key);
+                        }
+                    });
+        });
     }
 
     @Override

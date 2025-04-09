@@ -204,7 +204,11 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
 
     @Override
     public DownloadTasksConfigVO getConfig() {
-        return configService.getValue(SystemKeyEnum.DOWNLOAD_TASK.section, "config", DownloadTasksConfigVO.class);
+        DownloadTasksConfigVO config = configService.getValue(SystemKeyEnum.DOWNLOAD_TASK.section, "config", DownloadTasksConfigVO.class);
+        if (config == null) {
+            return new DownloadTasksConfigVO();
+        }
+        return config;
     }
 
     @Override
