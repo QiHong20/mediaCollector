@@ -32,6 +32,7 @@ public class DownloadTaskStatusVO extends DownloadTasks {
     /**
      * 当前状态
      */
+    @JsonIgnore
     private TorrentStatus.State state;
     /**
      * 下载连接数（当前正在下载的 Peer 数量，包括普通 Peer + Seed）

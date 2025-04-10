@@ -11,14 +11,14 @@
 
             <span style="color: #ffffff;font-size: 18pt;flex-grow: 1;">{{ downloadTaskData.name }}</span>
             <template v-if="downloadTaskData.status===0">
-              <template v-if="downloadTaskData.state==='CHECKING_FILES'">
+              <template v-if="downloadTaskData.torrentState==='CHECKING_FILES'">
                 <span style="color: #979797;font-size: 8pt;flex-grow: 1;">检查文件中:{{ getCheckFileProgress() }}%</span>
               </template>
             </template>
-            <template v-else-if="downloadTaskData.state==='DOWNLOADING'">
+            <template v-else-if="downloadTaskData.torrentState==='DOWNLOADING'">
               <span style="color: #979797;font-size: 8pt;flex-grow: 1;">正在下载</span>
             </template>
-            <template v-else-if="downloadTaskData.state==='SEEDING'">
+            <template v-else-if="downloadTaskData.torrentState==='SEEDING'">
               <span style="color: #979797;font-size: 8pt;flex-grow: 1;">正在做种</span>
             </template>
             <div style="display: flex;flex-direction: row;flex-grow: 1;align-items: center;">

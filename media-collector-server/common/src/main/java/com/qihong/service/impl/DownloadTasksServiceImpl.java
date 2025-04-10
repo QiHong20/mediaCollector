@@ -97,6 +97,7 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
 
     @Override
     public void run(ApplicationArguments args) throws Exception {
+        log.info("正在初始化torrent");
         log.info("torrent4jDll is {}", dllPath);
         if (StringUtils.isEmpty(dllPath)) {
             return;
@@ -104,7 +105,6 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
         if (!FileUtils.isExist(dllPath)) {
             return;
         }
-        log.info("正在初始化torrent");
         System.setProperty("libtorrent4j.jni.path", dllPath);
         try {
             log.info("Using libtorrent version: {}", LibTorrent.version());
@@ -511,7 +511,7 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
                     Thread.currentThread().interrupt();
                     throw new RuntimeException("等待piece下载时被中断", e);
                 }
-                if (handle.havePiece(index)) {
+                if (handle.isValid() && handle.havePiece(index)) {
                     // 所需piece已下载，这个piece 的数据（通过start和end计算偏移量）
 
                     //TODO 合并为一个一起发送
@@ -531,7 +531,7 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
             if (Objects.equals(nextPiece, endPieceIndex)) {
                 break;
             }
-            if (!handle.havePiece(nextPiece)) {
+            if (handle.isValid() && !handle.havePiece(nextPiece)) {
                 handle.piecePriority(nextPiece, Priority.TOP_PRIORITY);
             }
         }

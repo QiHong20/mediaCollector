@@ -410,7 +410,9 @@ public class DownloadEventService implements AlertListener {
     private void progressUpdate(TorrentHandle handle) {
 
         DownloadTaskStatusVO downloadTaskStatusVO = this.getTaskStatus(handle);
-
+        if (downloadTaskStatusVO.getState() == null) {
+            return;
+        }
         switch (downloadTaskStatusVO.getState()) {
             case DOWNLOADING -> this.updateDownloadingProgress(handle);
             case CHECKING_FILES -> this.updateCheckFileProgress(handle);
@@ -472,6 +474,9 @@ public class DownloadEventService implements AlertListener {
      */
     private void noticeDownloadTaskDownloadingStatus(TorrentHandle handle) {
         DownloadTaskStatusVO downloadTaskStatusVO = getTaskStatus(handle);
+        if (downloadTaskStatusVO == null) {
+            return;
+        }
         Double progress = (double) handle.status().progress();
         log.debug("当前进度{}", progress);
         long currentTimeMillis = System.currentTimeMillis();
