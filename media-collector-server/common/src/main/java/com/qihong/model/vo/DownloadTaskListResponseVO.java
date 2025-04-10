@@ -141,6 +141,7 @@ public class DownloadTaskListResponseVO {
     /**
      * 当前状态
      */
+    @JsonIgnore
     private TorrentStatus.State state;
 
     /**
