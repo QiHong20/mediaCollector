@@ -74,7 +74,6 @@ public class DownloadEventService implements AlertListener {
     public void alert(Alert<?> alert) {
         AlertType type = alert.type();
 
-
         switch (type) {
             case ADD_TORRENT -> {
                 AddTorrentAlert addTorrentAlert = (AddTorrentAlert) alert;
@@ -145,7 +144,9 @@ public class DownloadEventService implements AlertListener {
             }
             //保存恢复信息，并且入库当前进度
             case SAVE_RESUME_DATA -> {
+
                 SaveResumeDataAlert resumeAlert = (SaveResumeDataAlert) alert;
+                log.info("任务：{} SAVE_RESUME_DATA", resumeAlert.torrentName());
                 TorrentHandle handle = resumeAlert.handle();
                 String infoHash = handle.infoHash().toHex();
                 DownloadTaskStatusVO downloadTaskStatusVO = this.getTaskStatus(infoHash);
@@ -201,6 +202,7 @@ public class DownloadEventService implements AlertListener {
 
             }
             case FILE_COMPLETED -> {
+
                 FileCompletedAlert fileCompletedAlert = (FileCompletedAlert) alert;
                 log.info("任务：{} 其中一个文件下载完成", fileCompletedAlert.torrentName());
 
@@ -228,6 +230,7 @@ public class DownloadEventService implements AlertListener {
 
             }
             case FILE_PROGRESS -> {
+
                 FileProgressAlert fileProgressAlert = (FileProgressAlert) alert;
                 log.info("任务：{} FILE_PROGRESS", fileProgressAlert.torrentName());
 
@@ -340,21 +343,21 @@ public class DownloadEventService implements AlertListener {
 
             case PEER_CONNECT -> {
                 PeerConnectAlert peerConnectAlert = (PeerConnectAlert) alert;
+                log.debug("任务：{}  PEER_CONNECT:{}", peerConnectAlert.torrentName(), peerConnectAlert.endpoint());
                 String torrentName = peerConnectAlert.torrentName();
                 if (StringUtils.startsWith(torrentName, "fetch_magnet")) {
                     return;
                 }
-                log.debug("任务：{}  PEER_CONNECT:{}", torrentName, peerConnectAlert.endpoint());
                 this.refreshPeerNums(peerConnectAlert.handle());
                 this.noticeDownloadTaskDownloadingStatus(peerConnectAlert.handle());
             }
             case PEER_DISCONNECTED -> {
                 PeerDisconnectedAlert peerDisconnectedAlert = (PeerDisconnectedAlert) alert;
                 String torrentName = peerDisconnectedAlert.torrentName();
+                log.debug("任务：{}  PEER_DISCONNECTED :{}", torrentName, peerDisconnectedAlert.endpoint());
                 if (StringUtils.startsWith(torrentName, "fetch_magnet")) {
                     return;
                 }
-                log.debug("任务：{}  PEER_DISCONNECTED :{}", torrentName, peerDisconnectedAlert.endpoint());
                 this.refreshPeerNums(peerDisconnectedAlert.handle());
                 this.noticeDownloadTaskDownloadingStatus(peerDisconnectedAlert.handle());
             }

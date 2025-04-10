@@ -13,10 +13,11 @@ import com.qihong.model.vo.UserAuthenticationVO;
 import com.qihong.service.AsyncHandleService;
 import com.qihong.service.DnsService;
 import com.qihong.service.IUserService;
-import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.ApplicationArguments;
+import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Service;
 
 /**
@@ -27,7 +28,7 @@ import org.springframework.stereotype.Service;
 @Service
 @Slf4j
 public class UserServiceImpl extends ServiceImpl<UserMapper, User>
-        implements IUserService {
+        implements IUserService, ApplicationRunner {
     private LoadingCache<Integer, User> cache;
     @Autowired
     private BCryptPasswordEncoder bCryptPasswordEncoder;
@@ -42,36 +43,6 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
     private AsyncHandleService asyncHandleService;
 
 
-    @PostConstruct
-    public void init() {
-
-        //TODO 待优化，界面，初始化用户
-        long count = userService.count();
-
-        if (count <= 0) {
-            User entity = new User();
-            entity.setUsername("admin");
-            entity.setPassword(bCryptPasswordEncoder.encode("admin"));
-            entity.setShowNsfwCode("admin");
-            entity.setCode(bCryptPasswordEncoder.encode("1234"));
-            entity.setType(1);
-            userService.save(entity);
-        }
-
-        cache = CacheBuilder.newBuilder()
-                //最大权重 此处权重用字节数量代替(300MB)
-                .maximumWeight(1024)
-                //计算权重 - 获取resource字节
-                .weigher((Weigher<Integer, User>) (s, resource) -> 1)
-//            .expireAfterWrite(5L, TimeUnit.MINUTES)
-                .build(new CacheLoader<>() {
-                    @Override
-                    public User load(@NotNull Integer key) {
-                        return userService.getById(key);
-                    }
-                });
-//        }
-    }
 
     @Override
     public String encode(String password) {
@@ -122,6 +93,38 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
     }
 
 
+    @Override
+    public void run(ApplicationArguments args) throws Exception {
+        asyncHandleService.runSqlTask((o) -> {
+
+            //TODO 待优化，界面，初始化用户
+            long count = userService.count();
+
+            if (count <= 0) {
+                User entity = new User();
+                entity.setUsername("admin");
+                entity.setPassword(bCryptPasswordEncoder.encode("admin"));
+                entity.setShowNsfwCode("admin");
+                entity.setCode(bCryptPasswordEncoder.encode("1234"));
+                entity.setType(1);
+                userService.save(entity);
+            }
+
+            cache = CacheBuilder.newBuilder()
+                    //最大权重 此处权重用字节数量代替(300MB)
+                    .maximumWeight(1024)
+                    //计算权重 - 获取resource字节
+                    .weigher((Weigher<Integer, User>) (s, resource) -> 1)
+//            .expireAfterWrite(5L, TimeUnit.MINUTES)
+                    .build(new CacheLoader<>() {
+                        @Override
+                        public User load(@NotNull Integer key) {
+                            return userService.getById(key);
+                        }
+                    });
+//        }
+        });
+    }
 }
 
 
