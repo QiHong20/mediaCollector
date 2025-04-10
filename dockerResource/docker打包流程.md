@@ -1,6 +1,12 @@
 # 制作镜像
 
+## 全部（包含nginx、mysql、本体)
+
     docker build -t media-collector:v2 .
+
+## 单一（仅包含本体）
+
+    docker build -t -f Dockerfile-single media-collector-single:v2 .
 
 # 打包镜像
 

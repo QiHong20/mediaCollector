@@ -1,7 +1,7 @@
 #!/bin/bash
  echo $MYSQL_ROOT_PASSWORD
 #运行 mysql
- /opt/bitnami/scripts/mysql/entrypoint.sh  /opt/bitnami/scripts/mysql/run.sh  &
+/opt/bitnami/scripts/mysql/entrypoint.sh  /opt/bitnami/scripts/mysql/run.sh  &
 
 #运行 nginx
 nginx

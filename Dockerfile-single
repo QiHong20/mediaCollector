@@ -49,14 +49,12 @@ COPY dockerResource/libtorrent4j.so /data/libtorrent4j/libtorrent4j.so
 COPY media-collector-web/dist /data/media-collector
 COPY media-collector-server/web-service/target/media-collector.jar /data/java/media-collector.jar
 
-#COPY dockerResource/test.sh /docker-entrypoint-startdb.d/test.sh
 
 
 
 #前端文件，可以直接映射
 
 #后端文件
-#COPY ./media-collector.jar /data/java/media-collector.jar
 COPY dockerResource/application.properties /data/java/config/application.properties
 
 
