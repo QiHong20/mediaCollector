@@ -57,9 +57,9 @@ COPY media-collector-server/web-service/target/media-collector.jar /data/java/me
 #后端文件
 COPY dockerResource/application.properties /data/java/config/application.properties
 
-
-COPY dockerResource/all/startup.sh /data/scripts/startup.sh
-RUN chmod -R 777 /data/scripts/startup.sh
+#
+COPY dockerResource/all/startup.sh /data/scripts/entrypoint.sh
+RUN chmod -R 777 /data/scripts/entrypoint.sh
 
 
 ENV LANG=C.UTF-8
@@ -73,4 +73,4 @@ ENV MYSQL_PASSWORD=mediacollector
 ENV MYSQL_DATABASE=media_collector
 
 EXPOSE 80
-ENTRYPOINT ["/data/scripts/startup.sh"]
+ENTRYPOINT ["/data/scripts/entrypoint.sh"]
