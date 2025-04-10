@@ -1,15 +1,7 @@
-FROM bitnami/mysql
-#https://hub.docker.com/r/bitnami/mysql
+FROM  mysql:8.0.41-debian
 
 # 设置环境变量，避免交互式安装时的提示
-#ENV DEBIAN_FRONTEND=noninteractive
-#FROM mysql:latest
-
-# 安装必要的软件包
-
 USER root
-
-
 
 RUN mkdir /data
 RUN mkdir /data/java
