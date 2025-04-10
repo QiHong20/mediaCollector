@@ -34,6 +34,7 @@ RUN ln -s /data/ffmpeg/ffplay /usr/local/bin/ffplay
 
 
 ADD dockerResource/jdk-21_linux-x64_bin.tar.gz /data/
+# wget https://download.oracle.com/java/21/latest/jdk-21_linux-x64_bin.tar.gz
 RUN mv /data/jdk-* /data/jdk
 # 设置 JAVA_HOME 环境变量
 ENV JAVA_HOME=/data/jdk
@@ -63,13 +64,6 @@ COPY dockerResource/single/startup.sh /data/scripts/startup.sh
 RUN chmod -R 777 /data/scripts/startup.sh
 ENV LANG=C.UTF-8
 ENV TZ=Asia/Shanghai
-ENV MYSQL_ROOT_USER=root
-ENV MYSQL_ROOT_PASSWORD=root
-
-
-ENV MYSQL_USER=mediacollector
-ENV MYSQL_PASSWORD=mediacollector
-ENV MYSQL_DATABASE=media_collector
 
 EXPOSE 80
 ENTRYPOINT ["/data/scripts/startup.sh"]
