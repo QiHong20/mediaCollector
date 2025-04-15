@@ -1,7 +1,6 @@
 package com.qihong.model.vo;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonProperty;
 import com.qihong.model.entity.DownloadTasks;
 import lombok.Data;
 import org.libtorrent4j.TorrentStatus;
@@ -29,11 +28,7 @@ public class DownloadTaskStatusVO extends DownloadTasks {
      * 上一次的上传量
      */
     private Long lastProgressUploaded = 0L;
-    /**
-     * 当前状态
-     */
-    @JsonIgnore
-    private TorrentStatus.State state;
+
     /**
      * 下载连接数（当前正在下载的 Peer 数量，包括普通 Peer + Seed）
      */
@@ -84,12 +79,10 @@ public class DownloadTaskStatusVO extends DownloadTasks {
      */
     private Double checkFileProgress;
 
-    @JsonProperty("torrentState")
-    public String torrentState() {
-        if (state != null) {
-            return state.name();
-        }
-        return "";
-    }
+    /**
+     * @see TorrentStatus.State
+     */
+    private String torrentState;
+
 
 }

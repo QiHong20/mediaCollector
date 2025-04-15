@@ -3,6 +3,7 @@ package com.qihong.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.qihong.exception.ServiceException;
 import com.qihong.model.constant.SystemKeyEnum;
 import com.qihong.model.entity.DownloadTasks;
 import com.qihong.model.entity.DownloadTasksFile;
@@ -117,7 +118,21 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
         sessionManager.addListener(downloadEventService);
 
         enabled = true;
+
+//        SettingsPack settings = new SettingsPack();
+//        //默认绑定55000端口
+//        settings.listenInterfaces(getIface("0.0.0.0", 55000));
+//
+//        //尝试2个端口
+//        settings.setInteger(settings_pack.int_types.max_retry_port_bind.swigValue(),1);
+//        settings.setInteger(settings_pack.int_types.outgoing_port.swigValue(),55001);
+//
+
+//        sessionManager.applySettings(settings);
+
+
         sessionManager.start();
+//        sessionManager.applySettings(settings);
         //初始化所有的正在下载的任务
 
         asyncHandleService.runSqlTask((o) -> {
@@ -137,6 +152,25 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
 
         log.info("初始化torrent结束");
     }
+
+    private String getIface(String inetAddress, int portRangeFirst) {
+        String iface;
+//        if (inetAddress.equals(SessionSettings.DEFAULT_INETADDRESS)) {
+        iface = "0.0.0.0:%1$d,[::]:%1$d";
+
+//        } else {
+//            /* IPv6 test */
+//            if (inetAddress.contains(":"))
+//                iface = "[" + inetAddress + "]";
+//            else
+//                iface = inetAddress;
+//
+//            iface = iface + ":%1$d";
+//        }
+
+        return String.format(iface, portRangeFirst);
+    }
+
 
     @Data
     public static class DownloadTasksConfigVO {
@@ -471,9 +505,9 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
         long currStart = thisStart;
         // 查询对应的piece是否已下载
         for (int index = startPieceIndex; index <= endPieceIndex; index++) {
-
-
-            if (!handle.havePiece(index)) {
+            if (!handle.isValid()) {
+                throw new ServiceException("失效的句柄");
+            } else if (!handle.havePiece(index)) {
                 log.info("正在设置 piece：{}优先级最高", index);
                 handle.piecePriority(index, Priority.TOP_PRIORITY);
 
@@ -498,6 +532,9 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
             if (Objects.equals(nextPiece, endPieceIndex)) {
                 break;
             }
+            if (!handle.isValid()) {
+                throw new ServiceException("失效的句柄");
+            }
             if (!handle.havePiece(nextPiece)) {
                 handle.piecePriority(nextPiece, Priority.FIVE);
             }
@@ -511,7 +548,10 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
                     Thread.currentThread().interrupt();
                     throw new RuntimeException("等待piece下载时被中断", e);
                 }
-                if (handle.isValid() && handle.havePiece(index)) {
+                if (!handle.isValid()) {
+                    throw new ServiceException("失效的句柄");
+                }
+                if (handle.havePiece(index)) {
                     // 所需piece已下载，这个piece 的数据（通过start和end计算偏移量）
 
                     //TODO 合并为一个一起发送
@@ -531,7 +571,10 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
             if (Objects.equals(nextPiece, endPieceIndex)) {
                 break;
             }
-            if (handle.isValid() && !handle.havePiece(nextPiece)) {
+            if (!handle.isValid()) {
+                throw new ServiceException("失效的句柄");
+            }
+            if (!handle.havePiece(nextPiece)) {
                 handle.piecePriority(nextPiece, Priority.TOP_PRIORITY);
             }
         }
