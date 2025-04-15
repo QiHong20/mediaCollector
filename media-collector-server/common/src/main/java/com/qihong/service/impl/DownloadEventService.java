@@ -9,17 +9,16 @@ import com.qihong.service.DownloadTasksFileService;
 import com.qihong.service.DownloadTasksService;
 import com.qihong.service.MessageService;
 import com.qihong.utils.BeanUtils;
+import com.qihong.utils.FileUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.libtorrent4j.AlertListener;
-import org.libtorrent4j.Priority;
-import org.libtorrent4j.SessionManager;
-import org.libtorrent4j.TorrentHandle;
+import org.libtorrent4j.*;
 import org.libtorrent4j.alerts.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.Date;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
@@ -168,64 +167,63 @@ public class DownloadEventService implements AlertListener {
             //保存恢复信息，并且入库当前进度
             case SAVE_RESUME_DATA -> {
 
-                return;
-//                SaveResumeDataAlert resumeAlert = (SaveResumeDataAlert) alert;
-//                log.info("任务：{} SAVE_RESUME_DATA", resumeAlert.torrentName());
-//                TorrentHandle handle = resumeAlert.handle();
-//                if (!handle.isValid()) {
-//                    log.error("handle 已失效");
-//                    return;
-//                }
-//                String infoHash = handle.infoHash().toHex();
-//                DownloadTaskStatusVO downloadTaskStatusVO = this.getTaskStatus(infoHash);
-//                if (downloadTaskStatusVO != null) {
-//                    long now = System.currentTimeMillis();
-//                    if (downloadTaskStatusVO.getLastSaveResumeDataTime() + downloadTasksService.getResumeInterval() < now) {
-//                        log.debug("任务：{} ,SAVE_RESUME_DATA peers:{} seeds:{}", resumeAlert.torrentName(), ((SaveResumeDataAlert) alert).handle().status().numPeers(), ((SaveResumeDataAlert) alert).handle().status().numSeeds());
-//                        // 以infohash为文件名保存
-//                        byte[] bytes = AddTorrentParams.writeResumeDataBuf(resumeAlert.params());
-//                        downloadTaskStatusVO.setLastSaveResumeDataTime(System.currentTimeMillis());
-//                        FileUtils.write(bytes, downloadTaskStatusVO.getResumePath());
-//                        long[] fileProgress = handle.fileProgress();
-//
-//
-//                        DownloadTaskStatusVO taskStatus = getTaskStatus(handle);
-//                        asyncHandleService.runSqlTask(o -> {
-//                            DownloadTasks downloadTasks = downloadTasksService.getByInfoHash(infoHash);
-//                            DownloadTasks downloadTasksUpdate = new DownloadTasks();
-//
-//                            downloadTasksUpdate.setId(downloadTasks.getId());
-//                            downloadTasksUpdate.setDownloaded(taskStatus.getDownloaded());
-//                            downloadTasksUpdate.setUploaded(taskStatus.getUploaded());
-//                            downloadTasksUpdate.setProgress(taskStatus.getProgress());
-//                            downloadTasksUpdate.setDownloadSpeed(taskStatus.getDownloadSpeed());
-//                            downloadTasksService.updateById(downloadTasksUpdate);
-//
-//
-//                            List<DownloadTasksFile> downloadTasksFiles = downloadTasksFileService.selectByTaskId(downloadTasks.getId());
-//
-//                            for (int i = 0; i < fileProgress.length; i++) {
-//                                long fileProgress1 = fileProgress[i];
-//
-//                                if (fileProgress1 <= 0) {
-//                                    continue;
-//                                }
-//
-//                                for (DownloadTasksFile downloadTasksFile : downloadTasksFiles) {
-//                                    if (downloadTasksFile.getIndex() == i) {
-//                                        DownloadTasksFile downloadTasksFileUpdate = new DownloadTasksFile();
-//                                        downloadTasksFileUpdate.setId(downloadTasksFile.getId());
-//                                        downloadTasksFileUpdate.setDownloaded(fileProgress1);
-//                                        downloadTasksFileUpdate.setProgress(fileProgress1 / (double) downloadTasksFile.getFileSize());
-//                                        downloadTasksFileService.updateById(downloadTasksFileUpdate);
-//                                    }
-//                                }
-//
-//                            }
-//                        });
-//
-//                    }
-//                }
+                SaveResumeDataAlert resumeAlert = (SaveResumeDataAlert) alert;
+                log.info("任务：{} SAVE_RESUME_DATA", resumeAlert.torrentName());
+                TorrentHandle handle = resumeAlert.handle();
+                if (!handle.isValid()) {
+                    log.error("handle 已失效");
+                    return;
+                }
+                String infoHash = handle.infoHash().toHex();
+                DownloadTaskStatusVO downloadTaskStatusVO = this.getTaskStatus(infoHash);
+                if (downloadTaskStatusVO != null) {
+                    long now = System.currentTimeMillis();
+                    if (downloadTaskStatusVO.getLastSaveResumeDataTime() + downloadTasksService.getResumeInterval() < now) {
+                        log.debug("任务：{} ,SAVE_RESUME_DATA peers:{} seeds:{}", resumeAlert.torrentName(), ((SaveResumeDataAlert) alert).handle().status().numPeers(), ((SaveResumeDataAlert) alert).handle().status().numSeeds());
+                        // 以infohash为文件名保存
+                        byte[] bytes = AddTorrentParams.writeResumeDataBuf(resumeAlert.params());
+                        downloadTaskStatusVO.setLastSaveResumeDataTime(System.currentTimeMillis());
+                        FileUtils.write(bytes, downloadTaskStatusVO.getResumePath());
+                        long[] fileProgress = handle.fileProgress();
+
+
+                        DownloadTaskStatusVO taskStatus = getTaskStatus(handle);
+                        asyncHandleService.runSqlTask(o -> {
+                            DownloadTasks downloadTasks = downloadTasksService.getByInfoHash(infoHash);
+                            DownloadTasks downloadTasksUpdate = new DownloadTasks();
+
+                            downloadTasksUpdate.setId(downloadTasks.getId());
+                            downloadTasksUpdate.setDownloaded(taskStatus.getDownloaded());
+                            downloadTasksUpdate.setUploaded(taskStatus.getUploaded());
+                            downloadTasksUpdate.setProgress(taskStatus.getProgress());
+                            downloadTasksUpdate.setDownloadSpeed(taskStatus.getDownloadSpeed());
+                            downloadTasksService.updateById(downloadTasksUpdate);
+
+
+                            List<DownloadTasksFile> downloadTasksFiles = downloadTasksFileService.selectByTaskId(downloadTasks.getId());
+
+                            for (int i = 0; i < fileProgress.length; i++) {
+                                long fileProgress1 = fileProgress[i];
+
+                                if (fileProgress1 <= 0) {
+                                    continue;
+                                }
+
+                                for (DownloadTasksFile downloadTasksFile : downloadTasksFiles) {
+                                    if (downloadTasksFile.getIndex() == i) {
+                                        DownloadTasksFile downloadTasksFileUpdate = new DownloadTasksFile();
+                                        downloadTasksFileUpdate.setId(downloadTasksFile.getId());
+                                        downloadTasksFileUpdate.setDownloaded(fileProgress1);
+                                        downloadTasksFileUpdate.setProgress(fileProgress1 / (double) downloadTasksFile.getFileSize());
+                                        downloadTasksFileService.updateById(downloadTasksFileUpdate);
+                                    }
+                                }
+
+                            }
+                        });
+
+                    }
+                }
 
 
             }
