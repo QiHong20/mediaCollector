@@ -9,14 +9,15 @@ import com.qihong.model.mapper.LibraryMapper;
 import com.qihong.model.vo.ConfigVo;
 import com.qihong.model.vo.NameCloudReportVO;
 import com.qihong.service.*;
-import com.qihong.utils.*;
+import com.qihong.utils.FileUtils;
+import com.qihong.utils.JsonUtils;
+import com.qihong.utils.ValidateUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import javax.crypto.Cipher;
 import java.io.File;
 import java.util.Arrays;
 import java.util.List;
@@ -120,7 +121,7 @@ public class LibraryServiceImpl extends ServiceImpl<LibraryMapper, Library> impl
                     continue;
                 }
                 if (StringUtils.containsIgnoreCase(file.getAbsolutePath(), "@eaDir")) {
-                    return;
+                    continue;
                 }
                 if (!this.checkIsTv(file)) {
                     continue;
@@ -133,9 +134,7 @@ public class LibraryServiceImpl extends ServiceImpl<LibraryMapper, Library> impl
                     //分析文件
                     List<MovieFile> movieFileList = movieFileService.selectNewFileByTvIdAnd(tv.getId());
                     for (MovieFile movieFile : movieFileList) {
-                        asyncHandleService.runDataUpdateFfmpegTask(oo -> {
-                            tvService.analysisMovieFile(movieFile.getId());
-                        });
+                        asyncHandleService.runDataUpdateFfmpegTask(oo -> tvService.analysisMovieFile(movieFile.getId()));
                     }
                     if (tv.getIsNew()) {
                         asyncHandleService.waitTimeAsyncHandle(oo -> messageService.notifyAddEntity("tv", tv.getId()), 1000);

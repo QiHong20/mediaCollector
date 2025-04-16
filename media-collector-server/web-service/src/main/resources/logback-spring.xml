@@ -124,6 +124,13 @@
             <appender-ref ref="cacheLog"/>
         </root>
     </springProfile>
+    <springProfile name="prod">
+        <root level="info">
+            <appender-ref ref="console"/>
+            <appender-ref ref="file_log"/>
+            <appender-ref ref="cacheLog"/>
+        </root>
+    </springProfile>
 
     <springProfile name="default">
         <root level="info">
