@@ -3,21 +3,13 @@ package com.qihong.service;
 import com.qihong.exception.ServiceException;
 import com.qihong.model.entity.*;
 import com.qihong.model.enums.MovieFileTypeEnum;
-import com.qihong.model.vo.MovieActorVO;
 import com.qihong.utils.FileUtils;
 import com.qihong.utils.SpringContextUtils;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.collections4.CollectionUtils;
-import org.apache.commons.lang3.StringUtils;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import java.util.stream.Collectors;
 
 @Data
 @Slf4j
@@ -112,52 +104,6 @@ public class MovieFileResource extends ThirdFileResource {
         }
     }
 
-    public static String getTvMovieFileHead(Tv tv, TvSeason tvSeason, TvEpisode tvEpisode) {
-        return "%s - S%02dE%02d - %s".formatted(tv.getTitle(), tvSeason.getNumber(), tvEpisode.getNumber(), tvEpisode.getTitle());
-    }
-
-    public static MovieFileResource from(MovieFile movieFile, Tv tv, TvSeason tvSeason, List<TvEpisode> tvEpisodeList) {
-
-        MovieFileResource movieFileResource = new MovieFileResource();
-        switch (movieFile.getMovieFileType()) {
-            case POSTER -> {
-                movieFileResource.setFileName("poster.webp");
-            }
-            case BACKGROUND -> {
-                movieFileResource.setFileName("background.webp");
-            }
-            case JACKET_IMG -> {
-                movieFileResource.setFileName("jacketImg.webp");
-            }
-            case MOVIE_IMAGE -> {
-                tvEpisodeList.stream().filter(v -> Objects.equals(v.getId(), movieFile.getTvEpisodeId())).findFirst().ifPresent(v -> {
-                    movieFileResource.setFileName(getTvMovieFileHead(tv, tvSeason, v) + ".webp");
-                });
-            }
-            case VIDEO -> {
-                tvEpisodeList.stream().filter(v -> Objects.equals(v.getId(), movieFile.getTvEpisodeId())).findFirst().ifPresent(v -> {
-                    movieFileResource.setFileName(getTvMovieFileHead(tv, tvSeason, v) + FileUtils.getSuffixName(movieFile.getFileName()));
-                });
-            }
-            default -> {
-                movieFileResource.setFileName(movieFile.getFileName());
-
-            }
-        }
-        if (movieFile.getFileSize() != null) {
-            movieFileResource.setFileSize(movieFile.getFileSize());
-        } else {
-            IResourceService resourceService = SpringContextUtils.getBean(IResourceService.class);
-            movieFileResource.setFileSize(resourceService.getFileSize(movieFile.getUuid()));
-
-
-        }
-        movieFileResource.movieFile = movieFile;
-//        movieFileResource.filePath = StringUtils.join(pathArr, "/") + "/" + movieFileResource.getFileName();
-        movieFileResource.setFilePath(movieFileResource.getFileName());
-        return movieFileResource;
-
-    }
 
 
     public static MovieFileResource nfoFrom(Tv tv, TvSeason tvSeason, TvEpisode tvEpisode) {
@@ -166,7 +112,7 @@ public class MovieFileResource extends ThirdFileResource {
 //            ITvEpisodeService tvEpisodeService = SpringContextUtils.getBean(ITvEpisodeService.class);
 //            String nfoText = tvEpisodeService.generateNfoText(tvEpisode.getId());
 //            movieFileResource.setFileSize((long) nfoText.getBytes(StandardCharsets.UTF_8).length);
-            movieFileResource.setFileName(getTvMovieFileHead(tv, tvSeason, tvEpisode) + ".nfo");
+            movieFileResource.setFileName(FileUtils.getTvMovieFileHead(tv, tvSeason, tvEpisode) + ".nfo");
             movieFileResource.setFilePath(movieFileResource.getFileName());
             movieFileResource.setIsNfo(true);
             movieFileResource.setTvEpisode(tvEpisode);
