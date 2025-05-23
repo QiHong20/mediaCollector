@@ -60,11 +60,11 @@
         <!--            <version>1.4.0</version>-->
         <!--        </dependency>-->
         <!-- https://mvnrepository.com/artifact/org.alfresco/alfresco-jlan-embed -->
-        <dependency>
-            <groupId>org.alfresco</groupId>
-            <artifactId>alfresco-jlan-embed</artifactId>
-            <version>7.6</version>
-        </dependency>
+        <!--        <dependency>-->
+        <!--            <groupId>org.alfresco</groupId>-->
+        <!--            <artifactId>alfresco-jlan-embed</artifactId>-->
+        <!--            <version>7.6</version>-->
+        <!--        </dependency>-->
 
 <!--        <dependency>-->
 <!--            <groupId>com.itextpdf</groupId>-->
