@@ -37,14 +37,17 @@ export class ResourceService {
   async download(context: Context, downloadConfig: DownloadConfig): Promise<request.agent.Task | null> {
     try {
       let downloadUrl = getHost() + downloadConfig.url
-      logInfo(LogConstants.download, `开始下载:${downloadUrl} token is ${getToken()}`);
       if (!downloadConfig.savePath) {
-        downloadConfig.savePath = context.filesDir + '/' + downloadConfig.fileName
+        // downloadConfig.savePath = context.filesDir + '/' + downloadConfig.fileName
+        downloadConfig.savePath = context.filesDir + '/123.mp4'
       }
+      logInfo(LogConstants.download,
+        `开始下载:${downloadUrl} token is ${getToken()} filePath is ${downloadConfig.savePath}`);
+
       //添加下载任务；获取下载id
       let config: request.agent.Config = {
         action: request.agent.Action.DOWNLOAD,
-        url: downloadUrl, // 需要手动将 url 替换为真实服务器的 HTTP 协议地址
+        url: downloadUrl,
         title: downloadConfig.title,
         description: downloadConfig.title,
         mode: request.agent.Mode.BACKGROUND,
@@ -57,7 +60,7 @@ export class ResourceService {
         // saveas: "./",
         // saveas: context.filesDir + '/' + downloadConfig.fileName,
         saveas: downloadConfig.savePath,
-        network: request.agent.Network.ANY,
+        network: request.agent.Network.WIFI,
         metered: false,
         roaming: true,
         retry: true,
@@ -67,7 +70,7 @@ export class ResourceService {
         ends: -1,
         gauge: true,
         precise: true,
-        token: "123456789"
+        token: "123456788"
       };
       logInfo(LogConstants.download, `创建下载：${JSON.stringify(downloadConfig)}`)
       let task: request.agent.Task = await request.agent.create(getContext(), config)

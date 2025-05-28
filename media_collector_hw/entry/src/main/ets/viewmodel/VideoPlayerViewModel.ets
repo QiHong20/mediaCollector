@@ -18,6 +18,8 @@ import { UserEntityService } from '../service/UserEntityService';
 import { TvEpisodeService } from '../service/TvEpisodeService';
 import { TvSeasonService } from '../service/TvSeasonService';
 import { TvLastPlayInfoResponseVO } from '../model/TvData';
+import { fileUri, fileIo as fs } from '@kit.CoreFileKit';
+
 
 /**
  *ExitAppLifecycle 添加了动画。所以需要添加Observed
@@ -321,20 +323,24 @@ export class VideoPlayerViewModel {
     let downloadFile = await DownloadFileMapper.getInstance().getByMovieFileId(this.movieFileId)
     if (downloadFile != null && downloadFile.status === 2) {
 
-      // try {
-      //   logInfo(LogConstants.component, `正在检测是否存在：${downloadFile.filePath}`)
-      //
-      //   // this.url = fileUri.getUriFromPath(downloadFile.filePath);
-      //   let isExist = fs.accessSync(downloadFile.filePath, fs.AccessModeType.READ, fs.AccessFlagType.LOCAL)
-      //   logInfo(LogConstants.component, `isExist is ${isExist}`)
-      //   let file = fs.openSync(downloadFile.filePath, fs.OpenMode.READ_WRITE);
-      //
-      //   this.url = fileUri.getUriFromPath(file.path)
-      //   logInfo(LogConstants.component, `已下载，播放本地文件:${this.url},isExist is ${isExist}`)
-      // } catch (e) {
-      //   logError(LogConstants.component, `error is ${JSON.stringify(e)}`)
-      // }
-      this.url = `${getHost()}/movie/stream/play/${this.movieFileId}.mkv?token=${AppStorage.get("token") as string}`
+      try {
+        logInfo(LogConstants.component, `正在检测是否存在：${downloadFile.filePath}`)
+
+        this.url = fileUri.getUriFromPath(downloadFile.filePath);
+        logInfo(LogConstants.component, `正在检测是否存在2：${this.url}`)
+        let isExist = fs.accessSync(this.url, fs.AccessModeType.READ, fs.AccessFlagType.LOCAL)
+
+        // let isExist = fs.accessSync(downloadFile.filePath, fs.AccessModeType.READ, fs.AccessFlagType.LOCAL)
+        logInfo(LogConstants.component, `isExist is ${isExist}`)
+        // let isExist = fs.statSync(downloadFile.filePath)
+        let file = fs.openSync(downloadFile.filePath, fs.OpenMode.READ_ONLY);
+
+        this.url = fileUri.getUriFromPath(file.path)
+        logInfo(LogConstants.component, `已下载，播放本地文件:${this.url}`)
+      } catch (e) {
+        logError(LogConstants.component, `error is ${JSON.stringify(e)}`)
+      }
+      // this.url = `${getHost()}/movie/stream/play/${this.movieFileId}.mkv?token=${AppStorage.get("token") as string}`
     } else {
       this.url = `${getHost()}/movie/stream/play/${this.movieFileId}.mkv?token=${AppStorage.get("token") as string}`
     }

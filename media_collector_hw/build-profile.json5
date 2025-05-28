@@ -1,6 +1,20 @@
 {
   "app": {
-    "signingConfigs": [],
+    "signingConfigs": [
+      {
+        "name": "default",
+        "type": "HarmonyOS",
+        "material": {
+          "certpath": "C:\\Users\\lovec\\.ohos\\config\\default_media_collector_hw_NXesbO_F5z6TM7o1UdfoX-BIZgTPG3s883TyUfBuUP8=.cer",
+          "keyAlias": "debugKey",
+          "keyPassword": "0000001B910C1251B84E88902E03D4659C7E3C4E46C922673145FBA90E8A7ADB0F99246DFB05C509A760A3",
+          "profile": "C:\\Users\\lovec\\.ohos\\config\\default_media_collector_hw_NXesbO_F5z6TM7o1UdfoX-BIZgTPG3s883TyUfBuUP8=.p7b",
+          "signAlg": "SHA256withECDSA",
+          "storeFile": "C:\\Users\\lovec\\.ohos\\config\\default_media_collector_hw_NXesbO_F5z6TM7o1UdfoX-BIZgTPG3s883TyUfBuUP8=.p12",
+          "storePassword": "0000001B8EBF89893E5072D24E7C58E236C4A4367F0E217EF61CEEB026715B83077F69F30DEFABBBAFB6B5"
+        }
+      }
+    ],
     "products": [
       {
         "name": "default",
@@ -33,7 +47,7 @@
           "arkOptions": {
             // 工程级自定义参数
             "buildProfileFields": {
-              "baseUrl": "192.168.1.53:9099/api"
+              "baseUrl": "192.168.3.32:9099/api"
             }
           }
         }
@@ -57,10 +71,9 @@
         }
       }
     ],
-
     "buildModeSet": [
       {
-        "name": "debug",
+        "name": "debug"
       },
       {
         "name": "release"
@@ -75,7 +88,9 @@
         {
           "name": "default",
           "applyToProducts": [
-            "default","home","office"
+            "default",
+            "home",
+            "office"
           ]
         }
       ]

@@ -4,7 +4,7 @@
   "dependencies": {
     "@pura/harmony-dialog": "^1.0.3",
     "@pura/harmony-utils": "^1.2.1",
-    "@ohos/ijkplayer": "2.0.6-rc.5",
+    "@ohos/ijkplayer": "2.0.6",
     "@visactor/harmony-vchart": "^1.13.2",
     "@wolfx/lodash": "^4.17.21-rc.2",
     "@hadss/hmrouter": "^1.0.0-rc.11",
