@@ -21,7 +21,6 @@ export interface DownloadConfig {
   progress: (taskId: string, progress: request.agent.Progress) => void;
   complete: (taskId: string, progress: request.agent.Progress) => void
   pause: (taskId: string, progress: request.agent.Progress) => void
-  remove: (taskId: string, progress: request.agent.Progress) => void
 }
 
 export class ResourceService {
@@ -83,9 +82,9 @@ export class ResourceService {
       task.on('pause', (progress) => {
         downloadConfig.pause(task.tid, progress)
       });
-      task.on('remove', (progress) => {
-        downloadConfig.remove(task.tid, progress)
-      });
+      // task.on('remove', (progress) => {
+      //   downloadConfig.remove(task.tid, progress)
+      // });
       logInfo(LogConstants.download, `Succeeded in creating a download task. result: ${task.tid}`);
       return task;
 

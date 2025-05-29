@@ -274,14 +274,6 @@ export class MovieDetailViewModel extends BaseDetailViewModel {
           downloadFile.downloadedSize = progress.processed
           DownloadFileMapper.getInstance().updateById(downloadFile)
         },
-        remove: async (taskId: string) => {
-          let downloadFile: DownloadFile | null = await DownloadFileMapper.getInstance().getByTaskId(taskId)
-          if (!downloadFile) {
-            return;
-          }
-          DownloadFileMapper.getInstance().deleteById(downloadFile)
-        }
-
       }
     )
     if (!task) {
