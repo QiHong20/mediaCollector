@@ -45,7 +45,7 @@ export interface PlayerParam {
 export struct VideoPlayerPage {
   @State isVideoLock: boolean = false;
   @State previewUri: string = 'common/videoIcon.png'
-  @StorageProp("statusHeight") statusHeight: number = 0;
+  @StorageProp("deviceStatusHeight") statusHeight: number = 0;
   @StorageProp("navHeight") navHeight: number = 0;
   @State curRate: PlaybackSpeed = PlaybackSpeed.Speed_Forward_1_00_X
   @StorageLink("videoPlayer") videoPlayerViewModel: VideoPlayerViewModel = new VideoPlayerViewModel(2);
@@ -101,7 +101,7 @@ export struct VideoPlayerPage {
               .width(CommonConstants.header_icon_width)
               .fillColor($r("app.color.point_color"))
           }
-          .justifyContent(FlexAlign.Center)
+          .justifyContent(FlexAlign.Start)
           .height(CommonConstants.header_height)
           .width(CommonConstants.header_height)
           .onClick(() => {
@@ -115,9 +115,10 @@ export struct VideoPlayerPage {
             .layoutWeight(1)
         }
       }
-      .alignItems(VerticalAlign.Center)
+
+      .alignItems(VerticalAlign.Top)
       .width('100%')
-      .height(60)
+      .height(CommonConstants.header_height)
 
       //中间区域
       Stack() {
@@ -126,11 +127,14 @@ export struct VideoPlayerPage {
             .fillColor($r("app.color.point_color"))
             .width(30)
             .height(30)
+            .expandSafeArea([SafeAreaType.CUTOUT])
+
             .onClick(() => {
               this.videoPlayerViewModel.toggleLock()
             })
           Blank()
         }
+        .expandSafeArea([SafeAreaType.CUTOUT])
         .width("100%")
         .height("100%")
 
@@ -145,6 +149,7 @@ export struct VideoPlayerPage {
         .hitTestBehavior(HitTestMode.None)
 
       }
+      .expandSafeArea([SafeAreaType.CUTOUT])
       .padding(15)
       .layoutWeight(1)
       .width('100%') // .backgroundColor("#80acfa90")
@@ -157,12 +162,11 @@ export struct VideoPlayerPage {
           this.bottomOperateBox()
         }
       }
+
+
       .width('100%')
       .height(70)
 
-      // .backgroundColor("#8093b1ff")
-
-      // .backgroundColor("#80161616")
     }
     .justifyContent(FlexAlign.SpaceBetween)
     .width('100%')
