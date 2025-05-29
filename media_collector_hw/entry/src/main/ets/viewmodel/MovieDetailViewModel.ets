@@ -132,35 +132,45 @@ export class MovieDetailViewModel extends BaseDetailViewModel {
     }
 
     //检测是否已经下载了该文件
-    let downloadFiles = await DownloadFileMapper.getInstance().selectByMovieId(this.movieId)
+    let downloadFiles: DownloadFile[] = await DownloadFileMapper.getInstance().selectByMovieId(this.movieId)
     // let downloadFiles = await DownloadFileMapper.getInstance().list()
-    logInfo(LogConstants.download, `movieId is ${this.movieId},downloadFiles is ${JSON.stringify(downloadFiles)}`)
+    logInfo(LogConstants.download,
+      `check download movieId is ${this.movieId},downloadFiles is ${JSON.stringify(downloadFiles)}`)
     // 更新下载任务进度
-    try {
-      for (let downloadFile of downloadFiles) {
-        let task: request.agent.TaskInfo = await request.agent.touch(downloadFile.taskId, "123456789")
-        downloadFile.downloadedSize = task.progress.processed
-        downloadFile.fileSize = task.progress.sizes[0]
-        this.fileDownloadProgress = task.progress.processed / task.progress.sizes[0] * 100
-        if (task.progress.state === request.agent.State.COMPLETED) {
-          downloadFile.downloadedTime = new Date().getTime()
-          downloadFile.status = 2
-          this.fileDownloadStatus = 2
-        } else if (task.progress.state === request.agent.State.RUNNING) {
-          downloadFile.status = 1
-          this.fileDownloadStatus = 1
-        } else {
-          downloadFile.status = 0
-          this.fileDownloadStatus = 0
-        }
-        logInfo(LogConstants.download,
-          `Succeeded in querying a  task.taskId is ${downloadFile.taskId}  result: ${JSON.stringify(task.progress)}`);
-        logInfo(LogConstants.download, ` result: ${JSON.stringify(task)}`);
-        await DownloadFileMapper.getInstance().updateById(downloadFile)
 
+    for (let downloadFile of downloadFiles) {
+      try {
+        if (downloadFile.status === 1) {
+          //查询任务状态
+          let task: request.agent.TaskInfo = await request.agent.touch(downloadFile.taskId, "123456789")
+          logInfo(LogConstants.download, `TaskInfo is ${JSON.stringify(task)}`)
+          downloadFile.downloadedSize = task.progress.processed
+          downloadFile.fileSize = task.progress.sizes[0]
+          this.fileDownloadProgress = task.progress.processed / task.progress.sizes[0] * 100
+          if (task.progress.state === request.agent.State.COMPLETED) {
+            downloadFile.downloadedTime = new Date().getTime()
+            downloadFile.status = 2
+            this.fileDownloadStatus = 2
+            await request.agent.remove(downloadFile.taskId);
+          } else if (task.progress.state === request.agent.State.RUNNING) {
+            downloadFile.status = 1
+            this.fileDownloadStatus = 1
+          } else {
+            downloadFile.status = 0
+            this.fileDownloadStatus = 0
+          }
+          logInfo(LogConstants.download,
+            `Succeeded in querying a  task.taskId is ${downloadFile.taskId}  result: ${JSON.stringify(task.progress)}`);
+          logInfo(LogConstants.download, ` result: ${JSON.stringify(task)}`);
+          await DownloadFileMapper.getInstance().updateById(downloadFile)
+        } else if (downloadFile.status === 2) {
+          this.fileDownloadStatus = 2
+        }
+
+
+      } catch (e) {
+        logError(LogConstants.download, `${e}`)
       }
-    } catch (e) {
-      logError(LogConstants.download, `${e}`)
     }
 
 

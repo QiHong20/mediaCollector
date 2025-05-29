@@ -38,8 +38,10 @@ export class ResourceService {
     try {
       let downloadUrl = getHost() + downloadConfig.url
       if (!downloadConfig.savePath) {
+
         // downloadConfig.savePath = context.filesDir + '/' + downloadConfig.fileName
-        downloadConfig.savePath = context.filesDir + '/123.mp4'
+        // downloadConfig.savePath = context.filesDir + '/123.mp4'
+        downloadConfig.savePath =  './1234.mp4'
       }
       logInfo(LogConstants.download,
         `开始下载:${downloadUrl} token is ${getToken()} filePath is ${downloadConfig.savePath}`);
@@ -70,7 +72,7 @@ export class ResourceService {
         ends: -1,
         gauge: true,
         precise: true,
-        token: "123456788"
+        token: "123456789"
       };
       logInfo(LogConstants.download, `创建下载：${JSON.stringify(downloadConfig)}`)
       let task: request.agent.Task = await request.agent.create(getContext(), config)

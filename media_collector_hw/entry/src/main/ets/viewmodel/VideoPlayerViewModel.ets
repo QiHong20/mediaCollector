@@ -324,18 +324,20 @@ export class VideoPlayerViewModel {
     if (downloadFile != null && downloadFile.status === 2) {
 
       try {
-        logInfo(LogConstants.component, `正在检测是否存在：${downloadFile.filePath}`)
-
-        this.url = fileUri.getUriFromPath(downloadFile.filePath);
-        logInfo(LogConstants.component, `正在检测是否存在2：${this.url}`)
-        let isExist = fs.accessSync(this.url, fs.AccessModeType.READ, fs.AccessFlagType.LOCAL)
-
+        // logInfo(LogConstants.component, `正在检测是否存在：${downloadFile.filePath}`)
+        //
+        // this.url = fileUri.getUriFromPath(downloadFile.filePath);
+        // logInfo(LogConstants.component, `正在检测是否存在2：${this.url}`)
         // let isExist = fs.accessSync(downloadFile.filePath, fs.AccessModeType.READ, fs.AccessFlagType.LOCAL)
-        logInfo(LogConstants.component, `isExist is ${isExist}`)
+        //
+        // // let isExist = fs.accessSync(downloadFile.filePath, fs.AccessModeType.READ, fs.AccessFlagType.LOCAL)
+        // logInfo(LogConstants.component, `isExist is ${isExist}`)
         // let isExist = fs.statSync(downloadFile.filePath)
-        let file = fs.openSync(downloadFile.filePath, fs.OpenMode.READ_ONLY);
-
-        this.url = fileUri.getUriFromPath(file.path)
+        // let file = fs.openSync(downloadFile.filePath, fs.OpenMode.READ_ONLY);
+        let file = fs.openSync(WindowUtils.context.cacheDir+"/1234.mp4", fs.OpenMode.READ_ONLY);
+        let res=fs.statSync(file.fd);
+        logInfo(LogConstants.component, `res:${res}`)
+        this.url =file.path
         logInfo(LogConstants.component, `已下载，播放本地文件:${this.url}`)
       } catch (e) {
         logError(LogConstants.component, `error is ${JSON.stringify(e)}`)
