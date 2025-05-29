@@ -45,7 +45,7 @@ export interface CartoonViewVO {
 export struct CartoonViewerPage {
   @StorageLink("cartoonViewer") cartoonViewerViewModel: CartoonViewerViewModel = new CartoonViewerViewModel();
   private windowClass = (context as common.UIAbilityContext).windowStage.getMainWindowSync();
-  @StorageProp("statusHeight") statusHeight: number = 0;
+  @StorageProp("deviceStatusHeight") statusHeight: number = 0;
   @StorageProp("navHeight") navHeight: number = 0;
   @State sheetDialogViewModel: CustomSheetDialogViewModel = new CustomSheetDialogViewModel()
   sheetDialog: CustomDialogController = new CustomDialogController({
