@@ -39,10 +39,7 @@ export class ResourceService {
       let downloadUrl = getHost() + downloadConfig.url
       if (!downloadConfig.savePath) {
 
-        // downloadConfig.savePath = context.filesDir + '/' + downloadConfig.fileName
-        // downloadConfig.savePath = context.filesDir + '/123.mp4'
-        // downloadConfig.savePath =  './1234.mp4'
-        downloadConfig.savePath =  downloadConfig.fileName
+        downloadConfig.savePath = context.filesDir + '/' + downloadConfig.fileName
       }
       logInfo(LogConstants.download,
         `开始下载:${downloadUrl} token is ${getToken()} filePath is ${downloadConfig.savePath}`);
@@ -99,6 +96,10 @@ export class ResourceService {
     }
   }
 
+  async removeTask(taskId: string) {
+    await request.agent.remove(taskId);
+  }
+
   getResource(url: string, httpRequestConfig?: HttpRequestConfig): Promise<ArrayBuffer> {
     return new Promise((resolve: Function, reject: Function) => {
       getData(url, httpRequestConfig)
@@ -128,7 +129,7 @@ export class ResourceService {
   }
 
   getPreviewGifUrl(request: ResourceRequest): string {
-    return `/resource/preview/${request.id}/gif/byte?width=${request.width?request.width:400}`
+    return `/resource/preview/${request.id}/gif/byte?width=${request.width ? request.width : 400}`
   }
 
   getMoviePosterUrl(request: ResourceRequest): string {

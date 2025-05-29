@@ -18,7 +18,7 @@ import { UserEntityService } from '../service/UserEntityService';
 import { TvEpisodeService } from '../service/TvEpisodeService';
 import { TvSeasonService } from '../service/TvSeasonService';
 import { TvLastPlayInfoResponseVO } from '../model/TvData';
-import { fileUri, fileIo as fs } from '@kit.CoreFileKit';
+import { fileIo as fs } from '@kit.CoreFileKit';
 
 
 /**
@@ -324,7 +324,9 @@ export class VideoPlayerViewModel {
     if (downloadFile != null && downloadFile.status === 2) {
 
       try {
-        let file = fs.openSync(WindowUtils.context.cacheDir+"/"+downloadFile.filePath, fs.OpenMode.READ_ONLY);
+        // let file = fs.openSync(WindowUtils.context.cacheDir+"/"+downloadFile.filePath, fs.OpenMode.READ_ONLY);
+        // let file = fs.openSync(WindowUtils.context.filesDir+"/"+downloadFile.fileName, fs.OpenMode.READ_ONLY);
+        let file = fs.openSync(downloadFile.filePath, fs.OpenMode.READ_ONLY);
         let res=fs.statSync(file.fd);
         logInfo(LogConstants.component, `res:${res}`)
         this.url =file.path
@@ -332,7 +334,6 @@ export class VideoPlayerViewModel {
       } catch (e) {
         logError(LogConstants.component, `error is ${JSON.stringify(e)}`)
       }
-      // this.url = `${getHost()}/movie/stream/play/${this.movieFileId}.mkv?token=${AppStorage.get("token") as string}`
     } else {
       this.url = `${getHost()}/movie/stream/play/${this.movieFileId}.mkv?token=${AppStorage.get("token") as string}`
     }

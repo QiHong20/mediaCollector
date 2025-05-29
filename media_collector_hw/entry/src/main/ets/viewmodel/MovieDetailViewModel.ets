@@ -151,7 +151,7 @@ export class MovieDetailViewModel extends BaseDetailViewModel {
             downloadFile.downloadedTime = new Date().getTime()
             downloadFile.status = 2
             this.fileDownloadStatus = 2
-            await request.agent.remove(downloadFile.taskId);
+            await ResourceService.getInstance().removeTask(downloadFile.taskId)
           } else if (task.progress.state === request.agent.State.RUNNING) {
             downloadFile.status = 1
             this.fileDownloadStatus = 1
@@ -256,6 +256,7 @@ export class MovieDetailViewModel extends BaseDetailViewModel {
           downloadFile.downloadedTime = new Date().getTime()
           DownloadFileMapper.getInstance().updateById(downloadFile)
 
+          ResourceService.getInstance().removeTask(taskId)
           this.fileDownloadProgress = 100
           this.fileDownloadStatus = 2
 
