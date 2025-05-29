@@ -319,7 +319,7 @@ export class VideoPlayerViewModel {
 
     this.refreshBtnStatus()
 
-    // TODO 判断地址，已经下载则使用本地资源
+    //  判断地址，已经下载则使用本地资源
     let downloadFile = await DownloadFileMapper.getInstance().getByMovieFileId(this.movieFileId)
     if (downloadFile != null && downloadFile.status === 2) {
 

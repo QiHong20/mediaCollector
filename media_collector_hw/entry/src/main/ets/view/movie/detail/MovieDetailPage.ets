@@ -223,13 +223,6 @@ export struct MovieDetailPage {
               }]);
               DialogUtils.openSheetDialog(this.getUIContext(), param)
             })
-
-          // Rating({ rating: this.movieDetailViewModel.data.userRate, indicator: false })
-          //   .stars(5)
-          //   .stepSize(0.5)// .margin({ top: 24 })
-          //   .onChange((value: number) => {
-          //     //TODO 评分
-          //   })
           Row() {
             RateSelect({
               rating: this.movieDetailViewModel.data.userRate,
