@@ -12,6 +12,7 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import { logError, logInfo } from '../utils/LogUtils';
 import { relationalStore } from '@kit.ArkData';
 import { HMRouterTransitions } from '@hadss/hmrouter-transitions';
+import { AppUtil } from '@pura/harmony-utils';
 
 export default class EntryAbility extends UIAbility {
   private curBp: string = '';
@@ -46,15 +47,15 @@ export default class EntryAbility extends UIAbility {
   }
 
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
+    AppUtil.init(this.context);
     logInfo(LogConstants.system, '%{public}s' + `Ability onCreate ${JSON.stringify(want)}`);
-
     HMRouterMgr.openLog("DEBUG")
     HMRouterMgr.init({
       context: this.context
     })
 
     DialogHelper.setDefaultConfig((config) => {
-      config.uiContext = this.context;
+      config.uiAbilityContext = this.context;
     })
 
     // PreferencesUtil.init("media_collector")
