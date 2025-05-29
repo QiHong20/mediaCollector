@@ -2,10 +2,10 @@
   "modelVersion": "5.0.0",
   "description": "Please describe the basic information.",
   "dependencies": {
-    "@pura/harmony-dialog": "^1.0.3",
-    "@pura/harmony-utils": "^1.2.1",
+    "@pura/harmony-dialog": "^1.1.6",
+    "@pura/harmony-utils": "^1.3.3",
     "@ohos/ijkplayer": "2.0.6",
-    "@visactor/harmony-vchart": "^1.13.2",
+    "@visactor/harmony-vchart": "^1.13.5",
     "@wolfx/lodash": "^4.17.21-rc.2",
     "@hadss/hmrouter": "^1.0.0-rc.11",
     "@hadss/hmrouter-transitions": "latest"
