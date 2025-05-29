@@ -41,7 +41,8 @@ export class ResourceService {
 
         // downloadConfig.savePath = context.filesDir + '/' + downloadConfig.fileName
         // downloadConfig.savePath = context.filesDir + '/123.mp4'
-        downloadConfig.savePath =  './1234.mp4'
+        // downloadConfig.savePath =  './1234.mp4'
+        downloadConfig.savePath =  downloadConfig.fileName
       }
       logInfo(LogConstants.download,
         `开始下载:${downloadUrl} token is ${getToken()} filePath is ${downloadConfig.savePath}`);
