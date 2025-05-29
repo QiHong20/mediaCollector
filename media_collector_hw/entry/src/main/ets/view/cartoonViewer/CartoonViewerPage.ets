@@ -46,7 +46,7 @@ export struct CartoonViewerPage {
   @StorageLink("cartoonViewer") cartoonViewerViewModel: CartoonViewerViewModel = new CartoonViewerViewModel();
   private windowClass = (context as common.UIAbilityContext).windowStage.getMainWindowSync();
   @StorageProp("deviceStatusHeight") statusHeight: number = 0;
-  @StorageProp("navHeight") navHeight: number = 0;
+  @StorageProp("deviceNavHeight") navHeight: number = 0;
   @State sheetDialogViewModel: CustomSheetDialogViewModel = new CustomSheetDialogViewModel()
   sheetDialog: CustomDialogController = new CustomDialogController({
     builder: CustomSheetDialogPopupBuilder({
@@ -228,6 +228,7 @@ export struct CartoonViewerPage {
       .width("100%")
       .justifyContent(FlexAlign.SpaceBetween)
     }
+    .padding({ bottom: this.navHeight })
   }
 
   setOrientation(orientation: number) {

@@ -46,7 +46,7 @@ export struct VideoPlayerPage {
   @State isVideoLock: boolean = false;
   @State previewUri: string = 'common/videoIcon.png'
   @StorageProp("deviceStatusHeight") statusHeight: number = 0;
-  @StorageProp("navHeight") navHeight: number = 0;
+  @StorageProp("deviceNavHeight") navHeight: number = 0;
   @State curRate: PlaybackSpeed = PlaybackSpeed.Speed_Forward_1_00_X
   @StorageLink("videoPlayer") videoPlayerViewModel: VideoPlayerViewModel = new VideoPlayerViewModel(2);
   // @StorageLink("videoPlayer") videoPlayerViewModel: VideoPlayerViewModel = new VideoPlayerViewModel(1);
