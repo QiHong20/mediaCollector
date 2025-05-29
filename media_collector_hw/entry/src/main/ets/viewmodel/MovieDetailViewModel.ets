@@ -140,7 +140,7 @@ export class MovieDetailViewModel extends BaseDetailViewModel {
 
     for (let downloadFile of downloadFiles) {
       try {
-        if (downloadFile.status === 1) {
+        if (downloadFile.status === 1 || downloadFile.status === 3 || downloadFile.status === 0) {
           //查询任务状态
           let task: request.agent.TaskInfo = await request.agent.touch(downloadFile.taskId, "123456789")
           logInfo(LogConstants.download, `TaskInfo is ${JSON.stringify(task)}`)
