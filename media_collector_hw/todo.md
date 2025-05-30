@@ -18,6 +18,7 @@
 - 投屏
   - https://developer.huawei.com/consumer/cn/doc/harmonyos-guides-V5/distributed-playback-guide-V5
 - 影片
+  - 上传文件
   - 预览
     - ~~预览跳转播放~~
     - ~~添加自定义预览~~

@@ -3,7 +3,6 @@ import { AbilityConstant, UIAbility, Want } from '@kit.AbilityKit';
 import { display, window } from '@kit.ArkUI';
 import { CommonConstants } from '../common/CommonConstants';
 import { HMRouterMgr } from '@hadss/hmrouter';
-import { DialogHelper } from '@pura/harmony-dialog';
 
 import { WindowUtils } from '../utils/WindowUtils';
 import { WebsocketService } from '../service/WebsocketService';
@@ -13,6 +12,8 @@ import { logError, logInfo } from '../utils/LogUtils';
 import { relationalStore } from '@kit.ArkData';
 import { HMRouterTransitions } from '@hadss/hmrouter-transitions';
 import { AppUtil } from '@pura/harmony-utils';
+import { DialogHelper } from '@pura/harmony-dialog/Index';
+import { PageConstant } from '../constant/PageConstant';
 
 export default class EntryAbility extends UIAbility {
   private curBp: string = '';
@@ -20,13 +21,15 @@ export default class EntryAbility extends UIAbility {
   private windowStage?: window.WindowStage;
 
   onNewWant(want: Want, launchParam: AbilityConstant.LaunchParam): void {
-    //TODO 通知点击事件
     logInfo(LogConstants.system, '%{public}s' + `Ability onNewWant ${JSON.stringify(want)}`);
+    //TODO 按照uri等信息跳转具体的页面
+    // HMRouterMgr.push({ pageUrl: PageConstant.Search })
   }
 
   onWindowStageDestroy(): void {
     // Main window is destroyed, release UI related resources
     hilog.info(0x0000, 'testTag', '%{public}s', 'Ability onWindowStageDestroy');
+
   }
 
   onForeground(): void {
