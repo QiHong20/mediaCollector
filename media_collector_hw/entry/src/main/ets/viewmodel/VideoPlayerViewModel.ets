@@ -1,8 +1,8 @@
 import { IjkMediaPlayer } from '@ohos/ijkplayer';
 
 import { display, window } from '@kit.ArkUI';
-import { LogConstants } from '../common/LogConstants';
-import { logError, logInfo } from '../utils/LogUtils';
+import { LogConstants, LogDomain } from '../common/LogConstants';
+import { logDebug, logError, logInfo } from '../utils/LogUtils';
 import { WindowUtils } from '../utils/WindowUtils';
 import { DownloadFileMapper } from '../db/mapper/DownloadFileMapper';
 import { getHost, HttpCancel } from '../utils/HttpUtil';
@@ -235,7 +235,7 @@ export class VideoPlayerViewModel {
     this.videoHeight = 0;
 
     WindowUtils.hideStatus()
-    WindowUtils.startCustomWindowBrightness()
+    // WindowUtils.startCustomWindowBrightness()
     let lastPlayInfo: MovieFileLastPlayInfoResponseVO;
     if (playerParam.movieFileId) {
       this.movieFileId = playerParam.movieFileId
@@ -373,21 +373,21 @@ export class VideoPlayerViewModel {
     // 使用精确寻帧 例如，拖动播放后，会寻找最近的关键帧进行播放，很有可能关键帧的位置不是拖动后的位置，而是较前的位置.可以设置这个参数来解决问题
     this.mIjkMediaPlayer?.setOption(IjkMediaPlayer.OPT_CATEGORY_PLAYER, "enable-accurate-seek", "1");
     // 预读数据的缓冲区大小
-    this.mIjkMediaPlayer?.setOption(IjkMediaPlayer.OPT_CATEGORY_PLAYER, "max-buffer-size", "50240");
+    this.mIjkMediaPlayer?.setOption(IjkMediaPlayer.OPT_CATEGORY_PLAYER, "max-buffer-size", "302400");
     // 停止预读的最小帧数
-    this.mIjkMediaPlayer?.setOption(IjkMediaPlayer.OPT_CATEGORY_PLAYER, "min-frames", "100");
+    this.mIjkMediaPlayer?.setOption(IjkMediaPlayer.OPT_CATEGORY_PLAYER, "min-frames", "600");
     // // 启动预加载
-    this.mIjkMediaPlayer?.setOption(IjkMediaPlayer.OPT_CATEGORY_PLAYER, "start-on-prepared", "0");
+    this.mIjkMediaPlayer?.setOption(IjkMediaPlayer.OPT_CATEGORY_PLAYER, "start-on-prepared", "1");
     // 设置无缓冲，这是播放器的缓冲区，有数据就播放
     this.mIjkMediaPlayer?.setOption(IjkMediaPlayer.OPT_CATEGORY_PLAYER, "packet-buffering", "0");
     // 跳帧处理,放CPU处理较慢时，进行跳帧处理，保证播放流程，画面和声音同步
-    this.mIjkMediaPlayer?.setOption(IjkMediaPlayer.OPT_CATEGORY_PLAYER, "framedrop", "5");
+    this.mIjkMediaPlayer?.setOption(IjkMediaPlayer.OPT_CATEGORY_PLAYER, "framedrop", "0");
     // 最大缓冲cache是3s， 有时候网络波动，会突然在短时间内收到好几秒的数据
     // 因此需要播放器丢包，才不会累积延时
     // 这个和第三个参数packet-buffering无关。
     this.mIjkMediaPlayer?.setOption(IjkMediaPlayer.OPT_CATEGORY_PLAYER, "max_cached_duration", "3000");
     // 无限制收流
-    this.mIjkMediaPlayer?.setOption(IjkMediaPlayer.OPT_CATEGORY_PLAYER, "infbuf", "0");
+    this.mIjkMediaPlayer?.setOption(IjkMediaPlayer.OPT_CATEGORY_PLAYER, "infbuf", "1");
     // 屏幕常亮
     this.mIjkMediaPlayer?.setScreenOnWhilePlaying(true);
     // 设置超时
@@ -465,7 +465,7 @@ export class VideoPlayerViewModel {
 
     this.mIjkMediaPlayer?.setOnInfoListener({
       onInfo: (what: number, extra: number) => {
-        logInfo(LogConstants.player, "OnInfoListener-->go:" + what + "===" + extra)
+        logDebug(LogConstants.player, "OnInfoListener-->go:" + what + "===" + extra)
       }
     });
 
@@ -760,5 +760,6 @@ export class VideoPlayerViewModel {
     this.setOrientation(window.Orientation.USER_ROTATION_PORTRAIT)
   }
 }
+
 
 

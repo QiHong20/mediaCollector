@@ -68,7 +68,7 @@ export class CartoonViewerViewModel {
   async init(cartoonViewVO: CartoonViewVO) {
     this.httpCancel.init();
     this.playListInitIndex = 0;
-    WindowUtils.startCustomWindowBrightness()
+    // WindowUtils.startCustomWindowBrightness()
     WindowUtils.hideStatus()
     if (cartoonViewVO.title) {
       this.title = cartoonViewVO.title
@@ -203,7 +203,7 @@ export class CartoonViewerViewModel {
   destroy() {
     this.httpCancel.cancel()
     WindowUtils.showStatus()
-    WindowUtils.stopCustomWindowBrightness()
+    // WindowUtils.stopCustomWindowBrightness()
   }
 
   viewed() {

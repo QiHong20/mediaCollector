@@ -17,6 +17,8 @@ export struct EntityIndexPage {
   //当前所在库
   @Consume("currLibrary") library: LibraryListResponseVO;
   private controller: TabsController = new TabsController();
+  @StorageProp("deviceNavHeight") navHeight: number = 0;
+
   //侧边控制器
   @Consume("drawerViewModel") drawerViewModel: MainPageViewModel;
   //当前index

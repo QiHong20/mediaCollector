@@ -5,13 +5,13 @@
         "name": "default",
         "type": "HarmonyOS",
         "material": {
-          "certpath": "C:\\Users\\lovec\\.ohos\\config\\default_media_collector_hw_NXesbO_F5z6TM7o1UdfoX-BIZgTPG3s883TyUfBuUP8=.cer",
+          "certpath": "C:\\Users\\lovec\\.ohos\\config\\default_media_collector_hw_lziO64kzsLuy6iaegEdZiRxrlX0r78kC-jXPhK7K2fU=.cer",
+          "storePassword": "0000001AA791FEAD7DE0CBF237ED0796354E19693CDFE20FF62134579D2B74FC3E2A495D5A654CCE48F6",
           "keyAlias": "debugKey",
-          "keyPassword": "0000001B910C1251B84E88902E03D4659C7E3C4E46C922673145FBA90E8A7ADB0F99246DFB05C509A760A3",
-          "profile": "C:\\Users\\lovec\\.ohos\\config\\default_media_collector_hw_NXesbO_F5z6TM7o1UdfoX-BIZgTPG3s883TyUfBuUP8=.p7b",
+          "keyPassword": "0000001AA5BA921D169632840D6E5B3993F199BE293BB571533AA79286276318BB45D1BA3485EDDE4373",
+          "profile": "C:\\Users\\lovec\\.ohos\\config\\default_media_collector_hw_lziO64kzsLuy6iaegEdZiRxrlX0r78kC-jXPhK7K2fU=.p7b",
           "signAlg": "SHA256withECDSA",
-          "storeFile": "C:\\Users\\lovec\\.ohos\\config\\default_media_collector_hw_NXesbO_F5z6TM7o1UdfoX-BIZgTPG3s883TyUfBuUP8=.p12",
-          "storePassword": "0000001B8EBF89893E5072D24E7C58E236C4A4367F0E217EF61CEEB026715B83077F69F30DEFABBBAFB6B5"
+          "storeFile": "C:\\Users\\lovec\\.ohos\\config\\default_media_collector_hw_lziO64kzsLuy6iaegEdZiRxrlX0r78kC-jXPhK7K2fU=.p12"
         }
       }
     ],
@@ -47,7 +47,7 @@
           "arkOptions": {
             // 工程级自定义参数
             "buildProfileFields": {
-              "baseUrl": "192.168.3.32:9099/api"
+              "baseUrl": "192.168.1.53:9099/api"
             }
           }
         }
@@ -65,7 +65,7 @@
           "arkOptions": {
             // 工程级自定义参数
             "buildProfileFields": {
-              "baseUrl": "172.21.16.1:9099/api"
+              "baseUrl": "192.168.2.112:9099/api"
             }
           }
         }
@@ -73,7 +73,7 @@
     ],
     "buildModeSet": [
       {
-        "name": "debug"
+        "name": "debug",
       },
       {
         "name": "release"
