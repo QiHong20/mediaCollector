@@ -47,6 +47,10 @@ export class MoreActorMovieList {
 }
 
 export class MovieFileSubtitleVO {
+  name: string = '';
+  source: number = 0;
+  type: number = 0;
+  id: number = 0;
 }
 
 export interface MovieStudio extends BaseSelectItem<number> {}
@@ -78,8 +82,7 @@ export class MoviePreviewItemVO {
   height: number = 0;
   createTime: string = '';
   showVideo: boolean = false;
-  isFavorite: number=0;
-
+  isFavorite: number = 0;
 }
 
 export interface MovieFileLastPlayInfoResponseVO {
@@ -195,6 +198,7 @@ export class MovieMixInfoResponseVO {
   producer: Array<MovieProducer> = []
   studio: Array<MovieStudio> = []
 }
+
 export class MovieInfoResponseVO {
   id: number = 0;
   title: string = '';
@@ -343,7 +347,6 @@ export class MovieListResponseVO implements BaseEntityData {
   extendProperty: string = '';
   extendPropertyType: string = '';
   selectStatus: number = 0;
-
 }
 
 export class PropertyValueVO {

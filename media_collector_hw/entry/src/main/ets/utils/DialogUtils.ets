@@ -13,6 +13,7 @@ import { _SheetDialogParam, SheetDialogBox, SheetDialogParam } from './dialog/Sh
 import { logInfo } from './LogUtils';
 
 
+
 export class DialogUtils {
   static openConfirmDialog(context: UIContext, param: ConfirmDialogParam) {
 
@@ -100,12 +101,6 @@ export class DialogUtils {
       offset: { dx: 0, dy: 0 },
       isModal: true,
       onWillDismiss: (dismissDialogAction: DismissDialogAction) => {
-        logInfo(LogConstants.component, `正在关闭弹窗1 ${dialogParam.show}`)
-        // if(!dialogParam.show){
-        //   dismissDialogAction.dismiss()
-        //   context.getPromptAction().closeCustomDialog(contentNode)
-        // }
-
          if (dismissDialogAction.reason == DismissReason.PRESS_BACK ||
           dismissDialogAction.reason == DismissReason.TOUCH_OUTSIDE) {
           animateTo({

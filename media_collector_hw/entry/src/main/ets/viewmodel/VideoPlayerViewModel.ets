@@ -1,7 +1,7 @@
 import { IjkMediaPlayer } from '@ohos/ijkplayer';
 
 import { display, window } from '@kit.ArkUI';
-import { LogConstants, LogDomain } from '../common/LogConstants';
+import { LogConstants } from '../common/LogConstants';
 import { logDebug, logError, logInfo } from '../utils/LogUtils';
 import { WindowUtils } from '../utils/WindowUtils';
 import { DownloadFileMapper } from '../db/mapper/DownloadFileMapper';
@@ -9,7 +9,7 @@ import { getHost, HttpCancel } from '../utils/HttpUtil';
 import { PlayerParam, PlayListItem } from '../view/video/VideoPlayerPage';
 import { ClickUtil } from '@pura/harmony-utils';
 import { MovieFileService } from '../service/MovieFileService';
-import { MovieFileLastPlayInfoResponseVO, MovieFileShowVO } from '../model/MovieData';
+import { MovieFileLastPlayInfoResponseVO, MovieFileShowVO, MovieFileSubtitleVO } from '../model/MovieData';
 import { MovieService } from '../service/MovieService';
 import { TvService } from '../service/TvService';
 import { BaseDatasource } from '../utils/BaseDatasource';
@@ -19,6 +19,8 @@ import { TvEpisodeService } from '../service/TvEpisodeService';
 import { TvSeasonService } from '../service/TvSeasonService';
 import { TvLastPlayInfoResponseVO } from '../model/TvData';
 import { fileIo as fs } from '@kit.CoreFileKit';
+import { SubtitleShower } from '../utils/SubtitleShower';
+import _ from '@wolfx/lodash';
 
 
 /**
@@ -50,6 +52,7 @@ export class VideoPlayerViewModel {
    */
   movieFileId: number = 0;
   movieId: number = 0;
+  subtitleId: number = 0;
   /**
    * 是否在播放
    */
@@ -76,6 +79,7 @@ export class VideoPlayerViewModel {
   videoControllerPlaying: boolean = false;
   playListOrigin?: Array<PlayListItem>
   playList: BaseDatasource<PlayListItem> = new BaseDatasource();
+  subtitleList: BaseDatasource<MovieFileSubtitleVO> = new BaseDatasource();
   //1 表示video 2 表示ffmpeg
   videoEngineType = 1;
   //下一部状态 0 隐藏 1 可见 2 禁用
@@ -91,6 +95,9 @@ export class VideoPlayerViewModel {
   movieFileOrigin: Array<MovieFileShowVO> = []
   //文件-版本
   versionMovieFileList: BaseDatasource<MovieFileShowVO> = new BaseDatasource();
+  subtitleShower: SubtitleShower = new SubtitleShower();
+  subtitleDialogController?: DialogController;
+  subtitleLine: string = "";
 
   //TODO 文件-花絮
   //TODO 文件-额外的
@@ -101,6 +108,7 @@ export class VideoPlayerViewModel {
       this.videoController = new VideoController()
     } else {
       this.mIjkMediaPlayer = IjkMediaPlayer.getInstance();
+
       // this.mIjkMediaPlayer = new IjkMediaPlayer();
     }
 
@@ -125,6 +133,15 @@ export class VideoPlayerViewModel {
       }
 
     }, 1000)
+  }
+
+  async chooseSubtitle(subtitleId: number) {
+    this.subtitleId = subtitleId
+    this.subtitleDialogController?.close()
+    let subtitleContent: string =
+      await MovieService.getInstance().subtitleContent(subtitleId, { httpCancel: this.httpCancel })
+    logInfo(LogConstants.player, `subtitleContent is ${subtitleContent}`)
+    this.subtitleShower.init(subtitleContent)
   }
 
   playPre() {
@@ -327,9 +344,9 @@ export class VideoPlayerViewModel {
         // let file = fs.openSync(WindowUtils.context.cacheDir+"/"+downloadFile.filePath, fs.OpenMode.READ_ONLY);
         // let file = fs.openSync(WindowUtils.context.filesDir+"/"+downloadFile.fileName, fs.OpenMode.READ_ONLY);
         let file = fs.openSync(downloadFile.filePath, fs.OpenMode.READ_ONLY);
-        let res=fs.statSync(file.fd);
+        let res = fs.statSync(file.fd);
         logInfo(LogConstants.component, `res:${res}`)
-        this.url =file.path
+        this.url = file.path
         logInfo(LogConstants.component, `已下载，播放本地文件:${this.url}`)
       } catch (e) {
         logError(LogConstants.component, `error is ${JSON.stringify(e)}`)
@@ -348,6 +365,10 @@ export class VideoPlayerViewModel {
     let movieFiles: Array<MovieFileShowVO> = info.movieFiles
     this.movieFileOrigin = movieFiles ? movieFiles : [];
     this.versionMovieFileList.setData(this.movieFileOrigin.filter(v => v.type === 0));
+
+    this.subtitleList.setData(info.subtitleList.map(v => {
+      return _.assign(new MovieFileSubtitleVO(), v);
+    }))
     this.versionMovieFileLength = this.versionMovieFileList.data.length
     if (!this.title) {
       this.title = info.title;
@@ -407,6 +428,12 @@ export class VideoPlayerViewModel {
 
     // 设置视频源
     this.mIjkMediaPlayer?.setDataSource(this.url);
+
+    this.mIjkMediaPlayer?.setOnTimedTextListener({
+      onTimedText: (text: string) => {
+        logInfo(LogConstants.player, "onTimedText-->go:" + text)
+      }
+    })
     // this.mIjkMediaPlayer?.reset()
 
     this.mIjkMediaPlayer?.setOnVideoSizeChangedListener({
@@ -443,8 +470,6 @@ export class VideoPlayerViewModel {
     this.mIjkMediaPlayer?.setOnCompletionListener({
       onCompletion: () => {
         logInfo(LogConstants.player, "OnCompletionListener-->go")
-        //TODO that.currentTime = that.stringForTime(mIjkMediaPlayer.getDuration());
-
         this.onComplete();
         // that.progressValue = PROGRESS_MAX_VALUE;
         this.pause();
@@ -474,11 +499,6 @@ export class VideoPlayerViewModel {
     this.mIjkMediaPlayer?.setOnErrorListener({
       onError: (what: number, extra: number) => {
         logInfo(LogConstants.player, "OnErrorListener-->go:" + what + "===" + extra)
-
-        // that.hideLoadIng();
-        //TODO  prompt.showToast({
-        //   message: "亲，视频播放异常，系统开小差咯"
-        // });
       }
     });
 
@@ -599,10 +619,15 @@ export class VideoPlayerViewModel {
 
       this.view(this.time)
 
-    }, 500);
+    }, 50);
   }
 
+  /**
+   * 观看事件
+   * @param time
+   */
   view(time: number) {
+    //上报观看点
     ClickUtil.throttle(async () => {
       if (this.libraryId) {
         UserEntityService.getInstance().viewing({
@@ -612,6 +637,12 @@ export class VideoPlayerViewModel {
         }, { httpCancel: this.httpCancel })
       }
     }, 5000, true)
+
+    // 处理字幕相关
+
+    this.subtitleLine = this.subtitleShower.getSubtitle(time)
+    // logInfo(LogConstants.player, `subtitleLine is ${subtitleLine} `)
+
 
   }
 

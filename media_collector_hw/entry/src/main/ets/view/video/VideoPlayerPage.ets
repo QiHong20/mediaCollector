@@ -14,7 +14,7 @@ import { ResourceService } from '../../service/ResourceService';
 import { DialogUtils } from '../../utils/DialogUtils';
 import { CustomDrawerDialogParam, DrawerDirection } from '../../utils/dialog/Drawer';
 import { CustomDialogParam } from '../../utils/dialog/CustomDialog';
-import { MovieFileShowVO } from '../../model/MovieData';
+import { MovieFileShowVO, MovieFileSubtitleVO } from '../../model/MovieData';
 import { byteAmountToPretty } from '../../utils/FileUtils';
 import { ConfirmDialogParam } from '../../utils/dialog/Confirm';
 import { MovieFileService } from '../../service/MovieFileService';
@@ -363,6 +363,23 @@ export struct VideoPlayerPage {
             })
 
           Row({ space: 10 }) {
+            Row() {
+              Text("字幕")
+                .fontColor("#fff")
+                .fontSize(14)
+            }
+            .alignItems(VerticalAlign.Center)
+            .height(40)
+            .onClick(() => {
+              let param = new CustomDialogParam()
+              // param.direction = DrawerDirection.rightToLeft
+              this.videoPlayerViewModel.subtitleDialogController =
+                DialogUtils.openCustomDialog(this.getUIContext(), () => {
+                  this.subtitleList()
+                }, param)
+            })
+
+
             if (this.videoPlayerViewModel.versionMovieFileLength > 1) {
               Row() {
                 Text("版本")
@@ -633,6 +650,48 @@ export struct VideoPlayerPage {
   }
 
   @Builder
+  subtitleList() {
+    List({ initialIndex: this.videoPlayerViewModel.playListInitIndex, space: 10 }) {
+      LazyForEach(this.videoPlayerViewModel.subtitleList, (item: MovieFileSubtitleVO) => {
+        ListItem() {
+          Text(item.name)
+            .maxLines(1)
+            .width("100%")
+            .textAlign(TextAlign.Start)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+            .wordBreak(WordBreak.BREAK_ALL)
+            .textAlign(TextAlign.Start)
+            .fontColor((item.id === this.videoPlayerViewModel.subtitleId ? $r("app.color.point_color") :
+              "#fff"))
+            .fontSize(14)
+        }
+        .onClick(() => {
+          this.videoPlayerViewModel.chooseSubtitle(item.id)
+        })
+        .height(35)
+        .width("100%")
+        .padding(10)
+        .backgroundColor($r("app.color.background_color1"))
+        .alignSelf(ItemAlign.Center)
+      }, (item: PlayListItem) => {
+        return JSON.stringify(item)
+      })
+
+
+    }
+    .onScrollIndex((start: number) => {
+      this.videoPlayerViewModel.playListInitIndex = start
+    })
+    .align(Alignment.TopStart)
+    .padding(10)
+    .constraintSize({
+      maxWidth: "60%",
+      minWidth: 100
+    })
+    .height("50%")
+  }
+
+  @Builder
   infoBox() {
     Column() {
       Text(`屏幕宽度:${this.videoPlayerViewModel.screenWidth}`)
@@ -742,7 +801,7 @@ export struct VideoPlayerPage {
               center: { anchor: "__container__", align: VerticalAlign.Center },
             })
       } else {
-        if(this.videoPlayerViewModel.xComponentWidth){
+        if (this.videoPlayerViewModel.xComponentWidth) {
           XComponent({
             id: 'xcomponentId',
             type: 'surface',
@@ -778,7 +837,6 @@ export struct VideoPlayerPage {
                 center: { anchor: "__container__", align: VerticalAlign.Center },
               })
         }
-
 
 
       }
@@ -866,6 +924,20 @@ export struct VideoPlayerPage {
 
   }
 
+  @Builder
+  subtitleBox() {
+    Column() {
+      Text(this.videoPlayerViewModel.subtitleLine)
+        .fontColor("#ffffff")
+        .hitTestBehavior(HitTestMode.None)
+    }
+    .height("100%")
+    .width("100%")
+    .justifyContent(FlexAlign.End)
+    .padding({ left: 20, right: 20 })
+    .hitTestBehavior(HitTestMode.None)
+  }
+
   build() {
     Stack() {
       if (this.videoPlayerViewModel.url) {
@@ -876,6 +948,9 @@ export struct VideoPlayerPage {
       }
       if (this.videoPlayerViewModel.isDebug) {
         this.infoBox()
+      }
+      if (this.videoPlayerViewModel.subtitleId) {
+        this.subtitleBox()
       }
 
       if (this.videoPlayerViewModel.isSeek) {

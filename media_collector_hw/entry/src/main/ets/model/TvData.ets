@@ -3,6 +3,7 @@ import { BaseEntityData, BaseSelectItem } from './BaseData';
 import {
   MovieFileLastPlayInfoResponseVO,
   MovieFileShowVO,
+  MovieFileSubtitleVO,
   MoviePreviewListResponseVO,
   PropertyValueVO
 } from './MovieData';
@@ -40,8 +41,7 @@ export class TvProducer {
 }
 
 
-export class TvFileSubtitleVO {
-}
+
 
 export interface TvStudio extends BaseSelectItem<number> {
   studio: string
@@ -143,7 +143,7 @@ export class TvEpisodeInfoResponseVO {
   movieFiles: MovieFileShowVO[] = [];
   seasons: TvSeasonSimpleResponseVO[] = [];
   videoFileId: number = 0;
-  subtitleList: TvFileSubtitleVO[] = [];
+  subtitleList: MovieFileSubtitleVO[] = [];
   isTv: boolean = false;
   actorShowList: ActorListResponseVO[] = [];
   previewList: MoviePreviewListResponseVO[] = [];
