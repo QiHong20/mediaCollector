@@ -4,11 +4,11 @@ import com.qihong.config.JwtIgnore;
 import com.qihong.model.entity.MovieFile;
 import com.qihong.model.entity.Resource;
 import com.qihong.model.entity.SubtitleInfo;
-import com.qihong.model.entity.User;
 import com.qihong.model.enums.BackupFileTypeEnum;
 import com.qihong.model.enums.MovieFileSourceEnum;
 import com.qihong.model.enums.SubtitleSourceEnum;
 import com.qihong.model.enums.SubtitleTypeEnum;
+import com.qihong.model.vo.Result;
 import com.qihong.service.*;
 import com.qihong.utils.FileUtils;
 import com.qihong.utils.JWTUtils;
@@ -79,12 +79,25 @@ public class MovieStreamController extends BaseController {
     private BaiDuYunService baiDuYunService;
 
     @JwtIgnore
-    @RequestMapping(value = "subtitle/{subtitleId}/{source}/{subtitleType}")
-    public ResponseEntity<String> subtitle(@PathVariable Integer subtitleId, @PathVariable Integer source, @PathVariable String subtitleType) {
+    @RequestMapping(value = "subtitle/{subtitleId}/{subtitleType}")
+    public ResponseEntity<String> subtitle(@PathVariable Integer subtitleId, @PathVariable String subtitleType, @RequestParam(value = "token", required = false) String token) {
+        if (!StringUtils.equalsIgnoreCase(SpringContextUtils.getRequest().getRemoteAddr(), "127.0.0.1")) {
+            JWTUtils.parse(token);
+        }
+        return ResponseEntity.ok()
+                .body(this.convertSubtitle(subtitleId, subtitleType));
+    }
+
+    @RequestMapping(value = "boxed/subtitle/{subtitleId}/{subtitleType}")
+    public Result<String> subtitle(@PathVariable Integer subtitleId, @PathVariable String subtitleType) {
+        return success(this.convertSubtitle(subtitleId, subtitleType));
+    }
+
+    private String convertSubtitle(Integer subtitleId, String subtitleType) {
         String text = "";
         SubtitleTypeEnum subtitleTypeEnum = SubtitleTypeEnum.parseByMessage(subtitleType);
-        if (Objects.equals(source, SubtitleSourceEnum.EXTERNAL.getType())) {
-            SubtitleInfo subtitleInfo = subtitleInfoService.getById(subtitleId);
+        SubtitleInfo subtitleInfo = subtitleInfoService.getById(subtitleId);
+        if (Objects.equals(subtitleInfo.getSource(), SubtitleSourceEnum.EXTERNAL.getType())) {
             MovieFile movieFile = movieFileService.getById(subtitleInfo.getMovieFileId());
 
             if (movieFile.getSourceTypeEnum() == MovieFileSourceEnum.LOCAL && new File(movieFile.getFilePath()).exists()) {
@@ -110,7 +123,6 @@ public class MovieStreamController extends BaseController {
             }
         } else {
             //内嵌
-            SubtitleInfo subtitleInfo = subtitleInfoService.getById(subtitleId);
             SubtitleTypeEnum sourceSubtitleType;
             String format = subtitleInfo.getFormat();
             switch (format) {
@@ -162,8 +174,7 @@ public class MovieStreamController extends BaseController {
         }
 
         log.debug("subtitle is {}", text);
-        return ResponseEntity.ok()
-                .body(text);
+        return text;
     }
 
 
@@ -221,7 +232,7 @@ public class MovieStreamController extends BaseController {
     ) {
 
         if (!StringUtils.equalsIgnoreCase(SpringContextUtils.getRequest().getRemoteAddr(), "127.0.0.1")) {
-            User parse = JWTUtils.parse(token);
+            JWTUtils.parse(token);
         }
 
         MovieFile movieFile = movieFileService.getById(StringUtils.remove(movieFileId, ".mkv"));
