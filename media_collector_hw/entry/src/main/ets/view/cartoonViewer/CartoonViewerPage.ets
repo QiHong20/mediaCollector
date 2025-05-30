@@ -447,22 +447,6 @@ export struct CartoonViewerPage {
               //分享
               ShareUtils.shareImage(getContext(this), uri)
             }
-          }, {
-            name: "分享", handler: async (operate) => {
-              operate.close();
-              let downloadUrl = ResourceService.getInstance()
-                .getCartoonPageDownloadUrl({
-                  id: this.cartoonViewerViewModel.pageData.data[index].id
-                })
-              logInfo(LogConstants.component, `下载原图并分享:${downloadUrl}`)
-              //下载原图
-              let data = await ResourceService.getInstance()
-                .getResource(downloadUrl, { httpCancel: this.cartoonViewerViewModel.httpCancel })
-              //保存临时位置
-              let uri = await FileUtils.saveTempFile(getContext(this), MD5.digestSync(downloadUrl) + ".jpg", data)
-              //分享
-              ShareUtils.shareImage(getContext(this), uri)
-            }
           }]);
 
           DialogUtils.openSheetDialog(this.getUIContext(), param)
