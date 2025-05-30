@@ -9,7 +9,6 @@ import { CartoonPageShowVO } from '../../model/CartoonData';
 import { ResourceService } from '../../service/ResourceService';
 import { CoverImage } from '../../components/CoverImage';
 import { image } from '@kit.ImageKit';
-import { AnimationHelper } from '@pura/harmony-dialog';
 import { WindowUtils } from '../../utils/WindowUtils';
 import { CustomSheetDialogPopupBuilder, CustomSheetDialogViewModel } from '../../components/dialog/CustomSheetDialog';
 import { ShareUtils } from '../../utils/ShareUtils';
@@ -19,6 +18,7 @@ import { DialogUtils } from '../../utils/DialogUtils';
 import { SheetDialogParam } from '../../utils/dialog/Sheet';
 import { logInfo } from '../../utils/LogUtils';
 import { LogConstants } from '../../common/LogConstants';
+import { AnimationHelper } from '@pura/harmony-dialog';
 
 
 const context: Context = getContext(this);

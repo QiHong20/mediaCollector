@@ -388,9 +388,6 @@ export struct VideoPlayerPage {
               }
               .alignItems(VerticalAlign.Center)
               .height(40)
-              // Image($r("app.media.more"))
-              //   .fillColor("#fff").width(20)
-
               .onClick(() => {
                 let param = new CustomDrawerDialogParam()
                 param.direction = DrawerDirection.rightToLeft
@@ -745,40 +742,44 @@ export struct VideoPlayerPage {
               center: { anchor: "__container__", align: VerticalAlign.Center },
             })
       } else {
-        XComponent({
-          id: 'xcomponentId',
-          type: 'surface',
-          libraryname: 'ijkplayer_napi'
-        })
-          .width(this.videoPlayerViewModel.xComponentWidth)
-          .height(this.videoPlayerViewModel.xComponentHeight)// .width(614.4)
-          .onLoad((context: object) => {
-            this.videoPlayerViewModel.initFfmpegDelayPlay(context);
+        if(this.videoPlayerViewModel.xComponentWidth){
+          XComponent({
+            id: 'xcomponentId',
+            type: 'surface',
+            libraryname: 'ijkplayer_napi'
+          })
+            .width(this.videoPlayerViewModel.xComponentWidth)
+            .height(this.videoPlayerViewModel.xComponentHeight)// .width(614.4)
+            .onLoad((context: object) => {
+              this.videoPlayerViewModel.initFfmpegDelayPlay(context);
 
-            this.videoPlayerViewModel.onComplete = () => {
-              if (this.videoPlayerViewModel.nextBtnStatus === 1) {
-                let param = new CustomDialogParam()
-                param.onClose = () => {
-                  logInfo(LogConstants.component, `this.videoPlayerViewModel.stopNextCountDown()`)
-                  this.videoPlayerViewModel.stopNextCountDown();
+              this.videoPlayerViewModel.onComplete = () => {
+                if (this.videoPlayerViewModel.nextBtnStatus === 1) {
+                  let param = new CustomDialogParam()
+                  param.onClose = () => {
+                    logInfo(LogConstants.component, `this.videoPlayerViewModel.stopNextCountDown()`)
+                    this.videoPlayerViewModel.stopNextCountDown();
+                  }
+                  this.videoPlayerViewModel.startCompleteCountDown()
+                  this.videoPlayerViewModel.nextDialogController =
+                    DialogUtils.openCustomDialog(this.getUIContext(), () => {
+                      this.completeWaitBox()
+                    }, param)
                 }
-                this.videoPlayerViewModel.startCompleteCountDown()
-                this.videoPlayerViewModel.nextDialogController =
-                  DialogUtils.openCustomDialog(this.getUIContext(), () => {
-                    this.completeWaitBox()
-                  }, param)
+
               }
 
-            }
-
-          })
-          .onDestroy(() => {
-          })
-          .alignRules(
-            {
-              middle: { anchor: "__container__", align: HorizontalAlign.Center },
-              center: { anchor: "__container__", align: VerticalAlign.Center },
             })
+            .onDestroy(() => {
+            })
+            .alignRules(
+              {
+                middle: { anchor: "__container__", align: HorizontalAlign.Center },
+                center: { anchor: "__container__", align: VerticalAlign.Center },
+              })
+        }
+
+
 
       }
 

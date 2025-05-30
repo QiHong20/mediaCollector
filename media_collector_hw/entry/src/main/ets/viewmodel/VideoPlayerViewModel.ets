@@ -60,8 +60,8 @@ export class VideoPlayerViewModel {
   // xComponentHeight: number =345.6
   screenWidth: number = px2vp(display.getDefaultDisplaySync().width);
   screenHeight: number = px2vp(display.getDefaultDisplaySync().height);
-  videoWidth: number = 0;
-  videoHeight: number = 0;
+  videoWidth: number = 10;
+  videoHeight: number = 10;
   //毫秒
   duration: number = 0;
   ffmpegContext?: Object;
@@ -427,6 +427,8 @@ export class VideoPlayerViewModel {
           this.videoWidth = this.mIjkMediaPlayer.getVideoWidth()
           this.videoHeight = this.mIjkMediaPlayer.getVideoHeight()
           this.duration = this.mIjkMediaPlayer.getDuration()
+          //等待视频宽高初始化完成
+
           this.initPlayerSize()
           // this.mIjkMediaPlayer?.seekTo('500000');
           this.mIjkMediaPlayer?.seekTo(`${this.willSeekProgress / 100 * this.duration}`);
