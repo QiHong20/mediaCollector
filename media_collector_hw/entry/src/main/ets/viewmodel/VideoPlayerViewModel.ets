@@ -52,7 +52,7 @@ export class VideoPlayerViewModel {
    */
   movieFileId: number = 0;
   movieId: number = 0;
-  subtitleId: number = 0;
+  subtitleId?: number;
   /**
    * 是否在播放
    */
@@ -136,6 +136,13 @@ export class VideoPlayerViewModel {
   }
 
   async chooseSubtitle(subtitleId: number) {
+    if (this.subtitleId === subtitleId) {
+      this.subtitleId = undefined
+      this.subtitleDialogController?.close()
+      return;
+    }
+
+
     this.subtitleId = subtitleId
     this.subtitleDialogController?.close()
     let subtitleContent: string =
@@ -408,7 +415,7 @@ export class VideoPlayerViewModel {
     // 这个和第三个参数packet-buffering无关。
     this.mIjkMediaPlayer?.setOption(IjkMediaPlayer.OPT_CATEGORY_PLAYER, "max_cached_duration", "3000");
     // 无限制收流
-    this.mIjkMediaPlayer?.setOption(IjkMediaPlayer.OPT_CATEGORY_PLAYER, "infbuf", "1");
+    this.mIjkMediaPlayer?.setOption(IjkMediaPlayer.OPT_CATEGORY_PLAYER, "infbuf", "0");
     // 屏幕常亮
     this.mIjkMediaPlayer?.setScreenOnWhilePlaying(true);
     // 设置超时
@@ -639,9 +646,9 @@ export class VideoPlayerViewModel {
     }, 5000, true)
 
     // 处理字幕相关
-
-    this.subtitleLine = this.subtitleShower.getSubtitle(time)
-    // logInfo(LogConstants.player, `subtitleLine is ${subtitleLine} `)
+    if (this.subtitleId) {
+      this.subtitleLine = this.subtitleShower.getSubtitle(time)
+    }
 
 
   }
