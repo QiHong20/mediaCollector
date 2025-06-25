@@ -132,7 +132,7 @@ public class LibraryServiceImpl extends ServiceImpl<LibraryMapper, Library> impl
                     Tv tv = tvService.newTv(library.getId(), file);
                     //TODO 收集EXTRA 文件
                     //分析文件
-                    List<MovieFile> movieFileList = movieFileService.selectNewFileByTvIdAnd(tv.getId());
+                    List<MovieFile> movieFileList = movieFileService.selectNewFileByTvId(tv.getId());
                     for (MovieFile movieFile : movieFileList) {
                         asyncHandleService.runDataUpdateFfmpegTask(oo -> tvService.analysisMovieFile(movieFile.getId()));
                     }

@@ -142,7 +142,7 @@ public interface IMovieFileService extends IService<MovieFile> {
 
     void handleMoveLocalFile(MovieFile movieFile);
 
-    List<MovieFile> selectNewFileByTvIdAnd(Integer tvId);
+    List<MovieFile> selectNewFileByTvId(Integer tvId);
 
     List<MovieFile> selectByTvSeasonIdAndType(Integer tvSeasonId, MovieFileTypeEnum... movieFileType);
 
