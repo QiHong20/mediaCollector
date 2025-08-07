@@ -45,7 +45,8 @@
         <div class="one-line second-desc" v-show="showSecondDesc">
           <div class="land"></div>
           <span class="text " v-if="secondDescCustom">{{ secondDescCustom }}</span>
-          <span class="text " v-else>共{{ cartoonData[secondDescProperty] }}页</span>
+          <span class="text " v-else-if="cartoonData.pageAmount">共{{ cartoonData.pageAmount }}页</span>
+          <span class="text " v-else-if="cartoonData.childAmount">共{{ cartoonData.childAmount }}集</span>
         </div>
         <div class="one-line third-desc" v-show="showThirdDesc">
           <div class="land"></div>
@@ -119,10 +120,10 @@ export default {
       type: Boolean,
       default: false
     },
-    secondDescProperty: {
-      type: String,
-      default: 'pageAmount'
-    },
+    // secondDescProperty: {
+    //   type: String,
+    //   default: 'pageAmount'
+    // },
     secondDescCustom: String,
     showThirdDesc: {
       type: Boolean,

@@ -80,6 +80,8 @@ export const DEFAULT_CARTOON_DETAIL = {
     pageList: [],
     type: null,
     nHentaiId: null,
+    pageAmount: null,
+    childAmount: null,
     coverUrl: null,
     jmttId: null,
     sameAuthorList: {
