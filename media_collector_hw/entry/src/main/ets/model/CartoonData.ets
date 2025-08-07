@@ -189,6 +189,7 @@ export class CartoonListResponseVO implements BaseEntityData {
   title: string = '';
   type: number = 0;
   pageAmount: number = 0;
+  childAmount: number = 0;
   extendProperty: string = '';
   extendPropertyType: string = '';
   libraryType: number = 0;

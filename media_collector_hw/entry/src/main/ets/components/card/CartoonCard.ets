@@ -58,9 +58,13 @@ export struct CartoonCard {
 
         Text(this.data.title)
           .attributeModifier(new CardTitleModifier())
+        if(this.data.pageAmount){
         Text(`共${this.data.pageAmount}页`)
           .attributeModifier(new CardSecondLineModifier())
-
+        }else if(this.data.childAmount){
+          Text(`共${this.data.childAmount}集`)
+            .attributeModifier(new CardSecondLineModifier())
+        }
         if (this.data?.extendPropertyType === 'userRate') {
           Column() {
             RateSelect({
