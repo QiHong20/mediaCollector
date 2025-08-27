@@ -237,6 +237,7 @@ export class VideoPlayerViewModel {
       this.versionListInitIndex = 0;
       this.versionMovieFileLength = 0;
     }
+    this.subtitleId = undefined
 
 
     logInfo(LogConstants.player, `init param is ${JSON.stringify(playerParam)} needReset is ${needReset}`)

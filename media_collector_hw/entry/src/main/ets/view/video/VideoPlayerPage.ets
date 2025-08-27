@@ -363,23 +363,24 @@ export struct VideoPlayerPage {
             })
 
           Row({ space: 10 }) {
-            Row() {
-              Text("字幕")
-                .fontColor("#fff")
-                .fontSize(14)
+            if (this.videoPlayerViewModel.subtitleList.totalCount() > 0) {
+              Row() {
+                Text("字幕")
+                  .fontColor("#fff")
+                  .fontSize(14)
+              }
+              .alignItems(VerticalAlign.Center)
+              .height(40)
+              .onClick(() => {
+                let param = new CustomDialogParam()
+                // param.direction = DrawerDirection.rightToLeft
+                this.videoPlayerViewModel.subtitleDialogController =
+                  DialogUtils.openCustomDialog(this.getUIContext(), () => {
+                    this.subtitleList()
+                  }, param)
+              })
+
             }
-            .alignItems(VerticalAlign.Center)
-            .height(40)
-            .onClick(() => {
-              let param = new CustomDialogParam()
-              // param.direction = DrawerDirection.rightToLeft
-              this.videoPlayerViewModel.subtitleDialogController =
-                DialogUtils.openCustomDialog(this.getUIContext(), () => {
-                  this.subtitleList()
-                }, param)
-            })
-
-
             if (this.videoPlayerViewModel.versionMovieFileLength > 1) {
               Row() {
                 Text("版本")
@@ -695,28 +696,29 @@ export struct VideoPlayerPage {
   infoBox() {
     Column() {
       Text(`屏幕宽度:${this.videoPlayerViewModel.screenWidth}`)
-        .fontColor("#ffffff")
+        .fontColor("#ffffff").hitTestBehavior(HitTestMode.None)
       Text(`屏幕高度:${this.videoPlayerViewModel.screenHeight}`)
-        .fontColor("#ffffff")
+        .fontColor("#ffffff").hitTestBehavior(HitTestMode.None)
       Text(`组件宽度:${this.videoPlayerViewModel.xComponentWidth}`)
-        .fontColor("#ffffff")
+        .fontColor("#ffffff").hitTestBehavior(HitTestMode.None)
       Text(`组件高度:${this.videoPlayerViewModel.xComponentHeight}`)
-        .fontColor("#ffffff")
+        .fontColor("#ffffff").hitTestBehavior(HitTestMode.None)
 
       Text(`视频宽度:${this.videoPlayerViewModel.videoWidth}`)
-        .fontColor("#ffffff")
+        .fontColor("#ffffff").hitTestBehavior(HitTestMode.None)
       Text(`视频高度:${this.videoPlayerViewModel.videoHeight}`)
         .fontColor("#ffffff")
       Text(`视频长度:${secondToTime(this.videoPlayerViewModel.duration / 1000)}`)
-        .fontColor("#ffffff")
+        .fontColor("#ffffff").hitTestBehavior(HitTestMode.None)
       Text(`当前进度:${this.videoPlayerViewModel.progress}`)
-        .fontColor("#ffffff")
+        .fontColor("#ffffff").hitTestBehavior(HitTestMode.None)
       Text(`视频地址:${this.videoPlayerViewModel.url}`)
-        .fontColor("#ffffff")
+        .fontColor("#ffffff").hitTestBehavior(HitTestMode.None)
       Text(`当前时间:${secondToTime(this.videoPlayerViewModel.time / 1000)}`)
-        .fontColor("#ffffff")
+        .fontColor("#ffffff").hitTestBehavior(HitTestMode.None)
       Text(`即将seek:${this.videoPlayerViewModel.willSeekProgress}`)
         .fontColor("#ffffff")
+        .hitTestBehavior(HitTestMode.None)
     }
     .hitTestBehavior(HitTestMode.None)
     .alignItems(HorizontalAlign.Start)
@@ -933,8 +935,12 @@ export struct VideoPlayerPage {
     }
     .height("100%")
     .width("100%")
-    .justifyContent(FlexAlign.End)
-    .padding({ left: 20, right: 20 })
+    .justifyContent(FlexAlign.SpaceAround)
+    .padding({
+      left: 20,
+      right: 20,
+      top: Math.min(this.videoPlayerViewModel.xComponentHeight as number, this.videoPlayerViewModel.screenHeight - 40)
+    })
     .hitTestBehavior(HitTestMode.None)
   }
 

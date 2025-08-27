@@ -82,6 +82,12 @@ export class ResourceService {
       task.on('pause', (progress) => {
         downloadConfig.pause(task.tid, progress)
       });
+      task.on('failed', async (progress: request.agent.Progress) => {
+        console.info('upload task failed.', progress.extras);
+
+        let taskInfo: request.agent.TaskInfo = await request.agent.touch(task.tid, "123456789")
+        logInfo(LogConstants.download, `TaskInfo is ${JSON.stringify(taskInfo)}`)
+      });
       // task.on('remove', (progress) => {
       //   downloadConfig.remove(task.tid, progress)
       // });
