@@ -5,13 +5,13 @@
         "name": "default",
         "type": "HarmonyOS",
         "material": {
-          "certpath": "C:\\Users\\lovec\\.ohos\\config\\default_media_collector_hw_lziO64kzsLuy6iaegEdZiRxrlX0r78kC-jXPhK7K2fU=.cer",
-          "storePassword": "0000001AA791FEAD7DE0CBF237ED0796354E19693CDFE20FF62134579D2B74FC3E2A495D5A654CCE48F6",
+          "certpath": "C:\\Users\\lovec\\.ohos\\config\\default_media_collector_hw_NXesbO_F5z6TM7o1UdfoX-BIZgTPG3s883TyUfBuUP8=.cer",
           "keyAlias": "debugKey",
-          "keyPassword": "0000001AA5BA921D169632840D6E5B3993F199BE293BB571533AA79286276318BB45D1BA3485EDDE4373",
-          "profile": "C:\\Users\\lovec\\.ohos\\config\\default_media_collector_hw_lziO64kzsLuy6iaegEdZiRxrlX0r78kC-jXPhK7K2fU=.p7b",
+          "keyPassword": "0000001B9CA720FE9897F81404ED138D2B1F2CFC2C99517BDE3B39A726FE087DBEC7BD4DABC3EF8AE91394",
+          "profile": "C:\\Users\\lovec\\.ohos\\config\\default_media_collector_hw_NXesbO_F5z6TM7o1UdfoX-BIZgTPG3s883TyUfBuUP8=.p7b",
           "signAlg": "SHA256withECDSA",
-          "storeFile": "C:\\Users\\lovec\\.ohos\\config\\default_media_collector_hw_lziO64kzsLuy6iaegEdZiRxrlX0r78kC-jXPhK7K2fU=.p12"
+          "storeFile": "C:\\Users\\lovec\\.ohos\\config\\default_media_collector_hw_NXesbO_F5z6TM7o1UdfoX-BIZgTPG3s883TyUfBuUP8=.p12",
+          "storePassword": "0000001B1B394F59C9BE7BA4A5518236A27D1E2D069567A113A2233F4E8D715ADD24D83212555A7FB0E1C3"
         }
       }
     ],
@@ -50,7 +50,8 @@
               "baseUrl": "192.168.1.53:9099/api"
             }
           }
-        }
+        },
+        "targetSdkVersion": "5.1.1(19)"
       },
       {
         "name": "office",
@@ -73,7 +74,7 @@
     ],
     "buildModeSet": [
       {
-        "name": "debug",
+        "name": "debug"
       },
       {
         "name": "release"
