@@ -75,12 +75,12 @@ export default class EntryAbility extends UIAbility {
     // Main window is created, set main page for this ability
     hilog.info(0x0000, 'testTag', '%{public}s', 'Ability onWindowStageCreate');
     hilog.info(0x0000, 'testTag', '%{public}s', `this.contextfilesDir is ${this.context.cacheDir}`);
-    this.windowStage = windowStage
+
     WindowUtils.init(windowStage)
     //一镜到底
     HMRouterTransitions.init(windowStage);
     WebsocketService.init(this.context.getApplicationContext())
-    this.windowInit()
+    this.windowInit(windowStage)
 
     this.initDb();
     windowStage.loadContent('pages/Index', (err) => {
@@ -120,11 +120,9 @@ export default class EntryAbility extends UIAbility {
     this.updateBreakpoint(windowClass.getWindowProperties().windowRect.width);
 
   }
+  private async windowInit(windowStage: window.WindowStage) {
+    this.windowStage = windowStage
 
-  private async windowInit() {
-    if (!this.windowStage) {
-      return;
-    }
 
     let windowClass: window.Window = this.windowStage.getMainWindowSync();
 
