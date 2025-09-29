@@ -1,5 +1,5 @@
 {
-  "modelVersion": "5.0.0",
+  "modelVersion": "5.1.1",
   "description": "Please describe the basic information.",
   "dependencies": {
     "@pura/harmony-dialog": "^1.1.6",
@@ -7,8 +7,9 @@
     "@ohos/ijkplayer": "2.0.6",
     "@visactor/harmony-vchart": "^1.13.5",
     "@wolfx/lodash": "^4.17.21-rc.2",
-    "@hadss/hmrouter": "latest",
-    "@hadss/hmrouter-transitions": "latest"
+    "@hadss/hmrouter": "^1.2.0-rc.0",
+    "@hadss/hmrouter-transitions": "^1.2.0-rc.0",
+//    "@hadss/hmrouter-plugin": "latest"
   },
   "devDependencies": {
     "@ohos/hypium": "1.0.19",

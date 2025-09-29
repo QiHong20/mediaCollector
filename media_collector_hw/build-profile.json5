@@ -5,13 +5,13 @@
         "name": "default",
         "type": "HarmonyOS",
         "material": {
-          "certpath": "C:\\Users\\lovec\\.ohos\\config\\default_media_collector_hw_NXesbO_F5z6TM7o1UdfoX-BIZgTPG3s883TyUfBuUP8=.cer",
+          "certpath": "C:\\Users\\lovec\\.ohos\\config\\default_media_collector_hw_lziO64kzsLuy6iaegEdZiRxrlX0r78kC-jXPhK7K2fU=.cer",
           "keyAlias": "debugKey",
-          "keyPassword": "0000001B9CA720FE9897F81404ED138D2B1F2CFC2C99517BDE3B39A726FE087DBEC7BD4DABC3EF8AE91394",
-          "profile": "C:\\Users\\lovec\\.ohos\\config\\default_media_collector_hw_NXesbO_F5z6TM7o1UdfoX-BIZgTPG3s883TyUfBuUP8=.p7b",
+          "keyPassword": "0000001BA1F209FEDA0120607060C11B1EFA2EA306968EF0FC622582A6D434CE4B974286F5947481B9EB12",
+          "profile": "C:\\Users\\lovec\\.ohos\\config\\default_media_collector_hw_lziO64kzsLuy6iaegEdZiRxrlX0r78kC-jXPhK7K2fU=.p7b",
           "signAlg": "SHA256withECDSA",
-          "storeFile": "C:\\Users\\lovec\\.ohos\\config\\default_media_collector_hw_NXesbO_F5z6TM7o1UdfoX-BIZgTPG3s883TyUfBuUP8=.p12",
-          "storePassword": "0000001B1B394F59C9BE7BA4A5518236A27D1E2D069567A113A2233F4E8D715ADD24D83212555A7FB0E1C3"
+          "storeFile": "C:\\Users\\lovec\\.ohos\\config\\default_media_collector_hw_lziO64kzsLuy6iaegEdZiRxrlX0r78kC-jXPhK7K2fU=.p12",
+          "storePassword": "0000001B06E434FC779BF7FC062613B1716EF1C30C7CFBAB0C6A23CFEAC38C2A5016CFDA5461328FAC0CB1"
         }
       }
     ],
@@ -32,7 +32,7 @@
               "baseUrl": "172.25.192.1:9099/api"
             }
           }
-        }
+        },
       },
       {
         "name": "home",
@@ -69,7 +69,8 @@
               "baseUrl": "192.168.2.112:9099/api"
             }
           }
-        }
+        },
+        "targetSdkVersion": "6.0.0(20)"
       }
     ],
     "buildModeSet": [
