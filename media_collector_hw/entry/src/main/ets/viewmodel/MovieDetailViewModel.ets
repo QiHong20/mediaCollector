@@ -146,6 +146,7 @@ export class MovieDetailViewModel extends BaseDetailViewModel {
       try {
         if (downloadFile.status === 1 || downloadFile.status === 3 || downloadFile.status === 0) {
           //查询任务状态
+          //TODO 完成的话完成后续的操作（移动任务文件
           let task: request.agent.TaskInfo = await request.agent.touch(downloadFile.taskId, "123456789")
           logInfo(LogConstants.download, `TaskInfo is ${JSON.stringify(task)}`)
           downloadFile.downloadedSize = task.progress.processed
