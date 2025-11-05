@@ -72,18 +72,25 @@ export class ResourceService {
         token: "123456789"
       };
       logInfo(LogConstants.download, `创建下载：${JSON.stringify(downloadConfig)}`)
-      let task: request.agent.Task = await request.agent.create(getContext(), config)
+      let task: request.agent.Task = await request.agent.create(context, config)
+      logInfo(LogConstants.download, `创建下载done,taskid is ${task.tid}`)
+
       task.on('progress', (progress) => {
         downloadConfig.progress(task.tid, progress)
       });
       task.on('completed', (progress) => {
         downloadConfig.complete(task.tid, progress)
+        // 该方法需用户管理任务生命周期，任务结束后调用remove释放task对象
+        request.agent.remove(task.tid).catch((e:Object) => {
+          logInfo(LogConstants.download, `remove task failed. error: ${JSON.stringify(e)}`)
+        });
       });
       task.on('pause', (progress) => {
         downloadConfig.pause(task.tid, progress)
       });
       task.on('failed', async (progress: request.agent.Progress) => {
-        console.info('upload task failed.', progress.extras);
+
+        logInfo(LogConstants.download, `upload task failed.${progress.extras}`)
 
         let taskInfo: request.agent.TaskInfo = await request.agent.touch(task.tid, "123456789")
         logInfo(LogConstants.download, `TaskInfo is ${JSON.stringify(taskInfo)}`)

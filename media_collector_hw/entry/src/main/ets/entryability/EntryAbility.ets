@@ -173,7 +173,6 @@ export default class EntryAbility extends UIAbility {
     // 判断数据库版本，如果不匹配则需进行升降级操作
     // 假设当前数据库版本为3，表结构：EMPLOYEE (NAME, AGE, SALARY, CODES, IDENTITY)
     const SQL_CREATE_TABLE = `
-
     CREATE TABLE "download_file" (
   "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
   "fileName" TEXT,
@@ -214,8 +213,6 @@ CREATE INDEX "idx_tvid"
 ON "download_file" (
   "tvid"
 );
-
-
     `; // 建表Sql语句, IDENTITY为bigint类型，sql中指定类型为UNLIMITED INT
 
     relationalStore.getRdbStore(this.context, STORE_CONFIG, (err, store: relationalStore.RdbStore) => {

@@ -42,7 +42,7 @@ export struct TvSeasonDetailPage {
     this.tvSeasonDetailViewModel.tvSeasonId = param.id
     this.title = param.title ? param.title : '';
 
-    await this.tvSeasonDetailViewModel.init(getContext(this))
+    await this.tvSeasonDetailViewModel.init(this.getUIContext())
     this.displaySync = displaySync.create()
     // 设置期望帧率
     const range: ExpectedFrameRateRange = {

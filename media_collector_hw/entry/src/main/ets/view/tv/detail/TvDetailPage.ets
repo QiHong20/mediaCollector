@@ -50,7 +50,7 @@ export struct TvDetailPage {
     let param = HMRouterMgr.getCurrentParam() as TvDetailPageParam
     this.tvDetailViewModel.tvId = param.id
     this.title = param.title ? param.title : '';
-    await this.tvDetailViewModel.init(getContext(this))
+    await this.tvDetailViewModel.init(this.getUIContext())
 
     this.displaySync = displaySync.create()
     // 设置期望帧率

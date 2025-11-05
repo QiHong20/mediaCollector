@@ -55,7 +55,7 @@ export struct CartoonDetailPage {
     if (param.title) {
       this.title = param.title
     }
-    await this.cartoonDetailViewModel.init(getContext(this))
+    await this.cartoonDetailViewModel.init(this.getUIContext())
     this.title = this.cartoonDetailViewModel.data.title
 
     this.displaySync = displaySync.create()

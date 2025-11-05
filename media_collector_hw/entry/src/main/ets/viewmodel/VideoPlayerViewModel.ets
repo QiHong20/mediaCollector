@@ -344,8 +344,10 @@ export class VideoPlayerViewModel {
 
     this.refreshBtnStatus()
 
-    //  判断地址，已经下载则使用本地资源
+    // 判断地址，已经下载则使用本地资源
     let downloadFile = await DownloadFileMapper.getInstance().getByMovieFileId(this.movieFileId)
+    logInfo(LogConstants.player, `downloadFile:${JSON.stringify(downloadFile)}`)
+
     if (downloadFile != null && downloadFile.status === 2) {
 
       try {
@@ -353,11 +355,12 @@ export class VideoPlayerViewModel {
         // let file = fs.openSync(WindowUtils.context.filesDir+"/"+downloadFile.fileName, fs.OpenMode.READ_ONLY);
         let file = fs.openSync(downloadFile.filePath, fs.OpenMode.READ_ONLY);
         let res = fs.statSync(file.fd);
-        logInfo(LogConstants.component, `res:${res}`)
+        logInfo(LogConstants.player, `res:${JSON.stringify(res)}`)
         this.url = file.path
-        logInfo(LogConstants.component, `已下载，播放本地文件:${this.url}`)
+        logInfo(LogConstants.player, `已下载，播放本地文件:${this.url}`)
       } catch (e) {
-        logError(LogConstants.component, `error is ${JSON.stringify(e)}`)
+        logError(LogConstants.player, `error is ${JSON.stringify(e)}`)
+        this.url = `${getHost()}/movie/stream/play/${this.movieFileId}.mkv?token=${AppStorage.get("token") as string}`
       }
     } else {
       this.url = `${getHost()}/movie/stream/play/${this.movieFileId}.mkv?token=${AppStorage.get("token") as string}`

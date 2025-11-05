@@ -54,7 +54,7 @@ export struct MovieDetailPage {
     let param = HMRouterMgr.getCurrentParam() as MovieDetailPageParam
     this.movieDetailViewModel.movieId = param.id
 
-    await this.movieDetailViewModel.init(getContext(this))
+    await this.movieDetailViewModel.init(this.getUIContext())
     this.displaySync = displaySync.create()
     // 设置期望帧率
     const range: ExpectedFrameRateRange = {
@@ -180,7 +180,15 @@ export struct MovieDetailPage {
           .width(28)
           .height(28)
           .onClick(async () => {
-            this.movieDetailViewModel.downloadFile()
+            //下载文件
+            DialogUtils.openConfirmDialog(this.getUIContext(), {
+              title: `是否下载该影片至本地`,
+              onConfirm: async () => {
+                this.movieDetailViewModel.downloadFile()
+              },
+              onCancel() {
+              }
+            })
           })
 
           Image($r("app.media.more"))

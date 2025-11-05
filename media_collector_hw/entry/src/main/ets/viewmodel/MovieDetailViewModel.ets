@@ -6,9 +6,10 @@ import { MovieInfoResponseVO, MovieListResponseVO, MoviePreviewListResponseVO } 
 import { MovieService } from '../service/MovieService';
 import { BaseDatasource } from '../utils/BaseDatasource';
 import { logError, logInfo } from '../utils/LogUtils';
-import { request } from '@kit.BasicServicesKit';
+import { BusinessError, request } from '@kit.BasicServicesKit';
 import { ResourceService } from '../service/ResourceService';
 import { FileUtils } from '../utils/FileUtils';
+import { fileUri, fileIo as fs } from '@kit.CoreFileKit';
 import { DownloadFile } from '../db/entity/DownloadFile';
 import { BaseDetailViewModel } from './base/BaseDetailViewModel';
 import { HMRouterMgr } from '@hadss/hmrouter';
@@ -131,11 +132,14 @@ export class MovieDetailViewModel extends BaseDetailViewModel {
 
     }
 
-    //检测是否已经下载了该文件
+    //查询该电影是否有关联的下载文件，检测是否已经下载了该文件
     let downloadFiles: DownloadFile[] = await DownloadFileMapper.getInstance().selectByMovieId(this.movieId)
     // let downloadFiles = await DownloadFileMapper.getInstance().list()
     logInfo(LogConstants.download,
       `check download movieId is ${this.movieId},downloadFiles is ${JSON.stringify(downloadFiles)}`)
+
+    //TODO 检测是否存在，并且更新任务状态（删除获取更新）
+
     // 更新下载任务进度
 
     for (let downloadFile of downloadFiles) {
@@ -184,7 +188,7 @@ export class MovieDetailViewModel extends BaseDetailViewModel {
     }, { httpCancel: this.httpCancel })
   }
 
-  async downloadFileHandle() {
+  async downloadFileHandle(folder: string) {
     if (this.fileDownloadStatus !== -1) {
       return;
     }
@@ -218,12 +222,16 @@ export class MovieDetailViewModel extends BaseDetailViewModel {
     // await NotificationUtils.notificationDownloading(getContext(this), videoFile.id,
     //   this.movieDetailViewModel.movieInfoData.title, 0)
 
+    // const URI = new fileUri.FileUri(folder + '/test.mp4').path;
+    // const file = fs.openSync(URI, fs.OpenMode.CREATE | fs.OpenMode.READ_WRITE);
+    // fs.writeSync(file.fd, 'Hello World!');
+    // fs.closeSync(file.fd);
     // 创建下载任务            添加监听，回写数据库，刷新通知进度
     let task: request.agent.Task | null = await ResourceService.getInstance().download(
-      getContext(this),
+      this.context?.getHostContext()!,
       {
         url,
-        // savePath: URI,
+        // savePath: folder+'/xxx.mp4',
         title: this.data.title,
         description: this.data.title,
         fileName,
@@ -246,6 +254,7 @@ export class MovieDetailViewModel extends BaseDetailViewModel {
 
         },
         complete: async (taskId: string) => {
+          // fs.closeSync(file.fd);
           let downloadFile: DownloadFile | null = await DownloadFileMapper.getInstance().getByTaskId(taskId)
           if (!downloadFile) {
             logInfo(LogConstants.download, `未找到下载任务：${taskId}`)
@@ -259,6 +268,29 @@ export class MovieDetailViewModel extends BaseDetailViewModel {
           ResourceService.getInstance().removeTask(taskId)
           this.fileDownloadProgress = 100
           this.fileDownloadStatus = 2
+          try {
+            //完成后复制过去
+            const URI = new fileUri.FileUri(folder + '/' + downloadFile.fileName).path;
+            const file = fs.openSync(URI, fs.OpenMode.CREATE | fs.OpenMode.READ_WRITE);
+            let srcDirUriLocal: string = fileUri.getUriFromPath(downloadFile.filePath);
+            let dstDirUriLocal: string = fileUri.getUriFromPath(URI);
+
+            //TODO 拷贝工作放到工具类
+            fs.copy(srcDirUriLocal, dstDirUriLocal, (err: BusinessError) => {
+              if (err) {
+                logError(LogConstants.download,`Failed to copy. Code: ${err.code}, message: ${err.message}`)
+                return;
+              }
+              fs.unlinkSync(downloadFile?.filePath)
+              downloadFile!.filePath=URI
+              DownloadFileMapper.getInstance().updateById(downloadFile!)
+              logInfo(LogConstants.download,"Succeeded in copying.")
+
+            })
+            fs.closeSync(file.fd);
+          } catch (err) {
+            logError(LogConstants.download,`Failed to copy. Code: ${err.code}, message: ${err.message}`)
+          }
 
 
         },

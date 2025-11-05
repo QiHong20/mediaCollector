@@ -41,7 +41,7 @@ export struct ActorDetailPage {
     let param = HMRouterMgr.getCurrentParam() as ActorDetailPageParam
     this.actorDetailViewModel.actorId = param.id
     this.title = param.title
-    await this.actorDetailViewModel.init(getContext(this))
+    await this.actorDetailViewModel.init(this.getUIContext())
 
 
   }

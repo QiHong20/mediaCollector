@@ -39,7 +39,7 @@ export struct TvEpisodeDetailPage {
     let param = HMRouterMgr.getCurrentParam() as TvEpisodeDetailPageParam
     this.tvEpisodeDetailViewModel.tvEpisodeId = param.id
     this.title = param.title ? param.title : '';
-    await this.tvEpisodeDetailViewModel.init(getContext(this))
+    await this.tvEpisodeDetailViewModel.init(this.getUIContext())
     this.displaySync = displaySync.create()
     // 设置期望帧率
     const range: ExpectedFrameRateRange = {

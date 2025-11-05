@@ -29,10 +29,11 @@
           "arkOptions": {
             // 工程级自定义参数
             "buildProfileFields": {
-              "baseUrl": "172.25.192.1:9099/api"
+              "baseUrl": "192.168.2.147:9099/api"
             }
           }
         },
+        "targetSdkVersion": "6.0.0(20)"
       },
       {
         "name": "home",
