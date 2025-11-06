@@ -24,6 +24,9 @@ export class FileUtils {
       return false;
     }
   }
+
+
+
   static async isExist(filePath: string): Promise<boolean> {
     try {
       logInfo(LogConstants.download, `check file is exist:${filePath}`)

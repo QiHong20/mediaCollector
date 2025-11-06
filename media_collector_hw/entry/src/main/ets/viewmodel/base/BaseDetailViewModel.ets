@@ -20,10 +20,10 @@ export abstract class BaseDetailViewModel {
 
   async init(context: UIContext) {
     try {
+      this.context = context;
       await this.initHandle()
       this.viewed = this.initViewed()
 
-      this.context = context;
       this.fun = (data: WebsocketMessage) => {
         this.refreshInfoHandle(data)
       }

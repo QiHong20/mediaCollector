@@ -6,10 +6,9 @@ import { MovieInfoResponseVO, MovieListResponseVO, MoviePreviewListResponseVO } 
 import { MovieService } from '../service/MovieService';
 import { BaseDatasource } from '../utils/BaseDatasource';
 import { logError, logInfo } from '../utils/LogUtils';
-import { BusinessError, request } from '@kit.BasicServicesKit';
+import { request } from '@kit.BasicServicesKit';
 import { ResourceService } from '../service/ResourceService';
 import { FileUtils } from '../utils/FileUtils';
-import { fileUri, fileIo as fs } from '@kit.CoreFileKit';
 import { DownloadFile } from '../db/entity/DownloadFile';
 import { BaseDetailViewModel } from './base/BaseDetailViewModel';
 import { HMRouterMgr } from '@hadss/hmrouter';
@@ -143,17 +142,33 @@ export class MovieDetailViewModel extends BaseDetailViewModel {
       try {
         if (downloadFile.status === 1 || downloadFile.status === 3 || downloadFile.status === 0) {
           //查询任务状态
-          let task: request.agent.TaskInfo = await request.agent.touch(downloadFile.taskId, "123456789")
-          logInfo(LogConstants.download, `TaskInfo is ${JSON.stringify(task)}`)
-          downloadFile.downloadedSize = task.progress.processed
-          downloadFile.fileSize = task.progress.sizes[0]
-          this.fileDownloadProgress = task.progress.processed / task.progress.sizes[0] * 100
-          if (task.progress.state === request.agent.State.COMPLETED) {
+          let taskInfo: request.agent.TaskInfo = await request.agent.touch(downloadFile.taskId, "123456789")
+          logInfo(LogConstants.download, `TaskInfo is ${JSON.stringify(taskInfo)}`)
+
+          let task: request.agent.Task =
+            await request.agent.getTask(this.context?.getHostContext(), downloadFile.taskId, "123456789")
+          logInfo(LogConstants.download, `task is ${JSON.stringify(task)}`)
+
+          task.on("progress", (progress: request.agent.Progress) => {
+            this.onProgress(task.tid, progress)
+          })
+          task.on("completed", () => {
+            this.onCompleted(task.tid)
+          })
+          task.on("pause", (progress: request.agent.Progress) => {
+            this.onPause(task.tid, progress)
+          })
+
+
+          downloadFile.downloadedSize = taskInfo.progress.processed
+          downloadFile.fileSize = taskInfo.progress.sizes[0]
+          this.fileDownloadProgress = taskInfo.progress.processed / taskInfo.progress.sizes[0] * 100
+          if (taskInfo.progress.state === request.agent.State.COMPLETED) {
             // 完成的话完成后续的操作（移动任务文件
 
-            let flag=await FileUtils.moveFile(task.saveas!,downloadFile.filePath)
+            let flag = await FileUtils.moveFile(taskInfo.saveas!, downloadFile.filePath)
 
-            if(flag){
+            if (flag) {
               downloadFile.downloadedTime = new Date().getTime()
               downloadFile.status = 2
               this.fileDownloadStatus = 2
@@ -161,8 +176,7 @@ export class MovieDetailViewModel extends BaseDetailViewModel {
             }
 
 
-
-          } else if (task.progress.state === request.agent.State.RUNNING) {
+          } else if (taskInfo.progress.state === request.agent.State.RUNNING) {
             downloadFile.status = 1
             this.fileDownloadStatus = 1
           } else {
@@ -170,17 +184,17 @@ export class MovieDetailViewModel extends BaseDetailViewModel {
             this.fileDownloadStatus = 0
           }
           logInfo(LogConstants.download,
-            `Succeeded in querying a  task.taskId is ${downloadFile.taskId}  result: ${JSON.stringify(task.progress)}`);
-          logInfo(LogConstants.download, ` result: ${JSON.stringify(task)}`);
+            `Succeeded in querying a  task.taskId is ${downloadFile.taskId}  result: ${JSON.stringify(taskInfo.progress)}`);
+          logInfo(LogConstants.download, ` result: ${JSON.stringify(taskInfo)}`);
           await DownloadFileMapper.getInstance().updateById(downloadFile)
         } else if (downloadFile.status === 2) {
           // 检测是否存在，并且更新任务状态（删除或者更新）
-          let isExist=(await FileUtils.isExist(downloadFile.filePath))
+          let isExist = (await FileUtils.isExist(downloadFile.filePath))
           logInfo(LogConstants.download, `isExist is ${isExist}`)
-          if(!isExist){
+          if (!isExist) {
             this.fileDownloadStatus = -1
             await DownloadFileMapper.getInstance().deleteById(downloadFile)
-          }else{
+          } else {
             this.fileDownloadStatus = 2
           }
 
@@ -203,6 +217,7 @@ export class MovieDetailViewModel extends BaseDetailViewModel {
       rate: value
     }, { httpCancel: this.httpCancel })
   }
+
 
   async downloadFileHandle(folder: string) {
     if (this.fileDownloadStatus !== -1) {
@@ -243,7 +258,7 @@ export class MovieDetailViewModel extends BaseDetailViewModel {
     // fs.writeSync(file.fd, 'Hello World!');
     // fs.closeSync(file.fd);
     // 创建下载任务            添加监听，回写数据库，刷新通知进度
-    let completeSavePath: string = folder + '/' +fileName;
+    let completeSavePath: string = folder + '/' + fileName;
 
     let task: request.agent.Task | null = await ResourceService.getInstance().download(
       this.context?.getHostContext()!,
@@ -255,53 +270,15 @@ export class MovieDetailViewModel extends BaseDetailViewModel {
         description: this.data.title,
         fileName,
         progress: async (taskId: string, progress: request.agent.Progress) => {
-
-          logInfo(LogConstants.download,
-            "download receivedSize:" + progress.processed + " totalSize:" + progress.sizes[0]);
-          this.fileDownloadProgress = progress.processed / progress.sizes[0] * 100
-
-          // await NotificationUtils.notificationDownloading(getContext(this), videoFile.id,
-          //   this.movieDetailViewModel.movieInfoData.title, (progress.processed / progress.sizes[0] * 100))
-          let downloadFile: DownloadFile | null = await DownloadFileMapper.getInstance().getByTaskId(taskId)
-          if (!downloadFile) {
-            logInfo(LogConstants.download, `未找到下载任务：${taskId}`)
-            return;
-          }
-          downloadFile.downloadedSize = progress.processed
-          downloadFile.fileSize = progress.sizes[0]
-          DownloadFileMapper.getInstance().updateById(downloadFile)
-
+          this.onProgress(taskId, progress)
         },
         complete: async (taskId: string) => {
-          // fs.closeSync(file.fd);
-          let downloadFile: DownloadFile | null = await DownloadFileMapper.getInstance().getByTaskId(taskId)
-          if (!downloadFile) {
-            logInfo(LogConstants.download, `未找到下载任务：${taskId}`)
-            return;
-          }
-          downloadFile.status = 2;
-          downloadFile.downloadedSize = downloadFile.fileSize
-          downloadFile.downloadedTime = new Date().getTime()
-          DownloadFileMapper.getInstance().updateById(downloadFile)
-
-          ResourceService.getInstance().removeTask(taskId)
-          this.fileDownloadProgress = 100
-          this.fileDownloadStatus = 2
-
-
+          this.onCompleted(taskId);
 
         },
         pause: async (taskId: string, progress: request.agent.Progress) => {
 
-          let downloadFile: DownloadFile | null = await DownloadFileMapper.getInstance().getByTaskId(taskId)
-          if (!downloadFile) {
-            logInfo(LogConstants.download, `未找到下载任务：${taskId}`)
-            return;
-          }
-          this.fileDownloadProgress = progress.processed / progress.sizes[0] * 100
-          this.fileDownloadStatus = 0
-          downloadFile.downloadedSize = progress.processed
-          DownloadFileMapper.getInstance().updateById(downloadFile)
+          this.onPause(taskId, progress)
         },
       }
     )
@@ -339,5 +316,52 @@ export class MovieDetailViewModel extends BaseDetailViewModel {
       pageUrl: PageConstant.VideoPlayerPage,
       param
     })
+  }
+
+  async onPause(taskId: string, progress: request.agent.Progress) {
+
+    let downloadFile: DownloadFile | null = await DownloadFileMapper.getInstance().getByTaskId(taskId)
+    if (!downloadFile) {
+      logInfo(LogConstants.download, `未找到下载任务：${taskId}`)
+      return;
+    }
+    this.fileDownloadProgress = progress.processed / progress.sizes[0] * 100
+    this.fileDownloadStatus = 0
+    downloadFile.downloadedSize = progress.processed
+    DownloadFileMapper.getInstance().updateById(downloadFile)
+  }
+
+  async onProgress(taskId: string, progress: request.agent.Progress) {
+    logInfo(LogConstants.download,
+      "download receivedSize:" + progress.processed + " totalSize:" + progress.sizes[0]);
+    this.fileDownloadProgress = progress.processed / progress.sizes[0] * 100
+
+    // await NotificationUtils.notificationDownloading(getContext(this), videoFile.id,
+    //   this.movieDetailViewModel.movieInfoData.title, (progress.processed / progress.sizes[0] * 100))
+    let downloadFile: DownloadFile | null = await DownloadFileMapper.getInstance().getByTaskId(taskId)
+    if (!downloadFile) {
+      logInfo(LogConstants.download, `未找到下载任务：${taskId}`)
+      return;
+    }
+    downloadFile.downloadedSize = progress.processed
+    downloadFile.fileSize = progress.sizes[0]
+    DownloadFileMapper.getInstance().updateById(downloadFile)
+  }
+
+  async onCompleted(taskId: string) {
+    // fs.closeSync(file.fd);
+    let downloadFile: DownloadFile | null = await DownloadFileMapper.getInstance().getByTaskId(taskId)
+    if (!downloadFile) {
+      logInfo(LogConstants.download, `未找到下载任务：${taskId}`)
+      return;
+    }
+    downloadFile.status = 2;
+    downloadFile.downloadedSize = downloadFile.fileSize
+    downloadFile.downloadedTime = new Date().getTime()
+    DownloadFileMapper.getInstance().updateById(downloadFile)
+
+    ResourceService.getInstance().removeTask(taskId)
+    this.fileDownloadProgress = 100
+    this.fileDownloadStatus = 2
   }
 }
