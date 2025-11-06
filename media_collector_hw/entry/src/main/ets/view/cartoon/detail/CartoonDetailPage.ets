@@ -518,48 +518,12 @@ export struct CartoonDetailPage {
                             .getResource(downloadUrl)
                           // //保存临时位置
 
-                          // let uri =
-                          //   await FileUtils.saveTempFile(WindowUtils.context, MD5.digestSync(downloadUrl) + ".jpg",
-                          //     data)
-
-                          //保存至download文件夹
-                          const documentViewPicker =
-                            new picker.DocumentViewPicker(this.getUIContext().getHostContext() as Context);
-                          const documentSaveOptions = new picker.DocumentSaveOptions();
-                          try {
-                            documentSaveOptions.pickerMode = picker.DocumentPickerMode.DOWNLOAD;
-                            let documentSaveResult: Array<string> = await documentViewPicker.save(documentSaveOptions)
-                            // 开始保存
-                            let uri = documentSaveResult[0];
-                            logInfo(LogConstants.download,
-                              '11111111:' + uri);
-
-                            const cartoonPageFilePath =
-                              new fileUri.FileUri(uri +
-                                `/${this.cartoonDetailViewModel.data.title}/${item.title}`).path;
-
-                            const cartoonPageFileParentPath =
-                              new fileUri.FileUri(uri +
-                                `/${this.cartoonDetailViewModel.data.title}`).path;
-                            logInfo(LogConstants.download,
-                              '222222222:' + cartoonPageFileParentPath);
-                            fs.mkdirSync(cartoonPageFileParentPath)
-
-                            logInfo(LogConstants.download,
-                              '3333333:' + uri +
-                                `/${this.cartoonDetailViewModel.data.title}`);
-                            const file = fs.openSync(cartoonPageFilePath, fs.OpenMode.CREATE | fs.OpenMode.READ_WRITE);
-
-                            fs.writeSync(file.fd, data);
-                            fs.closeSync(file.fd);
-                            logInfo(LogConstants.download,
-                              'documentViewPicker.save succeed and uri is:' + uri);
+                          if(await FileUtils.saveFileToDownloadDirectory(this.getUIContext().getHostContext() as Context,data,this.cartoonDetailViewModel.data.title,item.title!)){
                             ToastUtil.showShort("下载成功")
-                          } catch (e) {
-                            logInfo(LogConstants.download,
-                              'documentViewPicker.save failed and error is:' + e);
+                          }else{
                             ToastUtil.showShort("下载失败")
                           }
+
                         }
                       }, {
                         name: "分享",

@@ -1,8 +1,39 @@
-import { fileUri, fileIo as fs } from '@kit.CoreFileKit';
+import { fileUri, fileIo as fs, picker } from '@kit.CoreFileKit';
 import { LogConstants } from '../common/LogConstants';
 import { logError, logInfo } from './LogUtils';
 
 export class FileUtils {
+   static async saveFileToDownloadDirectory(context:Context,data: ArrayBuffer, folder: string, fileName: string):Promise<boolean> {
+    //保存至download文件夹
+    const documentViewPicker =
+      new picker.DocumentViewPicker(context);
+    const documentSaveOptions = new picker.DocumentSaveOptions();
+    try {
+      documentSaveOptions.pickerMode = picker.DocumentPickerMode.DOWNLOAD;
+      let documentSaveResult: Array<string> = await documentViewPicker.save(documentSaveOptions)
+      // 开始保存
+      let uri = documentSaveResult[0];
+      const cartoonPageFilePath =
+        new fileUri.FileUri(uri +
+          `${folder}/${fileName}`).path;
+
+      const cartoonPageFileParentPath =
+        new fileUri.FileUri(uri +
+          `${folder}`).path;
+
+      fs.mkdirSync(cartoonPageFileParentPath)
+      const file = fs.openSync(cartoonPageFilePath, fs.OpenMode.CREATE | fs.OpenMode.READ_WRITE);
+      fs.writeSync(file.fd, data);
+      fs.closeSync(file.fd);
+      logInfo(LogConstants.download,
+        'documentViewPicker.save succeed and uri is:' + uri);
+      return true;
+    } catch (e) {
+      logInfo(LogConstants.download,
+        'documentViewPicker.save failed and error is:' + e);
+      return false;
+    }
+  }
   static async  moveFile(srcFile:string,targetFile:string):Promise<boolean> {
     try {
       logInfo(LogConstants.download, `move file from ${srcFile} to ${targetFile}`)
