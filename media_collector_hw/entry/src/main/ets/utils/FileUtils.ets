@@ -3,7 +3,7 @@ import { LogConstants } from '../common/LogConstants';
 import { logError, logInfo } from './LogUtils';
 
 export class FileUtils {
-   static async saveFileToDownloadDirectory(context:Context,data: ArrayBuffer, folder: string, fileName: string):Promise<boolean> {
+   static async saveFileToDownloadDirectory(context:Context,data: ArrayBuffer, folder: string="", fileName: string):Promise<boolean> {
     //保存至download文件夹
     const documentViewPicker =
       new picker.DocumentViewPicker(context);
@@ -11,6 +11,7 @@ export class FileUtils {
     try {
       documentSaveOptions.pickerMode = picker.DocumentPickerMode.DOWNLOAD;
       let documentSaveResult: Array<string> = await documentViewPicker.save(documentSaveOptions)
+
       // 开始保存
       let uri = documentSaveResult[0];
       const cartoonPageFilePath =
@@ -20,8 +21,11 @@ export class FileUtils {
       const cartoonPageFileParentPath =
         new fileUri.FileUri(uri +
           `${folder}`).path;
-
-      fs.mkdirSync(cartoonPageFileParentPath)
+      logInfo(LogConstants.download,`开始保存文件:${cartoonPageFileParentPath}`)
+      if(folder!==''){
+        logInfo(LogConstants.download,`创建父级文件夹:${ folder}`)
+        fs.mkdirSync(cartoonPageFileParentPath)
+      }
       const file = fs.openSync(cartoonPageFilePath, fs.OpenMode.CREATE | fs.OpenMode.READ_WRITE);
       fs.writeSync(file.fd, data);
       fs.closeSync(file.fd);

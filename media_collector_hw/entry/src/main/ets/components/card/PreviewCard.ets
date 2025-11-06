@@ -1,5 +1,5 @@
 import { HMRouterMgr } from '@hadss/hmrouter';
-import { MD5 } from '@pura/harmony-utils';
+import { MD5, ToastUtil } from '@pura/harmony-utils';
 import { LogConstants } from '../../common/LogConstants';
 import { PageConstant } from '../../constant/PageConstant';
 import { MoviePreviewItemVO } from '../../model/MovieData';
@@ -99,6 +99,29 @@ export struct PreviewCard {
               let uri = await FileUtils.saveTempFile(getContext(this), MD5.digestSync(downloadUrl) + ".gif", data)
               //分享
               ShareUtils.shareImage(getContext(this), uri)
+            }
+          },{
+            name: "下载gif",
+            handler: async (operate: SheetOperate) => {
+              operate.close();
+              let downloadUrl = ResourceService.getInstance()
+                .getPreviewGifUrl({
+                  id: this.data.id
+                })
+              logInfo(LogConstants.component, `下载gif并分享:${downloadUrl}`)
+              // 下载gif
+              let data = await ResourceService.getInstance()
+                .getResource(downloadUrl, { httpCancel: this.httpCancel })
+
+              if(await FileUtils.saveFileToDownloadDirectory(this.getUIContext().getHostContext() as Context,data,undefined,MD5.digestSync(downloadUrl) + ".gif")){
+                ToastUtil.showShort("下载成功")
+              }else{
+                ToastUtil.showShort("下载失败")
+              }
+
+
+
+
             }
           }, {
             name: this.data.isFavorite === 1 ? "取消收藏" : "收藏",

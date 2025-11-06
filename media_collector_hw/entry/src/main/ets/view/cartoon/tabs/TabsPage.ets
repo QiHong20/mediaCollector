@@ -23,7 +23,7 @@ import { ResourceService } from '../../../service/ResourceService'
 import { FileUtils } from '../../../utils/FileUtils'
 import { ShareUtils } from '../../../utils/ShareUtils'
 import { WindowUtils } from '../../../utils/WindowUtils'
-import { MD5 } from '@pura/harmony-utils'
+import { MD5, ToastUtil } from '@pura/harmony-utils'
 import { DialogUtils } from '../../../utils/DialogUtils'
 import { CartoonDetailPageParam } from '../detail/CartoonDetailPage'
 import { UserFavoriteService } from '../../../service/UserFavoriteService'
@@ -99,7 +99,26 @@ export function CartoonFavoriteCardBuild(data: BaseEntityData) {
           ShareUtils.shareImage(WindowUtils.context, uri)
 
         }
-      }, {
+      },
+        {
+          name: "下载",
+          handler: async (operate) => {
+            operate.close();
+            let downloadUrl = ResourceService.getInstance()
+              .getCartoonPageDownloadUrl({
+                id: cartoonPageShowData.id
+              })
+            // 下载
+            let data = await ResourceService.getInstance()
+              .getResource(downloadUrl)
+            if(await FileUtils.saveFileToDownloadDirectory(WindowUtils.getUiContext().getHostContext() as Context,data,"",cartoonPageShowData.fileName)){
+              ToastUtil.showShort("下载成功")
+            }else{
+              ToastUtil.showShort("下载失败")
+            }
+
+          }
+        },{
         name: (data as CartoonPageShowVO).isFavorite === 1 ? "取消收藏" : "收藏",
         handler: async (operate) => {
           operate.close();
