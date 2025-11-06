@@ -14,6 +14,10 @@ export struct NetworkPage {
   async aboutToAppear(): Promise<void> {
     this.networkManagerViewModel.init()
   }
+  async aboutToDisappear() {
+    this.networkManagerViewModel.destory()
+
+  }
 
   @Builder
   contentBuilder() {

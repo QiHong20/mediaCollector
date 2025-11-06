@@ -164,19 +164,8 @@ export class MovieDetailViewModel extends BaseDetailViewModel {
           downloadFile.fileSize = taskInfo.progress.sizes[0]
           this.fileDownloadProgress = taskInfo.progress.processed / taskInfo.progress.sizes[0] * 100
           if (taskInfo.progress.state === request.agent.State.COMPLETED) {
-            // 完成的话完成后续的操作（移动任务文件
-
+            //走完成分支
             this.onCompleted(task.tid)
-            // let flag = await FileUtils.moveFile(taskInfo.saveas!, downloadFile.filePath)
-            //
-            // if (flag) {
-            //   downloadFile.downloadedTime = new Date().getTime()
-            //   downloadFile.status = 2
-            //   this.fileDownloadStatus = 2
-            //   await ResourceService.getInstance().removeTask(downloadFile.taskId)
-            // }
-
-
           } else if (taskInfo.progress.state === request.agent.State.RUNNING) {
             downloadFile.status = 1
             this.fileDownloadStatus = 1
@@ -198,10 +187,7 @@ export class MovieDetailViewModel extends BaseDetailViewModel {
           } else {
             this.fileDownloadStatus = 2
           }
-
-
         }
-
 
       } catch (e) {
         logError(LogConstants.download, `${e}`)
@@ -359,7 +345,7 @@ export class MovieDetailViewModel extends BaseDetailViewModel {
     try {
       let task: request.agent.Task =
         await request.agent.getTask(this.context?.getHostContext(), downloadFile.taskId, "123456789")
-      if(await FileUtils.moveFile(task.config.saveas!, downloadFile.filePath)){
+      if (await FileUtils.moveFile(task.config.saveas!, downloadFile.filePath)) {
         downloadFile.status = 2;
         downloadFile.downloadedSize = downloadFile.fileSize
         downloadFile.downloadedTime = new Date().getTime()
@@ -371,8 +357,6 @@ export class MovieDetailViewModel extends BaseDetailViewModel {
     } catch (error) {
       logInfo(LogConstants.download, `下载完成异常：${error}`)
     }
-
-
 
 
   }
