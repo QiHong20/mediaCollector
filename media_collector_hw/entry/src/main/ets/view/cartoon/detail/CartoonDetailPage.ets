@@ -30,8 +30,9 @@ import { DialogUtils } from '../../../utils/DialogUtils';
 import { FileUtils } from '../../../utils/FileUtils';
 import { ShareUtils } from '../../../utils/ShareUtils';
 import { WindowUtils } from '../../../utils/WindowUtils';
-import { MD5 } from '@pura/harmony-utils';
+import { MD5, ToastUtil } from '@pura/harmony-utils';
 import { UserFavoriteService } from '../../../service/UserFavoriteService';
+import { fileUri, fileIo as fs, picker } from '@kit.CoreFileKit';
 
 
 export interface CartoonDetailPageParam {
@@ -505,6 +506,62 @@ export struct CartoonDetailPage {
                     cartoonTitle: this.cartoonDetailViewModel.data.title,
                     onLongPressHandle: (showData) => {
                       let param: SheetDialogParam = new SheetDialogParam([{
+                        name: "下载",
+                        handler: async (operate) => {
+                          operate.close();
+                          let downloadUrl = ResourceService.getInstance()
+                            .getCartoonPageDownloadUrl({
+                              id: showData.id
+                            })
+                          // 下载
+                          let data = await ResourceService.getInstance()
+                            .getResource(downloadUrl)
+                          // //保存临时位置
+
+                          // let uri =
+                          //   await FileUtils.saveTempFile(WindowUtils.context, MD5.digestSync(downloadUrl) + ".jpg",
+                          //     data)
+
+                          //保存至download文件夹
+                          const documentViewPicker =
+                            new picker.DocumentViewPicker(this.getUIContext().getHostContext() as Context);
+                          const documentSaveOptions = new picker.DocumentSaveOptions();
+                          try {
+                            documentSaveOptions.pickerMode = picker.DocumentPickerMode.DOWNLOAD;
+                            let documentSaveResult: Array<string> = await documentViewPicker.save(documentSaveOptions)
+                            // 开始保存
+                            let uri = documentSaveResult[0];
+                            logInfo(LogConstants.download,
+                              '11111111:' + uri);
+
+                            const cartoonPageFilePath =
+                              new fileUri.FileUri(uri +
+                                `/${this.cartoonDetailViewModel.data.title}/${item.title}`).path;
+
+                            const cartoonPageFileParentPath =
+                              new fileUri.FileUri(uri +
+                                `/${this.cartoonDetailViewModel.data.title}`).path;
+                            logInfo(LogConstants.download,
+                              '222222222:' + cartoonPageFileParentPath);
+                            fs.mkdirSync(cartoonPageFileParentPath)
+
+                            logInfo(LogConstants.download,
+                              '3333333:' + uri +
+                                `/${this.cartoonDetailViewModel.data.title}`);
+                            const file = fs.openSync(cartoonPageFilePath, fs.OpenMode.CREATE | fs.OpenMode.READ_WRITE);
+
+                            fs.writeSync(file.fd, data);
+                            fs.closeSync(file.fd);
+                            logInfo(LogConstants.download,
+                              'documentViewPicker.save succeed and uri is:' + uri);
+                            ToastUtil.showShort("下载成功")
+                          } catch (e) {
+                            logInfo(LogConstants.download,
+                              'documentViewPicker.save failed and error is:' + e);
+                            ToastUtil.showShort("下载失败")
+                          }
+                        }
+                      }, {
                         name: "分享",
                         handler: async (operate) => {
                           operate.close();
