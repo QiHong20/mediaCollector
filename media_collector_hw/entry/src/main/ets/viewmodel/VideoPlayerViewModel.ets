@@ -350,12 +350,14 @@ export class VideoPlayerViewModel {
 
     if (downloadFile != null && downloadFile.status === 2) {
 
+
       try {
         // let file = fs.openSync(WindowUtils.context.cacheDir+"/"+downloadFile.filePath, fs.OpenMode.READ_ONLY);
         // let file = fs.openSync(WindowUtils.context.filesDir+"/"+downloadFile.fileName, fs.OpenMode.READ_ONLY);
         let file = fs.openSync(downloadFile.filePath, fs.OpenMode.READ_ONLY);
         let res = fs.statSync(file.fd);
         logInfo(LogConstants.player, `res:${JSON.stringify(res)}`)
+        fs.closeSync(file.fd)
         this.url = file.path
         logInfo(LogConstants.player, `已下载，播放本地文件:${this.url}`)
       } catch (e) {

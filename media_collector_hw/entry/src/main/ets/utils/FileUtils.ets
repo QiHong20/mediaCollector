@@ -3,6 +3,45 @@ import { LogConstants } from '../common/LogConstants';
 import { logError, logInfo } from './LogUtils';
 
 export class FileUtils {
+  static async  moveFile(srcFile:string,targetFile:string):Promise<boolean> {
+    try {
+      logInfo(LogConstants.download, `move file from ${srcFile} to ${targetFile}`)
+      //完成后复制过去
+      const URI = new fileUri.FileUri(targetFile).path;
+      // const file = fs.openSync(URI, fs.OpenMode.CREATE | fs.OpenMode.READ_WRITE);
+      let srcDirUriLocal: string = fileUri.getUriFromPath(srcFile);
+      let dstDirUriLocal: string = fileUri.getUriFromPath(URI);
+
+      // 复制文件
+      await fs.copy(srcDirUriLocal, dstDirUriLocal)
+      // 删除源文件
+      fs.unlinkSync(srcFile)
+      logInfo(LogConstants.download, "Succeeded in copying.")
+      return true;
+      // fs.closeSync(file.fd);
+    } catch (err) {
+      logError(LogConstants.download, `Failed to copy. Code: ${err.code}, message: ${err.message}`)
+      return false;
+    }
+  }
+  static async isExist(filePath: string): Promise<boolean> {
+    try {
+      logInfo(LogConstants.download, `check file is exist:${filePath}`)
+      // let uri = fileUri.getUriFromPath(filePath);
+      // logInfo(LogConstants.download, `check file is exist,uri: ${uri}`)
+      let file = await fs.open(filePath, fs.OpenMode.READ_ONLY);
+      logInfo(LogConstants.download, ` file is exist,`)
+      await fs.close(file)
+      logInfo(LogConstants.download, ` close file`)
+
+      return true;
+    } catch (e) {
+      logError(LogConstants.download, `exist  error ${e}`);
+      return false;
+    }
+  }
+
+
   /**
    *
    * @param context
@@ -39,11 +78,9 @@ export class FileUtils {
   static getSuffixName(filePath: string): string {
     return filePath.substring(filePath.lastIndexOf("."))
   }
-
-
 }
 
-export function byteAmountToPretty(amount:number) {
+export function byteAmountToPretty(amount: number) {
   let tail = ["B", "KB", "MB", "GB", "TB"];
   if (!amount) {
     return "未知";

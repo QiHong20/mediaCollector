@@ -138,24 +138,30 @@ export class MovieDetailViewModel extends BaseDetailViewModel {
     logInfo(LogConstants.download,
       `check download movieId is ${this.movieId},downloadFiles is ${JSON.stringify(downloadFiles)}`)
 
-    //TODO 检测是否存在，并且更新任务状态（删除获取更新）
-
     // 更新下载任务进度
     for (let downloadFile of downloadFiles) {
       try {
         if (downloadFile.status === 1 || downloadFile.status === 3 || downloadFile.status === 0) {
           //查询任务状态
-          //TODO 完成的话完成后续的操作（移动任务文件
           let task: request.agent.TaskInfo = await request.agent.touch(downloadFile.taskId, "123456789")
           logInfo(LogConstants.download, `TaskInfo is ${JSON.stringify(task)}`)
           downloadFile.downloadedSize = task.progress.processed
           downloadFile.fileSize = task.progress.sizes[0]
           this.fileDownloadProgress = task.progress.processed / task.progress.sizes[0] * 100
           if (task.progress.state === request.agent.State.COMPLETED) {
-            downloadFile.downloadedTime = new Date().getTime()
-            downloadFile.status = 2
-            this.fileDownloadStatus = 2
-            await ResourceService.getInstance().removeTask(downloadFile.taskId)
+            // 完成的话完成后续的操作（移动任务文件
+
+            let flag=await FileUtils.moveFile(task.saveas!,downloadFile.filePath)
+
+            if(flag){
+              downloadFile.downloadedTime = new Date().getTime()
+              downloadFile.status = 2
+              this.fileDownloadStatus = 2
+              await ResourceService.getInstance().removeTask(downloadFile.taskId)
+            }
+
+
+
           } else if (task.progress.state === request.agent.State.RUNNING) {
             downloadFile.status = 1
             this.fileDownloadStatus = 1
@@ -168,7 +174,17 @@ export class MovieDetailViewModel extends BaseDetailViewModel {
           logInfo(LogConstants.download, ` result: ${JSON.stringify(task)}`);
           await DownloadFileMapper.getInstance().updateById(downloadFile)
         } else if (downloadFile.status === 2) {
-          this.fileDownloadStatus = 2
+          // 检测是否存在，并且更新任务状态（删除或者更新）
+          let isExist=(await FileUtils.isExist(downloadFile.filePath))
+          logInfo(LogConstants.download, `isExist is ${isExist}`)
+          if(!isExist){
+            this.fileDownloadStatus = -1
+            await DownloadFileMapper.getInstance().deleteById(downloadFile)
+          }else{
+            this.fileDownloadStatus = 2
+          }
+
+
         }
 
 
@@ -227,11 +243,14 @@ export class MovieDetailViewModel extends BaseDetailViewModel {
     // fs.writeSync(file.fd, 'Hello World!');
     // fs.closeSync(file.fd);
     // 创建下载任务            添加监听，回写数据库，刷新通知进度
+    let completeSavePath: string = folder + '/' +fileName;
+
     let task: request.agent.Task | null = await ResourceService.getInstance().download(
       this.context?.getHostContext()!,
       {
         url,
         // savePath: folder+'/xxx.mp4',
+        completeSavePath,
         title: this.data.title,
         description: this.data.title,
         fileName,
@@ -268,29 +287,7 @@ export class MovieDetailViewModel extends BaseDetailViewModel {
           ResourceService.getInstance().removeTask(taskId)
           this.fileDownloadProgress = 100
           this.fileDownloadStatus = 2
-          try {
-            //完成后复制过去
-            const URI = new fileUri.FileUri(folder + '/' + downloadFile.fileName).path;
-            const file = fs.openSync(URI, fs.OpenMode.CREATE | fs.OpenMode.READ_WRITE);
-            let srcDirUriLocal: string = fileUri.getUriFromPath(downloadFile.filePath);
-            let dstDirUriLocal: string = fileUri.getUriFromPath(URI);
 
-            //TODO 拷贝工作放到工具类
-            fs.copy(srcDirUriLocal, dstDirUriLocal, (err: BusinessError) => {
-              if (err) {
-                logError(LogConstants.download,`Failed to copy. Code: ${err.code}, message: ${err.message}`)
-                return;
-              }
-              fs.unlinkSync(downloadFile?.filePath)
-              downloadFile!.filePath=URI
-              DownloadFileMapper.getInstance().updateById(downloadFile!)
-              logInfo(LogConstants.download,"Succeeded in copying.")
-
-            })
-            fs.closeSync(file.fd);
-          } catch (err) {
-            logError(LogConstants.download,`Failed to copy. Code: ${err.code}, message: ${err.message}`)
-          }
 
 
         },
@@ -317,7 +314,7 @@ export class MovieDetailViewModel extends BaseDetailViewModel {
     let downloadFile: DownloadFile = new DownloadFile()
     downloadFile.taskId = task.tid
     downloadFile.fileName = fileName
-    downloadFile.filePath = task.config.saveas!
+    downloadFile.filePath = completeSavePath
     downloadFile.movieId = this.data.id
     downloadFile.movieFileId = videoFile.id
     downloadFile.libraryId = this.data.libraryId

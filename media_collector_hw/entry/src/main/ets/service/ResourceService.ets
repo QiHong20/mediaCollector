@@ -1,7 +1,10 @@
 import { getData, getHost, getToken, HttpRequestConfig } from '../utils/HttpUtil';
 import { request } from '@kit.BasicServicesKit';
 import { LogConstants } from '../common/LogConstants';
-import { logInfo } from '../utils/LogUtils';
+import { fileUri, fileIo as fs } from '@kit.CoreFileKit';
+
+import { logError, logInfo } from '../utils/LogUtils';
+import { FileUtils } from '../utils/FileUtils';
 
 
 export class ResourceRequest {
@@ -16,8 +19,10 @@ export interface DownloadConfig {
   url: string;
   fileName: string;
   title: string;
+
+  //下载完成后移动至哪个位置
+  completeSavePath: string;
   description: string;
-  savePath?: string;
   progress: (taskId: string, progress: request.agent.Progress) => void;
   complete: (taskId: string, progress: request.agent.Progress) => void
   pause: (taskId: string, progress: request.agent.Progress) => void
@@ -36,12 +41,10 @@ export class ResourceService {
   async download(context: Context, downloadConfig: DownloadConfig): Promise<request.agent.Task | null> {
     try {
       let downloadUrl = getHost() + downloadConfig.url
-      if (!downloadConfig.savePath) {
 
-        downloadConfig.savePath = context.filesDir + '/' + downloadConfig.fileName
-      }
+let savePath = context.filesDir + '/' + downloadConfig.fileName
       logInfo(LogConstants.download,
-        `开始下载:${downloadUrl} token is ${getToken()} filePath is ${downloadConfig.savePath}`);
+        `开始下载:${downloadUrl} token is ${getToken()} filePath is ${savePath}`);
 
       //添加下载任务；获取下载id
       let config: request.agent.Config = {
@@ -55,10 +58,7 @@ export class ResourceService {
         headers: {
           'authorization': getToken()
         },
-        // data: "",
-        // saveas: "./",
-        // saveas: context.filesDir + '/' + downloadConfig.fileName,
-        saveas: downloadConfig.savePath,
+        saveas: savePath,
         network: request.agent.Network.WIFI,
         metered: false,
         roaming: true,
@@ -78,10 +78,11 @@ export class ResourceService {
       task.on('progress', (progress) => {
         downloadConfig.progress(task.tid, progress)
       });
-      task.on('completed', (progress) => {
+      task.on('completed', async (progress) => {
+     await FileUtils.moveFile(savePath,downloadConfig.completeSavePath)
         downloadConfig.complete(task.tid, progress)
         // 该方法需用户管理任务生命周期，任务结束后调用remove释放task对象
-        request.agent.remove(task.tid).catch((e:Object) => {
+        request.agent.remove(task.tid).catch((e: Object) => {
           logInfo(LogConstants.download, `remove task failed. error: ${JSON.stringify(e)}`)
         });
       });
