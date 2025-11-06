@@ -141,7 +141,6 @@ export class MovieDetailViewModel extends BaseDetailViewModel {
     //TODO 检测是否存在，并且更新任务状态（删除获取更新）
 
     // 更新下载任务进度
-
     for (let downloadFile of downloadFiles) {
       try {
         if (downloadFile.status === 1 || downloadFile.status === 3 || downloadFile.status === 0) {
