@@ -79,7 +79,7 @@ let savePath = context.filesDir + '/' + downloadConfig.fileName
         downloadConfig.progress(task.tid, progress)
       });
       task.on('completed', async (progress) => {
-     await FileUtils.moveFile(savePath,downloadConfig.completeSavePath)
+     // await FileUtils.moveFile(savePath,downloadConfig.completeSavePath)
         downloadConfig.complete(task.tid, progress)
         // 该方法需用户管理任务生命周期，任务结束后调用remove释放task对象
         request.agent.remove(task.tid).catch((e: Object) => {

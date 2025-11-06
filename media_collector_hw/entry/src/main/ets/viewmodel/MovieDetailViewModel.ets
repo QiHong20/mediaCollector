@@ -166,14 +166,15 @@ export class MovieDetailViewModel extends BaseDetailViewModel {
           if (taskInfo.progress.state === request.agent.State.COMPLETED) {
             // 完成的话完成后续的操作（移动任务文件
 
-            let flag = await FileUtils.moveFile(taskInfo.saveas!, downloadFile.filePath)
-
-            if (flag) {
-              downloadFile.downloadedTime = new Date().getTime()
-              downloadFile.status = 2
-              this.fileDownloadStatus = 2
-              await ResourceService.getInstance().removeTask(downloadFile.taskId)
-            }
+            this.onCompleted(task.tid)
+            // let flag = await FileUtils.moveFile(taskInfo.saveas!, downloadFile.filePath)
+            //
+            // if (flag) {
+            //   downloadFile.downloadedTime = new Date().getTime()
+            //   downloadFile.status = 2
+            //   this.fileDownloadStatus = 2
+            //   await ResourceService.getInstance().removeTask(downloadFile.taskId)
+            // }
 
 
           } else if (taskInfo.progress.state === request.agent.State.RUNNING) {
@@ -355,13 +356,24 @@ export class MovieDetailViewModel extends BaseDetailViewModel {
       logInfo(LogConstants.download, `未找到下载任务：${taskId}`)
       return;
     }
-    downloadFile.status = 2;
-    downloadFile.downloadedSize = downloadFile.fileSize
-    downloadFile.downloadedTime = new Date().getTime()
-    DownloadFileMapper.getInstance().updateById(downloadFile)
+    try {
+      let task: request.agent.Task =
+        await request.agent.getTask(this.context?.getHostContext(), downloadFile.taskId, "123456789")
+      if(await FileUtils.moveFile(task.config.saveas!, downloadFile.filePath)){
+        downloadFile.status = 2;
+        downloadFile.downloadedSize = downloadFile.fileSize
+        downloadFile.downloadedTime = new Date().getTime()
+        DownloadFileMapper.getInstance().updateById(downloadFile)
+        ResourceService.getInstance().removeTask(taskId)
+        this.fileDownloadProgress = 100
+        this.fileDownloadStatus = 2
+      }
+    } catch (error) {
+      logInfo(LogConstants.download, `下载完成异常：${error}`)
+    }
 
-    ResourceService.getInstance().removeTask(taskId)
-    this.fileDownloadProgress = 100
-    this.fileDownloadStatus = 2
+
+
+
   }
 }

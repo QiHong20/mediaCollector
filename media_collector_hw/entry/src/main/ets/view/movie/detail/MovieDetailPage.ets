@@ -180,6 +180,9 @@ export struct MovieDetailPage {
           .width(28)
           .height(28)
           .onClick(async () => {
+            if(this.movieDetailViewModel.fileDownloadStatus !== -1){
+              return;
+            }
             //下载文件
             DialogUtils.openConfirmDialog(this.getUIContext(), {
               title: `是否下载该影片至本地`,
