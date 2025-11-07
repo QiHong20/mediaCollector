@@ -84,6 +84,7 @@ public class TvEpisodeController extends BaseController {
                 if (!CollectionUtils.isEmpty(movieFileList)) {
                     tvEpisode.setSubtitleInfoList(subtitleInfoService.selectByTvEpisodeId(episodeId));
                 }
+                tvEpisode.setMovieFileList(movieFileList);
             });
             tasks.add(() -> tvEpisode.setEpisodes(tvEpisodeService.selectBySeasonId(tvEpisode.getSeasonId())));
             tasks.add(() -> tvEpisode.setTv(tvService.getById(tvEpisode.getTvId())));

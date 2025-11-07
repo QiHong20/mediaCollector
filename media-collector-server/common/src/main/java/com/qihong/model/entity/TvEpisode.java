@@ -178,6 +178,8 @@ public class TvEpisode implements Serializable {
 
     @TableField(exist = false)
     private List<SubtitleInfo> subtitleInfoList;
+    @TableField(exist = false)
+    private List<MovieFile> movieFileList;
 
 
     @TableField(exist = false)
