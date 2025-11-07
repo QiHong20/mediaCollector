@@ -65,8 +65,11 @@ export abstract class BaseDetailViewModel {
 
   protected abstract downloadFileHandle(folder: string);
 
-  async downloadFileResume() {}
-  async downloadFilePause() {}
+  async downloadFileResume() {
+  }
+
+  async downloadFilePause() {
+  }
 
   async downloadFile() {
     try {
@@ -219,6 +222,9 @@ export abstract class BaseDetailViewModel {
     task.on("remove", (progress: request.agent.Progress) => {
       this.onRemove(task.tid, progress)
     })
+    task.on("failed", (progress: request.agent.Progress) => {
+      this.onFailed(task.tid, progress)
+    })
   }
 
   async onPause(taskId: string, progress: request.agent.Progress) {
@@ -246,23 +252,36 @@ export abstract class BaseDetailViewModel {
     downloadFile.downloadedSize = progress.processed
     DownloadFileMapper.getInstance().updateById(downloadFile)
   }
+
   async onRemove(taskId: string, progress: request.agent.Progress) {
-    logInfo(LogConstants.download, `恢复任务：${taskId}`)
-    let downloadFile: DownloadFile | null = await DownloadFileMapper.getInstance().getByTaskId(taskId)
-    if (!downloadFile) {
-      logInfo(LogConstants.download, `未找到下载任务：${taskId}`)
-      return;
-    }
-    this.fileDownloadProgress = progress.processed / progress.sizes[0] * 100
-    this.fileDownloadStatus = 1
-    downloadFile.downloadedSize = progress.processed
-    DownloadFileMapper.getInstance().updateById(downloadFile)
+    logInfo(LogConstants.download, `移除任务：${taskId}`)
+    // let downloadFile: DownloadFile | null = await DownloadFileMapper.getInstance().getByTaskId(taskId)
+    // if (!downloadFile) {
+    //   logInfo(LogConstants.download, `未找到下载任务：${taskId}`)
+    //   return;
+    // }
+    // this.fileDownloadProgress = progress.processed / progress.sizes[0] * 100
+    // this.fileDownloadStatus = 1
+    // downloadFile.downloadedSize = progress.processed
+    // DownloadFileMapper.getInstance().updateById(downloadFile)
+  }
+  async onFailed(taskId: string, progress: request.agent.Progress) {
+    logInfo(LogConstants.download, `任务失败：${taskId}`)
+    // let downloadFile: DownloadFile | null = await DownloadFileMapper.getInstance().getByTaskId(taskId)
+    // if (!downloadFile) {
+    //   logInfo(LogConstants.download, `未找到下载任务：${taskId}`)
+    //   return;
+    // }
+    // this.fileDownloadProgress = progress.processed / progress.sizes[0] * 100
+    // this.fileDownloadStatus = 1
+    // downloadFile.downloadedSize = progress.processed
+    // DownloadFileMapper.getInstance().updateById(downloadFile)
   }
 
 
+
   async onProgress(taskId: string, progress: request.agent.Progress) {
-    logInfo(LogConstants.download,
-      "download receivedSize:" + progress.processed + " totalSize:" + progress.sizes[0]);
+    logInfo(LogConstants.download, "download receivedSize:" + progress.processed + " totalSize:" + progress.sizes[0]);
     this.fileDownloadProgress = progress.processed / progress.sizes[0] * 100
 
     // await NotificationUtils.notificationDownloading(getContext(this), videoFile.id,
@@ -278,6 +297,7 @@ export abstract class BaseDetailViewModel {
   }
 
   async onCompleted(taskId: string) {
+    logInfo(LogConstants.download, `任务完成：${taskId}`)
     // fs.closeSync(file.fd);
     let downloadFile: DownloadFile | null = await DownloadFileMapper.getInstance().getByTaskId(taskId)
     if (!downloadFile) {
