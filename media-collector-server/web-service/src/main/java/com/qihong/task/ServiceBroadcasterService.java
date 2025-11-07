@@ -6,7 +6,6 @@ import jakarta.annotation.PostConstruct;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
@@ -21,13 +20,15 @@ public class ServiceBroadcasterService {
 
 
     @Value("${server.port}")
-    private int servicePort;
+    private Integer servicePort;
     @Value("${service.broadcast.port:24552}")
-    private int broadcastPort;
+    private Integer broadcastPort;
 
     @PostConstruct
     public void init() {
-        this.broadcastLoop();
+        String localIp = getLocalIP();
+        log.info("广播服务信息: {}:{}", localIp, servicePort);
+        new Thread(this::broadcastLoop).start();
     }
 
 
@@ -36,9 +37,10 @@ public class ServiceBroadcasterService {
             socket.setBroadcast(true);
 
             // 获取本机IP地址
-            String localIp = getLocalIP();
+
             while (true) {
                 try {
+                    String localIp = getLocalIP();
                     // 构造广播消息
                     BroadcastMessage message = new BroadcastMessage(
                             "",
@@ -61,7 +63,7 @@ public class ServiceBroadcasterService {
                             buffer, buffer.length, broadcastAddress, broadcastPort
                     );
                     socket.send(packet);
-                    log.info("广播服务信息: {}:{}", localIp, servicePort);
+//                    log.info("广播服务信息: {}:{}", localIp, servicePort);
                     // 等待5秒
                     Thread.sleep(5000);
                 } catch (InterruptedException e) {
@@ -82,6 +84,7 @@ public class ServiceBroadcasterService {
         }
     }
 
+
     private String getLocalIP() {
         try {
             // 获取非回环地址的IP
@@ -100,14 +103,16 @@ public class ServiceBroadcasterService {
         private Long timestamp;
         private Integer ttl;
 
-        public BroadcastMessage(String serviceName, String localIp, Integer servicePort, Long timestamp, Integer ttl) {
+        public BroadcastMessage(String serviceName, String localIp, Integer servicePort, long timestamp, int ttl) {
 
             this.serviceName = serviceName;
             this.ip = localIp;
             this.port = servicePort;
-            this.timestamp = timestamp;
-            this.ttl = ttl;
+            this.timestamp = (Long) timestamp;
+            this.ttl = (Integer) ttl;
         }
+
+
     }
 
 

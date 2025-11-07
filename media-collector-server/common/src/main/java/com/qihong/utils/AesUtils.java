@@ -1,18 +1,10 @@
 package com.qihong.utils;
 
 import lombok.extern.slf4j.Slf4j;
-import org.apache.tomcat.util.buf.HexUtils;
+import org.subethamail.smtp.util.Base64;
 
 import javax.crypto.Cipher;
-import javax.crypto.SecretKey;
-import javax.crypto.SecretKeyFactory;
-import javax.crypto.spec.DESKeySpec;
-import javax.crypto.spec.IvParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
-import java.io.File;
-import java.io.RandomAccessFile;
-import java.io.UnsupportedEncodingException;
-import java.security.Key;
 
 /**
  * 加密工具类
@@ -49,6 +41,18 @@ public class AesUtils {
         } catch (Exception e) {
             throw new RuntimeException("解密失败", e);
         }
+    }
+
+    public static void main(String[] args) {
+        byte[] decode = Base64.decode("bmSipw29Nmtm10h8Fw9dBcrJ0fUoVElfXQx0I7+azQON15mYuJ5AiiBYi8eDHpDeAwmcSiAmjI5tw/L3RGyzVc1AOiGMnqWoYLn8Luxps/qyTYp9cCxbdHHKyMgQQCSV");
+
+
+        byte[] data = decrypt(decode, "1234567812345678");
+
+
+        System.out.println(Base64.encodeToString(data, false));
+        System.out.println(new String(data));
+
     }
 
 }
