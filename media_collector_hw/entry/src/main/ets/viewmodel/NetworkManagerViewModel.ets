@@ -6,7 +6,7 @@ import { HMRouterMgr } from '@hadss/hmrouter';
 import { socket } from '@kit.NetworkKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 //第一步在需要使用到的页面，导入CryptoJS
-import { decrypt, uint8ArrayToWordArray } from '../utils/AesUtils';
+import { decrypt } from '../utils/AesUtils';
 
 @Observed
 export class NetworkManagerViewModel {
@@ -14,12 +14,14 @@ export class NetworkManagerViewModel {
   serverAddress: string = "http:127.0.0.1:9096"
   udp: socket.UDPSocket = socket.constructUDPSocketInstance();
   protected httpCancel: HttpCancel = new HttpCancel();
+  suggestList: Array<BroadcastMessage> = []
 
   destory() {
     this.unlistenNetowrkBroadcase();
   }
 
   async init() {
+
     try {
       this.loading = true;
 
@@ -64,17 +66,18 @@ export class NetworkManagerViewModel {
     // let messageView = '';
 
     this.udp.on('message', (value: socket.SocketMessageInfo) => {
-      // for (let i: number = 0; i < value.message.byteLength; i++) {
-      let uint8Array = new Uint8Array(value.message)
-      let wordArray = uint8ArrayToWordArray(uint8Array);
-      let message = decrypt(wordArray.toString(), "1234567812345678")
-
-      // let messages = uint8Array[i]
-      // let message = String.fromCharCode(messages);
-      // messageView += message;
-      // }
+      let message = decrypt(value.message, "1234567812345678")
       logInfo(LogConstants.udp, `on message message:  ${JSON.stringify(message)}`)
       logInfo(LogConstants.udp, `remoteInfo::  ${JSON.stringify(value.remoteInfo)}`)
+      let broadcastMessage=JSON.parse(message) as BroadcastMessage
+      let finded=this.suggestList.find(v=>v.ip===broadcastMessage.ip)
+      if(!finded){
+        this.suggestList.push(broadcastMessage)
+      }
+      this.suggestList= [...this.suggestList]
+      logInfo(LogConstants.udp, `suggestList::  ${JSON.stringify(this.suggestList)}`)
+
+
     });
     this.udp.on('listening', () => {
       logInfo(LogConstants.udp, "on listening success")
@@ -98,3 +101,15 @@ export class NetworkManagerViewModel {
     HMRouterMgr.pop()
   }
 }
+
+
+@Observed
+export class BroadcastMessage {
+  serviceName: string = '';
+  ip: string = '';
+  port: number = 0;
+  timestamp: number = 0;
+  ttl: number = 0;
+}
+
+

@@ -1,5 +1,7 @@
 import { CryptoJS } from '@ohos/crypto-js'
 import { buffer, util } from '@kit.ArkTS'
+import { logInfo } from './LogUtils';
+import { LogConstants } from '../common/LogConstants';
 
 export function encrypt(word:string, key:string) {
   // 使用AES加密，配置为ECB模式和Pkcs7填充（对应后端的PKCS5Padding）
@@ -28,13 +30,18 @@ export function uint8ArrayToWordArray(u8arr: Uint8Array) {
 // }
 
 // 解密函数
-export function decrypt(data:string, key:string) {
-  let decryptResult = CryptoJS.AES.decrypt(data, key, {
+export function decrypt(data:ArrayBuffer, keyHex:string) {
+  let wordArray:CryptoJS.lib.WordArray=CryptoJS.lib.WordArray.create(data);
+  let base64=wordArray.toString(CryptoJS.enc.Base64)
+  logInfo(LogConstants.util, `message base64:  ${base64}`)
+  let key = CryptoJS.enc.Utf8.parse(keyHex);
+
+  let decryptResult = CryptoJS.AES.decrypt(base64, key, {
     mode: CryptoJS.mode.ECB,
     padding: CryptoJS.pad.Pkcs7
   })
   // 将解密结果转换为UTF-8字符串
-  return CryptoJS.enc.Utf8.stringify(decryptResult).toString()
+  return decryptResult.toString(CryptoJS.enc.Utf8)
 }
 
 // 十六进制转Uint8Array方法
