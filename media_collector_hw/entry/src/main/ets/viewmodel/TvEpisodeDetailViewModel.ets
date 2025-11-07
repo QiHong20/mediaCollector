@@ -9,15 +9,20 @@ import { UserEntityService } from '../service/UserEntityService';
 import { BaseDatasource } from '../utils/BaseDatasource';
 import { PlayerParam, PlayListItem } from '../view/video/VideoPlayerPage';
 import { BaseDetailViewModel } from './base/BaseDetailViewModel';
+import request from '@ohos.request';
+import { DownloadFileMapper } from '../db/mapper/DownloadFileMapper';
+import { logInfo } from '../utils/LogUtils';
+import { DownloadFile } from '../db/entity/DownloadFile';
+import { LogConstants } from '../common/LogConstants';
+import { FileUtils } from '../utils/FileUtils';
+import { ResourceService } from '../service/ResourceService';
+import { ToastUtil } from '@pura/harmony-utils';
+import { fileIo as fs, fileUri } from '@kit.CoreFileKit';
 
 
 @Observed
 export class TvEpisodeDetailViewModel extends BaseDetailViewModel {
   type: string = 'tvEpisode';
-
-  protected downloadFileHandle(): void {
-    throw new Error('Method not implemented.');
-  }
 
   getId(): number {
     return this.tvEpisodeId
@@ -58,8 +63,9 @@ export class TvEpisodeDetailViewModel extends BaseDetailViewModel {
       libraryId: this.data.libraryId,
       type: 5,
       rate: value
-    },{httpCancel:this.httpCancel})
+    }, { httpCancel: this.httpCancel })
   }
+
   protected initViewed(): number {
     return this.data.viewed
   }
@@ -80,5 +86,87 @@ export class TvEpisodeDetailViewModel extends BaseDetailViewModel {
       pageUrl: PageConstant.VideoPlayerPage,
       param
     })
+  }
+
+  async getDownloadFiles(): Promise<DownloadFile[]> {
+    let downloadFiles: DownloadFile[] = await DownloadFileMapper.getInstance().selectByTvEpisodeId(this.data.id)
+    logInfo(LogConstants.download,
+      `check download tvEpisodeId is ${this.data.id},downloadFiles is ${JSON.stringify(downloadFiles)}`)
+    return downloadFiles;
+  }
+
+  async downloadFileHandle(folder: string) {
+    if (this.fileDownloadStatus !== -1) {
+      return;
+    }
+    this.fileDownloadStatus = 1;
+
+    let videoList = this.data.movieFiles.filter(v => v.type === 0);
+    if (videoList.length === 0) {
+      ToastUtil.showShort("暂未收录该资源")
+      logInfo(LogConstants.download, "暂未收录该资源")
+      return;
+    }
+    let url = ResourceService.getInstance().getTvEpisodeDownloadUrl({ id: videoList[0].id })
+    let videoFile = videoList[0]
+    let fileName =
+      `${this.data.title}${FileUtils.getSuffixName(videoFile.filePath)}`
+    // 创建下载任务            添加监听，回写数据库，刷新通知进度
+    let completeSavePath: string =
+      `${folder}/${this.data.tvInfo.title}/第${this.data.tvSeasonInfo.number}季/${fileName}`;
+    const parentFile1 = new fileUri.FileUri(`${folder}/${this.data.tvInfo.title}`).path;
+    if(!fs.accessSync(parentFile1,fs.AccessModeType.EXIST)){
+    logInfo(LogConstants.download, `创建父级文件夹:${parentFile1}`)
+    fs.mkdirSync(parentFile1)
+    }
+    const parentFile2 = new fileUri.FileUri(`${folder}/${this.data.tvInfo.title}/第${this.data.tvSeasonInfo.number}季`).path;
+    if(!fs.accessSync(parentFile2,fs.AccessModeType.EXIST)){
+      logInfo(LogConstants.download, `创建父级文件夹:${parentFile2}`)
+      fs.mkdirSync(parentFile2)
+    }
+
+    let task: request.agent.Task | null = await ResourceService.getInstance().download(
+      this.context?.getHostContext()!,
+      {
+        url,
+        // savePath: folder+'/xxx.mp4',
+        completeSavePath,
+        title: this.data.title,
+        description: this.data.title,
+        fileName,
+        progress: async (taskId: string, progress: request.agent.Progress) => {
+          this.onProgress(taskId, progress)
+        },
+        complete: async (taskId: string) => {
+          this.onCompleted(taskId);
+
+        },
+        pause: async (taskId: string, progress: request.agent.Progress) => {
+
+          this.onPause(taskId, progress)
+        },
+      }
+    )
+    if (!task) {
+      //TODO 报错
+      return;
+    }
+
+    // 入库
+    let downloadFile: DownloadFile = new DownloadFile()
+    downloadFile.taskId = task.tid
+    downloadFile.fileName = fileName
+    downloadFile.filePath = completeSavePath
+    downloadFile.tvEpisodeId = this.data.id
+    downloadFile.tvId = this.data.tvInfo.id
+    downloadFile.tvSeasonId = this.data.tvSeasonInfo.id
+    downloadFile.movieFileId = videoFile.id
+    downloadFile.libraryId = this.data.libraryId
+    // downloadFile.type=this.movieDetailViewModel.movieInfoData.
+    downloadFile.downloadTime = new Date().getTime()
+    await DownloadFileMapper.getInstance().save(downloadFile)
+
+    // 启动下载
+    task.start()
   }
 }

@@ -1,10 +1,8 @@
 import { getData, getHost, getToken, HttpRequestConfig } from '../utils/HttpUtil';
 import { request } from '@kit.BasicServicesKit';
 import { LogConstants } from '../common/LogConstants';
-import { fileUri, fileIo as fs } from '@kit.CoreFileKit';
 
-import { logError, logInfo } from '../utils/LogUtils';
-import { FileUtils } from '../utils/FileUtils';
+import { logInfo } from '../utils/LogUtils';
 
 
 export class ResourceRequest {
@@ -42,7 +40,7 @@ export class ResourceService {
     try {
       let downloadUrl = getHost() + downloadConfig.url
 
-let savePath = context.filesDir + '/' + downloadConfig.fileName
+      let savePath = context.filesDir + '/' + downloadConfig.fileName
       logInfo(LogConstants.download,
         `开始下载:${downloadUrl} token is ${getToken()} filePath is ${savePath}`);
 
@@ -79,7 +77,7 @@ let savePath = context.filesDir + '/' + downloadConfig.fileName
         downloadConfig.progress(task.tid, progress)
       });
       task.on('completed', async (progress) => {
-     // await FileUtils.moveFile(savePath,downloadConfig.completeSavePath)
+        // await FileUtils.moveFile(savePath,downloadConfig.completeSavePath)
         downloadConfig.complete(task.tid, progress)
         // 该方法需用户管理任务生命周期，任务结束后调用remove释放task对象
         request.agent.remove(task.tid).catch((e: Object) => {
@@ -217,6 +215,10 @@ let savePath = context.filesDir + '/' + downloadConfig.fileName
 
   getMovieDownloadUrl(request: ResourceRequest): string {
     return `/resource/download/movie/movie/${request.id}`
+  }
+
+  getTvEpisodeDownloadUrl(request: ResourceRequest): string {
+    return `/resource/download/tvEpisode/movieFile/${request.id}`
   }
 
   getCartoonBackgroundUrl(request: ResourceRequest): string {

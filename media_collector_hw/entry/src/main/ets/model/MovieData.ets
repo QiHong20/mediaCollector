@@ -102,6 +102,9 @@ export class MovieFileShowVO {
   resolution: string = '';
   movieId: number = 0;
   libraryId: number = 0;
+  /**
+   * 0 视频文件
+   */
   type: number = 0;
   typeName: string = '';
   isImage: boolean = false;

@@ -18,11 +18,13 @@ export class FileUtils {
         new fileUri.FileUri(uri +
           `${folder}/${fileName}`).path;
 
-      const cartoonPageFileParentPath =
-        new fileUri.FileUri(uri +
-          `${folder}`).path;
-      logInfo(LogConstants.download,`开始保存文件:${cartoonPageFileParentPath}`)
+
       if(folder!==''){
+        const cartoonPageFileParentPath =
+          new fileUri.FileUri(uri +
+            `${folder}`).path;
+        logInfo(LogConstants.download,`开始保存文件:${cartoonPageFileParentPath}`)
+
         logInfo(LogConstants.download,`创建父级文件夹:${ folder}`)
         fs.mkdirSync(cartoonPageFileParentPath)
       }
@@ -38,6 +40,9 @@ export class FileUtils {
       return false;
     }
   }
+
+
+
   static async  moveFile(srcFile:string,targetFile:string):Promise<boolean> {
     try {
       logInfo(LogConstants.download, `move file from ${srcFile} to ${targetFile}`)

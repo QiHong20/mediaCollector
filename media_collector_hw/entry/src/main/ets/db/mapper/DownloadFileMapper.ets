@@ -4,6 +4,7 @@ import { BaseMapper } from './BaseMapper';
 
 
 export class DownloadFileMapper extends BaseMapper<DownloadFile> {
+
   tableName: string = "download_file"
   private static instance: DownloadFileMapper;
 
@@ -49,5 +50,10 @@ export class DownloadFileMapper extends BaseMapper<DownloadFile> {
 
   async selectByMovieId(movieId: number): Promise<Array<DownloadFile>> {
     return await this.list(this.getPredicates().equalTo("movieId", movieId))
+  }
+
+  async selectByTvEpisodeId(tvEpisodeId: number): Promise<Array<DownloadFile>>{
+    return await this.list(this.getPredicates().equalTo("tvEpisodeId", tvEpisodeId))
+
   }
 }
