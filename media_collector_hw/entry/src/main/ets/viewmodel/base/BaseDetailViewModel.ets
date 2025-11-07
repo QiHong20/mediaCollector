@@ -225,6 +225,14 @@ export abstract class BaseDetailViewModel {
     task.on("failed", (progress: request.agent.Progress) => {
       this.onFailed(task.tid, progress)
     })
+    task.on("wait", (progress: request.agent.WaitingReason) => {
+      this.onWait(task.tid, progress)
+    })
+    task.on("faultOccur", (faults: request.agent.Faults) => {
+      this.onFaultOccur(task.tid, faults)
+    })
+
+
   }
 
   async onPause(taskId: string, progress: request.agent.Progress) {
@@ -267,6 +275,30 @@ export abstract class BaseDetailViewModel {
   }
   async onFailed(taskId: string, progress: request.agent.Progress) {
     logInfo(LogConstants.download, `任务失败：${taskId}`)
+    // let downloadFile: DownloadFile | null = await DownloadFileMapper.getInstance().getByTaskId(taskId)
+    // if (!downloadFile) {
+    //   logInfo(LogConstants.download, `未找到下载任务：${taskId}`)
+    //   return;
+    // }
+    // this.fileDownloadProgress = progress.processed / progress.sizes[0] * 100
+    // this.fileDownloadStatus = 1
+    // downloadFile.downloadedSize = progress.processed
+    // DownloadFileMapper.getInstance().updateById(downloadFile)
+  }
+  async onWait(taskId: string, reason: request.agent.WaitingReason) {
+    logInfo(LogConstants.download, `任务等待：${taskId}`)
+    // let downloadFile: DownloadFile | null = await DownloadFileMapper.getInstance().getByTaskId(taskId)
+    // if (!downloadFile) {
+    //   logInfo(LogConstants.download, `未找到下载任务：${taskId}`)
+    //   return;
+    // }
+    // this.fileDownloadProgress = progress.processed / progress.sizes[0] * 100
+    // this.fileDownloadStatus = 1
+    // downloadFile.downloadedSize = progress.processed
+    // DownloadFileMapper.getInstance().updateById(downloadFile)
+  }
+  async onFaultOccur(taskId: string, faults: request.agent.Faults) {
+    logInfo(LogConstants.download, `任务onFaultOccur：${taskId}`)
     // let downloadFile: DownloadFile | null = await DownloadFileMapper.getInstance().getByTaskId(taskId)
     // if (!downloadFile) {
     //   logInfo(LogConstants.download, `未找到下载任务：${taskId}`)
