@@ -66,6 +66,9 @@ export abstract class BaseDetailViewModel {
   protected abstract downloadFileHandle(folder: string);
 
   async downloadFileResume() {
+    //TODO task.resume https://developer.huawei.com/consumer/cn/doc/harmonyos-references/js-apis-request#resume10
+
+
   }
 
   async downloadFilePause() {
@@ -96,7 +99,7 @@ export abstract class BaseDetailViewModel {
       // fs.writeSync(file.fd, 'Hello World!');
       // fs.closeSync(file.fd);
     } catch (e) {
-      logError(LogConstants.download, `error is ${e}`)
+      logError(LogConstants.download, ` downloadFile error is ${e}`)
     }
   }
 
@@ -178,6 +181,9 @@ export abstract class BaseDetailViewModel {
           } else if (taskInfo.progress.state === request.agent.State.RUNNING) {
             downloadFile.status = 1
             this.fileDownloadStatus = 1
+          } else if (taskInfo.progress.state === request.agent.State.PAUSED) {
+            downloadFile.status = 0
+            this.fileDownloadStatus = 0
           } else {
             downloadFile.status = 0
             this.fileDownloadStatus = 0
@@ -225,12 +231,20 @@ export abstract class BaseDetailViewModel {
     task.on("failed", (progress: request.agent.Progress) => {
       this.onFailed(task.tid, progress)
     })
-    task.on("wait", (progress: request.agent.WaitingReason) => {
-      this.onWait(task.tid, progress)
-    })
-    task.on("faultOccur", (faults: request.agent.Faults) => {
-      this.onFaultOccur(task.tid, faults)
-    })
+    try {
+      task.on("wait", (progress: request.agent.WaitingReason) => {
+        this.onWait(task.tid, progress)
+      })
+    } catch (e) {
+      logError(LogConstants.download, `添加wait事件监听异常${e}`)
+    }
+    try {
+      task.on("faultOccur", (faults: request.agent.Faults) => {
+        this.onFaultOccur(task.tid, faults)
+      })
+    } catch (e) {
+      logError(LogConstants.download, `添加faultOccur事件监听异常${e}`)
+    }
 
 
   }
@@ -273,6 +287,7 @@ export abstract class BaseDetailViewModel {
     // downloadFile.downloadedSize = progress.processed
     // DownloadFileMapper.getInstance().updateById(downloadFile)
   }
+
   async onFailed(taskId: string, progress: request.agent.Progress) {
     logInfo(LogConstants.download, `任务失败：${taskId}`)
     // let downloadFile: DownloadFile | null = await DownloadFileMapper.getInstance().getByTaskId(taskId)
@@ -285,6 +300,7 @@ export abstract class BaseDetailViewModel {
     // downloadFile.downloadedSize = progress.processed
     // DownloadFileMapper.getInstance().updateById(downloadFile)
   }
+
   async onWait(taskId: string, reason: request.agent.WaitingReason) {
     logInfo(LogConstants.download, `任务等待：${taskId}`)
     // let downloadFile: DownloadFile | null = await DownloadFileMapper.getInstance().getByTaskId(taskId)
@@ -297,6 +313,7 @@ export abstract class BaseDetailViewModel {
     // downloadFile.downloadedSize = progress.processed
     // DownloadFileMapper.getInstance().updateById(downloadFile)
   }
+
   async onFaultOccur(taskId: string, faults: request.agent.Faults) {
     logInfo(LogConstants.download, `任务onFaultOccur：${taskId}`)
     // let downloadFile: DownloadFile | null = await DownloadFileMapper.getInstance().getByTaskId(taskId)
@@ -309,7 +326,6 @@ export abstract class BaseDetailViewModel {
     // downloadFile.downloadedSize = progress.processed
     // DownloadFileMapper.getInstance().updateById(downloadFile)
   }
-
 
 
   async onProgress(taskId: string, progress: request.agent.Progress) {

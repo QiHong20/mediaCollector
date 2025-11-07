@@ -69,16 +69,11 @@ export class ResourceService {
       logInfo(LogConstants.download, `创建下载：${JSON.stringify(downloadConfig)}`)
       let task: request.agent.Task = await request.agent.create(context, config)
       logInfo(LogConstants.download, `创建下载done,taskid is ${task.tid}`)
-
-      // task.on('remove', (progress) => {
-      //   downloadConfig.remove(task.tid, progress)
-      // });
       logInfo(LogConstants.download, `Succeeded in creating a download task. result: ${task.tid}`);
       return task;
 
     } catch (e) {
-      logInfo(LogConstants.download, `error is ${JSON.stringify(e)}}`);
-
+      logInfo(LogConstants.download, `download error is ${JSON.stringify(e)}}`);
       return null;
     }
   }

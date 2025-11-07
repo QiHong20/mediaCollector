@@ -122,7 +122,7 @@ export class MovieDetailViewModel extends BaseDetailViewModel {
       })
 
     } catch (e) {
-      logError(LogConstants.component, `error is ${e}`)
+      logError(LogConstants.component, `initHandle error is ${e}`)
 
     }
 

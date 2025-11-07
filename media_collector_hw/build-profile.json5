@@ -5,13 +5,13 @@
         "name": "default",
         "type": "HarmonyOS",
         "material": {
-          "certpath": "C:\\Users\\lovec\\.ohos\\config\\default_media_collector_hw_lziO64kzsLuy6iaegEdZiRxrlX0r78kC-jXPhK7K2fU=.cer",
+          "certpath": "C:\\Users\\lovec\\.ohos\\config\\default_media_collector_hw_NXesbO_F5z6TM7o1UdfoX-BIZgTPG3s883TyUfBuUP8=.cer",
           "keyAlias": "debugKey",
-          "keyPassword": "0000001BA1F209FEDA0120607060C11B1EFA2EA306968EF0FC622582A6D434CE4B974286F5947481B9EB12",
-          "profile": "C:\\Users\\lovec\\.ohos\\config\\default_media_collector_hw_lziO64kzsLuy6iaegEdZiRxrlX0r78kC-jXPhK7K2fU=.p7b",
+          "keyPassword": "0000001B8020C66E8105EF6B4FFFE35BBEF6E0EB607ED3611445F9A3AFEF61D65EEA3E3DA5CD6B347DB8C2",
+          "profile": "C:\\Users\\lovec\\.ohos\\config\\default_media_collector_hw_NXesbO_F5z6TM7o1UdfoX-BIZgTPG3s883TyUfBuUP8=.p7b",
           "signAlg": "SHA256withECDSA",
-          "storeFile": "C:\\Users\\lovec\\.ohos\\config\\default_media_collector_hw_lziO64kzsLuy6iaegEdZiRxrlX0r78kC-jXPhK7K2fU=.p12",
-          "storePassword": "0000001B06E434FC779BF7FC062613B1716EF1C30C7CFBAB0C6A23CFEAC38C2A5016CFDA5461328FAC0CB1"
+          "storeFile": "C:\\Users\\lovec\\.ohos\\config\\default_media_collector_hw_NXesbO_F5z6TM7o1UdfoX-BIZgTPG3s883TyUfBuUP8=.p12",
+          "storePassword": "0000001BBFBDAFF6E8E5C1E2954B4A50320601FCFA398C49C9E9F9A27426B257B2E415AC1573346681EF8D"
         }
       }
     ],
