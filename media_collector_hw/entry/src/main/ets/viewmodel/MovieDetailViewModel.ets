@@ -166,23 +166,13 @@ export class MovieDetailViewModel extends BaseDetailViewModel {
         title: this.data.title,
         description: this.data.title,
         fileName,
-        progress: async (taskId: string, progress: request.agent.Progress) => {
-          this.onProgress(taskId, progress)
-        },
-        complete: async (taskId: string) => {
-          this.onCompleted(taskId);
-
-        },
-        pause: async (taskId: string, progress: request.agent.Progress) => {
-
-          this.onPause(taskId, progress)
-        },
       }
     )
     if (!task) {
       //TODO 报错
       return;
     }
+    this.setDownloadListener( task)
 
     // 入库
     let downloadFile: DownloadFile = new DownloadFile()

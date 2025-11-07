@@ -56,4 +56,8 @@ export class DownloadFileMapper extends BaseMapper<DownloadFile> {
     return await this.list(this.getPredicates().equalTo("tvEpisodeId", tvEpisodeId))
 
   }
+  async selectByCartoonId(cartoonId: number): Promise<Array<DownloadFile>>{
+    return await this.list(this.getPredicates().equalTo("cartoonId", cartoonId))
+
+  }
 }

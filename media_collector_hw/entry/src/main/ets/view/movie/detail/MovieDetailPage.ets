@@ -35,6 +35,7 @@ import { PlayerParam, PlayListItem } from '../../video/VideoPlayerPage';
 import { EntityEditPageParam } from '../edit/MovieEditPage';
 import { ViewLogPageParam } from '../../viewLog/ViewLogPage';
 import { NotificationUtils } from '../../../utils/NotificationUtils';
+import { DownloadButton } from '../../../components/DownloadButton';
 
 export interface MovieDetailPageParam {
   id: number;
@@ -143,56 +144,75 @@ export struct MovieDetailPage {
               // console.info('documentViewPicker.save to file succeed and URI is:' + URI);
 
             })
-          Stack() {
 
-            if (this.movieDetailViewModel.fileDownloadStatus === 0) {
-              Progress({ value: this.movieDetailViewModel.fileDownloadProgress, total: 100, type: ProgressType.Ring })
-                .style({ strokeWidth: 3, enableScanEffect: false })
-                .color($r("app.color.point_color"))// .color({ colors:[[$r("app.color.point_color"),2],[$r("app.color.point_color"),2]] })
-                .height("100%")
-                .width("100%")
-              Image($r("app.media.download_pause"))
-                .fillColor($r("app.color.point_color"))
-                .padding(5)
-                .width(28)
-                .height(28)
-            } else {
-              if (this.movieDetailViewModel.fileDownloadStatus === 1) {
-                Progress({
-                  value: this.movieDetailViewModel.fileDownloadProgress,
-                  total: 100,
-                  type: ProgressType.Ring
-                })
-                  .style({ strokeWidth: 3, enableScanEffect: true })
-                  .color($r("app.color.point_color"))// .color({ colors:[[$r("app.color.point_color"),2],[$r("app.color.point_color"),2]] })
-                  .height("100%")
-                  .width("100%")
-              }
-              Image($r("app.media.download"))
-                .fillColor(this.movieDetailViewModel.fileDownloadStatus === 2 ? $r("app.color.point_color") :
-                  "#ffababab")
-                .padding(5)
-                .width(28)
-                .height(28)
-            }
-
-          }
-          .width(28)
-          .height(28)
-          .onClick(async () => {
-            if(this.movieDetailViewModel.fileDownloadStatus !== -1){
-              return;
-            }
-            //下载文件
-            DialogUtils.openConfirmDialog(this.getUIContext(), {
-              title: `是否下载该影片至本地`,
-              onConfirm: async () => {
-                this.movieDetailViewModel.downloadFile()
-              },
-              onCancel() {
-              }
-            })
+          DownloadButton({
+            downloadStatus:this.movieDetailViewModel.fileDownloadStatus,
+            downloadProgress:this.movieDetailViewModel.fileDownloadProgress,
+            download:()=>{
+              this.movieDetailViewModel.downloadFile()
+            },
+            resume:()=>{
+              this.movieDetailViewModel.downloadFileResume()
+            },
+            pause:()=>{
+              this.movieDetailViewModel.downloadFilePause()
+            },
           })
+          // Stack() {
+          //   //暂停下载
+          //   if (this.movieDetailViewModel.fileDownloadStatus === 0) {
+          //     Progress({ value: this.movieDetailViewModel.fileDownloadProgress, total: 100, type: ProgressType.Ring })
+          //       .style({ strokeWidth: 3, enableScanEffect: false })
+          //       .color($r("app.color.point_color"))// .color({ colors:[[$r("app.color.point_color"),2],[$r("app.color.point_color"),2]] })
+          //       .height("100%")
+          //       .width("100%")
+          //     Image($r("app.media.download"))
+          //       .fillColor($r("app.color.point_color"))
+          //       .padding(5)
+          //       .width(28)
+          //       .height(28)
+          //   }
+          //   else if(this.movieDetailViewModel.fileDownloadStatus === -1){
+          //
+          //   }
+          //
+          //   else {
+          //     if (this.movieDetailViewModel.fileDownloadStatus === 1) {
+          //       Progress({
+          //         value: this.movieDetailViewModel.fileDownloadProgress,
+          //         total: 100,
+          //         type: ProgressType.Ring
+          //       })
+          //         .style({ strokeWidth: 3, enableScanEffect: true })
+          //         .color($r("app.color.point_color"))// .color({ colors:[[$r("app.color.point_color"),2],[$r("app.color.point_color"),2]] })
+          //         .height("100%")
+          //         .width("100%")
+          //     }
+          //     Image($r("app.media.download"))
+          //       .fillColor(this.movieDetailViewModel.fileDownloadStatus === 2 ? $r("app.color.point_color") :
+          //         "#ffababab")
+          //       .padding(5)
+          //       .width(28)
+          //       .height(28)
+          //   }
+          //
+          // }
+          // .width(28)
+          // .height(28)
+          // .onClick(async () => {
+          //   if(this.movieDetailViewModel.fileDownloadStatus !== -1){
+          //     return;
+          //   }
+          //   //下载文件
+          //   DialogUtils.openConfirmDialog(this.getUIContext(), {
+          //     title: `是否下载该影片至本地`,
+          //     onConfirm: async () => {
+          //       this.movieDetailViewModel.downloadFile()
+          //     },
+          //     onCancel() {
+          //     }
+          //   })
+          // })
 
           Image($r("app.media.more"))
             .fillColor("#ffababab")

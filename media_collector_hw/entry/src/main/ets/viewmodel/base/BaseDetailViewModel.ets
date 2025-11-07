@@ -65,6 +65,9 @@ export abstract class BaseDetailViewModel {
 
   protected abstract downloadFileHandle(folder: string);
 
+  async downloadFileResume() {}
+  async downloadFilePause() {}
+
   async downloadFile() {
     try {
       //保存文件参考https://developer.huawei.com/consumer/cn/doc/harmonyos-guides/save-user-file
@@ -89,8 +92,6 @@ export abstract class BaseDetailViewModel {
       // const file = fs.openSync(testFilePath, fs.OpenMode.CREATE | fs.OpenMode.READ_WRITE);
       // fs.writeSync(file.fd, 'Hello World!');
       // fs.closeSync(file.fd);
-
-
     } catch (e) {
       logError(LogConstants.download, `error is ${e}`)
     }
@@ -162,15 +163,7 @@ export abstract class BaseDetailViewModel {
             await request.agent.getTask(this.context?.getHostContext(), downloadFile.taskId, "123456789")
           logInfo(LogConstants.download, `task is ${JSON.stringify(task)}`)
 
-          task.on("progress", (progress: request.agent.Progress) => {
-            this.onProgress(task.tid, progress)
-          })
-          task.on("completed", () => {
-            this.onCompleted(task.tid)
-          })
-          task.on("pause", (progress: request.agent.Progress) => {
-            this.onPause(task.tid, progress)
-          })
+          this.setDownloadListener(task);
 
 
           downloadFile.downloadedSize = taskInfo.progress.processed
@@ -209,8 +202,27 @@ export abstract class BaseDetailViewModel {
 
   }
 
-  async onPause(taskId: string, progress: request.agent.Progress) {
+  setDownloadListener(task: request.agent.Task) {
+    task.on("progress", (progress: request.agent.Progress) => {
+      this.onProgress(task.tid, progress)
+    })
+    task.on("completed", () => {
+      this.onCompleted(task.tid)
+    })
+    task.on("pause", (progress: request.agent.Progress) => {
+      this.onPause(task.tid, progress)
+    })
+    task.on("resume", (progress: request.agent.Progress) => {
+      this.onResume(task.tid, progress)
+    })
 
+    task.on("remove", (progress: request.agent.Progress) => {
+      this.onRemove(task.tid, progress)
+    })
+  }
+
+  async onPause(taskId: string, progress: request.agent.Progress) {
+    logInfo(LogConstants.download, `暂停任务：${taskId}`)
     let downloadFile: DownloadFile | null = await DownloadFileMapper.getInstance().getByTaskId(taskId)
     if (!downloadFile) {
       logInfo(LogConstants.download, `未找到下载任务：${taskId}`)
@@ -218,6 +230,31 @@ export abstract class BaseDetailViewModel {
     }
     this.fileDownloadProgress = progress.processed / progress.sizes[0] * 100
     this.fileDownloadStatus = 0
+    downloadFile.downloadedSize = progress.processed
+    DownloadFileMapper.getInstance().updateById(downloadFile)
+  }
+
+  async onResume(taskId: string, progress: request.agent.Progress) {
+    logInfo(LogConstants.download, `恢复任务：${taskId}`)
+    let downloadFile: DownloadFile | null = await DownloadFileMapper.getInstance().getByTaskId(taskId)
+    if (!downloadFile) {
+      logInfo(LogConstants.download, `未找到下载任务：${taskId}`)
+      return;
+    }
+    this.fileDownloadProgress = progress.processed / progress.sizes[0] * 100
+    this.fileDownloadStatus = 1
+    downloadFile.downloadedSize = progress.processed
+    DownloadFileMapper.getInstance().updateById(downloadFile)
+  }
+  async onRemove(taskId: string, progress: request.agent.Progress) {
+    logInfo(LogConstants.download, `恢复任务：${taskId}`)
+    let downloadFile: DownloadFile | null = await DownloadFileMapper.getInstance().getByTaskId(taskId)
+    if (!downloadFile) {
+      logInfo(LogConstants.download, `未找到下载任务：${taskId}`)
+      return;
+    }
+    this.fileDownloadProgress = progress.processed / progress.sizes[0] * 100
+    this.fileDownloadStatus = 1
     downloadFile.downloadedSize = progress.processed
     DownloadFileMapper.getInstance().updateById(downloadFile)
   }

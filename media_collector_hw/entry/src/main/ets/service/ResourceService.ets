@@ -21,9 +21,6 @@ export interface DownloadConfig {
   //下载完成后移动至哪个位置
   completeSavePath: string;
   description: string;
-  progress: (taskId: string, progress: request.agent.Progress) => void;
-  complete: (taskId: string, progress: request.agent.Progress) => void
-  pause: (taskId: string, progress: request.agent.Progress) => void
 }
 
 export class ResourceService {
@@ -73,27 +70,6 @@ export class ResourceService {
       let task: request.agent.Task = await request.agent.create(context, config)
       logInfo(LogConstants.download, `创建下载done,taskid is ${task.tid}`)
 
-      task.on('progress', (progress) => {
-        downloadConfig.progress(task.tid, progress)
-      });
-      task.on('completed', async (progress) => {
-        // await FileUtils.moveFile(savePath,downloadConfig.completeSavePath)
-        downloadConfig.complete(task.tid, progress)
-        // 该方法需用户管理任务生命周期，任务结束后调用remove释放task对象
-        request.agent.remove(task.tid).catch((e: Object) => {
-          logInfo(LogConstants.download, `remove task failed. error: ${JSON.stringify(e)}`)
-        });
-      });
-      task.on('pause', (progress) => {
-        downloadConfig.pause(task.tid, progress)
-      });
-      task.on('failed', async (progress: request.agent.Progress) => {
-
-        logInfo(LogConstants.download, `upload task failed.${progress.extras}`)
-
-        let taskInfo: request.agent.TaskInfo = await request.agent.touch(task.tid, "123456789")
-        logInfo(LogConstants.download, `TaskInfo is ${JSON.stringify(taskInfo)}`)
-      });
       // task.on('remove', (progress) => {
       //   downloadConfig.remove(task.tid, progress)
       // });

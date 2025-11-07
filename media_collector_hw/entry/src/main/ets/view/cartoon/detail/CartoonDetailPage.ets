@@ -126,6 +126,56 @@ export struct CartoonDetailPage {
               }
               HMRouterMgr.push({ pageUrl: PageConstant.ENTITY_EDIT, param: param })
             })
+          Stack() {
+
+            if (this.cartoonDetailViewModel.fileDownloadStatus === 0) {
+              Progress({ value: this.cartoonDetailViewModel.fileDownloadProgress, total: 100, type: ProgressType.Ring })
+                .style({ strokeWidth: 3, enableScanEffect: false })
+                .color($r("app.color.point_color"))// .color({ colors:[[$r("app.color.point_color"),2],[$r("app.color.point_color"),2]] })
+                .height("100%")
+                .width("100%")
+              Image($r("app.media.download_pause"))
+                .fillColor($r("app.color.point_color"))
+                .padding(5)
+                .width(28)
+                .height(28)
+            } else {
+              if (this.cartoonDetailViewModel.fileDownloadStatus === 1) {
+                Progress({
+                  value: this.cartoonDetailViewModel.fileDownloadProgress,
+                  total: 100,
+                  type: ProgressType.Ring
+                })
+                  .style({ strokeWidth: 3, enableScanEffect: true })
+                  .color($r("app.color.point_color"))// .color({ colors:[[$r("app.color.point_color"),2],[$r("app.color.point_color"),2]] })
+                  .height("100%")
+                  .width("100%")
+              }
+              Image($r("app.media.download"))
+                .fillColor(this.cartoonDetailViewModel.fileDownloadStatus === 2 ? $r("app.color.point_color") :
+                  "#ffababab")
+                .padding(5)
+                .width(28)
+                .height(28)
+            }
+
+          }
+          .width(28)
+          .height(28)
+          .onClick(async () => {
+            if(this.cartoonDetailViewModel.fileDownloadStatus !== -1){
+              return;
+            }
+            //下载文件
+            DialogUtils.openConfirmDialog(this.getUIContext(), {
+              title: `是否下载至本地`,
+              onConfirm: async () => {
+                this.cartoonDetailViewModel.downloadFile()
+              },
+              onCancel() {
+              }
+            })
+          })
           Image($r("app.media.more"))
             .fillColor("#ffababab")
             .padding(5)
