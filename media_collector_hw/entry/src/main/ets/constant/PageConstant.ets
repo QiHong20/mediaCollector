@@ -20,6 +20,7 @@ export class PageConstant {
   static readonly Personal: string = 'Personal';
   static readonly MOVIE_DETAIL: string = 'MOVIE_DETAIL';
   static readonly ENTITY_EDIT: string = 'ENTITY_Edit';
+  static readonly ACTOR_EDIT: string = 'ACTOR_Edit';
   static readonly Type_Detail: string = 'Type_Detail';
   static readonly COLLECTION_DETAIL: string = 'COLLECTION_DETAIL';
   static readonly Match_Page: string = 'Match_page';

@@ -83,6 +83,19 @@ export class ActorInfoResponseVO extends ActorListResponseVO {
   tvList: Array<TvListResponseVO> = [];
 }
 
+export interface ActorUpdateRequestVO {
+
+  id:number;
+
+  name: string;
+
+  originalName:string;
+
+  plot:string;
+
+
+}
+
 
 export class ActorListRequestVO extends PageRequest {
   name?: string;

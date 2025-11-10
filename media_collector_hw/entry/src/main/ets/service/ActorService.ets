@@ -1,6 +1,6 @@
 import { HttpRequestConfig, post } from '../utils/HttpUtil';
 import ResponseResult from '../model/ResponseResult';
-import { ActorInfoResponseVO, ActorListRequestVO, ActorListResponseVO } from '../model/ActorData';
+import { ActorInfoResponseVO, ActorListRequestVO, ActorListResponseVO, ActorUpdateRequestVO } from '../model/ActorData';
 import { PageData } from '../model/PageData';
 
 
@@ -35,6 +35,21 @@ export class ActorService {
     return new Promise((resolve: Function, reject: Function) => {
       let url = `/actor/refreshInfo/${actorId}`;
       post(url, Object(), httpRequestConfig)
+        .then((data: ResponseResult) => {
+          resolve(data.data);
+        })
+        .catch((error: Object) => {
+          reject(error);
+        });
+    });
+  }
+
+
+  update(requestVO: ActorUpdateRequestVO,
+    httpRequestConfig: HttpRequestConfig): Promise<ActorInfoResponseVO> {
+    return new Promise((resolve: Function, reject: Function) => {
+      let url = `/actor/update`;
+      post(url,requestVO, httpRequestConfig)
         .then((data: ResponseResult) => {
           resolve(data.data);
         })
