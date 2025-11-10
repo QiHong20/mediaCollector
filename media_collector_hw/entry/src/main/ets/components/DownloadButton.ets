@@ -11,11 +11,12 @@ export struct DownloadButton {
    * 下载进度
    */
   @Prop downloadProgress: number = -1;
-
-  download: Function=()=>{};
-  pause: Function=()=>{};
-  resume: Function=()=>{};
-
+  download: Function = () => {
+  };
+  pause: Function = () => {
+  };
+  resume: Function = () => {
+  };
 
   build() {
     Stack() {
@@ -75,27 +76,44 @@ export struct DownloadButton {
     .width(28)
     .height(28)
     .onClick(async () => {
-      if (this.downloadStatus !== -1) {
-        return;
-      }
-      //下载文件
-      DialogUtils.openConfirmDialog(this.getUIContext(), {
-        title: `是否下载至本地`,
-        onConfirm: async () => {
-          if(this.downloadStatus===-1){
-            this.download()
+      if (this.downloadStatus === -1) {
+        //下载文件
+        DialogUtils.openConfirmDialog(this.getUIContext(), {
+          title: `是否下载至本地`,
+          onConfirm: async () => {
+            if (this.downloadStatus === -1) {
+              this.download()
+            }
+          },
+          onCancel() {
           }
-          else if(this.downloadStatus===0){
-            this.resume()
-          }
-          else if(this.downloadStatus===1){
-            this.pause()
-          }
+        })
 
-        },
-        onCancel() {
-        }
-      })
+      } else if (this.downloadStatus === 0) {
+        DialogUtils.openConfirmDialog(this.getUIContext(), {
+          title: `是否继续下载`,
+          onConfirm: async () => {
+            if (this.downloadStatus === -1) {
+              this.resume()
+
+            }
+          },
+          onCancel() {
+          }
+        })
+      } else if (this.downloadStatus === 1) {
+
+        DialogUtils.openConfirmDialog(this.getUIContext(), {
+          title: `是否暂停下载`,
+          onConfirm: async () => {
+            if (this.downloadStatus === -1) {
+              this.pause()
+            }
+          },
+          onCancel() {
+          }
+        })
+      }
     })
   }
 }

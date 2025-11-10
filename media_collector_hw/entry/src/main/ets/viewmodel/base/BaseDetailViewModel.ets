@@ -67,11 +67,72 @@ export abstract class BaseDetailViewModel {
 
   async downloadFileResume() {
     //TODO task.resume https://developer.huawei.com/consumer/cn/doc/harmonyos-references/js-apis-request#resume10
+    logInfo(LogConstants.download, `task resume`)
+
+
+    let downloadFiles = await this.getDownloadFiles();
+
+    for (let downloadFile of downloadFiles) {
+      try {
+
+
+        let taskInfo: request.agent.TaskInfo = await request.agent.touch(downloadFile.taskId, "123456789")
+
+
+        logInfo(LogConstants.download, `taskInfo is ${JSON.stringify(taskInfo)}`)
+
+        if (taskInfo.progress.state === request.agent.State.PAUSED) {
+          let task: request.agent.Task =
+            await request.agent.getTask(this.context?.getHostContext(), downloadFile.taskId, "123456789")
+          logInfo(LogConstants.download, `task is ${JSON.stringify(task)}`)
+          this.setDownloadListener(task)
+          await task.resume()
+        } else if (taskInfo.progress.state === request.agent.State.STOPPED) {
+          let task: request.agent.Task =
+            await request.agent.getTask(this.context?.getHostContext(), downloadFile.taskId, "123456789")
+          logInfo(LogConstants.download, `task is ${JSON.stringify(task)}`)
+          this.setDownloadListener(task)
+          await task.start()
+        }
+
+
+      } catch (e) {
+        logError(LogConstants.download, `pause error is ${e}`)
+      }
+    }
+
+    this.fileDownloadStatus = 1
 
 
   }
 
   async downloadFilePause() {
+    logInfo(LogConstants.download, `task pause`)
+    let downloadFiles = await this.getDownloadFiles();
+
+    for (let downloadFile of downloadFiles) {
+      try {
+
+
+        let taskInfo: request.agent.TaskInfo = await request.agent.touch(downloadFile.taskId, "123456789")
+
+
+        logInfo(LogConstants.download, `taskInfo is ${JSON.stringify(taskInfo)}`)
+
+        if (taskInfo.progress.state === request.agent.State.RUNNING) {
+          let task: request.agent.Task =
+            await request.agent.getTask(this.context?.getHostContext(), downloadFile.taskId, "123456789")
+          logInfo(LogConstants.download, `task is ${JSON.stringify(task)}`)
+          await task.pause()
+        }
+
+      } catch (e) {
+        logError(LogConstants.download, `pause error is ${e}`)
+      }
+    }
+    this.fileDownloadStatus = 0
+
+
   }
 
   async downloadFile() {
