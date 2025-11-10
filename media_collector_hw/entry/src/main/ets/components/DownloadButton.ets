@@ -93,10 +93,8 @@ export struct DownloadButton {
         DialogUtils.openConfirmDialog(this.getUIContext(), {
           title: `是否继续下载`,
           onConfirm: async () => {
-            if (this.downloadStatus === -1) {
               this.resume()
 
-            }
           },
           onCancel() {
           }
@@ -106,9 +104,7 @@ export struct DownloadButton {
         DialogUtils.openConfirmDialog(this.getUIContext(), {
           title: `是否暂停下载`,
           onConfirm: async () => {
-            if (this.downloadStatus === -1) {
               this.pause()
-            }
           },
           onCancel() {
           }

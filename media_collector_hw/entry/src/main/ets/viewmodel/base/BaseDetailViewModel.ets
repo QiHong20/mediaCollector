@@ -84,13 +84,13 @@ export abstract class BaseDetailViewModel {
         if (taskInfo.progress.state === request.agent.State.PAUSED) {
           let task: request.agent.Task =
             await request.agent.getTask(this.context?.getHostContext(), downloadFile.taskId, "123456789")
-          logInfo(LogConstants.download, `task is ${JSON.stringify(task)}`)
+          logInfo(LogConstants.download, `task resume is ${JSON.stringify(task)}`)
           this.setDownloadListener(task)
           await task.resume()
         } else if (taskInfo.progress.state === request.agent.State.STOPPED) {
           let task: request.agent.Task =
             await request.agent.getTask(this.context?.getHostContext(), downloadFile.taskId, "123456789")
-          logInfo(LogConstants.download, `task is ${JSON.stringify(task)}`)
+          logInfo(LogConstants.download, `task restart is ${JSON.stringify(task)}`)
           this.setDownloadListener(task)
           await task.start()
         }

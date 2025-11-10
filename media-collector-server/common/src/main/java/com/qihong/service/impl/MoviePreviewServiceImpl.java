@@ -143,6 +143,10 @@ public class MoviePreviewServiceImpl extends ServiceImpl<MoviePreviewMapper, Mov
         }
 
         VideoInfo videoInfo = videoInfoService.getByMovieFileId(movieFileId);
+        if (videoInfo == null) {
+            log.error("异常，未找到videoInfo ");
+            return;
+        }
         List<MoviePreview> list = new ArrayList<>();
         List<Resource> resourceList = new ArrayList<>();
 
