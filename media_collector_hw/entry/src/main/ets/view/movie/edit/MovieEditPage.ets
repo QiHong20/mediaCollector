@@ -3,7 +3,7 @@ import { PageConstant } from '../../../constant/PageConstant';
 import { BaseDetailPage } from '../../../components/BaseDetailPage';
 
 import { displaySync } from '@kit.ArkGraphics2D';
-import { EntityEditViewModel, TagSelectItem } from '../../../viewmodel/MovieEditlViewModel';
+import { EntityEditViewModel, TagSelectItem } from '../../../viewmodel/EntityEditlViewModel';
 import { EditAreaValueModifier, EditLabelModifier, EditValueModifier } from '../../../style/EditStyle';
 import { SubmitButton } from '../../../components/SubmitButton';
 import { logInfo } from '../../../utils/LogUtils';
