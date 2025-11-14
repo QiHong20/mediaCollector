@@ -1,8 +1,7 @@
-import { IjkMediaPlayer } from '@ohos/ijkplayer';
 
 import { display, window } from '@kit.ArkUI';
 import { LogConstants } from '../common/LogConstants';
-import { logDebug, logError, logInfo } from '../utils/LogUtils';
+import { logError, logInfo } from '../utils/LogUtils';
 import { WindowUtils } from '../utils/WindowUtils';
 import { DownloadFileMapper } from '../db/mapper/DownloadFileMapper';
 import { getHost, HttpCancel } from '../utils/HttpUtil';
@@ -13,7 +12,7 @@ import { MovieFileLastPlayInfoResponseVO, MovieFileShowVO, MovieFileSubtitleVO }
 import { MovieService } from '../service/MovieService';
 import { TvService } from '../service/TvService';
 import { BaseDatasource } from '../utils/BaseDatasource';
-import { DialogController } from '../utils/DialogUtils';
+import { DialogController, DialogUtils } from '../utils/DialogUtils';
 import { UserEntityService } from '../service/UserEntityService';
 import { TvEpisodeService } from '../service/TvEpisodeService';
 import { TvSeasonService } from '../service/TvSeasonService';
@@ -21,6 +20,11 @@ import { TvLastPlayInfoResponseVO } from '../model/TvData';
 import { fileIo as fs } from '@kit.CoreFileKit';
 import { SubtitleShower } from '../utils/SubtitleShower';
 import _ from '@wolfx/lodash';
+import { AvPlayerControl } from './AvPlayerControl';
+import { PlayerBaseControl } from './PlayerBaseController';
+import { FfmpegPlayerControl } from './FfmpegPlayerControl';
+import { media } from '@kit.MediaKit';
+import { CustomDialogParam } from '../utils/dialog/CustomDialog';
 
 
 /**
@@ -67,21 +71,16 @@ export class VideoPlayerViewModel {
   videoHeight: number = 10;
   //毫秒
   duration: number = 0;
-  ffmpegContext?: Object;
   libraryId?: number
   url?: string;
   httpCancel: HttpCancel = new HttpCancel()
-  /**
-   * 播放器对象
-   */
-  private mIjkMediaPlayer?: IjkMediaPlayer;
-  videoController?: VideoController
+  // videoController?: VideoController
   videoControllerPlaying: boolean = false;
   playListOrigin?: Array<PlayListItem>
   playList: BaseDatasource<PlayListItem> = new BaseDatasource();
   subtitleList: BaseDatasource<MovieFileSubtitleVO> = new BaseDatasource();
-  //1 表示video 2 表示ffmpeg
-  videoEngineType = 1;
+  //1 表示video 2 表示ffmpeg 3 videoPlayer
+  videoEngineType = 3;
   //下一部状态 0 隐藏 1 可见 2 禁用
   nextBtnStatus: number = 0;
   //上一部状态 0 隐藏 1 可见 2 禁用
@@ -98,6 +97,9 @@ export class VideoPlayerViewModel {
   subtitleShower: SubtitleShower = new SubtitleShower();
   subtitleDialogController?: DialogController;
   subtitleLine: string = "";
+  videoPlayerXComponentController?: XComponentController;
+  videoPlayerSurfaceId: string = '';
+  playerControl?: PlayerBaseControl;
 
   //TODO 文件-花絮
   //TODO 文件-额外的
@@ -105,13 +107,29 @@ export class VideoPlayerViewModel {
   constructor(videoEngineType: number) {
     this.videoEngineType = videoEngineType
     if (videoEngineType === 1) {
-      this.videoController = new VideoController()
-    } else {
-      this.mIjkMediaPlayer = IjkMediaPlayer.getInstance();
-
-      // this.mIjkMediaPlayer = new IjkMediaPlayer();
+      // this.videoController = new VideoController()
+    } else if (videoEngineType === 2) {
+      this.playerControl = new FfmpegPlayerControl()
+    } else if (videoEngineType === 3) {
+      this.videoPlayerXComponentController = new XComponentController()
+      this.playerControl = new AvPlayerControl()
     }
 
+
+  }
+
+  async initVideoPlayer() {
+    try {
+      this.videoPlayerSurfaceId =
+        this.videoPlayerXComponentController!.getXComponentSurfaceId();
+      console.info("XComponent SurfaceId: " + this.videoPlayerSurfaceId);
+      this.playerControl!.initAVPlayer({
+        surfaceId: this.videoPlayerSurfaceId,
+        videoSrc: this.url!
+      })
+    } catch (e) {
+      logError(LogConstants.player, `initVideoPlayer error ${e}`)
+    }
   }
 
   stopNextCountDown() {
@@ -389,171 +407,25 @@ export class VideoPlayerViewModel {
     this.libraryId = info.libraryId
   }
 
-  private waitForFfmpegPlayerInit() {
-    if (!this.ffmpegContext) {
-      setTimeout(() => {
-        this.waitForFfmpegPlayerInit()
-      }, 100)
-      return;
-    }
-  }
-
-  private ffmpegConfig() {
-
-    if (this.mIjkMediaPlayer) {
-      logInfo(LogConstants.player, "配置ffmpeg")
-    }
-
-    // 使用精确寻帧 例如，拖动播放后，会寻找最近的关键帧进行播放，很有可能关键帧的位置不是拖动后的位置，而是较前的位置.可以设置这个参数来解决问题
-    this.mIjkMediaPlayer?.setOption(IjkMediaPlayer.OPT_CATEGORY_PLAYER, "enable-accurate-seek", "1");
-    // 预读数据的缓冲区大小
-    this.mIjkMediaPlayer?.setOption(IjkMediaPlayer.OPT_CATEGORY_PLAYER, "max-buffer-size", "302400");
-    // 停止预读的最小帧数
-    this.mIjkMediaPlayer?.setOption(IjkMediaPlayer.OPT_CATEGORY_PLAYER, "min-frames", "600");
-    // // 启动预加载
-    this.mIjkMediaPlayer?.setOption(IjkMediaPlayer.OPT_CATEGORY_PLAYER, "start-on-prepared", "1");
-    // 设置无缓冲，这是播放器的缓冲区，有数据就播放
-    this.mIjkMediaPlayer?.setOption(IjkMediaPlayer.OPT_CATEGORY_PLAYER, "packet-buffering", "0");
-    // 跳帧处理,放CPU处理较慢时，进行跳帧处理，保证播放流程，画面和声音同步
-    this.mIjkMediaPlayer?.setOption(IjkMediaPlayer.OPT_CATEGORY_PLAYER, "framedrop", "0");
-    // 最大缓冲cache是3s， 有时候网络波动，会突然在短时间内收到好几秒的数据
-    // 因此需要播放器丢包，才不会累积延时
-    // 这个和第三个参数packet-buffering无关。
-    this.mIjkMediaPlayer?.setOption(IjkMediaPlayer.OPT_CATEGORY_PLAYER, "max_cached_duration", "3000");
-    // 无限制收流
-    this.mIjkMediaPlayer?.setOption(IjkMediaPlayer.OPT_CATEGORY_PLAYER, "infbuf", "0");
-    // 屏幕常亮
-    this.mIjkMediaPlayer?.setScreenOnWhilePlaying(true);
-    // 设置超时
-    this.mIjkMediaPlayer?.setOption(IjkMediaPlayer.OPT_CATEGORY_FORMAT, "timeout", "10000000");
-    this.mIjkMediaPlayer?.setOption(IjkMediaPlayer.OPT_CATEGORY_FORMAT, "connect_timeout", "10000000");
-    this.mIjkMediaPlayer?.setOption(IjkMediaPlayer.OPT_CATEGORY_FORMAT, "listen_timeout", "10000000");
-    this.mIjkMediaPlayer?.setOption(IjkMediaPlayer.OPT_CATEGORY_FORMAT, "addrinfo_timeout", "10000000");
-    this.mIjkMediaPlayer?.setOption(IjkMediaPlayer.OPT_CATEGORY_FORMAT, "dns_cache_timeout", "10000000");
-    // 设置视频源http请求头
-    let headers = new Map([
-      ["user_agent", "Mozilla/5.0 BiliDroid/7.30.0 (bbcallen@gmail.com)"],
-      ["referer", "https://www.bilibili.com"]
-    ]);
-    this.mIjkMediaPlayer?.setDataSourceHeader(headers);
-
-    logInfo(LogConstants.player, ` video url is ${this.url}`)
-
-    // 设置视频源
-    this.mIjkMediaPlayer?.setDataSource(this.url);
-
-    this.mIjkMediaPlayer?.setOnTimedTextListener({
-      onTimedText: (text: string) => {
-        logInfo(LogConstants.player, "onTimedText-->go:" + text)
-      }
-    })
-    // this.mIjkMediaPlayer?.reset()
-
-    this.mIjkMediaPlayer?.setOnVideoSizeChangedListener({
-      onVideoSizeChanged: (width: number, height: number, sar_num: number, sar_den: number) => {
-        // that.aspRatio = width / height;
-        logInfo(LogConstants.player,
-          "setOnVideoSizeChangedListener-->go:" + width + "," + height + "," + sar_num + "," + sar_den)
-        // that.hideLoadIng();
-      }
-    });
-    this.mIjkMediaPlayer?.setOnPreparedListener({
-      onPrepared: () => {
-        logInfo(LogConstants.player, "setOnPreparedListener-->go");
-
-        logInfo(LogConstants.player, "mIjkMediaPlayer.getVideoWidth()" + this.mIjkMediaPlayer?.getVideoWidth())
-        logInfo(LogConstants.player, "mIjkMediaPlayer.getVideoHeight()" + this.mIjkMediaPlayer?.getVideoHeight())
-        if (this.mIjkMediaPlayer) {
-          this.videoWidth = this.mIjkMediaPlayer.getVideoWidth()
-          this.videoHeight = this.mIjkMediaPlayer.getVideoHeight()
-          this.duration = this.mIjkMediaPlayer.getDuration()
-          //等待视频宽高初始化完成
-
-          this.initPlayerSize()
-          // this.mIjkMediaPlayer?.seekTo('500000');
-          this.mIjkMediaPlayer?.seekTo(`${this.willSeekProgress / 100 * this.duration}`);
-
-          this.start()
-          this.startProgressTimer()
-        }
-
-      }
-    });
-
-    this.mIjkMediaPlayer?.setOnCompletionListener({
-      onCompletion: () => {
-        logInfo(LogConstants.player, "OnCompletionListener-->go")
-        this.onComplete();
-        // that.progressValue = PROGRESS_MAX_VALUE;
-        this.pause();
-      }
-    });
-
-    this.mIjkMediaPlayer?.setOnBufferingUpdateListener({
-      onBufferingUpdate: (percent: number) => {
-        logInfo(LogConstants.player, "OnBufferingUpdateListener-->go:" + percent)
-      }
-    });
-
-    this.mIjkMediaPlayer?.setOnSeekCompleteListener({
-      onSeekComplete: () => {
-        logInfo(LogConstants.player, "OnSeekCompleteListener-->go")
-        this.startPlayOrResumePlay();
-        this.startProgressTimer()
-      }
-    });
-
-    this.mIjkMediaPlayer?.setOnInfoListener({
-      onInfo: (what: number, extra: number) => {
-        logDebug(LogConstants.player, "OnInfoListener-->go:" + what + "===" + extra)
-      }
-    });
-
-    this.mIjkMediaPlayer?.setOnErrorListener({
-      onError: (what: number, extra: number) => {
-        logInfo(LogConstants.player, "OnErrorListener-->go:" + what + "===" + extra)
-      }
-    });
-
-    this.mIjkMediaPlayer?.setOnTimedTextListener({
-      onTimedText: (text: string) => {
-        logInfo(LogConstants.player, "onTimedText-->go:" + text)
-      }
-    });
-
-
-    this.mIjkMediaPlayer?.setMessageListener();
-    this.mIjkMediaPlayer?.prepareAsync();
-  }
 
   toggleOperateBox() {
     this.showControl = !this.showControl
   }
 
   rate(rate: number) {
+    this.playerControl?.speedRate(rate)
 
-    this.mIjkMediaPlayer?.setSpeed(`${rate}f`)
-    logInfo(LogConstants.player, `speed is  ${rate}f`)
-    logInfo(LogConstants.player, `speed is  ${this.mIjkMediaPlayer?.getSpeed()}f`)
+
   }
 
 
-  initFfmpegDelayPlay(context: object) {
-    logInfo(LogConstants.player, `initFfmpegDelayPlay`)
+ async  initFfmpegDelayPlay(context: object) {
+    await this.playerControl?.initAVPlayer({
+      videoSrc:this.url!,
+      extra:context,
+    })
 
-    //多实例模式
-    // 如果播放视频，调用setContext接口，参数1为XComponent回调的context， 可选参数2为XComponent的id属性值
-    this.mIjkMediaPlayer?.setContext(context, "xcomponentId");
-    // 如果只播放音频，则调用setAudioId接口，参数为音频对象的id
-    // mIjkMediaPlayer.setAudioId('audioIjkId');
-    // 设置debug模式
-    this.mIjkMediaPlayer?.setDebug(false);
-    // 初始化配置
-    this.mIjkMediaPlayer?.native_setup();
 
-    this.ffmpegContext = context;
-
-    this.ffmpegConfig();
   }
 
   /**
@@ -611,21 +483,12 @@ export class VideoPlayerViewModel {
 
       }
     }
-
-
   }
 
   startProgressTimer() {
-    setTimeout(() => {
-      this.playing = this.isPlaying()
-
-
-      if (this.videoEngineType === 1) {
-
-      } else {
-        this.progress = (this.mIjkMediaPlayer!.getCurrentPosition() / this.duration) * 100
-        this.time = this.mIjkMediaPlayer!.getCurrentPosition()
-      }
+    setTimeout(async () => {
+      this.progress = (await this.playerControl!.getCurrentPosition() / this.duration) * 100
+      this.time = await this.playerControl!.getCurrentPosition()
       if (this.url && !this.isSeek) {
         this.startProgressTimer()
       }
@@ -660,28 +523,21 @@ export class VideoPlayerViewModel {
   }
 
   stop() {
-    this.mIjkMediaPlayer?.stop()
-    this.videoController?.stop()
+    this.playerControl?.stop()
   }
 
-  setPlayer(mIjkMediaPlayer: IjkMediaPlayer) {
-    this.mIjkMediaPlayer = mIjkMediaPlayer
-  }
 
   release() {
-    this.mIjkMediaPlayer?.release()
+    this.playerControl?.release()
     this.url = ""
   }
 
   pause() {
-    this.playing = false;
-    this.mIjkMediaPlayer?.pause()
-    this.videoController?.pause()
-    this.playing = this.isPlaying()
+    this.playerControl?.pause()
   }
 
   togglePause() {
-    if (this.isPlaying()) {
+    if (this.playing) {
       this.pause()
     } else {
       this.start()
@@ -690,32 +546,13 @@ export class VideoPlayerViewModel {
   }
 
   resume() {
-    this.mIjkMediaPlayer?.start()
-    this.videoController?.start()
-    this.playing = this.isPlaying()
+    this.playerControl?.start()
   }
 
   start() {
-    this.playing = true;
-    this.mIjkMediaPlayer?.start()
-    this.videoController?.start()
-    this.playing = this.isPlaying()
+    this.playerControl?.start()
   }
 
-  isPlaying(): boolean {
-    if (this.videoEngineType === 1) {
-      return this.videoControllerPlaying;
-    } else {
-      return this.mIjkMediaPlayer!.isPlaying()
-    }
-
-  }
-
-  startPlayOrResumePlay() {
-    this.mIjkMediaPlayer?.start()
-    // this.mIjkMediaPlayer?.reset()
-    this.videoController?.start()
-  }
 
   startSeek() {
     this.isSeek = true
@@ -735,14 +572,9 @@ export class VideoPlayerViewModel {
     logInfo(LogConstants.player,
       `willSeekProgress is ${this.willSeekProgress} duration is ${this.duration} this.willSeekProgress * this.duration is ${this.willSeekProgress /
         100 * this.duration}`)
-    this.mIjkMediaPlayer?.pause()
-    this.playing = this.isPlaying()
-
-    this.mIjkMediaPlayer?.seekTo(`${this.willSeekProgress / 100 * this.duration}`)
-    this.mIjkMediaPlayer?.start()
-    // this.mIjkMediaPlayer.start()
-    this.videoController?.setCurrentTime(this.willSeekProgress / 100 * this.duration)
-    this.playing = this.isPlaying()
+    this.playerControl?.pause()
+    this.playerControl?.seekTo(`${this.willSeekProgress / 100 * this.duration}`)
+    this.playerControl?.start()
   }
 
   willSeekPercentage(percentage: number) {

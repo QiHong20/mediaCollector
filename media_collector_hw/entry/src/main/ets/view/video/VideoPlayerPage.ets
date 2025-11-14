@@ -18,6 +18,7 @@ import { MovieFileShowVO, MovieFileSubtitleVO } from '../../model/MovieData';
 import { byteAmountToPretty } from '../../utils/FileUtils';
 import { ConfirmDialogParam } from '../../utils/dialog/Confirm';
 import { MovieFileService } from '../../service/MovieFileService';
+import { media } from '@kit.MediaKit';
 
 const context: Context = getContext(this);
 
@@ -49,6 +50,37 @@ export struct VideoPlayerPage {
   @StorageProp("deviceNavHeight") navHeight: number = 0;
   @State curRate: PlaybackSpeed = PlaybackSpeed.Speed_Forward_1_00_X
   @StorageLink("videoPlayer") videoPlayerViewModel: VideoPlayerViewModel = new VideoPlayerViewModel(2);
+  listenStateHandle = (status: media.AVPlayerState) => {
+    switch (status) {
+      case "prepared":
+        this.videoPlayerViewModel.playerControl?.start()
+        break;
+      case 'playing':
+        this.videoPlayerViewModel.playing = true;
+        break;
+      case 'paused':
+      case "stopped":
+      case "released":
+      case "error":
+        this.videoPlayerViewModel.playing = false;
+        break;
+      case 'completed':
+        this.videoPlayerViewModel.playing = false;
+        if (this.videoPlayerViewModel.nextBtnStatus === 1) {
+          let param = new CustomDialogParam()
+          param.onClose = () => {
+            logInfo(LogConstants.component, `this.videoPlayerViewModel.stopNextCountDown()`)
+            this.videoPlayerViewModel.stopNextCountDown();
+          }
+          this.videoPlayerViewModel.startCompleteCountDown()
+          this.videoPlayerViewModel.nextDialogController =
+            DialogUtils.openCustomDialog(this.getUIContext(), () => {
+              this.completeWaitBox()
+            }, param)
+        }
+        break;
+    }
+  }
   // @StorageLink("videoPlayer") videoPlayerViewModel: VideoPlayerViewModel = new VideoPlayerViewModel(1);
   private windowClass = (context as common.UIAbilityContext).windowStage.getMainWindowSync();
 
@@ -767,7 +799,7 @@ export struct VideoPlayerPage {
   videoBox() {
 
     RelativeContainer() {
-      if (this.videoPlayerViewModel.videoEngineType === 1) {
+      if (this.videoPlayerViewModel.videoEngineType === 1) { /*
         Video({
           controller: this.videoPlayerViewModel.videoController,
           src: this.videoPlayerViewModel.url
@@ -801,8 +833,8 @@ export struct VideoPlayerPage {
             {
               middle: { anchor: "__container__", align: HorizontalAlign.Center },
               center: { anchor: "__container__", align: VerticalAlign.Center },
-            })
-      } else {
+            })*/
+      } else if (this.videoPlayerViewModel.videoEngineType === 2) {
         if (this.videoPlayerViewModel.xComponentWidth) {
           XComponent({
             id: 'xcomponentId',
@@ -813,22 +845,8 @@ export struct VideoPlayerPage {
             .height(this.videoPlayerViewModel.xComponentHeight)// .width(614.4)
             .onLoad((context: object) => {
               this.videoPlayerViewModel.initFfmpegDelayPlay(context);
+              this.videoPlayerViewModel.playerControl?.listenStatus(this.listenStateHandle)
 
-              this.videoPlayerViewModel.onComplete = () => {
-                if (this.videoPlayerViewModel.nextBtnStatus === 1) {
-                  let param = new CustomDialogParam()
-                  param.onClose = () => {
-                    logInfo(LogConstants.component, `this.videoPlayerViewModel.stopNextCountDown()`)
-                    this.videoPlayerViewModel.stopNextCountDown();
-                  }
-                  this.videoPlayerViewModel.startCompleteCountDown()
-                  this.videoPlayerViewModel.nextDialogController =
-                    DialogUtils.openCustomDialog(this.getUIContext(), () => {
-                      this.completeWaitBox()
-                    }, param)
-                }
-
-              }
 
             })
             .onDestroy(() => {
@@ -842,6 +860,36 @@ export struct VideoPlayerPage {
 
 
       }
+      //videoPlayer
+      else if (this.videoPlayerViewModel.videoEngineType === 3) {
+        // Text("videoEngineType3")
+        //   .fontColor("#fff")
+        //   .fontSize(16)
+        //   .textAlign(TextAlign.Center)
+        XComponent({
+          id: 'videoPlayerXComponent',
+          type: XComponentType.SURFACE,
+          controller: this.videoPlayerViewModel.videoPlayerXComponentController
+        })
+          .width(this.videoPlayerViewModel.xComponentWidth)
+          .height(this.videoPlayerViewModel.xComponentHeight)
+          // .width("100%")
+          // .height("100%")
+          .onLoad(() => {
+            logInfo(LogConstants.player, `initVideoPlayer=======================================`)
+            logInfo(LogConstants.player, `xComponentWidth is ${this.videoPlayerViewModel.xComponentWidth}`)
+            logInfo(LogConstants.player, `xComponentHeight is ${this.videoPlayerViewModel.xComponentHeight}`)
+            this.videoPlayerViewModel.initVideoPlayer();
+          })
+          .onDestroy(() => {
+          })
+          .alignRules(
+            {
+              middle: { anchor: "__container__", align: HorizontalAlign.Center },
+              center: { anchor: "__container__", align: VerticalAlign.Center },
+            })
+      }
+
 
     }
     .width("100%")
