@@ -222,7 +222,7 @@ export class AvPlayerControl extends PlayerBaseControl {
           // emitter.emit(innerEvent, eventDataFalse);
           break;
         default:
-          logInfo(LogConstants.player, 'setAVPlayerCallback AVPlayer state unknown called.');
+          logInfo(LogConstants.player, 'setAVPlayerCallback AVPlayer state unknown called.' + state);
           break;
       }
     });
@@ -237,9 +237,10 @@ export class AvPlayerControl extends PlayerBaseControl {
 
   }
 
-  async seekTo(time: string | number): Promise<void> {
+  async seekTo(time: number): Promise<void> {
 
-    await this.avPlayer!.seek(time as number)
+    logInfo(LogConstants.player, `avPlayer seekTo time: ${time}`)
+    await this.avPlayer!.seek(time)
   }
 
   async stop(): Promise<void> {
@@ -263,6 +264,7 @@ export class AvPlayerControl extends PlayerBaseControl {
   }
 
   async speedRate(rate: number): Promise<void> {
+    logInfo(LogConstants.player, `speedRate rate: ${rate}`)
     switch (rate) {
       case 1:
         this.avPlayer!.setSpeed(

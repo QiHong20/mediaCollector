@@ -12,7 +12,7 @@ import { MovieFileLastPlayInfoResponseVO, MovieFileShowVO, MovieFileSubtitleVO }
 import { MovieService } from '../service/MovieService';
 import { TvService } from '../service/TvService';
 import { BaseDatasource } from '../utils/BaseDatasource';
-import { DialogController, DialogUtils } from '../utils/DialogUtils';
+import { DialogController } from '../utils/DialogUtils';
 import { UserEntityService } from '../service/UserEntityService';
 import { TvEpisodeService } from '../service/TvEpisodeService';
 import { TvSeasonService } from '../service/TvSeasonService';
@@ -23,8 +23,6 @@ import _ from '@wolfx/lodash';
 import { AvPlayerControl } from './AvPlayerControl';
 import { PlayerBaseControl } from './PlayerBaseController';
 import { FfmpegPlayerControl } from './FfmpegPlayerControl';
-import { media } from '@kit.MediaKit';
-import { CustomDialogParam } from '../utils/dialog/CustomDialog';
 
 
 /**
@@ -573,7 +571,7 @@ export class VideoPlayerViewModel {
       `willSeekProgress is ${this.willSeekProgress} duration is ${this.duration} this.willSeekProgress * this.duration is ${this.willSeekProgress /
         100 * this.duration}`)
     this.playerControl?.pause()
-    this.playerControl?.seekTo(`${this.willSeekProgress / 100 * this.duration}`)
+    this.playerControl?.seekTo(this.willSeekProgress / 100 * this.duration)
     this.playerControl?.start()
   }
 

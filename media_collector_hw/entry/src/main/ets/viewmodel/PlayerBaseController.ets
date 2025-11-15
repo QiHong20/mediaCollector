@@ -1,4 +1,4 @@
-import { media } from "@kit.MediaKit";
+import { media } from '@kit.MediaKit';
 
 export abstract class PlayerBaseControl {
 
@@ -26,7 +26,8 @@ export abstract class PlayerBaseControl {
   abstract speedRate(rate: number): Promise<void>;
   abstract start(): Promise<void>;
   abstract resume(): Promise<void>;
-  abstract seekTo(time:number|string): Promise<void>;
+
+  abstract seekTo(time: number): Promise<void>;
   abstract stop(): Promise<void>;
   abstract pause(): Promise<void>;
   abstract release(): Promise<void>;

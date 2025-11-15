@@ -24,6 +24,7 @@ export class FfmpegPlayerControl extends PlayerBaseControl {
   }
 
   public async initAVPlayer(videoData: VideoData) {
+    logInfo(LogConstants.player, `initPlayer == initFfmpegPlayer`)
     this.mIjkMediaPlayer = IjkMediaPlayer.getInstance();
     this.url = videoData.videoSrc;
     if (videoData.seekTime) {
@@ -231,7 +232,7 @@ export class FfmpegPlayerControl extends PlayerBaseControl {
 
   }
 
-  async seekTo(time: number | string) {
+  async seekTo(time: number) {
     this.mIjkMediaPlayer?.seekTo(`${time}`)
   }
 

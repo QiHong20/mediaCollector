@@ -49,8 +49,9 @@ export struct VideoPlayerPage {
   @StorageProp("deviceStatusHeight") statusHeight: number = 0;
   @StorageProp("deviceNavHeight") navHeight: number = 0;
   @State curRate: PlaybackSpeed = PlaybackSpeed.Speed_Forward_1_00_X
-  @StorageLink("videoPlayer") videoPlayerViewModel: VideoPlayerViewModel = new VideoPlayerViewModel(2);
+  @StorageLink("videoPlayer") videoPlayerViewModel: VideoPlayerViewModel = new VideoPlayerViewModel(3);
   listenStateHandle = (status: media.AVPlayerState) => {
+    logInfo(LogConstants.component, `listenStateHandle: ${status}`)
     switch (status) {
       case "prepared":
         this.videoPlayerViewModel.playerControl?.start()
@@ -844,8 +845,8 @@ export struct VideoPlayerPage {
             .width(this.videoPlayerViewModel.xComponentWidth)
             .height(this.videoPlayerViewModel.xComponentHeight)// .width(614.4)
             .onLoad((context: object) => {
-              this.videoPlayerViewModel.initFfmpegDelayPlay(context);
               this.videoPlayerViewModel.playerControl?.listenStatus(this.listenStateHandle)
+              this.videoPlayerViewModel.initFfmpegDelayPlay(context);
 
 
             })
@@ -879,6 +880,7 @@ export struct VideoPlayerPage {
             logInfo(LogConstants.player, `initVideoPlayer=======================================`)
             logInfo(LogConstants.player, `xComponentWidth is ${this.videoPlayerViewModel.xComponentWidth}`)
             logInfo(LogConstants.player, `xComponentHeight is ${this.videoPlayerViewModel.xComponentHeight}`)
+            this.videoPlayerViewModel.playerControl?.listenStatus(this.listenStateHandle)
             this.videoPlayerViewModel.initVideoPlayer();
           })
           .onDestroy(() => {
