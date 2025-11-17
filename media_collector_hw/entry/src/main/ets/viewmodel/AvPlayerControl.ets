@@ -83,8 +83,8 @@ export class AvPlayerControl extends PlayerBaseControl {
       this.currentTime = time;
       this.stateListener("timeUpdate",time)
 
-      logInfo(LogConstants.player,
-        `setAVPlayerCallback timeUpdate success,and new time is = ${this.currentTime}`);
+      // logInfo(LogConstants.player,
+      //   `setAVPlayerCallback timeUpdate success,and new time is = ${this.currentTime}`);
     });
     // [StartExclude cache_bar_2]
 
@@ -115,8 +115,8 @@ export class AvPlayerControl extends PlayerBaseControl {
     // });
 
     this.avPlayer.on('bufferingUpdate', (infoType: media.BufferingInfoType, value: number) => {
-      logInfo(LogConstants.player,
-        `BufferedProgressBar bufferingUpdate, infoType is ${infoType}, value is ${value}.`);
+      // logInfo(LogConstants.player,
+      //   `BufferedProgressBar bufferingUpdate, infoType is ${infoType}, value is ${value}.`);
       // if (infoType === media.BufferingInfoType.BUFFERING_START) {
       //   this.isLoading = true;
       // } else if (infoType === media.BufferingInfoType.BUFFERING_END) {

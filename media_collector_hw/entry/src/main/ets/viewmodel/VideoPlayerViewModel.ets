@@ -124,9 +124,12 @@ export class VideoPlayerViewModel {
    * 初始化avCast session
    */
   async initAvSession() {
+    //  创建session
     this.avSessionController =
       await VideoSessionController.create(WindowUtils.getUiContext().getHostContext() as common.UIAbilityContext);
+    // 配置session
     await this.configSession();
+    // 初始化avCastPicker
     await this.initAVCastPicker(this.avSessionController.videoSession);
   }
 
@@ -182,14 +185,15 @@ export class VideoPlayerViewModel {
     // [End ArticleCitationsSetExtras]
     // [Start outputDeviceChange]
     // [Start outputDeviceChangeAll]
+    //用户选择播放设备
     videoSession.on('outputDeviceChange', async (connectState: avSession.ConnectionState,
       device: avSession.OutputDeviceInfo) => {
-      logInfo(LogConstants.player, `device ${JSON.stringify(device)}`);
-      logInfo(LogConstants.player, `connectState ${JSON.stringify(connectState)}`);
+      logInfo(LogConstants.player, `outputDeviceChange device ${JSON.stringify(device)}`);
+      logInfo(LogConstants.player, `outputDeviceChange connectState ${JSON.stringify(connectState)}`);
       // The linked device is a remote device.
       if (device.devices[0].castCategory === avSession.AVCastCategory.CATEGORY_REMOTE &&
         connectState === avSession.ConnectionState.STATE_CONNECTED) {
-        //TODO 连接成功，
+        //TODO 连接成功remote设备
         // Page jump
         //TODO  this.remoteControlPathStack.replacePath({ name: 'detail', param: this.currentTime });
         // this.castingList.push(this.videoType);
@@ -197,6 +201,7 @@ export class VideoPlayerViewModel {
         // The linked device is the local device.
       } else if (device.devices[0].castCategory === avSession.AVCastCategory.CATEGORY_REMOTE &&
         connectState === avSession.ConnectionState.STATE_DISCONNECTED) {
+        //断开remote设备
         //TODO if (this.avCastController) {
         //   await this.avCastController.releaseAVCast();
         //   await this.avSessionController!.stopCasting();
@@ -207,6 +212,7 @@ export class VideoPlayerViewModel {
       }
       // [StartExclude outputDeviceChange]
       else if (device.devices[0].castCategory === avSession.AVCastCategory.CATEGORY_LOCAL) {
+        //用户选择本地播放
         //TODO  this.remoteControlPathStack.clear();
         // let videoType = this.castingList[0];
         // this.castingList = [];
