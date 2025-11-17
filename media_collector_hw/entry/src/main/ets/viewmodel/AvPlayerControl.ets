@@ -20,7 +20,7 @@ export class AvPlayerControl extends PlayerBaseControl {
   currentTime: number = 0;
   isReady: boolean = false;
 
-  public async initAVPlayer(videoData: VideoData) {
+  public async initPlayer(videoData: VideoData) {
     this.url = videoData.videoSrc;
     if (videoData.seekTime) {
       this.seekTime = videoData.seekTime;
@@ -72,15 +72,17 @@ export class AvPlayerControl extends PlayerBaseControl {
     this.avPlayer!.on('startRenderFrame', () => {
       logInfo(LogConstants.player, `AVPlayer start render frame`)
     });
+
+
     this.avPlayer!.on('durationUpdate', (time: number) => {
       this.duration = time;
       logInfo(LogConstants.player, `AVPlayer duration update: ${time}`);
-      AppStorage.setOrCreate('DurationTime', time);
     });
     // [EndExclude cache_bar_2]
     this.avPlayer.on('timeUpdate', (time: number) => {
       this.currentTime = time;
-      AppStorage.setOrCreate('CurrentTime', time);
+      this.stateListener("timeUpdate",time)
+
       logInfo(LogConstants.player,
         `setAVPlayerCallback timeUpdate success,and new time is = ${this.currentTime}`);
     });

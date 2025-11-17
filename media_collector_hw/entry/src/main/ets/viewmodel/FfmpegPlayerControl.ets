@@ -5,12 +5,11 @@ import { IjkMediaPlayer } from '@ohos/ijkplayer';
 
 @Observed
 export class FfmpegPlayerControl extends PlayerBaseControl {
-
   surfaceID: string = ''
   duration: number = 0;
   durationTime: number = 0;
   currentTime: number = 0;
-  isReady: boolean = false;
+  isDestroy: boolean = false;
   ffmpegContext?: Object;
   /**
    * 播放器对象
@@ -23,7 +22,7 @@ export class FfmpegPlayerControl extends PlayerBaseControl {
     logInfo(LogConstants.player, `speed is  ${this.mIjkMediaPlayer?.getSpeed()}f`);
   }
 
-  public async initAVPlayer(videoData: VideoData) {
+  public async initPlayer(videoData: VideoData) {
     logInfo(LogConstants.player, `initPlayer == initFfmpegPlayer`)
     this.mIjkMediaPlayer = IjkMediaPlayer.getInstance();
     this.url = videoData.videoSrc;
@@ -128,7 +127,6 @@ export class FfmpegPlayerControl extends PlayerBaseControl {
         this.stateListener('prepared')
 
 
-
         // this.videoWidth = this.mIjkMediaPlayer.getVideoWidth()
         // this.videoHeight = this.mIjkMediaPlayer.getVideoHeight()
         // this.duration = this.mIjkMediaPlayer.getDuration()
@@ -190,6 +188,22 @@ export class FfmpegPlayerControl extends PlayerBaseControl {
 
     this.mIjkMediaPlayer?.setMessageListener();
     this.mIjkMediaPlayer?.prepareAsync();
+    this.startProgressTimer()
+  }
+
+
+  startProgressTimer() {
+
+    setTimeout(async () => {
+      logInfo(LogConstants.player, "isDestroy"+this.isDestroy)
+      if (this.isDestroy) {
+        return;
+      }
+      this.stateListener('timeUpdate', await this.getCurrentPosition())
+      this.startProgressTimer()
+
+
+    }, 50);
   }
 
   async getDuration(): Promise<number> {
@@ -201,7 +215,7 @@ export class FfmpegPlayerControl extends PlayerBaseControl {
   }
 
   async getHeight(): Promise<number> {
-    return  this.mIjkMediaPlayer!.getVideoHeight()
+    return this.mIjkMediaPlayer!.getVideoHeight()
 
   }
 
@@ -209,7 +223,7 @@ export class FfmpegPlayerControl extends PlayerBaseControl {
     this.playing = false;
     this.mIjkMediaPlayer?.pause()
     this.playing = await this.isPlaying()
-    if(!this.playing){
+    if (!this.playing) {
       this.stateListener('paused')
     }
   }
@@ -218,7 +232,7 @@ export class FfmpegPlayerControl extends PlayerBaseControl {
     this.playing = true;
     this.mIjkMediaPlayer?.start()
     this.playing = await this.isPlaying()
-    if(this.playing){
+    if (this.playing) {
       this.stateListener('playing')
     }
   }
@@ -226,7 +240,7 @@ export class FfmpegPlayerControl extends PlayerBaseControl {
   async resume() {
     this.mIjkMediaPlayer?.start()
     this.playing = await this.isPlaying()
-    if(this.playing){
+    if (this.playing) {
       this.stateListener('playing')
     }
 
@@ -242,9 +256,10 @@ export class FfmpegPlayerControl extends PlayerBaseControl {
   }
 
   async release() {
+    this.isDestroy = true;
     this.mIjkMediaPlayer?.release()
     this.url = ""
-      this.stateListener('released')
+    this.stateListener('released')
   }
 
   async isPlaying(): Promise<boolean> {

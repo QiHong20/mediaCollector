@@ -1,4 +1,3 @@
-
 import { display, window } from '@kit.ArkUI';
 import { LogConstants } from '../common/LogConstants';
 import { logError, logInfo } from '../utils/LogUtils';
@@ -99,29 +98,44 @@ export class VideoPlayerViewModel {
   videoPlayerSurfaceId: string = '';
   playerControl?: PlayerBaseControl;
 
+  constructor(videoEngineType: number) {
+    this.videoEngineType = videoEngineType
+  }
+
   //TODO 文件-花絮
   //TODO 文件-额外的
 
-  constructor(videoEngineType: number) {
-    this.videoEngineType = videoEngineType
-    if (videoEngineType === 1) {
+
+  async initVideoPlayer(videoEngineType: number, extra?: object) {
+    if (this.videoEngineType === 1) {
       // this.videoController = new VideoController()
     } else if (videoEngineType === 2) {
-      this.playerControl = new FfmpegPlayerControl()
+      this._initFfmpegDelayPlay(extra!);
     } else if (videoEngineType === 3) {
-      this.videoPlayerXComponentController = new XComponentController()
-      this.playerControl = new AvPlayerControl()
+      this._initAvPlayer();
     }
+
+  }
+
+  async _initFfmpegDelayPlay(context: object) {
+    this.playerControl = new FfmpegPlayerControl()
+    await this.playerControl?.initPlayer({
+      videoSrc: this.url!,
+      extra: context,
+    })
 
 
   }
 
-  async initVideoPlayer() {
+  async _initAvPlayer() {
+
     try {
+      this.videoPlayerXComponentController = new XComponentController()
+      this.playerControl = new AvPlayerControl()
       this.videoPlayerSurfaceId =
         this.videoPlayerXComponentController!.getXComponentSurfaceId();
       console.info("XComponent SurfaceId: " + this.videoPlayerSurfaceId);
-      this.playerControl!.initAVPlayer({
+      this.playerControl!.initPlayer({
         surfaceId: this.videoPlayerSurfaceId,
         videoSrc: this.url!
       })
@@ -417,15 +431,6 @@ export class VideoPlayerViewModel {
   }
 
 
- async  initFfmpegDelayPlay(context: object) {
-    await this.playerControl?.initAVPlayer({
-      videoSrc:this.url!,
-      extra:context,
-    })
-
-
-  }
-
   /**
    * 初始化播放器
    * @param width
@@ -483,18 +488,12 @@ export class VideoPlayerViewModel {
     }
   }
 
-  startProgressTimer() {
-    setTimeout(async () => {
-      this.progress = (await this.playerControl!.getCurrentPosition() / this.duration) * 100
-      this.time = await this.playerControl!.getCurrentPosition()
-      if (this.url && !this.isSeek) {
-        this.startProgressTimer()
-      }
-
-      this.view(this.time)
-
-    }, 50);
+  async updateTime() {
+    this.progress = (await this.playerControl!.getCurrentPosition() / this.duration) * 100
+    this.time = await this.playerControl!.getCurrentPosition()
+    this.view(this.time)
   }
+
 
   /**
    * 观看事件
@@ -520,14 +519,14 @@ export class VideoPlayerViewModel {
 
   }
 
-  stop() {
-    this.playerControl?.stop()
+  async stop() {
+    await this.playerControl?.stop()
   }
 
 
-  release() {
-    this.playerControl?.release()
+  async release() {
     this.url = ""
+    await this.playerControl?.release()
   }
 
   pause() {
@@ -629,10 +628,10 @@ export class VideoPlayerViewModel {
   }
 
 
-  destroy() {
+  async destroy() {
     WindowUtils.showStatus();
-    this.stop();
-    this.release();
+    await this.stop();
+    await this.release();
     this.setOrientation(window.Orientation.USER_ROTATION_PORTRAIT)
   }
 }

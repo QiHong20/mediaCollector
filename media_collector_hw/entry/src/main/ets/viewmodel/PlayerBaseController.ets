@@ -1,5 +1,5 @@
 import { media } from '@kit.MediaKit';
-
+export type PlayerEvent = 'idle' | 'initialized' | 'prepared' | 'playing' | 'paused' | 'completed' | 'stopped' | 'released' | 'error' | 'timeUpdate';
 export abstract class PlayerBaseControl {
 
   /**
@@ -13,10 +13,10 @@ export abstract class PlayerBaseControl {
   currentTime: number = 0;
   playing: boolean = false;
   isReady: boolean = false;
-  stateListener: (status: media.AVPlayerState,extra?:Object) => void = () => {
+  stateListener: (status: PlayerEvent,extra?:Object) => void = () => {
   }
 
-  abstract initAVPlayer(videoData: VideoData): Promise<void>;
+  abstract initPlayer(videoData: VideoData): Promise<void>;
   abstract getCurrentPosition(): Promise<number> ;
   /**
    * 修改播放速度
@@ -35,7 +35,7 @@ export abstract class PlayerBaseControl {
   abstract getWidth():Promise<number>;
   abstract getHeight():Promise<number>;
 
-  listenStatus(callback: (status: media.AVPlayerState,extra?:Object) => void): void {
+  listenStatus(callback: (status: PlayerEvent,extra?:Object) => void): void {
     this.stateListener = callback
   }
 }

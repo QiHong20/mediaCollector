@@ -10,7 +10,6 @@ import { DownloadFileMapper } from '../../db/mapper/DownloadFileMapper';
 import { DownloadFile } from '../../db/entity/DownloadFile';
 import { FileUtils } from '../../utils/FileUtils';
 import { ResourceService } from '../../service/ResourceService';
-
 @Observed
 export abstract class BaseDetailViewModel {
   abstract type: string;
