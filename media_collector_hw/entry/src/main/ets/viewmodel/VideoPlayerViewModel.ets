@@ -94,7 +94,7 @@ export class VideoPlayerViewModel {
   subtitleShower: SubtitleShower = new SubtitleShower();
   subtitleDialogController?: DialogController;
   subtitleLine: string = "";
-  videoPlayerXComponentController?: XComponentController;
+  videoPlayerXComponentController: XComponentController=new XComponentController();
   videoPlayerSurfaceId: string = '';
   playerControl?: PlayerBaseControl;
 
@@ -110,7 +110,7 @@ export class VideoPlayerViewModel {
     if (this.videoEngineType === 1) {
       // this.videoController = new VideoController()
     } else if (videoEngineType === 2) {
-      this._initFfmpegDelayPlay(extra!);
+      this._initFfmpegDelayPlay(extra! as object);
     } else if (videoEngineType === 3) {
       this._initAvPlayer();
     }
@@ -130,12 +130,11 @@ export class VideoPlayerViewModel {
   async _initAvPlayer() {
 
     try {
-      this.videoPlayerXComponentController = new XComponentController()
       this.playerControl = new AvPlayerControl()
       this.videoPlayerSurfaceId =
-        this.videoPlayerXComponentController!.getXComponentSurfaceId();
-      console.info("XComponent SurfaceId: " + this.videoPlayerSurfaceId);
-      this.playerControl!.initPlayer({
+        this.videoPlayerXComponentController.getXComponentSurfaceId();
+      logInfo(LogConstants.player, "XComponent SurfaceId: " + this.videoPlayerSurfaceId)
+      await this.playerControl.initPlayer({
         surfaceId: this.videoPlayerSurfaceId,
         videoSrc: this.url!
       })

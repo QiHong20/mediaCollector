@@ -19,6 +19,7 @@ import { byteAmountToPretty } from '../../utils/FileUtils';
 import { ConfirmDialogParam } from '../../utils/dialog/Confirm';
 import { MovieFileService } from '../../service/MovieFileService';
 import { PlayerEvent } from '../../viewmodel/PlayerBaseController';
+import { AVCastPicker, AVCastPickerStyle } from '@kit.AVSessionKit';
 
 const context: Context = getContext(this);
 
@@ -49,7 +50,7 @@ export struct VideoPlayerPage {
   @StorageProp("deviceStatusHeight") statusHeight: number = 0;
   @StorageProp("deviceNavHeight") navHeight: number = 0;
   @State curRate: PlaybackSpeed = PlaybackSpeed.Speed_Forward_1_00_X
-  @StorageLink("videoPlayer") videoPlayerViewModel: VideoPlayerViewModel = new VideoPlayerViewModel(2);
+  @StorageLink("videoPlayer") videoPlayerViewModel: VideoPlayerViewModel = new VideoPlayerViewModel(3);
   listenStateHandle = (status: PlayerEvent) => {
     logInfo(LogConstants.component, `listenStateHandle: ${status}`)
     switch (status) {
@@ -151,9 +152,51 @@ export struct VideoPlayerPage {
             .fontSize(14)
             .maxLines(1)
             .layoutWeight(1)
+
+          // Blank()
+          //   .layoutWeight(1)
+          Column() {
+
+
+            Stack(){
+              AVCastPicker({
+                normalColor: Color.Red,
+                pickerStyle: AVCastPickerStyle.STYLE_PANEL,
+                sessionType: 'video',
+                // onStateChange: ((state: AVCastPickerState) => {
+                //   if (state === AVCastPickerState.STATE_APPEARING) {
+                //     this.isShowAVPlayerController = true;
+                //     clearTimeout(this.avPlayerControllerTimeID);
+                //   } else {
+                //     this.avPlayerControllerTimeID = setTimeout(() => {
+                //       this.isShowAVPlayerController = false;
+                //     }, 2000)
+                //   }
+                // })
+              })
+                .height(CommonConstants.header_icon_width)
+                .width(CommonConstants.header_icon_width)
+                .border({ width: 1, color: Color.Red })
+
+              Image($r("app.media.avcast"))
+                .height(CommonConstants.header_icon_width)
+                .width(CommonConstants.header_icon_width)
+                .fillColor($r("app.color.point_color"))
+                .hitTestBehavior(HitTestMode.None)
+            }
+
+
+          }
+          .justifyContent(FlexAlign.Start)
+          .height(CommonConstants.header_height)
+          .width(CommonConstants.header_height)
+          .onClick(() => {
+            //显示投播
+
+          })
+
         }
       }
-
       .alignItems(VerticalAlign.Top)
       .width('100%')
       .height(CommonConstants.header_height)
@@ -850,6 +893,8 @@ export struct VideoPlayerPage {
             .width(this.videoPlayerViewModel.xComponentWidth)
             .height(this.videoPlayerViewModel.xComponentHeight)// .width(614.4)
             .onLoad((context: object) => {
+              logInfo(LogConstants.player, `initFfmpegPlayer=======================================`)
+
               this.videoPlayerViewModel.initVideoPlayer(2, context);
               this.videoPlayerViewModel.playerControl?.listenStatus(this.listenStateHandle)
 
@@ -873,16 +918,15 @@ export struct VideoPlayerPage {
         //   .fontSize(16)
         //   .textAlign(TextAlign.Center)
         XComponent({
-          id: 'videoPlayerXComponent',
           type: XComponentType.SURFACE,
-          controller: this.videoPlayerViewModel.videoPlayerXComponentController
+          controller: this.videoPlayerViewModel.videoPlayerXComponentController,
         })
           .width(this.videoPlayerViewModel.xComponentWidth)
           .height(this.videoPlayerViewModel.xComponentHeight)
           // .width("100%")
           // .height("100%")
           .onLoad(() => {
-            logInfo(LogConstants.player, `initVideoPlayer=======================================`)
+            logInfo(LogConstants.player, `initAvPlayer=======================================`)
             logInfo(LogConstants.player, `xComponentWidth is ${this.videoPlayerViewModel.xComponentWidth}`)
             logInfo(LogConstants.player, `xComponentHeight is ${this.videoPlayerViewModel.xComponentHeight}`)
             this.videoPlayerViewModel.initVideoPlayer(3);
@@ -1015,34 +1059,7 @@ export struct VideoPlayerPage {
       }
 
       if (this.videoPlayerViewModel.isSeek) {
-        Column({ space: 10 }) {
-          CoverImage({
-            customBackgroundColor: "#00ffffff",
-            imageUrl: ResourceService.getInstance()
-              .getMovieFilePreviewSecondUrl({ id: this.videoPlayerViewModel.movieFileId },
-                Math.floor(this.videoPlayerViewModel.willPreviewTime / 1000))
-
-          })
-            .width(200)
-            .height(150)
-          Row({ space: 5 }) {
-            Text(secondToTime(this.videoPlayerViewModel.isSeek ? this.videoPlayerViewModel.willSeekTime / 1000 :
-              this.videoPlayerViewModel.time / 1000))
-              .fontColor("#fff")
-              .fontSize(12)
-            Text("/")
-              .fontColor("#fff")
-              .fontSize(12)
-            Text(secondToTime(this.videoPlayerViewModel.duration / 1000))
-              .fontColor("#fff")
-              .fontSize(12)
-          }.alignRules(
-            {
-              left: { anchor: "__container__", align: HorizontalAlign.Start },
-              center: { anchor: "__container__", align: VerticalAlign.Center },
-            })
-        }
-
+        this.seekBox()
       }
     }
     .backgroundColor($r("app.color.background_color1"))
@@ -1051,5 +1068,36 @@ export struct VideoPlayerPage {
     .width("100%")
     .padding({ top: this.statusHeight, bottom: this.navHeight })
 
+  }
+
+  @Builder
+  seekBox() {
+    Column({ space: 10 }) {
+      CoverImage({
+        customBackgroundColor: "#00ffffff",
+        imageUrl: ResourceService.getInstance()
+          .getMovieFilePreviewSecondUrl({ id: this.videoPlayerViewModel.movieFileId },
+            Math.floor(this.videoPlayerViewModel.willPreviewTime / 1000))
+
+      })
+        .width(200)
+        .height(150)
+      Row({ space: 5 }) {
+        Text(secondToTime(this.videoPlayerViewModel.isSeek ? this.videoPlayerViewModel.willSeekTime / 1000 :
+          this.videoPlayerViewModel.time / 1000))
+          .fontColor("#fff")
+          .fontSize(12)
+        Text("/")
+          .fontColor("#fff")
+          .fontSize(12)
+        Text(secondToTime(this.videoPlayerViewModel.duration / 1000))
+          .fontColor("#fff")
+          .fontSize(12)
+      }.alignRules(
+        {
+          left: { anchor: "__container__", align: HorizontalAlign.Start },
+          center: { anchor: "__container__", align: VerticalAlign.Center },
+        })
+    }
   }
 }
