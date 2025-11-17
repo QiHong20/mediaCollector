@@ -199,6 +199,9 @@ export class VideoPlayerViewModel {
         // this.castingList.push(this.videoType);
         // await this.releaseAVPlayer();
         // The linked device is the local device.
+
+        //TODO  this.avCastPlayerController = new VideoCastController(session);
+        // await this.avCastPlayerController.initAVCast(this.videoList, this.videoIndex, this.videoType, this.avplayerTime);
       } else if (device.devices[0].castCategory === avSession.AVCastCategory.CATEGORY_REMOTE &&
         connectState === avSession.ConnectionState.STATE_DISCONNECTED) {
         //断开remote设备
