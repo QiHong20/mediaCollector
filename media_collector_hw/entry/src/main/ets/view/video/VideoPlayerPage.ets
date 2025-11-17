@@ -19,7 +19,7 @@ import { byteAmountToPretty } from '../../utils/FileUtils';
 import { ConfirmDialogParam } from '../../utils/dialog/Confirm';
 import { MovieFileService } from '../../service/MovieFileService';
 import { PlayerEvent } from '../../viewmodel/PlayerBaseController';
-import { AVCastPicker, AVCastPickerStyle } from '@kit.AVSessionKit';
+import { AVCastPicker, AVCastPickerState, AVCastPickerStyle } from '@kit.AVSessionKit';
 
 const context: Context = getContext(this);
 
@@ -51,14 +51,15 @@ export struct VideoPlayerPage {
   @StorageProp("deviceNavHeight") navHeight: number = 0;
   @State curRate: PlaybackSpeed = PlaybackSpeed.Speed_Forward_1_00_X
   @StorageLink("videoPlayer") videoPlayerViewModel: VideoPlayerViewModel = new VideoPlayerViewModel(3);
-  listenStateHandle = (status: PlayerEvent) => {
+  listenStateHandle = async (status: PlayerEvent) => {
     logInfo(LogConstants.component, `listenStateHandle: ${status}`)
     switch (status) {
       case "timeUpdate":
         this.videoPlayerViewModel.updateTime()
         break;
       case "prepared":
-        this.videoPlayerViewModel.playerControl?.start()
+        await this.videoPlayerViewModel.playerControl?.start()
+        await this.videoPlayerViewModel.initAvSession();
         // this.videoPlayerViewModel.startProgressTimer()
         break;
       case 'playing':
@@ -156,23 +157,14 @@ export struct VideoPlayerPage {
           // Blank()
           //   .layoutWeight(1)
           Column() {
-
-
             Stack(){
               AVCastPicker({
                 normalColor: Color.Red,
                 pickerStyle: AVCastPickerStyle.STYLE_PANEL,
                 sessionType: 'video',
-                // onStateChange: ((state: AVCastPickerState) => {
-                //   if (state === AVCastPickerState.STATE_APPEARING) {
-                //     this.isShowAVPlayerController = true;
-                //     clearTimeout(this.avPlayerControllerTimeID);
-                //   } else {
-                //     this.avPlayerControllerTimeID = setTimeout(() => {
-                //       this.isShowAVPlayerController = false;
-                //     }, 2000)
-                //   }
-                // })
+                onStateChange: ((state: AVCastPickerState) => {
+                  this.videoPlayerViewModel.avCastStateChange(state);
+                })
               })
                 .height(CommonConstants.header_icon_width)
                 .width(CommonConstants.header_icon_width)
