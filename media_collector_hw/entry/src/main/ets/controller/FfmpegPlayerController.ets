@@ -1,10 +1,12 @@
 import { LogConstants } from '../common/LogConstants';
 import { logDebug, logInfo } from '../utils/LogUtils';
-import { PlayerBaseControl as PlayerBaseControl, VideoData } from './PlayerBaseController';
+import { PlayerBaseController as PlayerBaseController, VideoData } from './PlayerBaseController';
 import { IjkMediaPlayer } from '@ohos/ijkplayer';
-
+/**
+ * ffmpeg播放器控制器
+ */
 @Observed
-export class FfmpegPlayerControl extends PlayerBaseControl {
+export class FfmpegPlayerController extends PlayerBaseController {
   surfaceID: string = ''
   duration: number = 0;
   durationTime: number = 0;

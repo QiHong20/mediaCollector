@@ -15,8 +15,7 @@
 
 import { avSession } from '@kit.AVSessionKit';
 import { common, wantAgent } from '@kit.AbilityKit';
-import { media } from '@kit.MediaKit';
-import { PlayerBaseControl } from '../viewmodel/PlayerBaseController';
+import { PlayerBaseController } from './PlayerBaseController';
 
 // import { BackgroundTaskManager } from '../common/utils/BackgroundTaskManager';
 // import { VideoData } from '../model/VideoData';
@@ -30,10 +29,21 @@ export interface VideoData {
   index: number;
   duration: number;
 }
+
+/**
+ *会话管理（与设备视频投播会话
+ */
 export class VideoSessionController {
+  /**
+   * 设备名称
+   */
   @Track deviceName: string = '';
+  /**
+   * 连接状态
+   */
   @Track connectionState: avSession.ConnectionState = avSession.ConnectionState.STATE_DISCONNECTED;
   public videoSession: avSession.AVSession;
+
   private constructor(videoSession: avSession.AVSession) {
     this.videoSession = videoSession;
   }
@@ -90,12 +100,12 @@ export class VideoSessionController {
    * Initializes AV session playback state from player controller.
    * @param avPlayerController The player controller providing playback state.
    */
-  public initAvSessionPlayState(avPlayerController: PlayerBaseControl) {
+  public initAvSessionPlayState(avPlayerController: PlayerBaseController) {
     this.videoSession.setAVPlaybackState({
       // state: avPlayerController.state === 'playing' ? avSession.PlaybackState.PLAYBACK_STATE_PLAY :
       // avSession.PlaybackState.PLAYBACK_STATE_PAUSE,
 
-      state:  avSession.PlaybackState.PLAYBACK_STATE_PLAY,
+      state: avSession.PlaybackState.PLAYBACK_STATE_PLAY,
       position: {
         elapsedTime: avPlayerController.currentTime,
         updateTime: new Date().getTime(),
@@ -114,7 +124,7 @@ export class VideoSessionController {
     // [Start ArticleCitationsSetAvSessionState]
     await this.videoSession.setAVPlaybackState({
       state: state === 'playing' ? avSession.PlaybackState.PLAYBACK_STATE_PLAY :
-      avSession.PlaybackState.PLAYBACK_STATE_PAUSE,
+        avSession.PlaybackState.PLAYBACK_STATE_PAUSE,
     });
     // [End ArticleCitationsSetAvSessionState]
   }
@@ -151,7 +161,7 @@ export class VideoSessionController {
    * Handles play/pause/stop commands, seeking, fast forward/rewind, and device changes.
    * @param avPlayerController The player controller to manage playback.
    */
-  public async setAvSessionListener(avPlayerController: PlayerBaseControl) {
+  public async setAvSessionListener(avPlayerController: PlayerBaseController) {
     // [Start ArticleCitationsSetSetAvSessionListener]
     this.videoSession.on('play', () => avPlayerController.start());
     this.videoSession.on('pause', () => avPlayerController.pause());

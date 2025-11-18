@@ -3,10 +3,12 @@ import { logError, logInfo } from '../utils/LogUtils';
 import { media } from '@kit.MediaKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { audio } from '@kit.AudioKit';
-import { PlayerBaseControl, VideoData } from './PlayerBaseController';
-
+import { PlayerBaseController, VideoData } from './PlayerBaseController';
+/**
+ * avPlayer 控制器
+ */
 @Observed
-export class AvPlayerControl extends PlayerBaseControl {
+export class AvPlayerController extends PlayerBaseController {
 
   /**
    * @param {VideoData} source

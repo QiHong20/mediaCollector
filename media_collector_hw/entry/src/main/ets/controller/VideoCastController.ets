@@ -20,10 +20,13 @@ import { fileIo } from '@kit.CoreFileKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { VideoData } from './VideoSessionController';
+import { WindowUtils } from '../utils/WindowUtils';
 
 const TAG = 'AVCastPlayerController ';
-const uiContext: UIContext | undefined = AppStorage.get('uiContext');
 
+/**
+ * 投播控制器
+ */
 // [Start VideoCastController]
 @Observed
 export class VideoCastController {
@@ -71,7 +74,7 @@ export class VideoCastController {
       await this.avCastController.start(playItem);
       // [End ArticleCitationsInitNetwork]
     } else {
-      let context = uiContext?.getHostContext() as common.UIAbilityContext;
+      let context = WindowUtils.getUiContext().getHostContext() as common.UIAbilityContext;
       try {
         // [Start ArticleCitationsInitLocalWork]
         let file = await fileIo.open(context.filesDir + '/' + this.videoDataArray[videoIndex].url);

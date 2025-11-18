@@ -1,6 +1,9 @@
 import { media } from '@kit.MediaKit';
 export type PlayerEvent = 'idle' | 'initialized' | 'prepared' | 'playing' | 'paused' | 'completed' | 'stopped' | 'released' | 'error' | 'timeUpdate';
-export abstract class PlayerBaseControl {
+/**
+ * 播放器控制器基类
+ */
+export abstract class PlayerBaseController {
 
   /**
    * @param {VideoData} source

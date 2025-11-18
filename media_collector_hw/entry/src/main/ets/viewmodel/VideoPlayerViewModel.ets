@@ -19,17 +19,17 @@ import { TvLastPlayInfoResponseVO } from '../model/TvData';
 import { fileIo as fs } from '@kit.CoreFileKit';
 import { SubtitleShower } from '../utils/SubtitleShower';
 import _ from '@wolfx/lodash';
-import { AvPlayerControl } from './AvPlayerControl';
-import { PlayerBaseControl } from './PlayerBaseController';
-import { FfmpegPlayerControl } from './FfmpegPlayerControl';
+import { AvPlayerController } from '../controller/AvPlayerController';
+import { PlayerBaseController } from '../controller/PlayerBaseController';
+import { FfmpegPlayerController } from '../controller/FfmpegPlayerController';
 import { AVCastPickerState } from '@ohos.multimedia.avCastPickerParam';
 import { VideoSessionController } from '../controller/VideoSessionController';
 import { common } from '@kit.AbilityKit';
 import { avSession } from '@kit.AVSessionKit';
-
+import { VideoCastController } from '../controller/VideoCastController';
 
 /**
- *ExitAppLifecycle 添加了动画。所以需要添加Observed
+ * 播放页面视图模型
  */
 @Observed
 export class VideoPlayerViewModel {
@@ -100,10 +100,11 @@ export class VideoPlayerViewModel {
   subtitleLine: string = "";
   videoPlayerXComponentController: XComponentController = new XComponentController();
   videoPlayerSurfaceId: string = '';
-  playerControl?: PlayerBaseControl;
+  playerControl?: PlayerBaseController;
   isShowAVPlayerController: boolean = false;
   avPlayerControllerTimeID: number = 0;
   avSessionController?: VideoSessionController
+  avCastPlayerController?: VideoCastController
 
   constructor(videoEngineType: number) {
     this.videoEngineType = videoEngineType
@@ -199,11 +200,25 @@ export class VideoPlayerViewModel {
         // this.castingList.push(this.videoType);
         // await this.releaseAVPlayer();
         // The linked device is the local device.
+        let session = await this.avSessionController!.videoSession.getAVCastController();
+        this.avCastPlayerController = new VideoCastController(session);
+        //初始化影片
+        await this.avCastPlayerController.initAVCast([{
+          url: this.url!,
+          name: this.title!,
+          description: this.title!,
+          head: $r("app.media.play"),
+          index: 0,
+          duration: this.duration,
+        }], 0, 'network', 0
 
-        //TODO  this.avCastPlayerController = new VideoCastController(session);
-        // await this.avCastPlayerController.initAVCast(this.videoList, this.videoIndex, this.videoType, this.avplayerTime);
+
+        );
       } else if (device.devices[0].castCategory === avSession.AVCastCategory.CATEGORY_REMOTE &&
         connectState === avSession.ConnectionState.STATE_DISCONNECTED) {
+        await this.avCastPlayerController?.releaseAVCast();
+        await this.avSessionController?.stopCasting();
+        this.avCastPlayerController = undefined;
         //断开remote设备
         //TODO if (this.avCastController) {
         //   await this.avCastController.releaseAVCast();
@@ -249,7 +264,7 @@ export class VideoPlayerViewModel {
   }
 
   async _initFfmpegDelayPlay(context: object) {
-    this.playerControl = new FfmpegPlayerControl()
+    this.playerControl = new FfmpegPlayerController()
     await this.playerControl?.initPlayer({
       videoSrc: this.url!,
       extra: context,
@@ -261,7 +276,7 @@ export class VideoPlayerViewModel {
   async _initAvPlayer() {
 
     try {
-      this.playerControl = new AvPlayerControl()
+      this.playerControl = new AvPlayerController()
       this.videoPlayerSurfaceId =
         this.videoPlayerXComponentController.getXComponentSurfaceId();
       logInfo(LogConstants.player, "XComponent SurfaceId: " + this.videoPlayerSurfaceId)

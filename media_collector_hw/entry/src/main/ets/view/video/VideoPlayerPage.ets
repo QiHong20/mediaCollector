@@ -18,7 +18,7 @@ import { MovieFileShowVO, MovieFileSubtitleVO } from '../../model/MovieData';
 import { byteAmountToPretty } from '../../utils/FileUtils';
 import { ConfirmDialogParam } from '../../utils/dialog/Confirm';
 import { MovieFileService } from '../../service/MovieFileService';
-import { PlayerEvent } from '../../viewmodel/PlayerBaseController';
+import { PlayerEvent } from '../../controller/PlayerBaseController';
 import { AVCastPicker, AVCastPickerState, AVCastPickerStyle } from '@kit.AVSessionKit';
 
 const context: Context = getContext(this);
@@ -674,7 +674,9 @@ export struct VideoPlayerPage {
     })
     .height("100%")
   }
-
+/**
+ * 播放列表
+ */
   @Builder
   playList() {
     List({ initialIndex: this.videoPlayerViewModel.playListInitIndex, space: 10 }) {
