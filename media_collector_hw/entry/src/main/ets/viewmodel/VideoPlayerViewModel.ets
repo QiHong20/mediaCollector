@@ -49,7 +49,7 @@ export class VideoPlayerViewModel {
   willPreviewTime: number = 0
   isSeek: boolean = false;
   showControl: boolean = false;
-  isDebug: boolean = true;
+  isDebug: boolean = false;
   //毫秒
   time: number = 0;
   /**
