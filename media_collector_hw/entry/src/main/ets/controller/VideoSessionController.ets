@@ -15,7 +15,6 @@
 
 import { avSession } from '@kit.AVSessionKit';
 import { common, wantAgent } from '@kit.AbilityKit';
-import { PlayerBaseController } from './PlayerBaseController';
 import { logInfo } from '../utils/LogUtils';
 import { LogConstants } from '../common/LogConstants';
 
@@ -32,7 +31,13 @@ export interface VideoData {
   duration: number;
 }
 
-export type SessionEvent = 'playNext' | 'playPrevious' | 'outputDeviceChange' ;
+export type SessionEvent = 'playNext' | 'playPrevious' | 'outputDeviceChange' | "rewind" | "play" | "stop" | "pause"
+  | "fastForward" | "seek";
+
+export interface OutputDeviceChangeData {
+  state: avSession.ConnectionState;
+  device: avSession.OutputDeviceInfo
+}
 
 /**
  *会话管理（与设备视频投播会话
@@ -51,16 +56,20 @@ class VideoSessionController {
 
   connectionState: avSession.ConnectionState = avSession.ConnectionState.STATE_DISCONNECTED;
   public videoSession?: avSession.AVSession;
-  sessionEventListener: Array<(event: SessionEvent,...extra:object[]) => void> = []
+  sessionEventListener: Array<(event: SessionEvent, extra?: object | number) => void> = []
 
-  listenSessionEvent(callback: (event: SessionEvent,...extra:object[]) => void) {
+  listenSessionEvent(callback: (event: SessionEvent, extra?: object | number) => void) {
     this.sessionEventListener.push(callback)
   }
 
-  emitSessionEvent(sessionEvent: SessionEvent,...extra:object[]) {
+  offListenSessionEvent(listenSessionEvent: (sessionEvent: SessionEvent, extra?: object | number) => Promise<void>) {
+    this.sessionEventListener.splice(this.sessionEventListener.indexOf(listenSessionEvent), 1)
+  }
+
+  emitSessionEvent(sessionEvent: SessionEvent, extra?: object | number) {
 
     this.sessionEventListener.forEach(callback => {
-      callback(sessionEvent,extra)
+      callback(sessionEvent, extra)
     })
   }
 
@@ -123,19 +132,19 @@ class VideoSessionController {
    * Initializes AV session playback state from player controller.
    * @param avPlayerController The player controller providing playback state.
    */
-  public initAvSessionPlayState(avPlayerController: PlayerBaseController) {
+  public initAvSessionPlayState(position: number, duration: number) {
     this.videoSession?.setAVPlaybackState({
       // state: avPlayerController.state === 'playing' ? avSession.PlaybackState.PLAYBACK_STATE_PLAY :
       // avSession.PlaybackState.PLAYBACK_STATE_PAUSE,
 
       state: avSession.PlaybackState.PLAYBACK_STATE_PLAY,
       position: {
-        elapsedTime: avPlayerController.currentTime,
+        elapsedTime: position,
         updateTime: new Date().getTime(),
       },
       speed: 1.0,
       bufferedTime: 14000,
-      duration: avPlayerController.durationTime
+      duration: duration
     });
   }
 
@@ -184,33 +193,53 @@ class VideoSessionController {
    * Handles play/pause/stop commands, seeking, fast forward/rewind, and device changes.
    * @param avPlayerController The player controller to manage playback.
    */
-  public async setAvSessionListener(avPlayerController: PlayerBaseController) {
+  public async setAvSessionListener() {
     if (!this.videoSession) {
       return;
     }
     // [Start ArticleCitationsSetSetAvSessionListener]
-    this.videoSession.on('play', () => avPlayerController.start());
-    this.videoSession.on('pause', () => avPlayerController.pause());
+    this.videoSession.on('play', () => {
+      this.emitSessionEvent('play')
+      // avPlayerController.start()
+    });
+    this.videoSession.on('pause', () => {
+      this.emitSessionEvent('pause')
+
+      // avPlayerController.pause()
+    });
     // [End ArticleCitationsSetSetAvSessionListener]
-    this.videoSession.on('stop', () => avPlayerController.pause());
+    this.videoSession.on('stop', () => {
+      this.emitSessionEvent('stop')
+
+      // avPlayerController.pause()
+    });
     this.videoSession.on('seek', (time: number) => {
-      avPlayerController.seekTo(time);
+      // avPlayerController.seekTo(time);
+      this.emitSessionEvent('seek', time)
+
     });
     this.videoSession.on('fastForward', (time?: number) => {
       if (time) {
-        avPlayerController.seekTo(avPlayerController.currentTime + 15000);
+        // avPlayerController.seekTo(avPlayerController.currentTime + 15000);
       }
+      this.emitSessionEvent('fastForward', time)
+
     });
     this.videoSession.on('rewind', (time?: number) => {
       if (time) {
-        avPlayerController.seekTo(avPlayerController.currentTime - 15000);
+        // avPlayerController.seekTo(avPlayerController.currentTime - 15000);
       }
+      this.emitSessionEvent('rewind', time)
     });
     this.videoSession.on('outputDeviceChange',
       (state: avSession.ConnectionState, device: avSession.OutputDeviceInfo) => {
         this.connectionState = state;
         this.deviceName = device.devices[0].deviceName;
-        this.emitSessionEvent('outputDeviceChange', [state, device])
+        let data: OutputDeviceChangeData = {
+          state: state,
+          device: device
+        }
+        this.emitSessionEvent('outputDeviceChange', data)
       })
   }
 

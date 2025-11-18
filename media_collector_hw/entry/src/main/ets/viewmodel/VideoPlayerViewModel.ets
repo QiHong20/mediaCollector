@@ -26,7 +26,7 @@ import { AVCastPickerState } from '@ohos.multimedia.avCastPickerParam';
 import { common } from '@kit.AbilityKit';
 import { avSession } from '@kit.AVSessionKit';
 import VideoCastController from '../controller/VideoCastController';
-import VideoSessionController, { SessionEvent } from '../controller/VideoSessionController';
+import VideoSessionController, { OutputDeviceChangeData, SessionEvent } from '../controller/VideoSessionController';
 
 /**
  * 播放页面视图模型
@@ -103,95 +103,45 @@ export class VideoPlayerViewModel {
   playerControl?: PlayerBaseController;
   isShowAVPlayerController: boolean = false;
   avPlayerControllerTimeID: number = 0;
+  listenSessionEvent = async (sessionEvent: SessionEvent, extra?: object | number) => {
 
-  constructor(videoEngineType: number) {
-    this.videoEngineType = videoEngineType
-  }
+    logInfo(LogConstants.player, `sessionEvent ${JSON.stringify(sessionEvent)}`);
+    switch (sessionEvent) {
+      case "play":
+        this.playerControl?.start()
+        break;
+      case "pause":
+        this.playerControl?.pause()
+        break;
+      case "stop":
+        this.playerControl?.pause()
 
-  avCastStateChange(state: AVCastPickerState) {
-    if (state === AVCastPickerState.STATE_APPEARING) {
-      this.isShowAVPlayerController = true;
-      clearTimeout(this.avPlayerControllerTimeID);
-    } else {
-      this.avPlayerControllerTimeID = setTimeout(() => {
-        this.isShowAVPlayerController = false;
-      }, 2000)
-    }
-  }
+        break;
+      case "seek":
+        this.playerControl?.seekTo(extra as number);
 
-  /**
-   * 初始化avCast session
-   */
-  async initAvSession() {
-    //  初始化
-    await VideoSessionController.initWhenNotConnected(WindowUtils.getUiContext()
-      .getHostContext() as common.UIAbilityContext);
-    // 配置session
-    await this.configSession();
-  }
+        break;
+      case "fastForward":
+        this.playerControl?.seekTo(this.playerControl!.currentTime + -15000);
 
-  /**
-   * 配置会话 元数据
-   * 配置会话事件监听
-   * 配置会话播放状态
-   * 配置会话操作监听
-   * 配置会话连接监听
-   *
-   */
-  async configSession() {
-    logInfo(LogConstants.player, "videoPlayerViewModel configSession")
-    await VideoSessionController.setAVMetadata({
-      url: this.url!,
-      name: this.title!,
-      description: this.title!,
-      head: $r("app.media.play"),
-      index: 1,
-      duration: this.duration,
-    },
-      this.duration);
-    VideoSessionController.setAvSessionListener(this.playerControl!);
-    VideoSessionController.initAvSessionPlayState(this.playerControl!);
+        break;
+      case "rewind":
+        this.playerControl?.seekTo(this.playerControl!.currentTime - 15000);
+        break;
+      case "playNext":
+        // 远程设备执行了播放下一部
+        //TODO
+        break;
+      case "playPrevious":
+        // 远程设备执行了播放上一部
+        //TODO
+        break;
+      case "outputDeviceChange":
+        //用户 切换了输出设备
+        let outputDeviceChangeData = extra as OutputDeviceChangeData
+        let device = outputDeviceChangeData.device
+        let connectState = outputDeviceChangeData.state;
 
-
-    VideoSessionController.listenSessionEvent((sessionEvent: SessionEvent,...extra:object[]) => {
-      logInfo(LogConstants.player, `sessionEvent ${JSON.stringify(sessionEvent)}`);
-      switch (sessionEvent) {
-        case "playNext":
-          // 远程设备执行了播放下一部
-          //TODO
-          break;
-        case "playPrevious":
-          // 远程设备执行了播放上一部
-          //TODO
-          break;
-        case "outputDeviceChange":
-          //用户 切换了输出设备
-
-          break;
-      }
-
-    })
-
-    //TODO this.playerControl.onStateChange(async (newState: string) => {
-    //   VideoSessionController?.setAvSessionState(newState);
-    // });
-    //TODO this.playerControl.onSpeedChange(async (newSpeed: number) => {
-    //   VideoSessionController?.setAvSessionSpeed(newSpeed);
-    // });
-    //TODO this.playerControl.onPositionChange(async (newPosition: number) => {
-    //   VideoSessionController?.setAvSessionPosition(newPosition);
-    // });
-
-
-    logInfo(LogConstants.player, "videoPlayerViewModel initAVCastPicker")
-
-    // [Start ArticleCitationsSetExtras]
-    await VideoSessionController.videoSession?.setExtras({
-      'requireAbilityList': ['url-cast']
-    })
-    //用户选择播放设备
-    VideoSessionController.videoSession?.on('outputDeviceChange',
-      async (connectState: avSession.ConnectionState, device: avSession.OutputDeviceInfo) => {
         logInfo(LogConstants.player, `outputDeviceChange device ${JSON.stringify(device)}`);
         logInfo(LogConstants.player, `outputDeviceChange connectState ${JSON.stringify(connectState)}`);
         // The linked device is a remote device.
@@ -243,7 +193,82 @@ export class VideoPlayerViewModel {
           // }
         }
         // [EndExclude outputDeviceChange]
-      })
+
+
+        break;
+    }
+
+
+  }
+
+  constructor(videoEngineType: number) {
+    this.videoEngineType = videoEngineType
+  }
+
+  avCastStateChange(state: AVCastPickerState) {
+    if (state === AVCastPickerState.STATE_APPEARING) {
+      this.isShowAVPlayerController = true;
+      clearTimeout(this.avPlayerControllerTimeID);
+    } else {
+      this.avPlayerControllerTimeID = setTimeout(() => {
+        this.isShowAVPlayerController = false;
+      }, 2000)
+    }
+  }
+
+  /**
+   * 初始化avCast session
+   */
+  async initAvSession() {
+    //  初始化
+    await VideoSessionController.initWhenNotConnected(WindowUtils.getUiContext()
+      .getHostContext() as common.UIAbilityContext);
+    // 配置session
+    await this.configSession();
+  }
+
+  /**
+   * 配置会话 元数据
+   * 配置会话事件监听
+   * 配置会话播放状态
+   * 配置会话操作监听
+   * 配置会话连接监听
+   *
+   */
+  async configSession() {
+    logInfo(LogConstants.player, "videoPlayerViewModel configSession")
+    await VideoSessionController.setAVMetadata({
+      url: this.url!,
+      name: this.title!,
+      description: this.title!,
+      head: $r("app.media.play"),
+      index: 1,
+      duration: this.duration,
+    },
+      this.duration);
+    VideoSessionController.setAvSessionListener();
+    VideoSessionController.initAvSessionPlayState(this.playerControl!.currentTime, this.duration);
+    // [Start ArticleCitationsSetExtras]
+    await VideoSessionController.videoSession?.setExtras({
+      'requireAbilityList': ['url-cast']
+    })
+    VideoSessionController.listenSessionEvent(this.listenSessionEvent)
+
+    //TODO 播放器状态时同步至远端
+    //TODO this.playerControl.onStateChange(async (newState: string) => {
+    //   VideoSessionController?.setAvSessionState(newState);
+    // });
+    //TODO this.playerControl.onSpeedChange(async (newSpeed: number) => {
+    //   VideoSessionController?.setAvSessionSpeed(newSpeed);
+    // });
+    //TODO this.playerControl.onPositionChange(async (newPosition: number) => {
+    //   VideoSessionController?.setAvSessionPosition(newPosition);
+    // });
+
+
+    logInfo(LogConstants.player, "videoPlayerViewModel initAVCastPicker")
+
+
   }
 
 
@@ -778,6 +803,8 @@ export class VideoPlayerViewModel {
     await this.release();
     VideoSessionController.releaseAvSessionListener()
     this.setOrientation(window.Orientation.USER_ROTATION_PORTRAIT)
+    VideoSessionController.offListenSessionEvent(this.listenSessionEvent)
+
   }
 }
 
