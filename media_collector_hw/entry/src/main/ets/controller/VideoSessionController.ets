@@ -77,11 +77,11 @@ class VideoSessionController {
     return this.connectionState === avSession.ConnectionState.STATE_CONNECTED;
   }
 
-  async initWhenNotConnected(context: common.UIAbilityContext) {
-    if (this.isConnected()) {
-      return;
-    }
+  async init(context: common.UIAbilityContext) {
+    await this.releaseAvSessionListener()
     await this.initVideoSession(context);
+    //配置会话事件监听
+    await this.initAvSessionListener();
   }
 
   async initVideoSession(context: common.UIAbilityContext) {
@@ -192,7 +192,7 @@ class VideoSessionController {
    * Handles play/pause/stop commands, seeking, fast forward/rewind, and device changes.
    * @param avPlayerController The player controller to manage playback.
    */
-  public async setAvSessionListener() {
+  public async initAvSessionListener() {
     if (!this.videoSession) {
       logError(LogConstants.player, 'setAvSessionListener videoSession is null')
       return;

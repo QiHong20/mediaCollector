@@ -137,11 +137,11 @@ export class VideoPlayerViewModel {
    */
   async initAvSession() {
     //  初始化
-    await VideoSessionController.initWhenNotConnected(WindowUtils.getUiContext()
+    await VideoSessionController.init(WindowUtils.getUiContext()
       .getHostContext() as common.UIAbilityContext);
     // 配置session
     logInfo(LogConstants.player, "videoPlayerViewModel configSession")
-    //配置会话 元数据
+    //配置会话 元数据 顶部的视频播放进度（当前播放的进度
     await VideoSessionController.setAVMetadata({
       url: this.url!,
       name: this.title!,
@@ -151,14 +151,13 @@ export class VideoPlayerViewModel {
       duration: this.duration,
     },
       this.duration);
-    //配置会话事件监听
-    VideoSessionController.setAvSessionListener();
     //配置会话播放状态
     VideoSessionController.initAvSessionPlayState(this.playerControl!.currentTime, this.duration);
     // [Start ArticleCitationsSetExtras]
     await VideoSessionController.videoSession?.setExtras({
       'requireAbilityList': ['url-cast']
     })
+    //添加监听
     VideoSessionController.listenSessionEvent(this.listenSessionEvent)
 
     //TODO this.playerControl.onSpeedChange(async (newSpeed: number) => {
@@ -708,6 +707,25 @@ export class VideoPlayerViewModel {
         // 初始化avSession
         await this.initAvSession();
         await VideoSessionController.setAvSessionState(avSession.PlaybackState.PLAYBACK_STATE_PREPARE)
+        // VideoSessionController.videoSession?.setAVQueueTitle("testTitle")
+        // //添加播放列表
+        // VideoSessionController.videoSession?.setAVQueueItems(
+        //   this.playList.data.map(v=>{
+        //     let data:avSession.AVQueueItem=
+        //        {
+        //          itemId: v.movieId!,
+        //          description:{
+        //            assetId: `${v.movieId!}`,
+        //            title: v.title!,
+        //            subtitle: v.title!,
+        //
+        //          }
+        //     }
+        //     return data;
+        //   })
+        // )
+
+
         break;
       case 'playing':
         this.playing = true;
