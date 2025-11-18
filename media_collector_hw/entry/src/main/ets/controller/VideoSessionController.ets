@@ -16,7 +16,6 @@
 import { avSession } from '@kit.AVSessionKit';
 import { common, wantAgent } from '@kit.AbilityKit';
 import { PlayerBaseController } from './PlayerBaseController';
-import { WindowUtils } from '../utils/WindowUtils';
 import { logInfo } from '../utils/LogUtils';
 import { LogConstants } from '../common/LogConstants';
 
@@ -33,6 +32,8 @@ export interface VideoData {
   duration: number;
 }
 
+export type SessionEvent = 'playNext' | 'playPrevious' | 'outputDeviceChange' ;
+
 /**
  *会话管理（与设备视频投播会话
  * https://developer.huawei.com/consumer/cn/doc/harmonyos-references/arkts-apis-avsession-f#avsessioncreateavsession10
@@ -47,15 +48,28 @@ class VideoSessionController {
   /**
    * 连接状态
    */
+
   connectionState: avSession.ConnectionState = avSession.ConnectionState.STATE_DISCONNECTED;
   public videoSession?: avSession.AVSession;
+  sessionEventListener: Array<(event: SessionEvent,...extra:object[]) => void> = []
 
-  isConnected(){
+  listenSessionEvent(callback: (event: SessionEvent,...extra:object[]) => void) {
+    this.sessionEventListener.push(callback)
+  }
+
+  emitSessionEvent(sessionEvent: SessionEvent,...extra:object[]) {
+
+    this.sessionEventListener.forEach(callback => {
+      callback(sessionEvent,extra)
+    })
+  }
+
+  isConnected() {
     return this.connectionState === avSession.ConnectionState.STATE_CONNECTED;
   }
 
-  async initWhenNotConnected(context: common.UIAbilityContext){
-    if(this.isConnected()){
+  async initWhenNotConnected(context: common.UIAbilityContext) {
+    if (this.isConnected()) {
       return;
     }
     await this.initVideoSession(context);
@@ -84,13 +98,12 @@ class VideoSessionController {
     this.videoSession.activate();
   }
 
-
-/**
- * 设置会话元数据
- * https://developer.huawei.com/consumer/cn/doc/harmonyos-references/arkts-apis-avsession-i#avmetadata10
- * @param curSource
- * @param duration
- */
+  /**
+   * 设置会话元数据
+   * https://developer.huawei.com/consumer/cn/doc/harmonyos-references/arkts-apis-avsession-i#avmetadata10
+   * @param curSource
+   * @param duration
+   */
   public async setAVMetadata(curSource: VideoData, duration: number) {
     //TODO let headPixel = await getPixmapFromMedia(curSource.head);
     // [Start ArticleCitationsSetAVMetadata]
@@ -172,7 +185,7 @@ class VideoSessionController {
    * @param avPlayerController The player controller to manage playback.
    */
   public async setAvSessionListener(avPlayerController: PlayerBaseController) {
-    if(!this.videoSession){
+    if (!this.videoSession) {
       return;
     }
     // [Start ArticleCitationsSetSetAvSessionListener]
@@ -197,6 +210,7 @@ class VideoSessionController {
       (state: avSession.ConnectionState, device: avSession.OutputDeviceInfo) => {
         this.connectionState = state;
         this.deviceName = device.devices[0].deviceName;
+        this.emitSessionEvent('outputDeviceChange', [state, device])
       })
   }
 
@@ -205,7 +219,18 @@ class VideoSessionController {
    * @param context The UIAbility context for cleanup tasks.
    */
   public async releaseAvSessionListener() {
-    if(!this.videoSession){
+    if (!this.videoSession) {
+      return;
+    }
+    this.off()
+    //TODO await BackgroundTaskManager.stopContinuousTask(context);
+    await this.videoSession.stopCasting();
+    await this.videoSession.destroy();
+    this.videoSession = undefined;
+  }
+
+  public async off() {
+    if (!this.videoSession) {
       return;
     }
     this.videoSession.off('play');
@@ -216,11 +241,8 @@ class VideoSessionController {
     this.videoSession.off('seek');
     this.videoSession.off('rewind');
     this.videoSession.off('outputDeviceChange');
-    //TODO await BackgroundTaskManager.stopContinuousTask(context);
-    await this.videoSession.stopCasting();
-    await this.videoSession.destroy();
-    this.videoSession = undefined;
   }
 }
+
 
 export default new VideoSessionController();

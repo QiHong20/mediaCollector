@@ -20,6 +20,7 @@ import { ConfirmDialogParam } from '../../utils/dialog/Confirm';
 import { MovieFileService } from '../../service/MovieFileService';
 import { PlayerEvent } from '../../controller/PlayerBaseController';
 import { AVCastPicker, AVCastPickerState, AVCastPickerStyle } from '@kit.AVSessionKit';
+import VideoSessionController from '../../controller/VideoSessionController';
 
 const context: Context = getContext(this);
 
@@ -792,6 +793,10 @@ export struct VideoPlayerPage {
       Text(`当前时间:${secondToTime(this.videoPlayerViewModel.time / 1000)}`)
         .fontColor("#ffffff").hitTestBehavior(HitTestMode.None)
       Text(`即将seek:${this.videoPlayerViewModel.willSeekProgress}`)
+        .fontColor("#ffffff")
+        .hitTestBehavior(HitTestMode.None)
+
+      Text(`AvSession state:${VideoSessionController.connectionState}`)
         .fontColor("#ffffff")
         .hitTestBehavior(HitTestMode.None)
     }
