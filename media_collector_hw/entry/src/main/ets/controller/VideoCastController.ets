@@ -64,10 +64,11 @@ class VideoCastController {
     this.sessionEventListener.splice(this.sessionEventListener.indexOf(listenCastControllerEvent), 1)
   }
 
-  emitCastEvent(sessionEvent: CastControllerEvent, extra?: object | number) {
+  emitCastEvent(castEvent: CastControllerEvent, extra?: object | number) {
 
+    // logInfo(LogConstants.player, `emitCastEvent ${castEvent} ${JSON.stringify(extra)}`)
     this.sessionEventListener.forEach(callback => {
-      callback(sessionEvent, extra)
+      callback(castEvent, extra)
     })
   }
 
@@ -87,6 +88,7 @@ class VideoCastController {
     if (!this.avCastController) {
       return;
     }
+    logInfo(LogConstants.player, 'releaseAVCast')
     this.avCastController.off('playbackStateChange');
     this.avCastController.off('playNext');
     this.avCastController.off('playPrevious');
@@ -184,42 +186,15 @@ class VideoCastController {
     if (!this.avCastController) {
       return;
     }
-    this.avCastController.on('playbackStateChange', ['state'], async (playbackState: avSession.AVPlaybackState) => {
-      if (playbackState.state) {
-        this.state = playbackState.state;
-      }
-      this.emitCastEvent('state', playbackState);
-
-    });
-    // [StartExclude VideoCastController]
-    this.avCastController.on('playbackStateChange', ['position'], (playbackState: avSession.AVPlaybackState) => {
-      logInfo(LogConstants.player, `position is ${playbackState?.position?.elapsedTime}`)
-      if (playbackState.position) {
-        this.elapsedTime = playbackState.position.elapsedTime;
-      }
-      this.emitCastEvent('position', playbackState);
-
-    });
+    logInfo(LogConstants.player, 'setAVCastCallback')
     this.avCastController.on('seekDone', (pos: number) => {
-      logInfo(LogConstants.player, `on seekDone pos：${pos} `);
+      logInfo(LogConstants.player, `avCastEvent on seekDone pos：${pos} `);
       this.emitCastEvent('seekDone', pos);
 
     });
-    this.avCastController.on('playbackStateChange', ['volume'], (playbackState: avSession.AVPlaybackState) => {
-      if (playbackState.volume) {
-        this.volume = playbackState.volume;
-      }
-      this.emitCastEvent('volume', playbackState);
-
-    });
-    this.avCastController.on('playbackStateChange', ['maxVolume'], (playbackState: avSession.AVPlaybackState) => {
-      if (playbackState.maxVolume) {
-        this.maxVolume = playbackState.maxVolume;
-      }
-      this.emitCastEvent('maxVolume', playbackState);
-
-    });
     this.avCastController.on('playNext', async () => {
+      logInfo(LogConstants.player, 'avCastEvent playNext');
+
       if (this.videoIndex < this.videoDataArray.length - 1) {
         this.videoIndex = this.videoIndex + 1;
       } else {
@@ -229,6 +204,8 @@ class VideoCastController {
 
     });
     this.avCastController.on('playPrevious', () => {
+      logInfo(LogConstants.player, 'avCastEvent playPrevious');
+
       if (this.videoIndex === 0) {
         this.videoIndex = 0;
       } else {
@@ -238,6 +215,7 @@ class VideoCastController {
 
     });
     this.avCastController.on('endOfStream', async () => {
+      logInfo(LogConstants.player, 'avCastEvent endOfStream');
       if (this.videoIndex < this.videoDataArray.length - 1) {
         this.videoIndex = this.videoIndex + 1;
       } else {
@@ -251,9 +229,29 @@ class VideoCastController {
       this.emitCastEvent('error');
 
     })
-    // this.avCastController.on('playbackStateChange', 'all', (playbackState: avSession.AVPlaybackState) => {
-    //   logInfo(LogConstants.player,`playbackStateChange state ${playbackState}`);
-    // });
+    this.avCastController.on('playbackStateChange', 'all', (playbackState: avSession.AVPlaybackState) => {
+      logInfo(LogConstants.player,`playbackStateChange all ${JSON.stringify(playbackState)}`);
+      if(playbackState.state){
+        this.state = playbackState.state;
+        this.emitCastEvent('state', playbackState);
+      }
+        if (playbackState.position) {
+          this.elapsedTime = playbackState.position.elapsedTime;
+          this.emitCastEvent('position', playbackState);
+        }
+        if (playbackState.volume) {
+          this.volume = playbackState.volume;
+          this.emitCastEvent('volume', playbackState);
+        }
+        if (playbackState.maxVolume) {
+          this.maxVolume = playbackState.maxVolume;
+          this.emitCastEvent('maxVolume', playbackState);
+        }
+
+
+    });
+    logInfo(LogConstants.player, 'setAVCastCallback end')
+
   }
 
   // [StartExclude VideoCastController]

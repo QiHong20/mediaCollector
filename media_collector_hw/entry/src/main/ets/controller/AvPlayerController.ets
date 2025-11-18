@@ -247,19 +247,16 @@ export class AvPlayerController extends PlayerBaseController {
 
   async pause(): Promise<void> {
     await this.avPlayer!.pause()
-    // this.stateListener("paused")
 
   }
 
   async release(): Promise<void> {
     await this.avPlayer!.release()
-    // this.stateListener("released")
   }
 
 
   async start(): Promise<void> {
     await this.avPlayer!.play()
-    // this.stateListener("playing")
   }
 
   async speedRate(rate: number): Promise<void> {
