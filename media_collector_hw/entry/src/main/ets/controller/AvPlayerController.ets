@@ -66,10 +66,6 @@ export class AvPlayerController extends PlayerBaseController {
     if (!this.avPlayer) {
       return;
     }
-    this.avPlayer!.on('error', (err: BusinessError) => {
-      logError(LogConstants.player, `AVPlayer error, code is ${err.code}, message is ${err.message}`)
-      this.avPlayer!.reset();
-    });
     // Listening function for reporting time
     this.avPlayer!.on('startRenderFrame', () => {
       logInfo(LogConstants.player, `AVPlayer start render frame`)
@@ -80,18 +76,10 @@ export class AvPlayerController extends PlayerBaseController {
       this.duration = time;
       logInfo(LogConstants.player, `AVPlayer duration update: ${time}`);
     });
-    // [EndExclude cache_bar_2]
     this.avPlayer.on('timeUpdate', (time: number) => {
       this.currentTime = time;
       this.stateListener("timeUpdate",time)
-
-      // logInfo(LogConstants.player,
-      //   `setAVPlayerCallback timeUpdate success,and new time is = ${this.currentTime}`);
     });
-    // [StartExclude cache_bar_2]
-
-    // The error callback function is triggered when an error occurs during avPlayer operations,
-    // at which point the reset interface is called to initiate the reset process
     this.avPlayer.on('error', (err: BusinessError) => {
       if (!this.avPlayer) {
         return;
@@ -100,6 +88,7 @@ export class AvPlayerController extends PlayerBaseController {
       logError(LogConstants.player,
         `Invoke avPlayer failed, code is ${err.code}, message is ${err.message}`);
       this.avPlayer.reset(); // resets the resources and triggers the idle state
+      this.stateListener("error")
     })
 
     //TODO this.avPlayer.on('subtitleUpdate', (info: media.SubtitleInfo) => {
@@ -162,6 +151,7 @@ export class AvPlayerController extends PlayerBaseController {
     // [Start set_strategy_2]
     // Callback function for state machine changes
     this.avPlayer.on('stateChange', async (state) => {
+      logInfo(LogConstants.player, `AVPlayer stateChange: ${state}`);
       if (!this.avPlayer) {
         return;
       }
@@ -238,6 +228,7 @@ export class AvPlayerController extends PlayerBaseController {
 
   async resume(): Promise<void> {
     await this.avPlayer!.play()
+    // this.stateListener("playing")
 
   }
 
@@ -245,26 +236,30 @@ export class AvPlayerController extends PlayerBaseController {
 
     logInfo(LogConstants.player, `avPlayer seekTo time: ${time}`)
     await this.avPlayer!.seek(time)
+
   }
 
   async stop(): Promise<void> {
     await this.avPlayer!.stop()
+    // this.stateListener("stopped")
 
   }
 
   async pause(): Promise<void> {
     await this.avPlayer!.pause()
+    // this.stateListener("paused")
 
   }
 
   async release(): Promise<void> {
     await this.avPlayer!.release()
+    // this.stateListener("released")
   }
 
 
   async start(): Promise<void> {
     await this.avPlayer!.play()
-
+    // this.stateListener("playing")
   }
 
   async speedRate(rate: number): Promise<void> {

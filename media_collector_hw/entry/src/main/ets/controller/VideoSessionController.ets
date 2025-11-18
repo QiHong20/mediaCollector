@@ -137,7 +137,7 @@ class VideoSessionController {
       // state: avPlayerController.state === 'playing' ? avSession.PlaybackState.PLAYBACK_STATE_PLAY :
       // avSession.PlaybackState.PLAYBACK_STATE_PAUSE,
 
-      state: avSession.PlaybackState.PLAYBACK_STATE_PLAY,
+      state: avSession.PlaybackState.PLAYBACK_STATE_INITIAL,
       position: {
         elapsedTime: position,
         updateTime: new Date().getTime(),
@@ -152,11 +152,10 @@ class VideoSessionController {
    * Updates AV session playback state.
    * @param state Current player state ('playing' or other).
    */
-  public async setAvSessionState(state: string) {
+  public async setAvSessionState(state: avSession.PlaybackState) {
     // [Start ArticleCitationsSetAvSessionState]
     await this.videoSession?.setAVPlaybackState({
-      state: state === 'playing' ? avSession.PlaybackState.PLAYBACK_STATE_PLAY :
-        avSession.PlaybackState.PLAYBACK_STATE_PAUSE,
+      state: state,
     });
     // [End ArticleCitationsSetAvSessionState]
   }

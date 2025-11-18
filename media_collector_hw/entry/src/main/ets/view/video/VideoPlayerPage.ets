@@ -55,23 +55,7 @@ export struct VideoPlayerPage {
   listenStateHandle = async (status: PlayerEvent) => {
     logInfo(LogConstants.component, `listenStateHandle: ${status}`)
     switch (status) {
-      case "timeUpdate":
-        this.videoPlayerViewModel.updateTime()
-        break;
-      case "prepared":
-        await this.videoPlayerViewModel.playerControl?.start()
-        await this.videoPlayerViewModel.initAvSession();
-        // this.videoPlayerViewModel.startProgressTimer()
-        break;
-      case 'playing':
-        this.videoPlayerViewModel.playing = true;
-        break;
-      case 'paused':
-      case "stopped":
-      case "released":
-      case "error":
-        this.videoPlayerViewModel.playing = false;
-        break;
+
       case 'completed':
         this.videoPlayerViewModel.playing = false;
         if (this.videoPlayerViewModel.nextBtnStatus === 1) {
@@ -86,7 +70,11 @@ export struct VideoPlayerPage {
               this.completeWaitBox()
             }, param)
         }
+
         break;
+        default:
+          this.videoPlayerViewModel.handlePlayerEvent(status)
+          break;
     }
   }
   // @StorageLink("videoPlayer") videoPlayerViewModel: VideoPlayerViewModel = new VideoPlayerViewModel(1);

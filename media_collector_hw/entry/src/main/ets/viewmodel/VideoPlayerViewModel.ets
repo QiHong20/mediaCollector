@@ -20,7 +20,7 @@ import { fileIo as fs } from '@kit.CoreFileKit';
 import { SubtitleShower } from '../utils/SubtitleShower';
 import _ from '@wolfx/lodash';
 import { AvPlayerController } from '../controller/AvPlayerController';
-import { PlayerBaseController } from '../controller/PlayerBaseController';
+import { PlayerBaseController, PlayerEvent } from '../controller/PlayerBaseController';
 import { FfmpegPlayerController } from '../controller/FfmpegPlayerController';
 import { AVCastPickerState } from '@ohos.multimedia.avCastPickerParam';
 import { common } from '@kit.AbilityKit';
@@ -106,11 +106,9 @@ export class VideoPlayerViewModel {
   listenSessionEvent = async (sessionEvent: SessionEvent, extra?: object | number) => {
     logInfo(LogConstants.player, `sessionEvent ${JSON.stringify(sessionEvent)} data: ${JSON.stringify(extra)}`);
     this.handleSessionEvent(sessionEvent, extra)
-
-
   }
   listenCastEvent = async (sessionEvent: CastControllerEvent, extra?: object | number) => {
-    logInfo(LogConstants.player, `sessionEvent ${JSON.stringify(sessionEvent)} data: ${JSON.stringify(extra)}`);
+    logInfo(LogConstants.player, `castEvent ${JSON.stringify(sessionEvent)} data: ${JSON.stringify(extra)}`);
     this.handleCastEvent(sessionEvent, extra)
     switch (sessionEvent) {
 
@@ -578,6 +576,7 @@ export class VideoPlayerViewModel {
   async updateTime() {
     this.progress = (await this.playerControl!.getCurrentPosition() / this.duration) * 100
     this.time = await this.playerControl!.getCurrentPosition()
+    VideoSessionController.setAvSessionPosition(this.time)
     this.view(this.time)
   }
 
@@ -714,6 +713,43 @@ export class VideoPlayerViewModel {
     // });
   }
 
+  async handlePlayerEvent(status: PlayerEvent) {
+    switch (status) {
+      case "timeUpdate":
+        this.playing = true;
+        this.updateTime()
+        break;
+      case "prepared":
+        await this.playerControl?.start()
+        // 初始化avSession
+        await this.initAvSession();
+        await VideoSessionController.setAvSessionState(avSession.PlaybackState.PLAYBACK_STATE_PREPARE)
+        // this.videoPlayerViewModel.startProgressTimer()
+        break;
+      case 'playing':
+        this.playing = true;
+        VideoSessionController.setAvSessionState(avSession.PlaybackState.PLAYBACK_STATE_PLAY)
+        break;
+      case 'paused':
+        this.playing = false;
+        VideoSessionController.setAvSessionState(avSession.PlaybackState.PLAYBACK_STATE_PAUSE)
+        break;
+      case "stopped":
+        this.playing = false;
+        VideoSessionController.setAvSessionState(avSession.PlaybackState.PLAYBACK_STATE_STOP)
+        break;
+      case "released":
+        this.playing = false;
+        VideoSessionController.setAvSessionState(avSession.PlaybackState.PLAYBACK_STATE_RELEASED)
+        break;
+      case "error":
+        this.playing = false;
+        VideoSessionController.setAvSessionState(avSession.PlaybackState.PLAYBACK_STATE_ERROR)
+
+        break;
+    }
+  }
+
   async handleCastEvent(castEvent: CastControllerEvent, extra?: number | object) {
 
     switch (castEvent) {
@@ -731,9 +767,9 @@ export class VideoPlayerViewModel {
           //tODO
         }
         break;
-        case 'speed':
+      case 'speed':
 
-          break;
+        break;
     }
   }
 
@@ -754,11 +790,21 @@ export class VideoPlayerViewModel {
 
         break;
       case "fastForward":
-        this.playerControl?.seekTo(this.playerControl!.currentTime + -15000);
+        if(extra){
+          this.playerControl?.seekTo(this.playerControl!.currentTime + ( extra as number)*1000);
+
+        }else{
+          this.playerControl?.seekTo(this.playerControl!.currentTime + 15000);
+        }
 
         break;
       case "rewind":
-        this.playerControl?.seekTo(this.playerControl!.currentTime - 15000);
+        if(extra){
+          this.playerControl?.seekTo(this.playerControl!.currentTime - ( extra as number)*1000);
+
+        }else{
+          this.playerControl?.seekTo(this.playerControl!.currentTime - 15000);
+        }
         break;
       case "playNext":
         // 远程设备执行了播放下一部
