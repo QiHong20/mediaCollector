@@ -25,7 +25,7 @@ import { FfmpegPlayerController } from '../controller/FfmpegPlayerController';
 import { AVCastPickerState } from '@ohos.multimedia.avCastPickerParam';
 import { common } from '@kit.AbilityKit';
 import { avSession } from '@kit.AVSessionKit';
-import VideoCastController from '../controller/VideoCastController';
+import VideoCastController, { CastControllerEvent } from '../controller/VideoCastController';
 import VideoSessionController, { OutputDeviceChangeData, SessionEvent } from '../controller/VideoSessionController';
 
 /**
@@ -104,100 +104,17 @@ export class VideoPlayerViewModel {
   isShowAVPlayerController: boolean = false;
   avPlayerControllerTimeID: number = 0;
   listenSessionEvent = async (sessionEvent: SessionEvent, extra?: object | number) => {
+    logInfo(LogConstants.player, `sessionEvent ${JSON.stringify(sessionEvent)} data: ${JSON.stringify(extra)}`);
+    this.handleSessionEvent(sessionEvent, extra)
 
-    logInfo(LogConstants.player, `sessionEvent ${JSON.stringify(sessionEvent)}`);
+
+  }
+  listenCastEvent = async (sessionEvent: CastControllerEvent, extra?: object | number) => {
+    logInfo(LogConstants.player, `sessionEvent ${JSON.stringify(sessionEvent)} data: ${JSON.stringify(extra)}`);
+    this.handleCastEvent(sessionEvent, extra)
     switch (sessionEvent) {
-      case "play":
-        this.playerControl?.start()
-        break;
-      case "pause":
-        this.playerControl?.pause()
-        break;
-      case "stop":
-        this.playerControl?.pause()
 
-        break;
-      case "seek":
-        this.playerControl?.seekTo(extra as number);
-
-        break;
-      case "fastForward":
-        this.playerControl?.seekTo(this.playerControl!.currentTime + -15000);
-
-        break;
-      case "rewind":
-        this.playerControl?.seekTo(this.playerControl!.currentTime - 15000);
-        break;
-      case "playNext":
-        // 远程设备执行了播放下一部
-        //TODO
-        break;
-      case "playPrevious":
-        // 远程设备执行了播放上一部
-        //TODO
-        break;
-      case "outputDeviceChange":
-        //用户 切换了输出设备
-        let outputDeviceChangeData = extra as OutputDeviceChangeData
-        let device = outputDeviceChangeData.device
-        let connectState = outputDeviceChangeData.state;
-
-        logInfo(LogConstants.player, `outputDeviceChange device ${JSON.stringify(device)}`);
-        logInfo(LogConstants.player, `outputDeviceChange connectState ${JSON.stringify(connectState)}`);
-        // The linked device is a remote device.
-        if (device.devices[0].castCategory === avSession.AVCastCategory.CATEGORY_REMOTE &&
-          connectState === avSession.ConnectionState.STATE_CONNECTED) {
-          //TODO 连接成功remote设备
-          // Page jump
-          //TODO  this.remoteControlPathStack.replacePath({ name: 'detail', param: this.currentTime });
-          // this.castingList.push(this.videoType);
-          // await this.releaseAVPlayer();
-          // The linked device is the local device.
-          let session = await VideoSessionController.videoSession!.getAVCastController();
-          VideoCastController.setAvCastController(session)
-          //初始化影片
-          await VideoCastController.initAVCast([{
-            url: this.url!,
-            name: this.title!,
-            description: this.title!,
-            head: $r("app.media.play"),
-            index: 0,
-            duration: this.duration,
-          }], 0, 'network', 0
-          );
-        } else if (device.devices[0].castCategory === avSession.AVCastCategory.CATEGORY_REMOTE &&
-          connectState === avSession.ConnectionState.STATE_DISCONNECTED) {
-          await VideoCastController.releaseAVCast();
-          await VideoSessionController?.stopCasting();
-          //断开remote设备
-          //TODO if (this.avCastController) {
-          //   await this.avCastController.releaseAVCast();
-          //   await VideoSessionController!.stopCasting();
-          //   this.avCastController = undefined;
-          // }
-          //TODO 断开连接
-
-        }
-        // [StartExclude outputDeviceChange]
-        else if (device.devices[0].castCategory === avSession.AVCastCategory.CATEGORY_LOCAL) {
-          //用户选择本地播放
-          //TODO  this.remoteControlPathStack.clear();
-          // let videoType = this.castingList[0];
-          // this.castingList = [];
-          // let videoPlayParam = new VideoPlayParam(videoType, 0, this.avplayerContinueIndex);
-          // this.videoPlayPathStack.replacePath({ name: 'detail', param: videoPlayParam });
-          // if (this.avCastController) {
-          //   await this.avCastController.releaseAVCast();
-          //   await VideoSessionController!.stopCasting();
-          //   this.avCastController = undefined;
-          // }
-        }
-        // [EndExclude outputDeviceChange]
-
-
-        break;
     }
-
 
   }
 
@@ -254,14 +171,15 @@ export class VideoPlayerViewModel {
     })
     VideoSessionController.listenSessionEvent(this.listenSessionEvent)
 
-    //TODO 播放器状态时同步至远端
+    //TODO 播放器状态时同步至avsession avsession 指的是手机顶部播放器状态栏
     //TODO this.playerControl.onStateChange(async (newState: string) => {
     //   VideoSessionController?.setAvSessionState(newState);
     // });
     //TODO this.playerControl.onSpeedChange(async (newSpeed: number) => {
     //   VideoSessionController?.setAvSessionSpeed(newSpeed);
     // });
-    //TODO this.playerControl.onPositionChange(async (newPosition: number) => {
+    //TODO 用户修改时，同步至avSession
+    // this.playerControl.onPositionChange(async (newPosition: number) => {
     //   VideoSessionController?.setAvSessionPosition(newPosition);
     // });
 
@@ -796,6 +714,122 @@ export class VideoPlayerViewModel {
     // });
   }
 
+  async handleCastEvent(castEvent: CastControllerEvent, extra?: number | object) {
+
+    switch (castEvent) {
+      case "playNext":
+        this.playerControl?.start()
+        break;
+      case "state":
+        let state = extra as avSession.AVPlaybackState
+        //TODO
+        break;
+      case "position":
+        let positionState = extra as avSession.AVPlaybackState
+        if (positionState && positionState.position) {
+          let time = positionState.position.elapsedTime
+          //tODO
+        }
+        break;
+        case 'speed':
+
+          break;
+    }
+  }
+
+  async handleSessionEvent(sessionEvent: SessionEvent, extra?: number | object) {
+    switch (sessionEvent) {
+      case "play":
+        this.playerControl?.start()
+        break;
+      case "pause":
+        this.playerControl?.pause()
+        break;
+      case "stop":
+        this.playerControl?.pause()
+
+        break;
+      case "seek":
+        this.playerControl?.seekTo(extra as number);
+
+        break;
+      case "fastForward":
+        this.playerControl?.seekTo(this.playerControl!.currentTime + -15000);
+
+        break;
+      case "rewind":
+        this.playerControl?.seekTo(this.playerControl!.currentTime - 15000);
+        break;
+      case "playNext":
+        // 远程设备执行了播放下一部
+        //TODO
+        break;
+      case "playPrevious":
+        // 远程设备执行了播放上一部
+        //TODO
+        break;
+      case "outputDeviceChange":
+        //用户 切换了输出设备
+        let outputDeviceChangeData = extra as OutputDeviceChangeData
+        let device = outputDeviceChangeData.device
+        let connectState = outputDeviceChangeData.state;
+
+        logInfo(LogConstants.player, `outputDeviceChange device ${JSON.stringify(device)}`);
+        logInfo(LogConstants.player, `outputDeviceChange connectState ${JSON.stringify(connectState)}`);
+        // The linked device is a remote device.
+        if (device.devices[0].castCategory === avSession.AVCastCategory.CATEGORY_REMOTE &&
+          connectState === avSession.ConnectionState.STATE_CONNECTED) {
+          //TODO 连接成功remote设备
+          // Page jump
+          //TODO  this.remoteControlPathStack.replacePath({ name: 'detail', param: this.currentTime });
+          // this.castingList.push(this.videoType);
+          // await this.releaseAVPlayer();
+          // The linked device is the local device.
+          let session = await VideoSessionController.videoSession!.getAVCastController();
+          VideoCastController.initAvCastController(session)
+          //初始化影片
+          await VideoCastController.initAVCast([{
+            url: this.url!,
+            name: this.title!,
+            description: this.title!,
+            head: $r("app.media.play"),
+            index: 0,
+            duration: this.duration,
+          }], 0, 'network', 0
+          );
+        } else if (device.devices[0].castCategory === avSession.AVCastCategory.CATEGORY_REMOTE &&
+          connectState === avSession.ConnectionState.STATE_DISCONNECTED) {
+          await VideoCastController.releaseAVCast();
+          await VideoSessionController?.stopCasting();
+          //断开remote设备
+          //TODO if (this.avCastController) {
+          //   await this.avCastController.releaseAVCast();
+          //   await VideoSessionController!.stopCasting();
+          //   this.avCastController = undefined;
+          // }
+          //TODO 断开连接
+
+        }
+        // [StartExclude outputDeviceChange]
+        else if (device.devices[0].castCategory === avSession.AVCastCategory.CATEGORY_LOCAL) {
+          //用户选择本地播放
+          //TODO  this.remoteControlPathStack.clear();
+          // let videoType = this.castingList[0];
+          // this.castingList = [];
+          // let videoPlayParam = new VideoPlayParam(videoType, 0, this.avplayerContinueIndex);
+          // this.videoPlayPathStack.replacePath({ name: 'detail', param: videoPlayParam });
+          // if (this.avCastController) {
+          //   await this.avCastController.releaseAVCast();
+          //   await VideoSessionController!.stopCasting();
+          //   this.avCastController = undefined;
+          // }
+        }
+        // [EndExclude outputDeviceChange]
+
+
+        break;
+    }
+  }
 
   async destroy() {
     WindowUtils.showStatus();

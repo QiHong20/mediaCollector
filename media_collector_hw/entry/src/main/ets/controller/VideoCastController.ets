@@ -21,8 +21,22 @@ import { BusinessError } from '@kit.BasicServicesKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { VideoData } from './VideoSessionController';
 import { WindowUtils } from '../utils/WindowUtils';
+import { logError, logInfo } from '../utils/LogUtils';
+import { LogConstants } from '../common/LogConstants';
 
 const TAG = 'AVCastPlayerController ';
+
+/**
+ * 投播控制器事件
+ * https://developer.huawei.com/consumer/cn/doc/harmonyos-references/arkts-apis-avsession-i#avplaybackstate10
+ * https://developer.huawei.com/consumer/cn/doc/harmonyos-references/arkts-apis-avsession-avcastcontroller#onmediaitemchange10
+ */
+export type CastControllerEvent = 'playNext' | 'playPrevious' | 'state' | "speed" | "position" | "bufferedTime"
+  | "loopMode" | "isFavorite" | "activeItemId" | "volume" | "maxVolume" | "muted" | "duration" | "videoWidth"
+  | "videoHeight" | "mediaItemChange" | "requestPlay" | "endOfStream"
+  | "seekDone" | "validCommandChange" | "videoSizeChange" | "error" | "keyRequest" | "castControlGenericError"
+  | "castControlIoError" | "castControlParsingError" | "castControlDecodingError" | "castControlAudioRendererError"
+  | "castControlDrmError" | "customDataChange";
 
 /**
  * 投播控制器
@@ -40,8 +54,24 @@ class VideoCastController {
   avCastController?: avSession.AVCastController;
   videoDataArray: VideoData[] = [];
   videoType: string = '';
+  sessionEventListener: Array<(event: CastControllerEvent, extra?: object | number) => void> = []
 
-  async setAvCastController(avCastController: avSession.AVCastController) {
+  listenCastEvent(callback: (event: CastControllerEvent, extra?: object | number) => void) {
+    this.sessionEventListener.push(callback)
+  }
+
+  offListenCastEvent(listenCastControllerEvent: (sessionEvent: CastControllerEvent, extra?: object | number) => Promise<void>) {
+    this.sessionEventListener.splice(this.sessionEventListener.indexOf(listenCastControllerEvent), 1)
+  }
+
+  emitCastEvent(sessionEvent: CastControllerEvent, extra?: object | number) {
+
+    this.sessionEventListener.forEach(callback => {
+      callback(sessionEvent, extra)
+    })
+  }
+
+  async initAvCastController(avCastController: avSession.AVCastController) {
     if (this.avCastController) {
       this.releaseAVCast()
     }
@@ -158,22 +188,36 @@ class VideoCastController {
       if (playbackState.state) {
         this.state = playbackState.state;
       }
+      this.emitCastEvent('state', playbackState);
+
     });
     // [StartExclude VideoCastController]
     this.avCastController.on('playbackStateChange', ['position'], (playbackState: avSession.AVPlaybackState) => {
+      logInfo(LogConstants.player, `position is ${playbackState?.position?.elapsedTime}`)
       if (playbackState.position) {
         this.elapsedTime = playbackState.position.elapsedTime;
       }
+      this.emitCastEvent('position', playbackState);
+
+    });
+    this.avCastController.on('seekDone', (pos: number) => {
+      logInfo(LogConstants.player, `on seekDone pos：${pos} `);
+      this.emitCastEvent('seekDone', pos);
+
     });
     this.avCastController.on('playbackStateChange', ['volume'], (playbackState: avSession.AVPlaybackState) => {
       if (playbackState.volume) {
         this.volume = playbackState.volume;
       }
+      this.emitCastEvent('volume', playbackState);
+
     });
     this.avCastController.on('playbackStateChange', ['maxVolume'], (playbackState: avSession.AVPlaybackState) => {
       if (playbackState.maxVolume) {
         this.maxVolume = playbackState.maxVolume;
       }
+      this.emitCastEvent('maxVolume', playbackState);
+
     });
     this.avCastController.on('playNext', async () => {
       if (this.videoIndex < this.videoDataArray.length - 1) {
@@ -181,6 +225,8 @@ class VideoCastController {
       } else {
         this.videoIndex = 0;
       }
+      this.emitCastEvent('playNext');
+
     });
     this.avCastController.on('playPrevious', () => {
       if (this.videoIndex === 0) {
@@ -188,6 +234,8 @@ class VideoCastController {
       } else {
         this.videoIndex = this.videoIndex - 1;
       }
+      this.emitCastEvent('playPrevious');
+
     });
     this.avCastController.on('endOfStream', async () => {
       if (this.videoIndex < this.videoDataArray.length - 1) {
@@ -195,14 +243,17 @@ class VideoCastController {
       } else {
         this.videoIndex = 0;
       }
+      this.emitCastEvent('endOfStream');
+
     });
     this.avCastController.on('error', (error: BusinessError) => {
-      hilog.error(0x0000, TAG, `error happened, error code: ${error.code}, error message : ${error.message}.`);
+      logError(LogConstants.player,`error happened, error code: ${error.code}, error message : ${error.message}.`);
+      this.emitCastEvent('error');
+
     })
-    this.avCastController.on('playbackStateChange', 'all', (playbackState: avSession.AVPlaybackState) => {
-      hilog.info(0x0000, TAG, `playbackStateChange state ${playbackState}`);
-    });
-    // [EndExclude VideoCastController]
+    // this.avCastController.on('playbackStateChange', 'all', (playbackState: avSession.AVPlaybackState) => {
+    //   logInfo(LogConstants.player,`playbackStateChange state ${playbackState}`);
+    // });
   }
 
   // [StartExclude VideoCastController]

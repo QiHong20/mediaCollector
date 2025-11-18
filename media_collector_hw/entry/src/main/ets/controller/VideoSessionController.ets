@@ -15,7 +15,7 @@
 
 import { avSession } from '@kit.AVSessionKit';
 import { common, wantAgent } from '@kit.AbilityKit';
-import { logInfo } from '../utils/LogUtils';
+import { logError, logInfo } from '../utils/LogUtils';
 import { LogConstants } from '../common/LogConstants';
 
 // import { BackgroundTaskManager } from '../common/utils/BackgroundTaskManager';
@@ -195,6 +195,7 @@ class VideoSessionController {
    */
   public async setAvSessionListener() {
     if (!this.videoSession) {
+      logError(LogConstants.player, 'setAvSessionListener videoSession is null')
       return;
     }
     // [Start ArticleCitationsSetSetAvSessionListener]
@@ -203,6 +204,7 @@ class VideoSessionController {
       // avPlayerController.start()
     });
     this.videoSession.on('pause', () => {
+      logInfo(LogConstants.player, 'avsession on pause')
       this.emitSessionEvent('pause')
 
       // avPlayerController.pause()
@@ -210,7 +212,6 @@ class VideoSessionController {
     // [End ArticleCitationsSetSetAvSessionListener]
     this.videoSession.on('stop', () => {
       this.emitSessionEvent('stop')
-
       // avPlayerController.pause()
     });
     this.videoSession.on('seek', (time: number) => {
