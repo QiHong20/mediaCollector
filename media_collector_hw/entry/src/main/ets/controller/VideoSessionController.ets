@@ -16,6 +16,9 @@
 import { avSession } from '@kit.AVSessionKit';
 import { common, wantAgent } from '@kit.AbilityKit';
 import { PlayerBaseController } from './PlayerBaseController';
+import { WindowUtils } from '../utils/WindowUtils';
+import { logInfo } from '../utils/LogUtils';
+import { LogConstants } from '../common/LogConstants';
 
 // import { BackgroundTaskManager } from '../common/utils/BackgroundTaskManager';
 // import { VideoData } from '../model/VideoData';
@@ -32,30 +35,37 @@ export interface VideoData {
 
 /**
  *会话管理（与设备视频投播会话
+ * https://developer.huawei.com/consumer/cn/doc/harmonyos-references/arkts-apis-avsession-f#avsessioncreateavsession10
+ * 一个应用进程仅允许存在一个会话，重复创建会失败，结果通过Promise异步回调方式返回。
+ * 使用单例
  */
-export class VideoSessionController {
+class VideoSessionController {
   /**
    * 设备名称
    */
-  @Track deviceName: string = '';
+  deviceName: string = '';
   /**
    * 连接状态
    */
-  @Track connectionState: avSession.ConnectionState = avSession.ConnectionState.STATE_DISCONNECTED;
-  public videoSession: avSession.AVSession;
+  connectionState: avSession.ConnectionState = avSession.ConnectionState.STATE_DISCONNECTED;
+  public videoSession?: avSession.AVSession;
 
-  private constructor(videoSession: avSession.AVSession) {
-    this.videoSession = videoSession;
+  isConnected(){
+    return this.connectionState === avSession.ConnectionState.STATE_CONNECTED;
   }
 
-  /**
-   * Creates and activates a new AVSession for video playback.
-   * @param context The UIAbility context for session creation.
-   * @returns Promise<AVSessionController> Initialized session controller instance.
-   */
-  static async create(context: common.UIAbilityContext) {
+  async initWhenNotConnected(context: common.UIAbilityContext){
+    if(this.isConnected()){
+      return;
+    }
+    await this.initVideoSession(context);
+  }
+
+  async initVideoSession(context: common.UIAbilityContext) {
+    await this.releaseAvSessionListener();
     // [Start ArticleCitationsActiveAVSession]
-    let videoSession = await avSession.createAVSession(context, 'VIDEO_SESSION', 'video');
+    logInfo(LogConstants.player, 'initVideoSession')
+    this.videoSession = await avSession.createAVSession(context, 'VIDEO_SESSION', 'video');
     // Set up a background task.
     // BackgroundTaskManager.startContinuousTask(context);
     const wantAgentInfo: wantAgent.WantAgentInfo = {
@@ -70,17 +80,17 @@ export class VideoSessionController {
       wantAgentFlags: [wantAgent.WantAgentFlags.UPDATE_PRESENT_FLAG]
     };
     let agent = wantAgent.getWantAgent(wantAgentInfo);
-    videoSession.setLaunchAbility(agent);
-    videoSession.activate();
-    return new VideoSessionController(videoSession);
-    // [End ArticleCitationsActiveAVSession]
+    this.videoSession.setLaunchAbility(agent);
+    this.videoSession.activate();
   }
 
-  /**
-   * Sets metadata for the current video session.
-   * @param curSource Video data containing index, name and head image.
-   * @param duration Total duration of the video in milliseconds.
-   */
+
+/**
+ * 设置会话元数据
+ * https://developer.huawei.com/consumer/cn/doc/harmonyos-references/arkts-apis-avsession-i#avmetadata10
+ * @param curSource
+ * @param duration
+ */
   public async setAVMetadata(curSource: VideoData, duration: number) {
     //TODO let headPixel = await getPixmapFromMedia(curSource.head);
     // [Start ArticleCitationsSetAVMetadata]
@@ -92,7 +102,7 @@ export class VideoSessionController {
       duration: duration,
       filter: avSession.ProtocolType.TYPE_DLNA | avSession.ProtocolType.TYPE_CAST_PLUS_STREAM
     };
-    await this.videoSession.setAVMetadata(metadata);
+    await this.videoSession?.setAVMetadata(metadata);
     // [End ArticleCitationsSetAVMetadata]
   }
 
@@ -101,7 +111,7 @@ export class VideoSessionController {
    * @param avPlayerController The player controller providing playback state.
    */
   public initAvSessionPlayState(avPlayerController: PlayerBaseController) {
-    this.videoSession.setAVPlaybackState({
+    this.videoSession?.setAVPlaybackState({
       // state: avPlayerController.state === 'playing' ? avSession.PlaybackState.PLAYBACK_STATE_PLAY :
       // avSession.PlaybackState.PLAYBACK_STATE_PAUSE,
 
@@ -122,7 +132,7 @@ export class VideoSessionController {
    */
   public async setAvSessionState(state: string) {
     // [Start ArticleCitationsSetAvSessionState]
-    await this.videoSession.setAVPlaybackState({
+    await this.videoSession?.setAVPlaybackState({
       state: state === 'playing' ? avSession.PlaybackState.PLAYBACK_STATE_PLAY :
         avSession.PlaybackState.PLAYBACK_STATE_PAUSE,
     });
@@ -134,7 +144,7 @@ export class VideoSessionController {
    * @param speed The current playback speed (1.0 = normal speed).
    */
   public async setAvSessionSpeed(speed: number) {
-    await this.videoSession.setAVPlaybackState({
+    await this.videoSession?.setAVPlaybackState({
       speed: speed
     });
   }
@@ -144,7 +154,7 @@ export class VideoSessionController {
    * @param position Current playback position in milliseconds.
    */
   public async setAvSessionPosition(position: number) {
-    await this.videoSession.setAVPlaybackState({
+    await this.videoSession?.setAVPlaybackState({
       position: {
         elapsedTime: position,
         updateTime: new Date().getTime()
@@ -153,7 +163,7 @@ export class VideoSessionController {
   }
 
   public async stopCasting() {
-    await this.videoSession.stopCasting();
+    await this.videoSession?.stopCasting();
   }
 
   /**
@@ -162,6 +172,9 @@ export class VideoSessionController {
    * @param avPlayerController The player controller to manage playback.
    */
   public async setAvSessionListener(avPlayerController: PlayerBaseController) {
+    if(!this.videoSession){
+      return;
+    }
     // [Start ArticleCitationsSetSetAvSessionListener]
     this.videoSession.on('play', () => avPlayerController.start());
     this.videoSession.on('pause', () => avPlayerController.pause());
@@ -191,7 +204,10 @@ export class VideoSessionController {
    * Releases AV session resources and removes all listeners.
    * @param context The UIAbility context for cleanup tasks.
    */
-  public async releaseAvSessionListener(context: common.UIAbilityContext) {
+  public async releaseAvSessionListener() {
+    if(!this.videoSession){
+      return;
+    }
     this.videoSession.off('play');
     this.videoSession.off('pause');
     this.videoSession.off('playNext');
@@ -203,5 +219,8 @@ export class VideoSessionController {
     //TODO await BackgroundTaskManager.stopContinuousTask(context);
     await this.videoSession.stopCasting();
     await this.videoSession.destroy();
+    this.videoSession = undefined;
   }
 }
+
+export default new VideoSessionController();

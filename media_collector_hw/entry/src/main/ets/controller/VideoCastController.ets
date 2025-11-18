@@ -26,23 +26,43 @@ const TAG = 'AVCastPlayerController ';
 
 /**
  * 投播控制器
+ * 单例
  */
 // [Start VideoCastController]
-@Observed
-export class VideoCastController {
-  @Track state: avSession.PlaybackState = avSession.PlaybackState.PLAYBACK_STATE_INITIAL;
+class VideoCastController {
+  state: avSession.PlaybackState = avSession.PlaybackState.PLAYBACK_STATE_INITIAL;
   // [StartExclude VideoCastController]
-  @Track elapsedTime: number = 0;
-  @Track duration: number = 0;
-  @Track volume: number = 0;
-  @Track maxVolume: number = 0;
-  @Track videoIndex: number = -1;
-  public avCastController: avSession.AVCastController;
-  private videoDataArray: VideoData[] = [];
+  elapsedTime: number = 0;
+  duration: number = 0;
+  volume: number = 0;
+  maxVolume: number = 0;
+  videoIndex: number = -1;
+  avCastController?: avSession.AVCastController;
+  videoDataArray: VideoData[] = [];
   videoType: string = '';
 
-  constructor(avCastController: avSession.AVCastController) {
+  async setAvCastController(avCastController: avSession.AVCastController) {
+    if (this.avCastController) {
+      this.releaseAVCast()
+    }
     this.avCastController = avCastController;
+  }
+
+  // [End OtherAVCastControlCommand]
+
+  /**
+   * Releases AV cast controller resources and removes event listeners.
+   */
+  public async releaseAVCast() {
+    if (!this.avCastController) {
+      return;
+    }
+    this.avCastController.off('playbackStateChange');
+    this.avCastController.off('playNext');
+    this.avCastController.off('playPrevious');
+    this.avCastController.off('endOfStream');
+    await this.avCastController.release();
+    this.avCastController = undefined
   }
 
   /**
@@ -52,6 +72,11 @@ export class VideoCastController {
    */
   async setCastResource(videoIndex: number, startPosition: number) {
     // let imgPixel = await getPixmapFromMedia(this.videoDataArray[videoIndex].head);
+    if (!this.avCastController) {
+      return;
+    }
+
+
     this.videoIndex = videoIndex;
     if (this.videoType === 'network') {
       // [Start ArticleCitationsInitNetwork]
@@ -109,6 +134,9 @@ export class VideoCastController {
    * @param startPosition Initial playback position in milliseconds.
    */
   public async initAVCast(videoDataArray: VideoData[], videoIndex: number, videoType: string, startPosition: number) {
+    if (!this.avCastController) {
+      return;
+    }
     this.videoDataArray = videoDataArray;
     this.videoType = videoType;
     await this.setCastResource(videoIndex, startPosition);
@@ -123,6 +151,9 @@ export class VideoCastController {
    * Handles playback completion, position updates, volume changes and errors.
    */
   setAVCastCallback() {
+    if (!this.avCastController) {
+      return;
+    }
     this.avCastController.on('playbackStateChange', ['state'], async (playbackState: avSession.AVPlaybackState) => {
       if (playbackState.state) {
         this.state = playbackState.state;
@@ -177,15 +208,17 @@ export class VideoCastController {
   // [StartExclude VideoCastController]
   // [Start AVCastControlCommand]
   public async setAVCastPlay() {
+
     let avCommand: avSession.AVCastControlCommand = { command: 'play' };
-    await this.avCastController.sendControlCommand(avCommand);
+    await this.avCastController?.sendControlCommand(avCommand);
   }
 
   // [End AVCastControlCommand]
 
   public async setAVCastPause() {
+
     let avCommand: avSession.AVCastControlCommand = { command: 'pause' };
-    await this.avCastController.sendControlCommand(avCommand);
+    await this.avCastController?.sendControlCommand(avCommand);
   }
 
   /**
@@ -194,7 +227,7 @@ export class VideoCastController {
    */
   public async setAVCastFastForward() {
     let avCommand: avSession.AVCastControlCommand = { command: 'fastForward', parameter: 15 };
-    await this.avCastController.sendControlCommand(avCommand);
+    await this.avCastController?.sendControlCommand(avCommand);
   }
 
   /**
@@ -203,39 +236,26 @@ export class VideoCastController {
    */
   public async setAVCastRewind() {
     let avCommand: avSession.AVCastControlCommand = { command: 'rewind', parameter: 15 };
-    await this.avCastController.sendControlCommand(avCommand);
+    await this.avCastController?.sendControlCommand(avCommand);
   }
 
   // [Start OtherAVCastControlCommand]
   public async setAVCastSeek(timeMS: number) {
     let avCommand: avSession.AVCastControlCommand = { command: 'seek', parameter: timeMS };
-    await this.avCastController.sendControlCommand(avCommand);
+    await this.avCastController?.sendControlCommand(avCommand);
   }
 
   public async setAVCastVolume(volume: number) {
     let avCommand: avSession.AVCastControlCommand = { command: 'setVolume', parameter: volume };
-    await this.avCastController.sendControlCommand(avCommand);
+    await this.avCastController?.sendControlCommand(avCommand);
   }
 
   public async setAVCastSpeed(speed: media.PlaybackSpeed) {
     let avCommand: avSession.AVCastControlCommand = { command: 'setSpeed', parameter: speed };
-    await this.avCastController.sendControlCommand(avCommand);
+    await this.avCastController?.sendControlCommand(avCommand);
   }
-
-  // [End OtherAVCastControlCommand]
-
-  /**
-   * Releases AV cast controller resources and removes event listeners.
-   */
-  public async releaseAVCast() {
-    this.avCastController.off('playbackStateChange');
-    this.avCastController.off('playNext');
-    this.avCastController.off('playPrevious');
-    this.avCastController.off('endOfStream');
-    await this.avCastController.release();
-  }
-
-  // [EndExclude VideoCastController]
 }
 
-// [End VideoCastController]
+
+export default new VideoCastController();
+
