@@ -1,6 +1,6 @@
 import { display, window } from '@kit.ArkUI';
 import { LogConstants } from '../common/LogConstants';
-import { logError, logInfo } from '../utils/LogUtils';
+import { logDebug, logError, logInfo } from '../utils/LogUtils';
 import { WindowUtils } from '../utils/WindowUtils';
 import { DownloadFileMapper } from '../db/mapper/DownloadFileMapper';
 import { getHost, HttpCancel } from '../utils/HttpUtil';
@@ -51,7 +51,7 @@ export class VideoPlayerViewModel {
   showControl: boolean = false;
   isDebug: boolean = false;
   //毫秒
-  time: number = 0;
+  currentTime: number = 0;
   /**
    * 影片视频对象
    */
@@ -149,11 +149,13 @@ export class VideoPlayerViewModel {
       // description: this.title!,
       // head: $r("app.media.play"),
       // index: 1,
+
       duration: this.duration,
+      currentTime: this.currentTime,
 
     });
     //配置会话播放状态
-    VideoSessionController.initAvSessionPlayState(this.time, this.duration);
+    VideoSessionController.initAvSessionPlayState(this.currentTime, this.duration);
     // [Start ArticleCitationsSetExtras]
     await VideoSessionController.videoSession?.setExtras({
       'requireAbilityList': ['url-cast']
@@ -193,6 +195,7 @@ export class VideoPlayerViewModel {
           // description: this.title!,
           // head: $r("app.media.play"),
           // index: 0,
+          currentTime:this.currentTime,
           duration: this.duration,
         })
       } else {
@@ -210,6 +213,7 @@ export class VideoPlayerViewModel {
       logInfo(LogConstants.player, `恢复投播状态`)
       VideoSessionController.listenSessionEvent(this.listenSessionEvent)
       this.playerControl = VideoSessionController.videoCastController!
+      //监听播放状态
       this.playerControl.listenPlayerEvent(this.listenPlayerStateHandle!)
       if (VideoSessionController.videoId !== this.movieFileId) {
         logInfo(LogConstants.player, `投播其他影片：${this.movieFileId} ：${this.url}}`)
@@ -219,6 +223,7 @@ export class VideoPlayerViewModel {
             videoSrc: this.url!,
             name: this.title!,
             duration: this.duration,
+            currentTime:this.currentTime
           }
           await VideoSessionController.setAVMetadata(videoData)
           this.playerControl.initPlayer(videoData)
@@ -249,6 +254,7 @@ export class VideoPlayerViewModel {
       extra: context,
       name: this.title!,
       duration: this.duration,
+      currentTime: this.currentTime
     })
 
 
@@ -268,6 +274,7 @@ export class VideoPlayerViewModel {
         videoSrc: this.url!,
         name: this.title!,
         duration: this.duration,
+        currentTime: this.currentTime
       })
     } catch (e) {
       logError(LogConstants.player, `initVideoPlayer error ${e}`)
@@ -415,7 +422,7 @@ export class VideoPlayerViewModel {
 
     this.willSeekTime = 0;
     this.willPreviewTime = 0;
-    this.time = 0;
+    this.currentTime = 0;
     this.videoWidth = 0;
     this.videoHeight = 0;
 
@@ -488,10 +495,10 @@ export class VideoPlayerViewModel {
     this.getInfo();
 
     if (playerParam.time) {
-      this.time = playerParam.time * 1000
+      this.currentTime = playerParam.time * 1000
       this.progress = (playerParam.time * 1000 / (lastPlayInfo.duration * 1000)) * 100
     } else {
-      this.time = lastPlayInfo.time * 1000
+      this.currentTime = lastPlayInfo.time * 1000
       this.progress = (lastPlayInfo.time * 1000 / (lastPlayInfo.duration * 1000)) * 100
     }
 
@@ -528,7 +535,7 @@ export class VideoPlayerViewModel {
       this.url = `${getHost()}/movie/stream/play/${this.movieFileId}.mkv?token=${AppStorage.get("token") as string}`
     }
 
-    logInfo(LogConstants.player, " video url is " + this.url)
+    logInfo(LogConstants.player, `初始化完成 video url is ${this.url} time is ${this.currentTime}`)
 
 
   }
@@ -619,10 +626,11 @@ export class VideoPlayerViewModel {
   }
 
   async updateTime(time: number) {
+    logDebug(LogConstants.player, `updateTime:${time}`)
     this.progress = (time / this.duration) * 100
-    this.time = time
-    VideoSessionController.setAvSessionPosition(this.time)
-    this.view(this.time)
+    this.currentTime = time
+    VideoSessionController.setAvSessionPosition(this.currentTime)
+    this.view(this.currentTime)
   }
 
 
@@ -689,7 +697,7 @@ export class VideoPlayerViewModel {
 
   endSeek() {
     this.isSeek = false;
-    this.time = this.willSeekTime
+    this.currentTime = this.willSeekTime
     this.progress = this.willSeekProgress
     this.seekTo()
   }
@@ -764,9 +772,13 @@ export class VideoPlayerViewModel {
   async handlePlayerEvent(event: PlayerEvent, extra?: Object | number) {
     switch (event) {
       case "timeUpdate":
-        this.updateTime(extra as number)
+        if(!this.isSeek){
+          this.updateTime(extra as number)
+        }
         break;
       case "prepared":
+        logInfo(LogConstants.player, `player prepared  will seek to ${this.currentTime}`)
+        await this.playerControl?.seekTo(this.currentTime);
         await this.playerControl?.start()
         // 初始化avSession
         await this.initAvSession();

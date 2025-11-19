@@ -87,7 +87,7 @@ export struct VideoPlayerPage {
 
   async aboutToAppear(): Promise<void> {
     let data = HMRouterMgr.getCurrentParam() as PlayerParam
-    this.videoPlayerViewModel.url=undefined
+
     this.videoPlayerViewModel.init(data)
     this.videoPlayerViewModel.listenPlayerStateHandle=this.listenStateHandle
     // 窗口监听
@@ -264,7 +264,7 @@ export struct VideoPlayerPage {
         onConfirm: async (): Promise<void> => {
           await MovieFileService.getInstance().createPreview({
             movieFileId: this.videoPlayerViewModel.movieFileId,
-            time: this.videoPlayerViewModel.time / 1000,
+            time: this.videoPlayerViewModel.currentTime / 1000,
             duration: 10
           }, { httpCancel: this.videoPlayerViewModel.httpCancel })
           this.videoPlayerViewModel.resume()
@@ -342,7 +342,7 @@ export struct VideoPlayerPage {
         RelativeContainer() {
           Row({ space: 5 }) {
             Text(secondToTime(this.videoPlayerViewModel.isSeek ? this.videoPlayerViewModel.willSeekTime / 1000 :
-              this.videoPlayerViewModel.time / 1000))
+              this.videoPlayerViewModel.currentTime / 1000))
               .fontColor("#fff")
               .fontSize(12)
             Text("/")
@@ -778,7 +778,7 @@ export struct VideoPlayerPage {
         .fontColor("#ffffff").hitTestBehavior(HitTestMode.None)
       Text(`视频地址:${this.videoPlayerViewModel.url}`)
         .fontColor("#ffffff").hitTestBehavior(HitTestMode.None)
-      Text(`当前时间:${secondToTime(this.videoPlayerViewModel.time / 1000)}`)
+      Text(`当前时间:${secondToTime(this.videoPlayerViewModel.currentTime / 1000)}`)
         .fontColor("#ffffff").hitTestBehavior(HitTestMode.None)
       Text(`即将seek:${this.videoPlayerViewModel.willSeekProgress}`)
         .fontColor("#ffffff")
@@ -1068,7 +1068,7 @@ export struct VideoPlayerPage {
         .height(150)
       Row({ space: 5 }) {
         Text(secondToTime(this.videoPlayerViewModel.isSeek ? this.videoPlayerViewModel.willSeekTime / 1000 :
-          this.videoPlayerViewModel.time / 1000))
+          this.videoPlayerViewModel.currentTime / 1000))
           .fontColor("#fff")
           .fontSize(12)
         Text("/")

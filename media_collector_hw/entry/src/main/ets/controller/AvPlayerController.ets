@@ -4,17 +4,16 @@ import { media } from '@kit.MediaKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { audio } from '@kit.AudioKit';
 import { PlayerBaseController, VideoData } from './PlayerBaseController';
+
 /**
  * avPlayer 控制器
  */
 @Observed
 export class AvPlayerController extends PlayerBaseController {
-
   /**
    * @param {VideoData} source
    */
   url: string = '';
-  seekTime?: number;
   avPlayer: media.AVPlayer | null = null;
   surfaceID: string = ''
   duration: number = 0;
@@ -22,33 +21,26 @@ export class AvPlayerController extends PlayerBaseController {
   currentTime: number = 0;
   isReady: boolean = false;
 
+
+
+
   public async initPlayer(videoData: VideoData) {
     this.url = videoData.videoSrc;
-    if (videoData.seekTime) {
-      this.seekTime = videoData.seekTime;
-    }
-
-
+    this.currentTime = videoData.currentTime;
     logInfo(LogConstants.player,
-      `initPlayer == this.curSource : ${JSON.stringify(this.url)}`)
+      `initAvPlayer  : ${JSON.stringify(this.url)} currentTime is ${this.currentTime}`)
     if (!this.url) {
       return;
     }
     logInfo(LogConstants.player, `initPlayer == initCamera surfaceId == ${videoData.surfaceId}`)
     this.surfaceID = videoData.surfaceId!;
-
-
     try {
       this.avPlayer = await media.createAVPlayer();
       //添加回调
       this.setAVPlayerCallback();
-
-
       this.avPlayer.url = this.url;
       logInfo(LogConstants.player,
         `initPlayer videoPlay url = ${JSON.stringify(this.avPlayer.url)}`);
-
-
       // await this.setCaption();
     } catch (err) {
       logError(LogConstants.player,
@@ -58,17 +50,16 @@ export class AvPlayerController extends PlayerBaseController {
   }
 
 
-  // [Start cache_bar_2]
-  // [Start cache_bar_3]
   private setAVPlayerCallback() {
-    // [StartExclude cache_bar_2]
-    // [StartExclude cache_bar_3]
     if (!this.avPlayer) {
       return;
     }
-    // Listening function for reporting time
     this.avPlayer.on('startRenderFrame', () => {
       logInfo(LogConstants.player, `AVPlayer start render frame`)
+    });
+
+    this.avPlayer.on('seekDone', () => {
+      logInfo(LogConstants.player, `AVPlayer seekDone`)
     });
 
 
@@ -77,8 +68,12 @@ export class AvPlayerController extends PlayerBaseController {
       logInfo(LogConstants.player, `AVPlayer duration update: ${time}`);
     });
     this.avPlayer.on('timeUpdate', (time: number) => {
+      if(!this.isReady){
+        return;
+      }
+
       this.currentTime = time;
-      this.emitPlayerEvent("timeUpdate",time)
+      this.emitPlayerEvent('timeUpdate', time)
     });
     this.avPlayer.on('error', (err: BusinessError) => {
       if (!this.avPlayer) {
@@ -174,14 +169,13 @@ export class AvPlayerController extends PlayerBaseController {
             preferredBufferDuration: 20,
             showFirstFrameOnPrepare: true
           });
-          this.avPlayer.prepare();
+          await this.avPlayer.prepare();
           break;
         // [StartExclude set_strategy_2]
         case 'prepared': // This state machine is reported after the prepare interface is successfully invoked.
           logInfo(LogConstants.player, 'setAVPlayerCallback AVPlayer state prepared called.');
           this.isReady = true;
           this.durationTime = this.avPlayer.duration;
-          this.currentTime = this.avPlayer.currentTime;
           this.avPlayer.audioInterruptMode = audio.InterruptMode.SHARE_MODE;
 
           break;
@@ -237,6 +231,7 @@ export class AvPlayerController extends PlayerBaseController {
     logInfo(LogConstants.player, `avPlayer seekTo time: ${time}`)
     await this.avPlayer!.seek(time)
 
+
   }
 
   async stop(): Promise<void> {
@@ -252,6 +247,7 @@ export class AvPlayerController extends PlayerBaseController {
 
   async release(): Promise<void> {
     await this.avPlayer!.release()
+    this.isReady=false;
   }
 
 

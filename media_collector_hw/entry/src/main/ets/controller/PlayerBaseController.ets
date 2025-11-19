@@ -12,7 +12,6 @@ export abstract class PlayerBaseController {
    * @param {VideoData} source
    */
   url: string = '';
-  seekTime?: number;
   surfaceID: string = ''
   duration: number = 0;
   durationTime: number = 0;
@@ -69,7 +68,7 @@ export abstract class PlayerBaseController {
 export interface VideoData {
   videoId:number,
   videoSrc: string;
-  seekTime?: number;
+  currentTime: number;
   surfaceId?: string
   extra?: object;
   name: string;

@@ -28,8 +28,8 @@ export class FfmpegPlayerController extends PlayerBaseController {
     logInfo(LogConstants.player, `initPlayer == initFfmpegPlayer`)
     this.mIjkMediaPlayer = IjkMediaPlayer.getInstance();
     this.url = videoData.videoSrc;
-    if (videoData.seekTime) {
-      this.seekTime = videoData.seekTime;
+    if (videoData.currentTime) {
+      this.currentTime = videoData.currentTime;
     }
 
 
@@ -201,7 +201,8 @@ export class FfmpegPlayerController extends PlayerBaseController {
       if (this.isDestroy) {
         return;
       }
-      this.emitPlayerEvent('timeUpdate', await this.getCurrentPosition())
+      this.currentTime=await this.getCurrentPosition()
+      this.emitPlayerEvent('timeUpdate', this.currentTime)
       this.startProgressTimer()
 
 

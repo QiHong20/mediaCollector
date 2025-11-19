@@ -46,7 +46,6 @@ export type CastControllerEvent = 'playNext' | 'playPrevious' | 'state' | "speed
 export class VideoCastController extends PlayerBaseController {
   state: avSession.PlaybackState = avSession.PlaybackState.PLAYBACK_STATE_INITIAL;
   // [StartExclude VideoCastController]
-  elapsedTime: number = 0;
   duration: number = 0;
   volume: number = 0;
   maxVolume: number = 0;
@@ -228,7 +227,7 @@ export class VideoCastController extends PlayerBaseController {
       this.emitPlayerEvent('error')
 
     })
-    this.avCastController.on('playbackStateChange', 'all', (playbackState: avSession.AVPlaybackState) => {
+    this.avCastController.on('playbackStateChange', 'all', async (playbackState: avSession.AVPlaybackState) => {
       if (playbackState.state) {
         logInfo(LogConstants.player, `playbackStateChange state ${JSON.stringify(playbackState)}`);
 
@@ -240,6 +239,7 @@ export class VideoCastController extends PlayerBaseController {
             break;
           case avSession.PlaybackState.PLAYBACK_STATE_PREPARE:
             // this.emitPlayerEvent("prepared")
+            await this.seekTo(this.currentTime)
             break;
           case avSession.PlaybackState.PLAYBACK_STATE_PAUSE:
             this.emitPlayerEvent("paused")
@@ -263,8 +263,8 @@ export class VideoCastController extends PlayerBaseController {
       if (playbackState.position) {
         // logInfo(LogConstants.player, `playbackStateChange position ${JSON.stringify(playbackState)}`);
 
-        this.elapsedTime = playbackState.position.elapsedTime;
-        this.emitPlayerEvent('timeUpdate', this.elapsedTime);
+        this.currentTime = playbackState.position.elapsedTime;
+        this.emitPlayerEvent('timeUpdate', this.currentTime);
       }
       if (playbackState.volume) {
         logInfo(LogConstants.player, `playbackStateChange volume ${JSON.stringify(playbackState)}`);
