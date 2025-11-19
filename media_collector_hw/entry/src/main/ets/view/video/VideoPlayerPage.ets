@@ -51,7 +51,7 @@ export struct VideoPlayerPage {
   @StorageProp("deviceStatusHeight") statusHeight: number = 0;
   @StorageProp("deviceNavHeight") navHeight: number = 0;
   @State curRate: PlaybackSpeed = PlaybackSpeed.Speed_Forward_1_00_X
-  @StorageLink("videoPlayer") videoPlayerViewModel: VideoPlayerViewModel = new VideoPlayerViewModel(3);
+  @StorageLink("videoPlayer") videoPlayerViewModel: VideoPlayerViewModel = new VideoPlayerViewModel();
   listenStateHandle = async (status: PlayerEvent, extra?: Object|number) => {
     // logInfo(LogConstants.player, `playerPage listenStateHandle: ${status}`)
     switch (status) {
@@ -898,10 +898,6 @@ export struct VideoPlayerPage {
       }
       //videoPlayer
       else if (this.videoPlayerViewModel.videoEngineType === 3) {
-        // Text("videoEngineType3")
-        //   .fontColor("#fff")
-        //   .fontSize(16)
-        //   .textAlign(TextAlign.Center)
         XComponent({
           type: XComponentType.SURFACE,
           controller: this.videoPlayerViewModel.videoPlayerXComponentController,

@@ -81,7 +81,7 @@ export class VideoPlayerViewModel {
   playList: BaseDatasource<PlayListItem> = new BaseDatasource();
   subtitleList: BaseDatasource<MovieFileSubtitleVO> = new BaseDatasource();
   //1 表示video 2 表示ffmpeg 3 avPlayer
-  videoEngineType = 3;
+  videoEngineType = -1;
   //下一部状态 0 隐藏 1 可见 2 禁用
   nextBtnStatus: number = 0;
   //上一部状态 0 隐藏 1 可见 2 禁用
@@ -117,9 +117,7 @@ export class VideoPlayerViewModel {
   //   this.handleCastEvent(sessionEvent, extra)
   // }
 
-  constructor(videoEngineType: number) {
-    this.videoEngineType = videoEngineType
-  }
+
 
   avCastStateChange(state: AVCastPickerState) {
     if (state === AVCastPickerState.STATE_APPEARING) {
@@ -535,6 +533,7 @@ export class VideoPlayerViewModel {
       this.url = `${getHost()}/movie/stream/play/${this.movieFileId}.mkv?token=${AppStorage.get("token") as string}`
     }
 
+    this.videoEngineType = 3
     logInfo(LogConstants.player, `初始化完成 video url is ${this.url} time is ${this.currentTime}`)
 
 
@@ -953,6 +952,7 @@ export class VideoPlayerViewModel {
 
   async destroy() {
     WindowUtils.showStatus();
+    this.videoEngineType = -1;
     logInfo(LogConstants.player, `destroy ,isCast is ${VideoSessionController.isCast}`)
     if (!VideoSessionController.isCast) {
       await this.stop();
