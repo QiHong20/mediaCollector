@@ -67,28 +67,28 @@ export class AvPlayerController extends PlayerBaseController {
       return;
     }
     // Listening function for reporting time
-    this.avPlayer!.on('startRenderFrame', () => {
+    this.avPlayer.on('startRenderFrame', () => {
       logInfo(LogConstants.player, `AVPlayer start render frame`)
     });
 
 
-    this.avPlayer!.on('durationUpdate', (time: number) => {
+    this.avPlayer.on('durationUpdate', (time: number) => {
       this.duration = time;
       logInfo(LogConstants.player, `AVPlayer duration update: ${time}`);
     });
     this.avPlayer.on('timeUpdate', (time: number) => {
       this.currentTime = time;
-      this.stateListener("timeUpdate",time)
+      this.emitPlayerEvent("timeUpdate",time)
     });
     this.avPlayer.on('error', (err: BusinessError) => {
       if (!this.avPlayer) {
         return;
       }
-      this.stateListener("error")
+      this.emitPlayerEvent("error")
       logError(LogConstants.player,
         `Invoke avPlayer failed, code is ${err.code}, message is ${err.message}`);
       this.avPlayer.reset(); // resets the resources and triggers the idle state
-      this.stateListener("error")
+      this.emitPlayerEvent("error")
     })
 
     //TODO this.avPlayer.on('subtitleUpdate', (info: media.SubtitleInfo) => {
@@ -155,7 +155,7 @@ export class AvPlayerController extends PlayerBaseController {
       if (!this.avPlayer) {
         return;
       }
-      this.stateListener(state)
+      this.emitPlayerEvent(state)
       switch (state) {
         // [StartExclude set_strategy_2]
         case 'idle': // This state machine is triggered after the reset interface is successfully invoked.
@@ -228,7 +228,7 @@ export class AvPlayerController extends PlayerBaseController {
 
   async resume(): Promise<void> {
     await this.avPlayer!.play()
-    // this.stateListener("playing")
+    // this.emitPlayerEvent("playing")
 
   }
 
@@ -241,7 +241,7 @@ export class AvPlayerController extends PlayerBaseController {
 
   async stop(): Promise<void> {
     await this.avPlayer!.stop()
-    // this.stateListener("stopped")
+    // this.emitPlayerEvent("stopped")
 
   }
 

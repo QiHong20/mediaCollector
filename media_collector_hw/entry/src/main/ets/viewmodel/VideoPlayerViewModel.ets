@@ -104,7 +104,9 @@ export class VideoPlayerViewModel {
   isShowAVPlayerController: boolean = false;
   isCast: boolean = false;
   avPlayerControllerTimeID: number = 0;
-  listenPlayerStateHandle?: (status: PlayerEvent) => void;
+  listenPlayerStateHandle: (status: PlayerEvent, extra?: Object) => void= (status: PlayerEvent, extra?: Object) => {
+    logInfo(LogConstants.player, ` videoPlayerVideoModel default player event handle ${JSON.stringify(status)} extra: ${JSON.stringify(extra)}`)
+  };
   listenSessionEvent = async (sessionEvent: SessionEvent, extra?: object | number) => {
     logInfo(LogConstants.player, `sessionEvent ${JSON.stringify(sessionEvent)} data: ${JSON.stringify(extra)}`);
     this.handleSessionEvent(sessionEvent, extra)
@@ -181,7 +183,8 @@ export class VideoPlayerViewModel {
         VideoSessionController.videoCastController = videoCastController
         await this.playerControl?.release()
         this.playerControl = videoCastController
-        this.playerControl.listenStatus(this.listenPlayerStateHandle!)
+        logInfo(LogConstants.player, `videoPlayerViewModel listenPlayerEvent is ${this.listenPlayerStateHandle}`)
+        this.playerControl.listenPlayerEvent(this.listenPlayerStateHandle!)
         this.playerControl.initPlayer({
           videoSrc: this.url!,
           name: this.title!,
@@ -200,6 +203,15 @@ export class VideoPlayerViewModel {
   }
 
   async initVideoPlayer(videoEngineType: number, extra?: object) {
+    if (VideoSessionController.isCast) {
+      this.isCast = true;
+      VideoSessionController.listenSessionEvent(this.listenSessionEvent)
+      this.playerControl = VideoSessionController.videoCastController!
+      this.playerControl.listenPlayerEvent(this.listenPlayerStateHandle!)
+      return;
+    }
+
+
     if (this.videoEngineType === 1) {
       // this.videoController = new VideoController()
     } else if (videoEngineType === 2) {
@@ -211,7 +223,7 @@ export class VideoPlayerViewModel {
 
   async _initFfmpegDelayPlay(context: object) {
     this.playerControl = new FfmpegPlayerController()
-    this.playerControl?.listenStatus(this.listenPlayerStateHandle!)
+    this.playerControl?.listenPlayerEvent(this.listenPlayerStateHandle!)
     await this.playerControl?.initPlayer({
       videoSrc: this.url!,
       extra: context,
@@ -226,7 +238,7 @@ export class VideoPlayerViewModel {
 
     try {
       this.playerControl = new AvPlayerController()
-      this.playerControl?.listenStatus(this.listenPlayerStateHandle!)
+      this.playerControl.listenPlayerEvent(this.listenPlayerStateHandle!)
       this.videoPlayerSurfaceId =
         this.videoPlayerXComponentController.getXComponentSurfaceId();
       logInfo(LogConstants.player, "XComponent SurfaceId: " + this.videoPlayerSurfaceId)
@@ -585,9 +597,9 @@ export class VideoPlayerViewModel {
     }
   }
 
-  async updateTime() {
-    this.progress = (await this.playerControl!.getCurrentPosition() / this.duration) * 100
-    this.time = await this.playerControl!.getCurrentPosition()
+  async updateTime(time : number) {
+    this.progress = ( time / this.duration) * 100
+    this.time = time
     VideoSessionController.setAvSessionPosition(this.time)
     this.view(this.time)
   }
@@ -729,11 +741,10 @@ export class VideoPlayerViewModel {
    * 播放器事件处理
    * @param event 事件
    */
-  async handlePlayerEvent(event: PlayerEvent) {
+  async handlePlayerEvent(event: PlayerEvent,extra?:Object|number) {
     switch (event) {
       case "timeUpdate":
-        this.playing = true;
-        this.updateTime()
+        this.updateTime(extra as number)
         break;
       case "prepared":
         await this.playerControl?.start()
@@ -913,9 +924,11 @@ export class VideoPlayerViewModel {
 
   async destroy() {
     WindowUtils.showStatus();
-    await this.stop();
-    await this.release();
-    VideoSessionController.releaseAvSessionListener()
+    if (!this.isCast) {
+      await this.stop();
+      await this.release();
+      VideoSessionController.releaseAvSessionListener()
+    }
     this.setOrientation(window.Orientation.USER_ROTATION_PORTRAIT)
     VideoSessionController.offListenSessionEvent(this.listenSessionEvent)
 

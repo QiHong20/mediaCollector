@@ -126,7 +126,7 @@ export class FfmpegPlayerController extends PlayerBaseController {
 
         logInfo(LogConstants.player, "mIjkMediaPlayer.getVideoWidth()" + this.mIjkMediaPlayer?.getVideoWidth())
         logInfo(LogConstants.player, "mIjkMediaPlayer.getVideoHeight()" + this.mIjkMediaPlayer?.getVideoHeight())
-        this.stateListener('prepared')
+        this.emitPlayerEvent('prepared')
 
 
         // this.videoWidth = this.mIjkMediaPlayer.getVideoWidth()
@@ -149,7 +149,7 @@ export class FfmpegPlayerController extends PlayerBaseController {
       onCompletion: () => {
         logInfo(LogConstants.player, "OnCompletionListener-->go")
         // this.onComplete();
-        this.stateListener('completed')
+        this.emitPlayerEvent('completed')
         // that.progressValue = PROGRESS_MAX_VALUE;
         this.pause();
       }
@@ -201,7 +201,7 @@ export class FfmpegPlayerController extends PlayerBaseController {
       if (this.isDestroy) {
         return;
       }
-      this.stateListener('timeUpdate', await this.getCurrentPosition())
+      this.emitPlayerEvent('timeUpdate', await this.getCurrentPosition())
       this.startProgressTimer()
 
 
@@ -226,7 +226,7 @@ export class FfmpegPlayerController extends PlayerBaseController {
     this.mIjkMediaPlayer?.pause()
     this.playing = await this.isPlaying()
     if (!this.playing) {
-      this.stateListener('paused')
+      this.emitPlayerEvent('paused')
     }
   }
 
@@ -235,7 +235,7 @@ export class FfmpegPlayerController extends PlayerBaseController {
     this.mIjkMediaPlayer?.start()
     this.playing = await this.isPlaying()
     if (this.playing) {
-      this.stateListener('playing')
+      this.emitPlayerEvent('playing')
     }
   }
 
@@ -243,7 +243,7 @@ export class FfmpegPlayerController extends PlayerBaseController {
     this.mIjkMediaPlayer?.start()
     this.playing = await this.isPlaying()
     if (this.playing) {
-      this.stateListener('playing')
+      this.emitPlayerEvent('playing')
     }
 
   }
@@ -254,14 +254,14 @@ export class FfmpegPlayerController extends PlayerBaseController {
 
   async stop() {
     this.mIjkMediaPlayer?.stop()
-    this.stateListener('stopped')
+    this.emitPlayerEvent('stopped')
   }
 
   async release() {
     this.isDestroy = true;
     this.mIjkMediaPlayer?.release()
     this.url = ""
-    this.stateListener('released')
+    this.emitPlayerEvent('released')
   }
 
   async isPlaying(): Promise<boolean> {

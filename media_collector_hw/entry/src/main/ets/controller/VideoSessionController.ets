@@ -56,6 +56,7 @@ class VideoSessionController {
    */
 
   connectionState: avSession.ConnectionState = avSession.ConnectionState.STATE_DISCONNECTED;
+  isCast: boolean = false;
   public videoSession?: avSession.AVSession;
   sessionEventListener: Array<(event: SessionEvent, extra?: object | number) => void> = []
   public videoCastController?: VideoCastController;
@@ -237,6 +238,10 @@ class VideoSessionController {
     this.videoSession.on('outputDeviceChange',
       (state: avSession.ConnectionState, device: avSession.OutputDeviceInfo) => {
         this.connectionState = state;
+
+        this.isCast = (state === avSession.ConnectionState.STATE_CONNECTED &&
+          device.devices[0].castCategory === avSession.AVCastCategory.CATEGORY_REMOTE)
+
         this.deviceName = device.devices[0].deviceName;
         let data: OutputDeviceChangeData = {
           state: state,
@@ -246,10 +251,6 @@ class VideoSessionController {
       })
   }
 
-  /**
-   * Releases AV session resources and removes all listeners.
-   * @param context The UIAbility context for cleanup tasks.
-   */
   public async releaseAvSessionListener() {
     if (!this.videoSession) {
       return;

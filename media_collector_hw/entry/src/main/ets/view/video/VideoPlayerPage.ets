@@ -52,8 +52,8 @@ export struct VideoPlayerPage {
   @StorageProp("deviceNavHeight") navHeight: number = 0;
   @State curRate: PlaybackSpeed = PlaybackSpeed.Speed_Forward_1_00_X
   @StorageLink("videoPlayer") videoPlayerViewModel: VideoPlayerViewModel = new VideoPlayerViewModel(3);
-  listenStateHandle = async (status: PlayerEvent) => {
-    logInfo(LogConstants.component, `listenStateHandle: ${status}`)
+  listenStateHandle = async (status: PlayerEvent, extra?: object|number) => {
+    logInfo(LogConstants.player, `playerPage listenStateHandle: ${status}`)
     switch (status) {
 
       case 'completed':
@@ -61,7 +61,7 @@ export struct VideoPlayerPage {
         if (this.videoPlayerViewModel.nextBtnStatus === 1) {
           let param = new CustomDialogParam()
           param.onClose = () => {
-            logInfo(LogConstants.component, `this.videoPlayerViewModel.stopNextCountDown()`)
+            logInfo(LogConstants.player, `this.videoPlayerViewModel.stopNextCountDown()`)
             this.videoPlayerViewModel.stopNextCountDown();
           }
           this.videoPlayerViewModel.startCompleteCountDown()
@@ -73,7 +73,7 @@ export struct VideoPlayerPage {
 
         break;
         default:
-          this.videoPlayerViewModel.handlePlayerEvent(status)
+          this.videoPlayerViewModel.handlePlayerEvent(status,extra)
           break;
     }
   }
@@ -86,12 +86,9 @@ export struct VideoPlayerPage {
   }
 
   async aboutToAppear(): Promise<void> {
-
     let data = HMRouterMgr.getCurrentParam() as PlayerParam
     this.videoPlayerViewModel.init(data)
     this.videoPlayerViewModel.listenPlayerStateHandle=this.listenStateHandle
-
-
     // 窗口监听
     this.windowClass.on('windowSizeChange', (size) => {
       this.videoPlayerViewModel.initPlayerSize()
@@ -305,7 +302,7 @@ export struct VideoPlayerPage {
         GestureGroup(
           GestureMode.Exclusive,
           TapGesture({ count: 1 }).onAction((event: GestureEvent) => {
-            logInfo(LogConstants.component, `event is ${JSON.stringify(event)}`)
+            logInfo(LogConstants.player, `event is ${JSON.stringify(event)}`)
             let windowWidth = AppStorage.get("windowWidth") as number
 
             this.videoPlayerViewModel.willSeekPercentage(event.fingerList[0].globalX / windowWidth)
@@ -883,7 +880,6 @@ export struct VideoPlayerPage {
             .height(this.videoPlayerViewModel.xComponentHeight)// .width(614.4)
             .onLoad((context: object) => {
               logInfo(LogConstants.player, `initFfmpegPlayer=======================================`)
-
               this.videoPlayerViewModel.initVideoPlayer(2, context);
 
 
