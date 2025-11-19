@@ -44,53 +44,6 @@ export type CastControllerEvent = 'playNext' | 'playPrevious' | 'state' | "speed
  */
 // [Start VideoCastController]
 export class VideoCastController extends PlayerBaseController {
-  getCurrentPosition(): Promise<number> {
-    throw new Error('Method not implemented.');
-  }
-
-  speedRate(rate: number): Promise<void> {
-    throw new Error('Method not implemented.');
-  }
-
-  start(): Promise<void> {
-    throw new Error('Method not implemented.');
-  }
-
-  resume(): Promise<void> {
-    throw new Error('Method not implemented.');
-  }
-
-  seekTo(time: number): Promise<void> {
-    throw new Error('Method not implemented.');
-  }
-
-  stop(): Promise<void> {
-    throw new Error('Method not implemented.');
-  }
-
-  pause(): Promise<void> {
-    throw new Error('Method not implemented.');
-  }
-
-  async release(): Promise<void> {
-    try {
-      await this.avCastController.release()
-    } catch (e) {
-      logError(LogConstants.player, `avCast release error ${e}`)
-    }
-  }
-
-  getDuration(): Promise<number> {
-    throw new Error('Method not implemented.');
-  }
-
-  getWidth(): Promise<number> {
-    throw new Error('Method not implemented.');
-  }
-
-  getHeight(): Promise<number> {
-    throw new Error('Method not implemented.');
-  }
 
   state: avSession.PlaybackState = avSession.PlaybackState.PLAYBACK_STATE_INITIAL;
   // [StartExclude VideoCastController]
@@ -158,6 +111,7 @@ export class VideoCastController extends PlayerBaseController {
     //TODO  获取略缩图 let imgPixel = await getPixmapFromMedia(this.videoDataArray[videoIndex].head);
     this.videoIndex = videoIndex;
     let uri = this.videoDataArray[videoIndex].videoSrc
+    this.duration=this.videoDataArray[videoIndex].duration
     if (uri.startsWith('http') || uri.startsWith('https')) {
       let playItem: avSession.AVQueueItem = {
         itemId: videoIndex,
@@ -169,7 +123,7 @@ export class VideoCastController extends PlayerBaseController {
           mediaType: 'VIDEO',
           // mediaImage: imgPixel,
           startPosition: startPosition,
-          duration: this.videoDataArray[videoIndex].duration
+          duration:this.duration
         }
       };
       // 准备资源
@@ -288,45 +242,21 @@ export class VideoCastController extends PlayerBaseController {
 
   }
 
-  // [StartExclude VideoCastController]
-  // [Start AVCastControlCommand]
-  public async setAVCastPlay() {
 
-    let avCommand: avSession.AVCastControlCommand = { command: 'play' };
-    await this.avCastController?.sendControlCommand(avCommand);
-  }
 
-  // [End AVCastControlCommand]
 
-  public async setAVCastPause() {
-
-    let avCommand: avSession.AVCastControlCommand = { command: 'pause' };
-    await this.avCastController?.sendControlCommand(avCommand);
-  }
-
-  /**
-   * Sends fast forward command to AV cast controller.
-   * Fast forwards playback by 15 seconds.
-   */
   public async setAVCastFastForward() {
     let avCommand: avSession.AVCastControlCommand = { command: 'fastForward', parameter: 15 };
     await this.avCastController?.sendControlCommand(avCommand);
   }
 
-  /**
-   * Sends rewind command to AV cast controller.
-   * Rewinds playback by 15 seconds.
-   */
+
   public async setAVCastRewind() {
     let avCommand: avSession.AVCastControlCommand = { command: 'rewind', parameter: 15 };
     await this.avCastController?.sendControlCommand(avCommand);
   }
 
-  // [Start OtherAVCastControlCommand]
-  public async setAVCastSeek(timeMS: number) {
-    let avCommand: avSession.AVCastControlCommand = { command: 'seek', parameter: timeMS };
-    await this.avCastController?.sendControlCommand(avCommand);
-  }
+
 
   public async setAVCastVolume(volume: number) {
     let avCommand: avSession.AVCastControlCommand = { command: 'setVolume', parameter: volume };
@@ -334,9 +264,78 @@ export class VideoCastController extends PlayerBaseController {
   }
 
   public async setAVCastSpeed(speed: media.PlaybackSpeed) {
-    let avCommand: avSession.AVCastControlCommand = { command: 'setSpeed', parameter: speed };
+
+  }
+
+  public async  speedRate(rate: number): Promise<void> {
+    logInfo(LogConstants.player, `speedRate rate: ${rate}`)
+    switch (rate) {
+      case 1:
+        let avCommand: avSession.AVCastControlCommand = { command: 'setSpeed', parameter: media.PlaybackSpeed.SPEED_FORWARD_1_00_X };
+        await this.avCastController?.sendControlCommand(avCommand);
+
+        break;
+      case 2:
+        let avCommand2: avSession.AVCastControlCommand = { command: 'setSpeed', parameter: media.PlaybackSpeed.SPEED_FORWARD_2_00_X };
+        await this.avCastController?.sendControlCommand(avCommand2);
+        break;
+      case 3:
+        let avCommand3: avSession.AVCastControlCommand = { command: 'setSpeed', parameter: media.PlaybackSpeed.SPEED_FORWARD_3_00_X };
+        await this.avCastController?.sendControlCommand(avCommand3);
+        break;
+    }
+
+  }
+
+  public async  start(): Promise<void> {
+    let avCommand: avSession.AVCastControlCommand = { command: 'play' };
     await this.avCastController?.sendControlCommand(avCommand);
   }
+
+  public async  resume(): Promise<void> {
+    let avCommand: avSession.AVCastControlCommand = { command: 'play' };
+    await this.avCastController?.sendControlCommand(avCommand);
+  }
+
+  public async   seekTo(time: number): Promise<void> {
+    let avCommand: avSession.AVCastControlCommand = { command: 'seek', parameter: time };
+    await this.avCastController?.sendControlCommand(avCommand);
+  }
+
+  public async  stop(): Promise<void> {
+    let avCommand: avSession.AVCastControlCommand = { command: 'stop' };
+    await this.avCastController?.sendControlCommand(avCommand);
+  }
+
+  public async pause(): Promise<void> {
+    let avCommand: avSession.AVCastControlCommand = { command: 'pause' };
+    await this.avCastController?.sendControlCommand(avCommand);
+  }
+  getCurrentPosition(): Promise<number> {
+    throw new Error('Method not implemented.');
+  }
+
+
+  async release(): Promise<void> {
+    try {
+      await this.avCastController.release()
+    } catch (e) {
+      logError(LogConstants.player, `avCast release error ${e}`)
+    }
+  }
+
+  public async  getDuration(): Promise<number> {
+    return this.duration
+  }
+
+  public async  getWidth(): Promise<number> {
+    throw new Error('Method not implemented.');
+  }
+
+  public async  getHeight(): Promise<number> {
+    throw new Error('Method not implemented.');
+  }
+
 }
 
 
