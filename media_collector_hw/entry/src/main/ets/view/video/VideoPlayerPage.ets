@@ -52,8 +52,8 @@ export struct VideoPlayerPage {
   @StorageProp("deviceNavHeight") navHeight: number = 0;
   @State curRate: PlaybackSpeed = PlaybackSpeed.Speed_Forward_1_00_X
   @StorageLink("videoPlayer") videoPlayerViewModel: VideoPlayerViewModel = new VideoPlayerViewModel(3);
-  listenStateHandle = async (status: PlayerEvent, extra?: object|number) => {
-    logInfo(LogConstants.player, `playerPage listenStateHandle: ${status}`)
+  listenStateHandle = async (status: PlayerEvent, extra?: Object|number) => {
+    // logInfo(LogConstants.player, `playerPage listenStateHandle: ${status}`)
     switch (status) {
 
       case 'completed':

@@ -257,7 +257,7 @@ export class VideoCastController extends PlayerBaseController {
 
       }
       if (playbackState.position) {
-        logInfo(LogConstants.player, `playbackStateChange position ${JSON.stringify(playbackState)}`);
+        // logInfo(LogConstants.player, `playbackStateChange position ${JSON.stringify(playbackState)}`);
 
         this.elapsedTime = playbackState.position.elapsedTime;
         this.emitPlayerEvent('timeUpdate', this.elapsedTime);
