@@ -533,6 +533,7 @@ export class VideoPlayerViewModel {
       this.url = `${getHost()}/movie/stream/play/${this.movieFileId}.mkv?token=${AppStorage.get("token") as string}`
     }
 
+    this.initPlayerSize()
     this.videoEngineType = 3
     logInfo(LogConstants.player, `初始化完成 video url is ${this.url} time is ${this.currentTime}`)
 
