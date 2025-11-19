@@ -19,10 +19,10 @@ import { common } from '@kit.AbilityKit';
 import { fileIo } from '@kit.CoreFileKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { VideoData } from './VideoSessionController';
 import { WindowUtils } from '../utils/WindowUtils';
 import { logError, logInfo } from '../utils/LogUtils';
 import { LogConstants } from '../common/LogConstants';
+import { PlayerBaseController, VideoData } from './PlayerBaseController';
 
 const TAG = 'AVCastPlayerController ';
 
@@ -43,7 +43,55 @@ export type CastControllerEvent = 'playNext' | 'playPrevious' | 'state' | "speed
  * 单例
  */
 // [Start VideoCastController]
-class VideoCastController {
+export class VideoCastController extends PlayerBaseController {
+  getCurrentPosition(): Promise<number> {
+    throw new Error('Method not implemented.');
+  }
+
+  speedRate(rate: number): Promise<void> {
+    throw new Error('Method not implemented.');
+  }
+
+  start(): Promise<void> {
+    throw new Error('Method not implemented.');
+  }
+
+  resume(): Promise<void> {
+    throw new Error('Method not implemented.');
+  }
+
+  seekTo(time: number): Promise<void> {
+    throw new Error('Method not implemented.');
+  }
+
+  stop(): Promise<void> {
+    throw new Error('Method not implemented.');
+  }
+
+  pause(): Promise<void> {
+    throw new Error('Method not implemented.');
+  }
+
+  async release(): Promise<void> {
+    try {
+      await this.avCastController.release()
+    } catch (e) {
+      logError(LogConstants.player, `avCast release error ${e}`)
+    }
+  }
+
+  getDuration(): Promise<number> {
+    throw new Error('Method not implemented.');
+  }
+
+  getWidth(): Promise<number> {
+    throw new Error('Method not implemented.');
+  }
+
+  getHeight(): Promise<number> {
+    throw new Error('Method not implemented.');
+  }
+
   state: avSession.PlaybackState = avSession.PlaybackState.PLAYBACK_STATE_INITIAL;
   // [StartExclude VideoCastController]
   elapsedTime: number = 0;
@@ -51,16 +99,16 @@ class VideoCastController {
   volume: number = 0;
   maxVolume: number = 0;
   videoIndex: number = -1;
-  avCastController?: avSession.AVCastController;
+  avCastController: avSession.AVCastController;
   videoDataArray: VideoData[] = [];
-  videoType: string = '';
   sessionEventListener: Array<(event: CastControllerEvent, extra?: object | number) => void> = []
 
   listenCastEvent(callback: (event: CastControllerEvent, extra?: object | number) => void) {
     this.sessionEventListener.push(callback)
   }
 
-  offListenCastEvent(listenCastControllerEvent: (sessionEvent: CastControllerEvent, extra?: object | number) => Promise<void>) {
+  offListenCastEvent(listenCastControllerEvent: (sessionEvent: CastControllerEvent,
+    extra?: object | number) => Promise<void>) {
     this.sessionEventListener.splice(this.sessionEventListener.indexOf(listenCastControllerEvent), 1)
   }
 
@@ -72,14 +120,18 @@ class VideoCastController {
     })
   }
 
-  async initAvCastController(avCastController: avSession.AVCastController) {
-    if (this.avCastController) {
-      this.releaseAVCast()
-    }
+  constructor(avCastController: avSession.AVCastController) {
+    super();
     this.avCastController = avCastController;
   }
 
-  // [End OtherAVCastControlCommand]
+  // async initAvCastController(avCastController: avSession.AVCastController) {
+  //   if (this.avCastController) {
+  //     this.releaseAVCast()
+  //   }
+  //   this.avCastController = avCastController;
+  // }
+
 
   /**
    * Releases AV cast controller resources and removes event listeners.
@@ -94,7 +146,7 @@ class VideoCastController {
     this.avCastController.off('playPrevious');
     this.avCastController.off('endOfStream');
     await this.avCastController.release();
-    this.avCastController = undefined
+    // this.avCastController = undefined
   }
 
   /**
@@ -103,22 +155,17 @@ class VideoCastController {
    * @param startPosition Starting position for playback in milliseconds.
    */
   async setCastResource(videoIndex: number, startPosition: number) {
-    // let imgPixel = await getPixmapFromMedia(this.videoDataArray[videoIndex].head);
-    if (!this.avCastController) {
-      return;
-    }
-
-
+    //TODO  获取略缩图 let imgPixel = await getPixmapFromMedia(this.videoDataArray[videoIndex].head);
     this.videoIndex = videoIndex;
-    if (this.videoType === 'network') {
-      // [Start ArticleCitationsInitNetwork]
+    let uri = this.videoDataArray[videoIndex].videoSrc
+    if (uri.startsWith('http') || uri.startsWith('https')) {
       let playItem: avSession.AVQueueItem = {
         itemId: videoIndex,
         description: {
           assetId: 'VIDEO-' + JSON.stringify(videoIndex),
           title: this.videoDataArray[videoIndex].name,
           subtitle: 'video',
-          mediaUri: this.videoDataArray[videoIndex].url as string,
+          mediaUri: this.videoDataArray[videoIndex].videoSrc as string,
           mediaType: 'VIDEO',
           // mediaImage: imgPixel,
           startPosition: startPosition,
@@ -134,7 +181,7 @@ class VideoCastController {
       let context = WindowUtils.getUiContext().getHostContext() as common.UIAbilityContext;
       try {
         // [Start ArticleCitationsInitLocalWork]
-        let file = await fileIo.open(context.filesDir + '/' + this.videoDataArray[videoIndex].url);
+        let file = await fileIo.open(context.filesDir + '/' + this.videoDataArray[videoIndex].videoSrc);
         let avFileDescriptor: media.AVFileDescriptor = { fd: file.fd };
         let playItem: avSession.AVQueueItem = {
           itemId: videoIndex,
@@ -158,23 +205,13 @@ class VideoCastController {
     }
   }
 
-  /**
-   * Initializes AV casting session with specified video data.
-   * @param videoDataArray Array of video data objects.
-   * @param videoIndex Initial video index to play.
-   * @param videoType Type of video source ('network' or 'local').
-   * @param startPosition Initial playback position in milliseconds.
-   */
-  public async initAVCast(videoDataArray: VideoData[], videoIndex: number, videoType: string, startPosition: number) {
-    if (!this.avCastController) {
-      return;
-    }
-    this.videoDataArray = videoDataArray;
-    this.videoType = videoType;
-    await this.setCastResource(videoIndex, startPosition);
+
+  async initPlayer(videoData: VideoData): Promise<void> {
+    this.videoDataArray = [videoData];
+    await this.setCastResource(0, 0);
     let currentItem = await this.avCastController.getCurrentItem();
     this.duration = currentItem.description!.duration!;
-    this.setAVCastCallback();
+    this.initAVCastEventListener();
   }
 
   // [EndExclude VideoCastController]
@@ -182,10 +219,7 @@ class VideoCastController {
    * Sets up AV cast playback state change callbacks.
    * Handles playback completion, position updates, volume changes and errors.
    */
-  setAVCastCallback() {
-    if (!this.avCastController) {
-      return;
-    }
+  initAVCastEventListener() {
     logInfo(LogConstants.player, 'setAVCastCallback')
     this.avCastController.on('seekDone', (pos: number) => {
       logInfo(LogConstants.player, `avCastEvent on seekDone pos：${pos} `);
@@ -225,28 +259,28 @@ class VideoCastController {
 
     });
     this.avCastController.on('error', (error: BusinessError) => {
-      logError(LogConstants.player,`error happened, error code: ${error.code}, error message : ${error.message}.`);
+      logError(LogConstants.player, `error happened, error code: ${error.code}, error message : ${error.message}.`);
       this.emitCastEvent('error');
 
     })
     this.avCastController.on('playbackStateChange', 'all', (playbackState: avSession.AVPlaybackState) => {
-      logInfo(LogConstants.player,`playbackStateChange all ${JSON.stringify(playbackState)}`);
-      if(playbackState.state){
+      logInfo(LogConstants.player, `playbackStateChange all ${JSON.stringify(playbackState)}`);
+      if (playbackState.state) {
         this.state = playbackState.state;
         this.emitCastEvent('state', playbackState);
       }
-        if (playbackState.position) {
-          this.elapsedTime = playbackState.position.elapsedTime;
-          this.emitCastEvent('position', playbackState);
-        }
-        if (playbackState.volume) {
-          this.volume = playbackState.volume;
-          this.emitCastEvent('volume', playbackState);
-        }
-        if (playbackState.maxVolume) {
-          this.maxVolume = playbackState.maxVolume;
-          this.emitCastEvent('maxVolume', playbackState);
-        }
+      if (playbackState.position) {
+        this.elapsedTime = playbackState.position.elapsedTime;
+        this.emitCastEvent('position', playbackState);
+      }
+      if (playbackState.volume) {
+        this.volume = playbackState.volume;
+        this.emitCastEvent('volume', playbackState);
+      }
+      if (playbackState.maxVolume) {
+        this.maxVolume = playbackState.maxVolume;
+        this.emitCastEvent('maxVolume', playbackState);
+      }
 
 
     });
@@ -305,6 +339,4 @@ class VideoCastController {
   }
 }
 
-
-export default new VideoCastController();
 

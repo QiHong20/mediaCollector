@@ -86,8 +86,10 @@ export struct VideoPlayerPage {
   }
 
   async aboutToAppear(): Promise<void> {
+
     let data = HMRouterMgr.getCurrentParam() as PlayerParam
     this.videoPlayerViewModel.init(data)
+    this.videoPlayerViewModel.listenPlayerStateHandle=this.listenStateHandle
 
 
     // 窗口监听
@@ -883,7 +885,6 @@ export struct VideoPlayerPage {
               logInfo(LogConstants.player, `initFfmpegPlayer=======================================`)
 
               this.videoPlayerViewModel.initVideoPlayer(2, context);
-              this.videoPlayerViewModel.playerControl?.listenStatus(this.listenStateHandle)
 
 
             })
@@ -917,7 +918,6 @@ export struct VideoPlayerPage {
             logInfo(LogConstants.player, `xComponentWidth is ${this.videoPlayerViewModel.xComponentWidth}`)
             logInfo(LogConstants.player, `xComponentHeight is ${this.videoPlayerViewModel.xComponentHeight}`)
             this.videoPlayerViewModel.initVideoPlayer(3);
-            this.videoPlayerViewModel.playerControl?.listenStatus(this.listenStateHandle)
           })
           .onDestroy(() => {
           })

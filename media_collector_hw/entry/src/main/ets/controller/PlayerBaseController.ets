@@ -49,4 +49,6 @@ export interface VideoData {
   seekTime?: number;
   surfaceId?: string
   extra?: object;
+  name:string;
+  duration:number;
 }

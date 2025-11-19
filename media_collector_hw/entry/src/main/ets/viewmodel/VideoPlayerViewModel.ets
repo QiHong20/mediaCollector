@@ -25,8 +25,8 @@ import { FfmpegPlayerController } from '../controller/FfmpegPlayerController';
 import { AVCastPickerState } from '@ohos.multimedia.avCastPickerParam';
 import { common } from '@kit.AbilityKit';
 import { avSession } from '@kit.AVSessionKit';
-import VideoCastController, { CastControllerEvent } from '../controller/VideoCastController';
 import VideoSessionController, { OutputDeviceChangeData, SessionEvent } from '../controller/VideoSessionController';
+import { VideoCastController } from '../controller/VideoCastController';
 
 /**
  * 播放页面视图模型
@@ -80,7 +80,7 @@ export class VideoPlayerViewModel {
   playListOrigin?: Array<PlayListItem>
   playList: BaseDatasource<PlayListItem> = new BaseDatasource();
   subtitleList: BaseDatasource<MovieFileSubtitleVO> = new BaseDatasource();
-  //1 表示video 2 表示ffmpeg 3 videoPlayer
+  //1 表示video 2 表示ffmpeg 3 avPlayer
   videoEngineType = 3;
   //下一部状态 0 隐藏 1 可见 2 禁用
   nextBtnStatus: number = 0;
@@ -102,20 +102,18 @@ export class VideoPlayerViewModel {
   videoPlayerSurfaceId: string = '';
   playerControl?: PlayerBaseController;
   isShowAVPlayerController: boolean = false;
-  isCast:boolean=false;
+  isCast: boolean = false;
   avPlayerControllerTimeID: number = 0;
+  listenPlayerStateHandle?: (status: PlayerEvent) => void;
   listenSessionEvent = async (sessionEvent: SessionEvent, extra?: object | number) => {
     logInfo(LogConstants.player, `sessionEvent ${JSON.stringify(sessionEvent)} data: ${JSON.stringify(extra)}`);
     this.handleSessionEvent(sessionEvent, extra)
   }
-  listenCastEvent = async (sessionEvent: CastControllerEvent, extra?: object | number) => {
-    logInfo(LogConstants.player, `castEvent ${JSON.stringify(sessionEvent)} data: ${JSON.stringify(extra)}`);
-    this.handleCastEvent(sessionEvent, extra)
-    switch (sessionEvent) {
 
-    }
-
-  }
+  // listenCastEvent = async (sessionEvent: CastControllerEvent, extra?: object | number) => {
+  //   logInfo(LogConstants.player, `castEvent ${JSON.stringify(sessionEvent)} data: ${JSON.stringify(extra)}`);
+  //   this.handleCastEvent(sessionEvent, extra)
+  // }
 
   constructor(videoEngineType: number) {
     this.videoEngineType = videoEngineType
@@ -169,7 +167,37 @@ export class VideoPlayerViewModel {
 
   //TODO 文件-花絮
   //TODO 文件-额外的
+  async initPlayer() {
+    try {
+      logInfo(LogConstants.player,
+        `videoPlayerViewModel initPlayer isCast is ${this.isCast} ,videoEngineType is ${this.videoEngineType}`)
 
+      await this.playerControl?.release()
+      if (this.isCast) {
+
+        let avCastController = await VideoSessionController.videoSession!.getAVCastController();
+
+        let videoCastController = new VideoCastController(avCastController);
+        VideoSessionController.videoCastController = videoCastController
+        await this.playerControl?.release()
+        this.playerControl = videoCastController
+        this.playerControl.listenStatus(this.listenPlayerStateHandle!)
+        this.playerControl.initPlayer({
+          videoSrc: this.url!,
+          name: this.title!,
+          // description: this.title!,
+          // head: $r("app.media.play"),
+          // index: 0,
+          duration: this.duration,
+        })
+      } else {
+        //初始化avPlayer或者ffmpegPlayer
+        await this.initVideoPlayer(this.videoEngineType)
+      }
+    } catch (e) {
+      logError(LogConstants.player, `initPlayer error ${e}`)
+    }
+  }
 
   async initVideoPlayer(videoEngineType: number, extra?: object) {
     if (this.videoEngineType === 1) {
@@ -179,14 +207,16 @@ export class VideoPlayerViewModel {
     } else if (videoEngineType === 3) {
       this._initAvPlayer();
     }
-
   }
 
   async _initFfmpegDelayPlay(context: object) {
     this.playerControl = new FfmpegPlayerController()
+    this.playerControl?.listenStatus(this.listenPlayerStateHandle!)
     await this.playerControl?.initPlayer({
       videoSrc: this.url!,
       extra: context,
+      name: this.title!,
+      duration: this.duration,
     })
 
 
@@ -196,12 +226,15 @@ export class VideoPlayerViewModel {
 
     try {
       this.playerControl = new AvPlayerController()
+      this.playerControl?.listenStatus(this.listenPlayerStateHandle!)
       this.videoPlayerSurfaceId =
         this.videoPlayerXComponentController.getXComponentSurfaceId();
       logInfo(LogConstants.player, "XComponent SurfaceId: " + this.videoPlayerSurfaceId)
       await this.playerControl.initPlayer({
         surfaceId: this.videoPlayerSurfaceId,
-        videoSrc: this.url!
+        videoSrc: this.url!,
+        name: this.title!,
+        duration: this.duration,
       })
     } catch (e) {
       logError(LogConstants.player, `initVideoPlayer error ${e}`)
@@ -751,35 +784,35 @@ export class VideoPlayerViewModel {
     }
   }
 
-  /**
-   * 处理投屏事件
-   * @param castEvent 事件类型
-   * @param extra 额外数据
-   */
-  async handleCastEvent(castEvent: CastControllerEvent, extra?: number | object) {
-    logInfo(LogConstants.player, `handleCastEvent: ${castEvent}, ${JSON.stringify(extra)}`)
-    switch (castEvent) {
-      case "playNext":
-        this.playerControl?.start()
-        break;
-      case "state":
-        let state = extra as avSession.AVPlaybackState
-        //TODO
-        break;
-      case "position":
-        let positionState = extra as avSession.AVPlaybackState
-        if (positionState && positionState.position) {
-          let time = positionState.position.elapsedTime
-
-          this.time=time
-          //tODO
-        }
-        break;
-      case 'speed':
-
-        break;
-    }
-  }
+  // /**
+  //  * 处理投屏事件
+  //  * @param castEvent 事件类型
+  //  * @param extra 额外数据
+  //  */
+  // async handleCastEvent(castEvent: CastControllerEvent, extra?: number | object) {
+  //   logInfo(LogConstants.player, `handleCastEvent: ${castEvent}, ${JSON.stringify(extra)}`)
+  //   switch (castEvent) {
+  //     case "playNext":
+  //       this.playerControl?.start()
+  //       break;
+  //     case "state":
+  //       let state = extra as avSession.AVPlaybackState
+  //       //TODO
+  //       break;
+  //     case "position":
+  //       let positionState = extra as avSession.AVPlaybackState
+  //       if (positionState && positionState.position) {
+  //         let time = positionState.position.elapsedTime
+  //
+  //         this.time=time
+  //         //tODO
+  //       }
+  //       break;
+  //     case 'speed':
+  //
+  //       break;
+  //   }
+  // }
 
   /**
    * 处理会话事件
@@ -841,24 +874,14 @@ export class VideoPlayerViewModel {
           connectState === avSession.ConnectionState.STATE_CONNECTED) {
           // 连接成功remote设备
           this.playerControl?.pause()
-          this.isCast=true;
-          let session = await VideoSessionController.videoSession!.getAVCastController();
-          VideoCastController.initAvCastController(session)
-          //初始化影片
-          await VideoCastController.initAVCast([{
-            url: this.url!,
-            name: this.title!,
-            description: this.title!,
-            head: $r("app.media.play"),
-            index: 0,
-            duration: this.duration,
-          }], 0, 'network', 0
-          );
+          this.isCast = true;
+          await this.initPlayer()
+
         } else if (device.devices[0].castCategory === avSession.AVCastCategory.CATEGORY_REMOTE &&
           connectState === avSession.ConnectionState.STATE_DISCONNECTED) {
-          this.isCast=false;
-          await VideoCastController.releaseAVCast();
+          this.isCast = false;
           await VideoSessionController?.stopCasting();
+          await this.initPlayer()
           //断开remote设备
           //TODO if (this.avCastController) {
           //   await this.avCastController.releaseAVCast();
@@ -870,7 +893,7 @@ export class VideoPlayerViewModel {
         }
         // [StartExclude outputDeviceChange]
         else if (device.devices[0].castCategory === avSession.AVCastCategory.CATEGORY_LOCAL) {
-          this.isCast=false;
+          this.isCast = false;
           //用户选择本地播放
           //TODO
           // let videoPlayParam = new VideoPlayParam(videoType, 0, this.avplayerContinueIndex);
@@ -886,6 +909,7 @@ export class VideoPlayerViewModel {
         break;
     }
   }
+
 
   async destroy() {
     WindowUtils.showStatus();

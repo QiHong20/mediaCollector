@@ -17,6 +17,7 @@ import { avSession } from '@kit.AVSessionKit';
 import { common, wantAgent } from '@kit.AbilityKit';
 import { logError, logInfo } from '../utils/LogUtils';
 import { LogConstants } from '../common/LogConstants';
+import { VideoCastController } from './VideoCastController';
 
 // import { BackgroundTaskManager } from '../common/utils/BackgroundTaskManager';
 // import { VideoData } from '../model/VideoData';
@@ -57,6 +58,7 @@ class VideoSessionController {
   connectionState: avSession.ConnectionState = avSession.ConnectionState.STATE_DISCONNECTED;
   public videoSession?: avSession.AVSession;
   sessionEventListener: Array<(event: SessionEvent, extra?: object | number) => void> = []
+  public videoCastController?: VideoCastController;
 
   listenSessionEvent(callback: (event: SessionEvent, extra?: object | number) => void) {
     this.sessionEventListener.push(callback)
@@ -184,6 +186,7 @@ class VideoSessionController {
   }
 
   public async stopCasting() {
+    await this.videoCastController?.releaseAVCast();
     await this.videoSession?.stopCasting();
   }
 
@@ -255,6 +258,8 @@ class VideoSessionController {
     //TODO await BackgroundTaskManager.stopContinuousTask(context);
     await this.videoSession.stopCasting();
     await this.videoSession.destroy();
+    this.videoCastController?.release()
+    this.videoCastController = undefined
     this.videoSession = undefined;
   }
 
