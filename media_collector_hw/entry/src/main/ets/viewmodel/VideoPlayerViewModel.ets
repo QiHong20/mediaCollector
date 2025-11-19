@@ -671,17 +671,16 @@ export class VideoPlayerViewModel {
     this.time = this.willSeekTime
     this.progress = this.willSeekProgress
     this.seekTo()
-    this.start()
   }
 
-  seekTo() {
+  async seekTo() {
     // this.mIjkMediaPlayer.pause()
     logInfo(LogConstants.player,
       `willSeekProgress is ${this.willSeekProgress} duration is ${this.duration} this.willSeekProgress * this.duration is ${this.willSeekProgress /
         100 * this.duration}`)
-    this.playerControl?.pause()
-    this.playerControl?.seekTo(this.willSeekProgress / 100 * this.duration)
-    this.playerControl?.start()
+    await this.playerControl?.pause()
+    await this.playerControl?.seekTo(this.willSeekProgress / 100 * this.duration)
+    await this.playerControl?.start()
   }
 
   willSeekPercentage(percentage: number) {
