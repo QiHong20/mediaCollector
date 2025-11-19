@@ -20,7 +20,7 @@ import { fileIo as fs } from '@kit.CoreFileKit';
 import { SubtitleShower } from '../utils/SubtitleShower';
 import _ from '@wolfx/lodash';
 import { AvPlayerController } from '../controller/AvPlayerController';
-import { PlayerBaseController, PlayerEvent } from '../controller/PlayerBaseController';
+import { PlayerBaseController, PlayerEvent, VideoData } from '../controller/PlayerBaseController';
 import { FfmpegPlayerController } from '../controller/FfmpegPlayerController';
 import { AVCastPickerState } from '@ohos.multimedia.avCastPickerParam';
 import { common } from '@kit.AbilityKit';
@@ -102,10 +102,10 @@ export class VideoPlayerViewModel {
   videoPlayerSurfaceId: string = '';
   playerControl?: PlayerBaseController;
   isShowAVPlayerController: boolean = false;
-  isCast: boolean = false;
   avPlayerControllerTimeID: number = 0;
-  listenPlayerStateHandle: (status: PlayerEvent, extra?: Object) => void= (status: PlayerEvent, extra?: Object) => {
-    logInfo(LogConstants.player, ` videoPlayerVideoModel default player event handle ${JSON.stringify(status)} extra: ${JSON.stringify(extra)}`)
+  listenPlayerStateHandle: (status: PlayerEvent, extra?: Object) => void = (status: PlayerEvent, extra?: Object) => {
+    logInfo(LogConstants.player,
+      ` videoPlayerVideoModel default player event handle ${JSON.stringify(status)} extra: ${JSON.stringify(extra)}`)
   };
   listenSessionEvent = async (sessionEvent: SessionEvent, extra?: object | number) => {
     logInfo(LogConstants.player, `sessionEvent ${JSON.stringify(sessionEvent)} data: ${JSON.stringify(extra)}`);
@@ -143,23 +143,24 @@ export class VideoPlayerViewModel {
     logInfo(LogConstants.player, "videoPlayerViewModel configSession")
     //配置会话 元数据 顶部的视频播放进度（当前播放的进度
     await VideoSessionController.setAVMetadata({
-      url: this.url!,
+      videoId: this.movieFileId,
+      videoSrc: this.url!,
       name: this.title!,
-      description: this.title!,
-      head: $r("app.media.play"),
-      index: 1,
+      // description: this.title!,
+      // head: $r("app.media.play"),
+      // index: 1,
       duration: this.duration,
-    },
-      this.duration);
+
+    });
     //配置会话播放状态
-    VideoSessionController.initAvSessionPlayState(this.playerControl!.currentTime, this.duration);
+    VideoSessionController.initAvSessionPlayState(this.time, this.duration);
     // [Start ArticleCitationsSetExtras]
     await VideoSessionController.videoSession?.setExtras({
       'requireAbilityList': ['url-cast']
     })
     //添加监听
     VideoSessionController.listenSessionEvent(this.listenSessionEvent)
-
+    await VideoSessionController.setAvSessionState(avSession.PlaybackState.PLAYBACK_STATE_PREPARE)
     //TODO this.playerControl.onSpeedChange(async (newSpeed: number) => {
     //   VideoSessionController?.setAvSessionSpeed(newSpeed);
     // });
@@ -172,10 +173,10 @@ export class VideoPlayerViewModel {
   async initPlayer() {
     try {
       logInfo(LogConstants.player,
-        `videoPlayerViewModel initPlayer isCast is ${this.isCast} ,videoEngineType is ${this.videoEngineType}`)
+        `videoPlayerViewModel initPlayer isCast is ${VideoSessionController.isCast} ,videoEngineType is ${this.videoEngineType}`)
 
       await this.playerControl?.release()
-      if (this.isCast) {
+      if (VideoSessionController.isCast) {
 
         let avCastController = await VideoSessionController.videoSession!.getAVCastController();
 
@@ -186,6 +187,7 @@ export class VideoPlayerViewModel {
         logInfo(LogConstants.player, `videoPlayerViewModel listenPlayerEvent is ${this.listenPlayerStateHandle}`)
         this.playerControl.listenPlayerEvent(this.listenPlayerStateHandle!)
         this.playerControl.initPlayer({
+          videoId: this.movieFileId,
           videoSrc: this.url!,
           name: this.title!,
           // description: this.title!,
@@ -204,10 +206,27 @@ export class VideoPlayerViewModel {
 
   async initVideoPlayer(videoEngineType: number, extra?: object) {
     if (VideoSessionController.isCast) {
-      this.isCast = true;
+      //判断是否是同一个视频。不是则投播新影片
+      logInfo(LogConstants.player, `恢复投播状态`)
       VideoSessionController.listenSessionEvent(this.listenSessionEvent)
       this.playerControl = VideoSessionController.videoCastController!
       this.playerControl.listenPlayerEvent(this.listenPlayerStateHandle!)
+      if (VideoSessionController.videoId !== this.movieFileId) {
+        logInfo(LogConstants.player, `投播其他影片：${this.movieFileId} ：${this.url}}`)
+        try {
+          let videoData: VideoData = {
+            videoId: this.movieFileId,
+            videoSrc: this.url!,
+            name: this.title!,
+            duration: this.duration,
+          }
+          await VideoSessionController.setAVMetadata(videoData)
+          this.playerControl.initPlayer(videoData)
+
+        } catch (e) {
+          logError(LogConstants.player, `投播其他影片 error ${e}`)
+        }
+      }
       return;
     }
 
@@ -225,6 +244,7 @@ export class VideoPlayerViewModel {
     this.playerControl = new FfmpegPlayerController()
     this.playerControl?.listenPlayerEvent(this.listenPlayerStateHandle!)
     await this.playerControl?.initPlayer({
+      videoId: this.movieFileId,
       videoSrc: this.url!,
       extra: context,
       name: this.title!,
@@ -243,6 +263,7 @@ export class VideoPlayerViewModel {
         this.videoPlayerXComponentController.getXComponentSurfaceId();
       logInfo(LogConstants.player, "XComponent SurfaceId: " + this.videoPlayerSurfaceId)
       await this.playerControl.initPlayer({
+        videoId: this.movieFileId,
         surfaceId: this.videoPlayerSurfaceId,
         videoSrc: this.url!,
         name: this.title!,
@@ -597,8 +618,8 @@ export class VideoPlayerViewModel {
     }
   }
 
-  async updateTime(time : number) {
-    this.progress = ( time / this.duration) * 100
+  async updateTime(time: number) {
+    this.progress = (time / this.duration) * 100
     this.time = time
     VideoSessionController.setAvSessionPosition(this.time)
     this.view(this.time)
@@ -740,7 +761,7 @@ export class VideoPlayerViewModel {
    * 播放器事件处理
    * @param event 事件
    */
-  async handlePlayerEvent(event: PlayerEvent,extra?:Object|number) {
+  async handlePlayerEvent(event: PlayerEvent, extra?: Object | number) {
     switch (event) {
       case "timeUpdate":
         this.updateTime(extra as number)
@@ -749,7 +770,7 @@ export class VideoPlayerViewModel {
         await this.playerControl?.start()
         // 初始化avSession
         await this.initAvSession();
-        await VideoSessionController.setAvSessionState(avSession.PlaybackState.PLAYBACK_STATE_PREPARE)
+
         // VideoSessionController.videoSession?.setAVQueueTitle("testTitle")
         // //添加播放列表
         // VideoSessionController.videoSession?.setAVQueueItems(
@@ -884,12 +905,10 @@ export class VideoPlayerViewModel {
           connectState === avSession.ConnectionState.STATE_CONNECTED) {
           // 连接成功remote设备
           this.playerControl?.pause()
-          this.isCast = true;
           await this.initPlayer()
 
         } else if (device.devices[0].castCategory === avSession.AVCastCategory.CATEGORY_REMOTE &&
           connectState === avSession.ConnectionState.STATE_DISCONNECTED) {
-          this.isCast = false;
           await VideoSessionController?.stopCasting();
           await this.initPlayer()
           //断开remote设备
@@ -903,7 +922,6 @@ export class VideoPlayerViewModel {
         }
         // [StartExclude outputDeviceChange]
         else if (device.devices[0].castCategory === avSession.AVCastCategory.CATEGORY_LOCAL) {
-          this.isCast = false;
           //用户选择本地播放
           //TODO
           // let videoPlayParam = new VideoPlayParam(videoType, 0, this.avplayerContinueIndex);
@@ -923,7 +941,8 @@ export class VideoPlayerViewModel {
 
   async destroy() {
     WindowUtils.showStatus();
-    if (!this.isCast) {
+    logInfo(LogConstants.player, `destroy ,isCast is ${VideoSessionController.isCast}`)
+    if (!VideoSessionController.isCast) {
       await this.stop();
       await this.release();
       VideoSessionController.releaseAvSessionListener()

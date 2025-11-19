@@ -90,16 +90,16 @@ export class VideoCastController extends PlayerBaseController {
    * Releases AV cast controller resources and removes event listeners.
    */
   public async releaseAVCast() {
-    if (!this.avCastController) {
-      return;
-    }
     logInfo(LogConstants.player, 'releaseAVCast')
+    this.off();
+    await this.avCastController.release();
+    // this.avCastController = undefined
+  }
+  async off(){
     this.avCastController.off('playbackStateChange');
     this.avCastController.off('playNext');
     this.avCastController.off('playPrevious');
     this.avCastController.off('endOfStream');
-    await this.avCastController.release();
-    // this.avCastController = undefined
   }
 
   /**
@@ -110,16 +110,17 @@ export class VideoCastController extends PlayerBaseController {
   async setCastResource(videoIndex: number, startPosition: number) {
     //TODO  获取略缩图 let imgPixel = await getPixmapFromMedia(this.videoDataArray[videoIndex].head);
     this.videoIndex = videoIndex;
-    let uri = this.videoDataArray[videoIndex].videoSrc
+    let videoData=this.videoDataArray[videoIndex];
+    let uri = videoData.videoSrc
     this.duration = this.videoDataArray[videoIndex].duration
     if (uri.startsWith('http') || uri.startsWith('https')) {
       let playItem: avSession.AVQueueItem = {
-        itemId: videoIndex,
+        itemId: videoData.videoId,
         description: {
-          assetId: 'VIDEO-' + JSON.stringify(videoIndex),
-          title: this.videoDataArray[videoIndex].name,
+          assetId: `VIDEO-${videoData.videoId}`,
+          title: videoData.name,
           subtitle: 'video',
-          mediaUri: this.videoDataArray[videoIndex].videoSrc as string,
+          mediaUri: videoData.videoSrc as string,
           mediaType: 'VIDEO',
           // mediaImage: imgPixel,
           startPosition: startPosition,
@@ -135,19 +136,19 @@ export class VideoCastController extends PlayerBaseController {
       let context = WindowUtils.getUiContext().getHostContext() as common.UIAbilityContext;
       try {
         // [Start ArticleCitationsInitLocalWork]
-        let file = await fileIo.open(context.filesDir + '/' + this.videoDataArray[videoIndex].videoSrc);
+        let file = await fileIo.open(context.filesDir + '/' + videoData.videoSrc);
         let avFileDescriptor: media.AVFileDescriptor = { fd: file.fd };
         let playItem: avSession.AVQueueItem = {
-          itemId: videoIndex,
+          itemId: videoData.videoId,
           description: {
-            assetId: 'VIDEO-' + JSON.stringify(videoIndex),
-            title: this.videoDataArray[videoIndex].name,
+            assetId: `VIDEO-${videoData.videoId}`,
+            title: videoData.name,
             subtitle: 'video',
             mediaType: 'VIDEO',
             // mediaImage: imgPixel,
             fdSrc: avFileDescriptor,
             startPosition: startPosition,
-            duration: this.videoDataArray[videoIndex].duration
+            duration: videoData.duration
           }
         };
         await this.avCastController.prepare(playItem);
@@ -164,6 +165,7 @@ export class VideoCastController extends PlayerBaseController {
     this.videoDataArray = [videoData];
     await this.setCastResource(0, 0);
     let currentItem = await this.avCastController.getCurrentItem();
+    logInfo(LogConstants.player, `initCast Player currentItem ${JSON.stringify(currentItem)}`);
     this.duration = currentItem.description!.duration!;
     this.initAVCastEventListener();
   }
@@ -175,6 +177,8 @@ export class VideoCastController extends PlayerBaseController {
    */
   initAVCastEventListener() {
     logInfo(LogConstants.player, 'setAVCastCallback')
+
+    this.off();
     this.avCastController.on('seekDone', (pos: number) => {
       logInfo(LogConstants.player, `avCastEvent on seekDone pos：${pos} `);
       // this.emitCastEvent('seekDone', pos);

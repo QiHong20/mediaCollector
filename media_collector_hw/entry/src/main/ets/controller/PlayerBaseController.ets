@@ -67,6 +67,7 @@ export abstract class PlayerBaseController {
 
 
 export interface VideoData {
+  videoId:number,
   videoSrc: string;
   seekTime?: number;
   surfaceId?: string

@@ -18,19 +18,12 @@ import { common, wantAgent } from '@kit.AbilityKit';
 import { logError, logInfo } from '../utils/LogUtils';
 import { LogConstants } from '../common/LogConstants';
 import { VideoCastController } from './VideoCastController';
+import { VideoData } from './PlayerBaseController';
 
 // import { BackgroundTaskManager } from '../common/utils/BackgroundTaskManager';
 // import { VideoData } from '../model/VideoData';
 // import { VideoPlayerController } from './VideoPlayerController';
 // import { getPixmapFromMedia } from '../common/utils/ImageUtil';
-export interface VideoData {
-  url: string;
-  name: string;
-  description: string;
-  head: Resource;
-  index: number;
-  duration: number;
-}
 
 export type SessionEvent = 'playNext' | 'playPrevious' | 'outputDeviceChange' | "rewind" | "play" | "stop" | "pause"
   | "fastForward" | "seek";
@@ -51,6 +44,7 @@ class VideoSessionController {
    * 设备名称
    */
   deviceName: string = '';
+  videoId:number=0;
   /**
    * 连接状态
    */
@@ -116,19 +110,18 @@ class VideoSessionController {
    * @param curSource
    * @param duration
    */
-  public async setAVMetadata(curSource: VideoData, duration: number) {
+  public async setAVMetadata(curSource: VideoData) {
     //TODO let headPixel = await getPixmapFromMedia(curSource.head);
-    // [Start ArticleCitationsSetAVMetadata]
+    this.videoId = curSource.videoId;
     let metadata: avSession.AVMetadata = {
-      assetId: `${curSource.index}`,
+      assetId: `${curSource.videoId}`,
       // assetId: `1`,
       title: curSource.name,
       //TODO mediaImage: headPixel,
-      duration: duration,
-      filter: avSession.ProtocolType.TYPE_DLNA | avSession.ProtocolType.TYPE_CAST_PLUS_STREAM
+      duration:curSource.duration,
+      filter: avSession.ProtocolType.TYPE_DLNA | avSession.ProtocolType.TYPE_CAST_PLUS_STREAM | avSession.ProtocolType.TYPE_LOCAL
     };
     await this.videoSession?.setAVMetadata(metadata);
-    // [End ArticleCitationsSetAVMetadata]
   }
 
   /**
@@ -197,10 +190,12 @@ class VideoSessionController {
    * @param avPlayerController The player controller to manage playback.
    */
   public async initAvSessionListener() {
+
     if (!this.videoSession) {
       logError(LogConstants.player, 'setAvSessionListener videoSession is null')
       return;
     }
+    this.off();
     // [Start ArticleCitationsSetSetAvSessionListener]
     this.videoSession.on('play', () => {
       this.emitSessionEvent('play')
@@ -238,7 +233,6 @@ class VideoSessionController {
     this.videoSession.on('outputDeviceChange',
       (state: avSession.ConnectionState, device: avSession.OutputDeviceInfo) => {
         this.connectionState = state;
-
         this.isCast = (state === avSession.ConnectionState.STATE_CONNECTED &&
           device.devices[0].castCategory === avSession.AVCastCategory.CATEGORY_REMOTE)
 
@@ -255,11 +249,11 @@ class VideoSessionController {
     if (!this.videoSession) {
       return;
     }
-    this.off()
+    await this.off()
     //TODO await BackgroundTaskManager.stopContinuousTask(context);
     await this.videoSession.stopCasting();
     await this.videoSession.destroy();
-    this.videoCastController?.release()
+    await this.videoCastController?.release()
     this.videoCastController = undefined
     this.videoSession = undefined;
   }

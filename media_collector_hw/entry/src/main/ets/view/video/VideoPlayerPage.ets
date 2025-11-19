@@ -87,6 +87,7 @@ export struct VideoPlayerPage {
 
   async aboutToAppear(): Promise<void> {
     let data = HMRouterMgr.getCurrentParam() as PlayerParam
+    this.videoPlayerViewModel.url=undefined
     this.videoPlayerViewModel.init(data)
     this.videoPlayerViewModel.listenPlayerStateHandle=this.listenStateHandle
     // 窗口监听
