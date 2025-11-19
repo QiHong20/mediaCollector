@@ -106,7 +106,7 @@ export class VideoCastController extends PlayerBaseController {
    * @param videoIndex Index of the video in videoDataArray.
    * @param startPosition Starting position for playback in milliseconds.
    */
-  async setCastResource(videoIndex: number, startPosition: number) {
+  async setCastResource(videoIndex: number) {
     //TODO  获取略缩图 let imgPixel = await getPixmapFromMedia(this.videoDataArray[videoIndex].head);
     this.videoIndex = videoIndex;
     let videoData=this.videoDataArray[videoIndex];
@@ -122,12 +122,14 @@ export class VideoCastController extends PlayerBaseController {
           mediaUri: videoData.videoSrc as string,
           mediaType: 'VIDEO',
           // mediaImage: imgPixel,
-          startPosition: startPosition,
+          startPosition: videoData.currentTime,
           duration: this.duration
         }
       };
       // 准备资源
+      logInfo(LogConstants.player, `准备播放远端设备资源 ${JSON.stringify(videoData)} `)
       await this.avCastController.prepare(playItem);
+      // await this.seekTo(videoData.currentTime)
       //开始播放
       await this.avCastController.start(playItem);
       // [End ArticleCitationsInitNetwork]
@@ -146,7 +148,7 @@ export class VideoCastController extends PlayerBaseController {
             mediaType: 'VIDEO',
             // mediaImage: imgPixel,
             fdSrc: avFileDescriptor,
-            startPosition: startPosition,
+            startPosition: videoData.currentTime,
             duration: videoData.duration
           }
         };
@@ -162,7 +164,7 @@ export class VideoCastController extends PlayerBaseController {
 
   async initPlayer(videoData: VideoData): Promise<void> {
     this.videoDataArray = [videoData];
-    await this.setCastResource(0, 0);
+    await this.setCastResource(0);
     let currentItem = await this.avCastController.getCurrentItem();
     logInfo(LogConstants.player, `initCast Player currentItem ${JSON.stringify(currentItem)}`);
     this.duration = currentItem.description!.duration!;
