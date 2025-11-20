@@ -117,10 +117,102 @@ export class VideoPlayerViewModel {
     logInfo(LogConstants.player, `sessionEvent ${JSON.stringify(sessionEvent)} data: ${JSON.stringify(extra)}`);
     this.handleSessionEvent(sessionEvent, extra)
   }
+
   async init(playerParam: PlayerParam) {
     logInfo(LogConstants.player, `needReset url is ${this.url} progress is ${this.progress}`)
-    await this.stop()
-    await this.release()
+    // 重置
+    await this.initDefaultConfig()
+
+
+    logInfo(LogConstants.player, `init param is ${JSON.stringify(playerParam)}`)
+    this.title = playerParam.title ?? ""
+    this.posterUrl = playerParam.posterUrl
+    this.playListOrigin = playerParam.playList
+    if (playerParam.playList) {
+      this.playList.setData(playerParam.playList)
+    }
+
+    // WindowUtils.startCustomWindowBrightness()
+    // 初始化视频信息
+    await this.initVideoInfo(playerParam)
+    // 设置横屏
+    this.setOrientation(window.Orientation.AUTO_ROTATION_LANDSCAPE)
+    // 刷新按钮状态 是否显示上一集下一集
+    this.refreshBtnStatus()
+    // 检测获取视频文件地址
+    this.checkVideoFileUrl()
+    // 初始化播放器尺寸
+    this.initPlayerSize()
+    this.videoEngineType = 3
+    logInfo(LogConstants.player, `初始化完成 video url is ${this.url} time is ${this.currentTime}`)
+    //然后会执行 initVideoPlayer
+
+  }
+
+  /**
+   * 初始化播放器
+   * @param videoEngineType 1 video 2 ffmpeg 3 avPlayer
+   * @param extra
+   */
+  async initVideoPlayer(videoEngineType: number, extra?: object) {
+    if (VideoSessionController.isCast) {
+      //判断是否是同一个视频。不是则投播新影片
+      logInfo(LogConstants.player, `恢复投播状态`)
+      VideoSessionController.listenSessionEvent(this.listenSessionEvent)
+      this.playerControl = VideoSessionController.videoCastController!
+      //监听播放状态
+      this.playerControl.listenPlayerEvent(this.listenPlayerStateHandle!)
+      if (VideoSessionController.videoId !== this.movieFileId) {
+        logInfo(LogConstants.player, `投播其他影片：${this.movieFileId} ：${this.url}}`)
+        try {
+          let videoData: VideoData = {
+            videoId: this.movieFileId,
+            videoSrc: this.url!,
+            title: this.title!,
+            duration: this.duration,
+            posterUrl: this.posterUrl,
+            currentTime: this.currentTime
+          }
+          //修改顶部
+          await VideoSessionController.setAVMetadata(videoData)
+          this.playerControl.initPlayer(videoData)
+
+        } catch (e) {
+          logError(LogConstants.player, `投播其他影片 error ${e}`)
+        }
+      }
+      return;
+    }
+
+
+    if (this.videoEngineType === 1) {
+      // this.videoController = new VideoController()
+    } else if (videoEngineType === 2) {
+      this._initFfmpegDelayPlay(extra! as object);
+    } else if (videoEngineType === 3) {
+      this._initAvPlayer();
+    }
+  }
+
+
+  avCastStateChange(state: AVCastPickerState) {
+    if (state === AVCastPickerState.STATE_APPEARING) {
+      this.isShowAVPlayerController = true;
+      clearTimeout(this.avPlayerControllerTimeID);
+    } else {
+      this.avPlayerControllerTimeID = setTimeout(() => {
+        this.isShowAVPlayerController = false;
+      }, 2000)
+    }
+  }
+
+
+  /**
+   * 初始化ffmpeg播放器
+   */
+  private async initDefaultConfig() {
+    // await this.stop()
+    // await this.release()
     this.playListInitIndex = 0;
     this.versionListInitIndex = 0;
     this.versionMovieFileLength = 0;
@@ -128,16 +220,6 @@ export class VideoPlayerViewModel {
     this.playListOrigin = undefined
     this.nextBtnStatus = 0;
     this.preBtnStatus = 0;
-    this.playList.setData([])
-
-
-    logInfo(LogConstants.player, `init param is ${JSON.stringify(playerParam)}`)
-    this.title = playerParam.title??""
-    this.posterUrl = playerParam.posterUrl
-    this.playListOrigin = playerParam.playList
-    if (playerParam.playList) {
-      this.playList.setData(playerParam.playList)
-    }
     this.duration = 0;
     this.isSeek = false;
     this.willSeekProgress = 0;
@@ -147,9 +229,39 @@ export class VideoPlayerViewModel {
     this.currentTime = 0;
     this.videoWidth = 0;
     this.videoHeight = 0;
-
+    this.playList.setData([])
+    // 隐藏状态栏
     WindowUtils.hideStatus()
-    // WindowUtils.startCustomWindowBrightness()
+  }
+
+  async checkVideoFileUrl() {
+    // 判断地址，已经下载则使用本地资源
+    let downloadFile = await DownloadFileMapper.getInstance().getByMovieFileId(this.movieFileId)
+    logInfo(LogConstants.player, `检测文件是否已下载 downloadFile:${JSON.stringify(downloadFile)}`)
+
+    if (downloadFile != null && downloadFile.status === 2) {
+
+
+      try {
+        // let file = fs.openSync(WindowUtils.context.cacheDir+"/"+downloadFile.filePath, fs.OpenMode.READ_ONLY);
+        // let file = fs.openSync(WindowUtils.context.filesDir+"/"+downloadFile.fileName, fs.OpenMode.READ_ONLY);
+        let file = fs.openSync(downloadFile.filePath, fs.OpenMode.READ_ONLY);
+        let res = fs.statSync(file.fd);
+        logInfo(LogConstants.player, `res:${JSON.stringify(res)}`)
+        fs.closeSync(file.fd)
+        this.url = file.path
+        logInfo(LogConstants.player, `已下载，播放本地文件:${this.url}`)
+      } catch (e) {
+        logError(LogConstants.player, `error is ${JSON.stringify(e)}`)
+        this.url = `${getHost()}/movie/stream/play/${this.movieFileId}.mkv?token=${AppStorage.get("token") as string}`
+      }
+    } else {
+      this.url = `${getHost()}/movie/stream/play/${this.movieFileId}.mkv?token=${AppStorage.get("token") as string}`
+    }
+
+  }
+
+  async initVideoInfo(playerParam: PlayerParam) {
     let lastPlayInfo: MovieFileLastPlayInfoResponseVO;
     if (playerParam.movieFileId) {
       this.movieFileId = playerParam.movieFileId
@@ -250,54 +362,8 @@ export class VideoPlayerViewModel {
     this.willSeekProgress = this.progress
     this.videoWidth = lastPlayInfo.width
     this.videoHeight = lastPlayInfo.height
-    // 设置横屏
-    this.setOrientation(window.Orientation.AUTO_ROTATION_LANDSCAPE)
-
-    // 刷新按钮状态
-    this.refreshBtnStatus()
-
-    // 判断地址，已经下载则使用本地资源
-    let downloadFile = await DownloadFileMapper.getInstance().getByMovieFileId(this.movieFileId)
-    logInfo(LogConstants.player, `检测文件是否已下载 downloadFile:${JSON.stringify(downloadFile)}`)
-
-    if (downloadFile != null && downloadFile.status === 2) {
-
-
-      try {
-        // let file = fs.openSync(WindowUtils.context.cacheDir+"/"+downloadFile.filePath, fs.OpenMode.READ_ONLY);
-        // let file = fs.openSync(WindowUtils.context.filesDir+"/"+downloadFile.fileName, fs.OpenMode.READ_ONLY);
-        let file = fs.openSync(downloadFile.filePath, fs.OpenMode.READ_ONLY);
-        let res = fs.statSync(file.fd);
-        logInfo(LogConstants.player, `res:${JSON.stringify(res)}`)
-        fs.closeSync(file.fd)
-        this.url = file.path
-        logInfo(LogConstants.player, `已下载，播放本地文件:${this.url}`)
-      } catch (e) {
-        logError(LogConstants.player, `error is ${JSON.stringify(e)}`)
-        this.url = `${getHost()}/movie/stream/play/${this.movieFileId}.mkv?token=${AppStorage.get("token") as string}`
-      }
-    } else {
-      this.url = `${getHost()}/movie/stream/play/${this.movieFileId}.mkv?token=${AppStorage.get("token") as string}`
-    }
-
-    this.initPlayerSize()
-    this.videoEngineType = 3
-    logInfo(LogConstants.player, `初始化完成 video url is ${this.url} time is ${this.currentTime}`)
-
-
   }
 
-
-  avCastStateChange(state: AVCastPickerState) {
-    if (state === AVCastPickerState.STATE_APPEARING) {
-      this.isShowAVPlayerController = true;
-      clearTimeout(this.avPlayerControllerTimeID);
-    } else {
-      this.avPlayerControllerTimeID = setTimeout(() => {
-        this.isShowAVPlayerController = false;
-      }, 2000)
-    }
-  }
 
   /**
    * 初始化avCast session
@@ -402,46 +468,6 @@ export class VideoPlayerViewModel {
       }
     } catch (e) {
       logError(LogConstants.player, `initPlayer error ${e}`)
-    }
-  }
-
-  async initVideoPlayer(videoEngineType: number, extra?: object) {
-    if (VideoSessionController.isCast) {
-      //判断是否是同一个视频。不是则投播新影片
-      logInfo(LogConstants.player, `恢复投播状态`)
-      VideoSessionController.listenSessionEvent(this.listenSessionEvent)
-      this.playerControl = VideoSessionController.videoCastController!
-      //监听播放状态
-      this.playerControl.listenPlayerEvent(this.listenPlayerStateHandle!)
-      if (VideoSessionController.videoId !== this.movieFileId) {
-        logInfo(LogConstants.player, `投播其他影片：${this.movieFileId} ：${this.url}}`)
-        try {
-          let videoData: VideoData = {
-            videoId: this.movieFileId,
-            videoSrc: this.url!,
-            title: this.title!,
-            duration: this.duration,
-            posterUrl: this.posterUrl,
-            currentTime: this.currentTime
-          }
-          //修改顶部
-          await VideoSessionController.setAVMetadata(videoData)
-          this.playerControl.initPlayer(videoData)
-
-        } catch (e) {
-          logError(LogConstants.player, `投播其他影片 error ${e}`)
-        }
-      }
-      return;
-    }
-
-
-    if (this.videoEngineType === 1) {
-      // this.videoController = new VideoController()
-    } else if (videoEngineType === 2) {
-      this._initFfmpegDelayPlay(extra! as object);
-    } else if (videoEngineType === 3) {
-      this._initAvPlayer();
     }
   }
 
