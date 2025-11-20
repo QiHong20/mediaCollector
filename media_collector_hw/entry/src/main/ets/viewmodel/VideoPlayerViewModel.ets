@@ -143,9 +143,10 @@ export class VideoPlayerViewModel {
     this.checkVideoFileUrl()
     // 初始化播放器尺寸
     this.initPlayerSize()
+
+    //选择播放器引擎，然后引擎初始化后会会执行 initVideoPlayer 方法
     this.videoEngineType = 3
     logInfo(LogConstants.player, `初始化完成 video url is ${this.url} time is ${this.currentTime}`)
-    //然后会执行 initVideoPlayer
 
   }
 
@@ -154,7 +155,7 @@ export class VideoPlayerViewModel {
    * @param videoEngineType 1 video 2 ffmpeg 3 avPlayer
    * @param extra
    */
-  async initVideoPlayer(videoEngineType: number, extra?: object) {
+  async initVideoPlayer(extra?: object) {
     if (VideoSessionController.isCast) {
       //判断是否是同一个视频。不是则投播新影片
       logInfo(LogConstants.player, `恢复投播状态`)
@@ -187,9 +188,9 @@ export class VideoPlayerViewModel {
 
     if (this.videoEngineType === 1) {
       // this.videoController = new VideoController()
-    } else if (videoEngineType === 2) {
+    } else if (this.videoEngineType === 2) {
       this._initFfmpegDelayPlay(extra! as object);
-    } else if (videoEngineType === 3) {
+    } else if (this.videoEngineType === 3) {
       this._initAvPlayer();
     }
   }
@@ -464,7 +465,7 @@ export class VideoPlayerViewModel {
         })
       } else {
         //初始化avPlayer或者ffmpegPlayer
-        await this.initVideoPlayer(this.videoEngineType)
+        await this.initVideoPlayer()
       }
     } catch (e) {
       logError(LogConstants.player, `initPlayer error ${e}`)

@@ -884,7 +884,7 @@ export struct VideoPlayerPage {
             .height(this.videoPlayerViewModel.xComponentHeight)// .width(614.4)
             .onLoad((context: object) => {
               logInfo(LogConstants.player, `initFfmpegPlayer=======================================`)
-              this.videoPlayerViewModel.initVideoPlayer(2, context);
+              this.videoPlayerViewModel.initVideoPlayer(context);
 
 
             })
@@ -913,7 +913,7 @@ export struct VideoPlayerPage {
             logInfo(LogConstants.player, `initAvPlayer=======================================`)
             logInfo(LogConstants.player, `xComponentWidth is ${this.videoPlayerViewModel.xComponentWidth}`)
             logInfo(LogConstants.player, `xComponentHeight is ${this.videoPlayerViewModel.xComponentHeight}`)
-            this.videoPlayerViewModel.initVideoPlayer(3);
+            this.videoPlayerViewModel.initVideoPlayer();
           })
           .onDestroy(() => {
           })
