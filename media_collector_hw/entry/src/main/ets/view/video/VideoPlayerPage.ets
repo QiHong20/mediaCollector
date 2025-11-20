@@ -27,12 +27,14 @@ const context: Context = getContext(this);
 export interface PlayListItem {
   title: string;
   movieFileId?: number;
+  posterUrl?: string;
   movieId?: number;
   tvId?: number;
 }
 
 export interface PlayerParam {
   title?: string;
+  posterUrl?: string;
   movieFileId?: number;
   movieId?: number;
   tvId?: number;
@@ -52,7 +54,7 @@ export struct VideoPlayerPage {
   @StorageProp("deviceNavHeight") navHeight: number = 0;
   @State curRate: PlaybackSpeed = PlaybackSpeed.Speed_Forward_1_00_X
   @StorageLink("videoPlayer") videoPlayerViewModel: VideoPlayerViewModel = new VideoPlayerViewModel();
-  listenStateHandle = async (status: PlayerEvent, extra?: Object|number) => {
+  listenStateHandle = async (status: PlayerEvent, extra?: Object | number) => {
     // logInfo(LogConstants.player, `playerPage listenStateHandle: ${status}`)
     switch (status) {
 
@@ -72,9 +74,9 @@ export struct VideoPlayerPage {
         }
 
         break;
-        default:
-          this.videoPlayerViewModel.handlePlayerEvent(status,extra)
-          break;
+      default:
+        this.videoPlayerViewModel.handlePlayerEvent(status, extra)
+        break;
     }
   }
   // @StorageLink("videoPlayer") videoPlayerViewModel: VideoPlayerViewModel = new VideoPlayerViewModel(1);
@@ -88,7 +90,7 @@ export struct VideoPlayerPage {
     let data = HMRouterMgr.getCurrentParam() as PlayerParam
 
     this.videoPlayerViewModel.init(data)
-    this.videoPlayerViewModel.listenPlayerStateHandle=this.listenStateHandle
+    this.videoPlayerViewModel.listenPlayerStateHandle = this.listenStateHandle
     // 窗口监听
     this.windowClass.on('windowSizeChange', (size) => {
       this.videoPlayerViewModel.initPlayerSize()
@@ -145,7 +147,7 @@ export struct VideoPlayerPage {
           // Blank()
           //   .layoutWeight(1)
           Column() {
-            Stack(){
+            Stack() {
               AVCastPicker({
                 normalColor: Color.Red,
                 pickerStyle: AVCastPickerStyle.STYLE_PANEL,
@@ -164,7 +166,6 @@ export struct VideoPlayerPage {
                 .fillColor($r("app.color.point_color"))
                 .hitTestBehavior(HitTestMode.None)
             }
-
 
           }
           .justifyContent(FlexAlign.Start)
@@ -662,9 +663,10 @@ export struct VideoPlayerPage {
     })
     .height("100%")
   }
-/**
- * 播放列表
- */
+
+  /**
+   * 播放列表
+   */
   @Builder
   playList() {
     List({ initialIndex: this.videoPlayerViewModel.playListInitIndex, space: 10 }) {

@@ -19,11 +19,10 @@ import { logError, logInfo } from '../utils/LogUtils';
 import { LogConstants } from '../common/LogConstants';
 import { VideoCastController } from './VideoCastController';
 import { VideoData } from './PlayerBaseController';
+import { ResourceService } from '../service/ResourceService';
+import { HttpCancel } from '../utils/HttpUtil';
+import { image } from '@kit.ImageKit';
 
-// import { BackgroundTaskManager } from '../common/utils/BackgroundTaskManager';
-// import { VideoData } from '../model/VideoData';
-// import { VideoPlayerController } from './VideoPlayerController';
-// import { getPixmapFromMedia } from '../common/utils/ImageUtil';
 
 export type SessionEvent = 'playNext' | 'playPrevious' | 'outputDeviceChange' | "rewind" | "play" | "stop" | "pause"
   | "fastForward" | "seek";
@@ -44,7 +43,8 @@ class VideoSessionController {
    * 设备名称
    */
   deviceName: string = '';
-  videoId:number=0;
+  videoId: number = 0;
+  protected httpCancel: HttpCancel = new HttpCancel();
   /**
    * 连接状态
    */
@@ -111,17 +111,41 @@ class VideoSessionController {
    * @param duration
    */
   public async setAVMetadata(curSource: VideoData) {
-    //TODO let headPixel = await getPixmapFromMedia(curSource.head);
-    this.videoId = curSource.videoId;
-    let metadata: avSession.AVMetadata = {
-      assetId: `${curSource.videoId}`,
-      // assetId: `1`,
-      title: curSource.name,
-      //TODO mediaImage: headPixel,
-      duration:curSource.duration,
-      filter: avSession.ProtocolType.TYPE_DLNA | avSession.ProtocolType.TYPE_CAST_PLUS_STREAM | avSession.ProtocolType.TYPE_LOCAL
-    };
-    await this.videoSession?.setAVMetadata(metadata);
+    logInfo(LogConstants.player, `setAVMetadata ${JSON.stringify(curSource)}`)
+
+    try {
+      let imagePixelMap: image.PixelMap | undefined = undefined;
+      try {
+        if (curSource.posterUrl) {
+          let data =
+            await ResourceService.getInstance().getResource(curSource.posterUrl, { httpCancel: this.httpCancel })
+          let imageSource = image.createImageSource(data);
+          let opts: image.DecodingOptions = { editable: false, desiredPixelFormat: image.PixelMapFormat.RGBA_8888 }
+          //注意：这里return的是Promise，因此使用时需要在业务侧拿到最终的PixelMap
+          imagePixelMap = await imageSource.createPixelMap(opts);
+          imageSource.release()
+        }
+      } catch (e) {
+        logError(LogConstants.player, `setAVMetadata getImage error  ${JSON.stringify(e)}`)
+      }
+
+
+      this.videoId = curSource.videoId;
+      let metadata: avSession.AVMetadata = {
+        assetId: `${curSource.videoId}`,
+        title: curSource.name,
+        duration: curSource.duration,
+        filter: avSession.ProtocolType.TYPE_DLNA | avSession.ProtocolType.TYPE_CAST_PLUS_STREAM |
+        avSession.ProtocolType.TYPE_LOCAL
+      };
+      if(imagePixelMap){
+        metadata.mediaImage = imagePixelMap;
+      }
+      await this.videoSession?.setAVMetadata(metadata);
+    } catch (e) {
+
+      logError(LogConstants.player, `setAVMetadata error ${JSON.stringify(e)}`)
+    }
   }
 
   /**

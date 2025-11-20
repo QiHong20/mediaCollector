@@ -42,6 +42,10 @@ export class VideoPlayerViewModel {
    */
   progress: number = 0;
   title: string = ''
+  /**
+   * 海报图片
+   */
+  posterUrl?: string ;
   willSeekProgress: number = 0
   playListInitIndex: number = 0
   versionListInitIndex: number = 0
@@ -142,6 +146,7 @@ export class VideoPlayerViewModel {
     await VideoSessionController.setAVMetadata({
       videoId: this.movieFileId,
       videoSrc: this.url!,
+      posterUrl:this.posterUrl,
       name: this.title!,
       // description: this.title!,
       // head: $r("app.media.play"),
@@ -154,9 +159,13 @@ export class VideoPlayerViewModel {
     //配置会话播放状态
     VideoSessionController.initAvSessionPlayState(this.currentTime, this.duration);
     // [Start ArticleCitationsSetExtras]
-    await VideoSessionController.videoSession?.setExtras({
-      'requireAbilityList': ['url-cast']
-    })
+    try {
+      await VideoSessionController.videoSession?.setExtras({
+        'requireAbilityList': ['url-cast']
+      })
+    } catch (error) {
+      logError(LogConstants.player, `videoPlayerViewModel setExtras error ${JSON.stringify(error)}`)
+    }
     //添加监听
     VideoSessionController.listenSessionEvent(this.listenSessionEvent)
     await VideoSessionController.setAvSessionState(avSession.PlaybackState.PLAYBACK_STATE_PREPARE)
@@ -220,6 +229,7 @@ export class VideoPlayerViewModel {
             videoSrc: this.url!,
             name: this.title!,
             duration: this.duration,
+            posterUrl: this.posterUrl,
             currentTime: this.currentTime
           }
           await VideoSessionController.setAVMetadata(videoData)
@@ -408,6 +418,9 @@ export class VideoPlayerViewModel {
     this.title = "";
     if (playerParam.title) {
       this.title = playerParam.title
+    }
+    if (playerParam.posterUrl) {
+      this.posterUrl = playerParam.posterUrl
     }
     this.playListOrigin = playerParam.playList
     if (playerParam.playList) {
@@ -790,10 +803,12 @@ export class VideoPlayerViewModel {
         break;
       case "prepared":
         logInfo(LogConstants.player, `player prepared  will seek to ${this.currentTime}`)
-        await this.playerControl?.seekTo(this.currentTime);
-        await this.playerControl?.start()
         // 初始化avSession
         await this.initAvSession();
+        //播放器跳转
+        await this.playerControl?.seekTo(this.currentTime);
+        //播放器启动
+        await this.playerControl?.start()
 
         // VideoSessionController.videoSession?.setAVQueueTitle("testTitle")
         // //添加播放列表

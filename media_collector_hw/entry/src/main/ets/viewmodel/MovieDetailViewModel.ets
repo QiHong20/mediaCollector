@@ -197,7 +197,13 @@ export class MovieDetailViewModel extends BaseDetailViewModel {
   async play() {
     let param: PlayerParam = {
       movieFileId: this.data.movieFiles.filter(v => v.type === 0)[0].id,
-      title: this.data.title
+      title: this.data.title,
+      posterUrl: ResourceService.getInstance()
+        .getMoviePosterUrl({
+          id: this.data.id,
+          width: 320,
+          version:this.data.posterVersion
+        }),
     }
     HMRouterMgr.push({
       pageUrl: PageConstant.VideoPlayerPage,
