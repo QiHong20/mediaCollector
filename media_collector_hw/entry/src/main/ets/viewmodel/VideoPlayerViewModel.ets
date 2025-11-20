@@ -54,7 +54,7 @@ export class VideoPlayerViewModel {
   willPreviewTime: number = 0
   isSeek: boolean = false;
   showControl: boolean = false;
-  isDebug: boolean = false;
+  isDebug: boolean = true;
   //毫秒
   currentTime: number = 0;
   /**
@@ -230,7 +230,17 @@ export class VideoPlayerViewModel {
             currentTime: this.currentTime
           }
           //修改顶部
-          await VideoSessionController.setAVMetadata(videoData)
+          await VideoSessionController.setAVMetadata(videoData,this.playListOrigin?.map(item => {
+            let videoDataItem: VideoData = {
+              videoId: this.movieFileId,
+              videoSrc: this.url!,
+              title: this.title!,
+              duration: this.duration,
+              posterUrl: this.posterUrl,
+              currentTime: this.currentTime
+            }
+            return videoDataItem;
+          }))
           this.playerControl.initPlayer(videoData)
 
         } catch (e) {
@@ -546,7 +556,7 @@ export class VideoPlayerViewModel {
 
     // 判断地址，已经下载则使用本地资源
     let downloadFile = await DownloadFileMapper.getInstance().getByMovieFileId(this.movieFileId)
-    logInfo(LogConstants.player, `downloadFile:${JSON.stringify(downloadFile)}`)
+    logInfo(LogConstants.player, `检测文件是否已下载 downloadFile:${JSON.stringify(downloadFile)}`)
 
     if (downloadFile != null && downloadFile.status === 2) {
 
