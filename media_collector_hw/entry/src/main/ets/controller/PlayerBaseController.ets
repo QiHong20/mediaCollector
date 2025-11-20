@@ -41,6 +41,8 @@ export abstract class PlayerBaseController {
 
   abstract stop(): Promise<void>;
 
+  abstract reset(): Promise<void>;
+
   abstract pause(): Promise<void>;
 
   abstract release(): Promise<void>;

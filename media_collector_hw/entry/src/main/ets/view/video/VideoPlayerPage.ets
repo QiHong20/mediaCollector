@@ -931,13 +931,13 @@ export struct VideoPlayerPage {
     .gesture(
       GestureGroup(
         GestureMode.Exclusive,
-        TapGesture({ count: 2 }).onAction((event: GestureEvent) => {
+        TapGesture({ count: 2 }).onAction(() => {
           if (this.videoPlayerViewModel.lock) {
             return;
           }
           this.videoPlayerViewModel.togglePause()
         }),
-        TapGesture({ count: 1 }).onAction((event: GestureEvent) => {
+        TapGesture({ count: 1 }).onAction(() => {
           this.videoPlayerViewModel.toggleOperateBox()
         }),
         LongPressGesture({ repeat: false })// 由于repeat设置为true，长按动作存在时会连续触发，触发间隔为duration（默认值500ms）
@@ -947,14 +947,14 @@ export struct VideoPlayerPage {
             }
             this.videoPlayerViewModel.rate(3.0)
           })// 长按动作一结束触发
-          .onActionEnd((event: GestureEvent) => {
+          .onActionEnd(() => {
             if (this.videoPlayerViewModel.lock) {
               return;
             }
             this.videoPlayerViewModel.rate(1.0)
           }),
         PanGesture({ direction: PanDirection.Horizontal })
-          .onActionStart((event: GestureEvent | undefined) => {
+          .onActionStart(() => {
             if (this.videoPlayerViewModel.lock) {
               return;
             }
@@ -979,7 +979,7 @@ export struct VideoPlayerPage {
             this.videoPlayerViewModel.endSeek()
           }),
         PanGesture({ direction: PanDirection.Vertical })
-          .onActionStart((event: GestureEvent | undefined) => {
+          .onActionStart(() => {
             if (this.videoPlayerViewModel.lock) {
               return;
             }

@@ -26,7 +26,6 @@ import { AVCastPickerState } from '@ohos.multimedia.avCastPickerParam';
 import { common } from '@kit.AbilityKit';
 import { avSession } from '@kit.AVSessionKit';
 import VideoSessionController, { OutputDeviceChangeData, SessionEvent } from '../controller/VideoSessionController';
-import { VideoCastController } from '../controller/VideoCastController';
 import { ResourceService } from '../service/ResourceService';
 
 /**
@@ -119,9 +118,10 @@ export class VideoPlayerViewModel {
   }
 
   async init(playerParam: PlayerParam) {
-    logInfo(LogConstants.player, `needReset url is ${this.url} progress is ${this.progress}`)
+    logInfo(LogConstants.player, `init param is ${JSON.stringify(playerParam)}`)
     // 重置
     await this.initDefaultConfig()
+    await this.releasePlayer()
 
 
     logInfo(LogConstants.player, `init param is ${JSON.stringify(playerParam)}`)
@@ -212,7 +212,7 @@ export class VideoPlayerViewModel {
    * 初始化ffmpeg播放器
    */
   private async initDefaultConfig() {
-    // await this.stop()
+
     // await this.release()
     this.playListInitIndex = 0;
     this.versionListInitIndex = 0;
@@ -435,42 +435,42 @@ export class VideoPlayerViewModel {
   }
 
 
-  //TODO 文件-花絮
-  //TODO 文件-额外的
-  async initPlayer() {
-    try {
-      logInfo(LogConstants.player,
-        `videoPlayerViewModel initPlayer isCast is ${VideoSessionController.isCast} ,videoEngineType is ${this.videoEngineType}`)
-
-      await this.playerControl?.release()
-      if (VideoSessionController.isCast) {
-
-        let avCastController = await VideoSessionController.videoSession!.getAVCastController();
-
-        let videoCastController = new VideoCastController(avCastController);
-        VideoSessionController.videoCastController = videoCastController
-        await this.playerControl?.release()
-        this.playerControl = videoCastController
-        logInfo(LogConstants.player, `videoPlayerViewModel listenPlayerEvent is ${this.listenPlayerStateHandle}`)
-        this.playerControl.listenPlayerEvent(this.listenPlayerStateHandle!)
-        this.playerControl.initPlayer({
-          videoId: this.movieFileId,
-          videoSrc: this.url!,
-          title: this.title!,
-          // description: this.title!,
-          // head: $r("app.media.play"),
-          // index: 0,
-          currentTime: this.currentTime,
-          duration: this.duration,
-        })
-      } else {
-        //初始化avPlayer或者ffmpegPlayer
-        await this.initVideoPlayer()
-      }
-    } catch (e) {
-      logError(LogConstants.player, `initPlayer error ${e}`)
-    }
-  }
+  // //TODO 文件-花絮
+  // //TODO 文件-额外的
+  // async initPlayer() {
+  //   try {
+  //     logInfo(LogConstants.player,
+  //       `videoPlayerViewModel initPlayer isCast is ${VideoSessionController.isCast} ,videoEngineType is ${this.videoEngineType}`)
+  //
+  //     await this.playerControl?.release()
+  //     if (VideoSessionController.isCast) {
+  //
+  //       let avCastController = await VideoSessionController.videoSession!.getAVCastController();
+  //
+  //       let videoCastController = new VideoCastController(avCastController);
+  //       VideoSessionController.videoCastController = videoCastController
+  //       await this.playerControl?.release()
+  //       this.playerControl = videoCastController
+  //       logInfo(LogConstants.player, `videoPlayerViewModel listenPlayerEvent is ${this.listenPlayerStateHandle}`)
+  //       this.playerControl.listenPlayerEvent(this.listenPlayerStateHandle!)
+  //       this.playerControl.initPlayer({
+  //         videoId: this.movieFileId,
+  //         videoSrc: this.url!,
+  //         title: this.title!,
+  //         // description: this.title!,
+  //         // head: $r("app.media.play"),
+  //         // index: 0,
+  //         currentTime: this.currentTime,
+  //         duration: this.duration,
+  //       })
+  //     } else {
+  //       //初始化avPlayer或者ffmpegPlayer
+  //       await this.initVideoPlayer()
+  //     }
+  //   } catch (e) {
+  //     logError(LogConstants.player, `initPlayer error ${e}`)
+  //   }
+  // }
 
   async _initFfmpegDelayPlay(context: object) {
     this.playerControl = new FfmpegPlayerController()
@@ -591,7 +591,7 @@ export class VideoPlayerViewModel {
    * 刷新按钮状态
    */
   refreshBtnStatus() {
-    logInfo(LogConstants.player, `检测 nextBtn 和 preBtn 状态 ${this.playListOrigin?.length}`)
+    logInfo(LogConstants.player, `检测 nextBtn 和 preBtn 状态 影片数量：${this.playListOrigin?.length}`)
 
     if (!(this.playListOrigin && this.playListOrigin.length > 0)) {
       return;
@@ -748,12 +748,21 @@ export class VideoPlayerViewModel {
     }
   }
 
+  async reset() {
+    try {
+      await this.playerControl?.reset()
+    } catch (e) {
+      logError(LogConstants.player, `stop reset is ${JSON.stringify(e)}`)
+    }
+  }
 
-  async release() {
+
+  async releasePlayer() {
     try {
       this.url = undefined
       await this.playerControl?.release()
       this.playerControl = undefined;
+      this.videoEngineType = -1
     } catch (e) {
       logError(LogConstants.player, `release error is ${JSON.stringify(e)}`)
     }
@@ -1014,12 +1023,12 @@ export class VideoPlayerViewModel {
           connectState === avSession.ConnectionState.STATE_CONNECTED) {
           // 连接成功remote设备
           this.playerControl?.pause()
-          await this.initPlayer()
+          //TODO await this.initPlayer()
 
         } else if (device.devices[0].castCategory === avSession.AVCastCategory.CATEGORY_REMOTE &&
           connectState === avSession.ConnectionState.STATE_DISCONNECTED) {
           await VideoSessionController?.stopCasting();
-          await this.initPlayer()
+          //TODO await this.initPlayer()
           //断开remote设备
           //TODO if (this.avCastController) {
           //   await this.avCastController.releaseAVCast();
@@ -1053,9 +1062,8 @@ export class VideoPlayerViewModel {
     this.videoEngineType = -1;
     logInfo(LogConstants.player, `videoPlayer videw Model destroy ,isCast is ${VideoSessionController.isCast}`)
     if (!VideoSessionController.isCast) {
-
       await this.stop();
-      await this.release();
+      await this.releasePlayer();
       await VideoSessionController.releaseAvSessionListener()
     }
     this.setOrientation(window.Orientation.USER_ROTATION_PORTRAIT)

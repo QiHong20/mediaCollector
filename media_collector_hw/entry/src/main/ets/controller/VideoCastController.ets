@@ -99,6 +99,7 @@ export class VideoCastController extends PlayerBaseController {
     // this.avCastController = undefined
   }
 
+
   async off() {
     try {
       this.avCastController.off('playbackStateChange');
@@ -416,6 +417,10 @@ export class VideoCastController extends PlayerBaseController {
     } catch (error) {
       logError(LogConstants.player, `stop error ${error}`);
     }
+  }
+
+  public async reset(): Promise<void> {
+    await this.stop();
   }
 
   public async pause(): Promise<void> {

@@ -1,5 +1,5 @@
 import { LogConstants } from '../common/LogConstants';
-import { logDebug, logInfo } from '../utils/LogUtils';
+import { logDebug, logError, logInfo } from '../utils/LogUtils';
 import { PlayerBaseController as PlayerBaseController, VideoData } from './PlayerBaseController';
 import { IjkMediaPlayer } from '@ohos/ijkplayer';
 /**
@@ -240,6 +240,13 @@ export class FfmpegPlayerController extends PlayerBaseController {
     }
   }
 
+  async reset(): Promise<void> {
+    try {
+      await this.mIjkMediaPlayer!.reset()
+    } catch (e) {
+      logError(LogConstants.player, `avPlayer reset error: ${e}`)
+    }
+  }
   async resume() {
     this.mIjkMediaPlayer?.start()
     this.playing = await this.isPlaying()

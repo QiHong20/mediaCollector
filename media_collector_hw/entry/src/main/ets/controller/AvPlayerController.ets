@@ -237,6 +237,14 @@ export class AvPlayerController extends PlayerBaseController {
     }
   }
 
+  async reset(): Promise<void> {
+    try {
+      await this.avPlayer!.reset()
+    } catch (e) {
+      logError(LogConstants.player, `avPlayer reset error: ${e}`)
+    }
+  }
+
   async pause(): Promise<void> {
     try {
       await this.avPlayer!.pause()
@@ -261,7 +269,7 @@ export class AvPlayerController extends PlayerBaseController {
     try {
       await this.avPlayer!.play()
     } catch (e) {
-      logError(LogConstants.player, `avPlayer release error: ${e}`)
+      logError(LogConstants.player, `avPlayer start error: ${e}`)
     }
   }
 
