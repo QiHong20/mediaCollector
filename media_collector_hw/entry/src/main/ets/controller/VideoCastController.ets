@@ -98,11 +98,16 @@ export class VideoCastController extends PlayerBaseController {
     }
     // this.avCastController = undefined
   }
-  async off(){
-    this.avCastController.off('playbackStateChange');
-    this.avCastController.off('playNext');
-    this.avCastController.off('playPrevious');
-    this.avCastController.off('endOfStream');
+
+  async off() {
+    try {
+      this.avCastController.off('playbackStateChange');
+      this.avCastController.off('playNext');
+      this.avCastController.off('playPrevious');
+      this.avCastController.off('endOfStream');
+    } catch (e) {
+      logError(LogConstants.player, `off error ${JSON.stringify(e)}`)
+    }
   }
 
   /**
@@ -113,7 +118,7 @@ export class VideoCastController extends PlayerBaseController {
   async setCastResource(videoIndex: number) {
     //TODO  获取略缩图 let imgPixel = await getPixmapFromMedia(this.videoDataArray[videoIndex].head);
     this.videoIndex = videoIndex;
-    let videoData=this.videoDataArray[videoIndex];
+    let videoData = this.videoDataArray[videoIndex];
     let uri = videoData.videoSrc
     this.duration = this.videoDataArray[videoIndex].duration
     if (uri.startsWith('http') || uri.startsWith('https')) {
@@ -132,10 +137,18 @@ export class VideoCastController extends PlayerBaseController {
       };
       // 准备资源
       logInfo(LogConstants.player, `准备播放远端设备资源 ${JSON.stringify(videoData)} `)
-      await this.avCastController.prepare(playItem);
+      try {
+        await this.avCastController.prepare(playItem);
+      } catch (error) {
+        logError(LogConstants.player, `prepare CastResource error ${JSON.stringify(error)}`)
+      }
       // await this.seekTo(videoData.currentTime)
       //开始播放
-      await this.avCastController.start(playItem);
+      try {
+        await this.avCastController.start(playItem);
+      } catch (error) {
+        logError(LogConstants.player, `start AvCast error ${JSON.stringify(error)}`)
+      }
       // [End ArticleCitationsInitNetwork]
     } else {
       let context = WindowUtils.getUiContext().getHostContext() as common.UIAbilityContext;
@@ -169,10 +182,14 @@ export class VideoCastController extends PlayerBaseController {
   async initPlayer(videoData: VideoData): Promise<void> {
     this.videoDataArray = [videoData];
     await this.setCastResource(0);
-    let currentItem = await this.avCastController.getCurrentItem();
-    logInfo(LogConstants.player, `initCast Player currentItem ${JSON.stringify(currentItem)}`);
-    this.duration = currentItem.description!.duration!;
-    this.initAVCastEventListener();
+    try {
+      let currentItem = await this.avCastController.getCurrentItem();
+      logInfo(LogConstants.player, `initCast Player currentItem ${JSON.stringify(currentItem)}`);
+      this.duration = currentItem.description!.duration!;
+      this.initAVCastEventListener();
+    } catch (e) {
+      logError(LogConstants.player, `initPlayer error ${JSON.stringify(e)}`)
+    }
   }
 
   // [EndExclude VideoCastController]
@@ -184,129 +201,146 @@ export class VideoCastController extends PlayerBaseController {
     logInfo(LogConstants.player, 'setAVCastCallback')
 
     this.off();
-    this.avCastController.on('seekDone', (pos: number) => {
-      logInfo(LogConstants.player, `avCastEvent on seekDone pos：${pos} `);
-      // this.emitCastEvent('seekDone', pos);
+    try {
+      this.avCastController.on('seekDone', (pos: number) => {
+        logInfo(LogConstants.player, `avCastEvent on seekDone pos：${pos} `);
+        // this.emitCastEvent('seekDone', pos);
 
-      // this.emitPlayerEvent('playbackStateChange', pos)
+        // this.emitPlayerEvent('playbackStateChange', pos)
 
-    });
-    this.avCastController.on('playNext', async () => {
-      logInfo(LogConstants.player, 'avCastEvent playNext');
+      });
+      this.avCastController.on('playNext', async () => {
+        logInfo(LogConstants.player, 'avCastEvent playNext');
 
-      if (this.videoIndex < this.videoDataArray.length - 1) {
-        this.videoIndex = this.videoIndex + 1;
-      } else {
-        this.videoIndex = 0;
-      }
-      // this.emitCastEvent('playNext');
-      this.emitPlayerEvent('playNext')
+        if (this.videoIndex < this.videoDataArray.length - 1) {
+          this.videoIndex = this.videoIndex + 1;
+        } else {
+          this.videoIndex = 0;
+        }
+        // this.emitCastEvent('playNext');
+        this.emitPlayerEvent('playNext')
 
 
-    });
-    this.avCastController.on('playPrevious', () => {
-      logInfo(LogConstants.player, 'avCastEvent playPrevious');
+      });
+      this.avCastController.on('playPrevious', () => {
+        logInfo(LogConstants.player, 'avCastEvent playPrevious');
 
-      if (this.videoIndex === 0) {
-        this.videoIndex = 0;
-      } else {
-        this.videoIndex = this.videoIndex - 1;
-      }
-      // this.emitCastEvent('playPrevious');
-      this.emitPlayerEvent('playPrevious')
+        if (this.videoIndex === 0) {
+          this.videoIndex = 0;
+        } else {
+          this.videoIndex = this.videoIndex - 1;
+        }
+        // this.emitCastEvent('playPrevious');
+        this.emitPlayerEvent('playPrevious')
 
-    });
-    this.avCastController.on('endOfStream', async () => {
-      logInfo(LogConstants.player, 'avCastEvent endOfStream');
-      if (this.videoIndex < this.videoDataArray.length - 1) {
-        this.videoIndex = this.videoIndex + 1;
-      } else {
-        this.videoIndex = 0;
-      }
-      // this.emitCastEvent('endOfStream');
-      this.emitPlayerEvent('endOfStream')
+      });
+      this.avCastController.on('endOfStream', async () => {
+        logInfo(LogConstants.player, 'avCastEvent endOfStream');
+        if (this.videoIndex < this.videoDataArray.length - 1) {
+          this.videoIndex = this.videoIndex + 1;
+        } else {
+          this.videoIndex = 0;
+        }
+        // this.emitCastEvent('endOfStream');
+        this.emitPlayerEvent('endOfStream')
 
-    });
-    this.avCastController.on('error', (error: BusinessError) => {
-      logError(LogConstants.player, `error happened, error code: ${error.code}, error message : ${error.message}.`);
-      // this.emitCastEvent('error');
-      this.emitPlayerEvent('error')
+      });
+      this.avCastController.on('error', (error: BusinessError) => {
+        logError(LogConstants.player, `error happened, error code: ${error.code}, error message : ${error.message}.`);
+        // this.emitCastEvent('error');
+        this.emitPlayerEvent('error')
 
-    })
-    this.avCastController.on('playbackStateChange', 'all', async (playbackState: avSession.AVPlaybackState) => {
-      if (playbackState.state) {
-        logInfo(LogConstants.player, `playbackStateChange state ${JSON.stringify(playbackState)}`);
+      })
+      this.avCastController.on('playbackStateChange', 'all', async (playbackState: avSession.AVPlaybackState) => {
+        if (playbackState.state) {
+          logInfo(LogConstants.player, `playbackStateChange state ${JSON.stringify(playbackState)}`);
 
-        this.state = playbackState.state;
-        // this.emitCastEvent('state', playbackState);
-        switch (playbackState.state) {
-          case avSession.PlaybackState.PLAYBACK_STATE_PLAY:
-            this.emitPlayerEvent('playing')
-            break;
-          case avSession.PlaybackState.PLAYBACK_STATE_PREPARE:
-            // this.emitPlayerEvent("prepared")
-            await this.seekTo(this.currentTime)
-            break;
-          case avSession.PlaybackState.PLAYBACK_STATE_PAUSE:
-            this.emitPlayerEvent("paused")
-            break;
-          case avSession.PlaybackState.PLAYBACK_STATE_STOP:
-            this.emitPlayerEvent("stopped")
-            break;
-          case avSession.PlaybackState.PLAYBACK_STATE_COMPLETED:
-            this.emitPlayerEvent("completed")
-            break;
-          case avSession.PlaybackState.PLAYBACK_STATE_RELEASED:
-            this.emitPlayerEvent("released")
-            break;
-          case avSession.PlaybackState.PLAYBACK_STATE_ERROR:
-            this.emitPlayerEvent("error")
-            break;
+          this.state = playbackState.state;
+          // this.emitCastEvent('state', playbackState);
+          switch (playbackState.state) {
+            case avSession.PlaybackState.PLAYBACK_STATE_PLAY:
+              this.emitPlayerEvent('playing')
+              break;
+            case avSession.PlaybackState.PLAYBACK_STATE_PREPARE:
+              // this.emitPlayerEvent("prepared")
+              await this.seekTo(this.currentTime)
+              break;
+            case avSession.PlaybackState.PLAYBACK_STATE_PAUSE:
+              this.emitPlayerEvent("paused")
+              break;
+            case avSession.PlaybackState.PLAYBACK_STATE_STOP:
+              this.emitPlayerEvent("stopped")
+              break;
+            case avSession.PlaybackState.PLAYBACK_STATE_COMPLETED:
+              this.emitPlayerEvent("completed")
+              break;
+            case avSession.PlaybackState.PLAYBACK_STATE_RELEASED:
+              this.emitPlayerEvent("released")
+              break;
+            case avSession.PlaybackState.PLAYBACK_STATE_ERROR:
+              this.emitPlayerEvent("error")
+              break;
+
+          }
 
         }
+        if (playbackState.position) {
+          // logInfo(LogConstants.player, `playbackStateChange position ${JSON.stringify(playbackState)}`);
 
-      }
-      if (playbackState.position) {
-        // logInfo(LogConstants.player, `playbackStateChange position ${JSON.stringify(playbackState)}`);
+          this.currentTime = playbackState.position.elapsedTime;
+          this.emitPlayerEvent('timeUpdate', this.currentTime);
+        }
+        if (playbackState.volume) {
+          logInfo(LogConstants.player, `playbackStateChange volume ${JSON.stringify(playbackState)}`);
 
-        this.currentTime = playbackState.position.elapsedTime;
-        this.emitPlayerEvent('timeUpdate', this.currentTime);
-      }
-      if (playbackState.volume) {
-        logInfo(LogConstants.player, `playbackStateChange volume ${JSON.stringify(playbackState)}`);
+          this.volume = playbackState.volume;
+          this.emitPlayerEvent('volume', this.volume);
+        }
+        if (playbackState.maxVolume) {
+          logInfo(LogConstants.player, `playbackStateChange maxVolume ${JSON.stringify(playbackState)}`);
 
-        this.volume = playbackState.volume;
-        this.emitPlayerEvent('volume', this.volume);
-      }
-      if (playbackState.maxVolume) {
-        logInfo(LogConstants.player, `playbackStateChange maxVolume ${JSON.stringify(playbackState)}`);
-
-        this.maxVolume = playbackState.maxVolume;
-        this.emitPlayerEvent('maxVolume', this.maxVolume);
-      }
+          this.maxVolume = playbackState.maxVolume;
+          this.emitPlayerEvent('maxVolume', this.maxVolume);
+        }
 
 
-    });
-    logInfo(LogConstants.player, 'setAVCastCallback end')
+      });
+      logInfo(LogConstants.player, 'setAVCastCallback end')
+
+    } catch (e) {
+      logError(LogConstants.player, `initAVCastEventListener error ${JSON.stringify(e)}`)
+    }
 
   }
 
 
   public async setAVCastFastForward() {
-    let avCommand: avSession.AVCastControlCommand = { command: 'fastForward', parameter: 15 };
-    await this.avCastController?.sendControlCommand(avCommand);
+    try {
+      let avCommand: avSession.AVCastControlCommand = { command: 'fastForward', parameter: 15 };
+      await this.avCastController?.sendControlCommand(avCommand);
+    } catch (e) {
+      logError(LogConstants.player, `setAVCastFastForward error ${e}`);
+    }
   }
 
 
   public async setAVCastRewind() {
-    let avCommand: avSession.AVCastControlCommand = { command: 'rewind', parameter: 15 };
-    await this.avCastController?.sendControlCommand(avCommand);
+    try {
+      let avCommand: avSession.AVCastControlCommand = { command: 'rewind', parameter: 15 };
+      await this.avCastController?.sendControlCommand(avCommand);
+    } catch (e) {
+      logError(LogConstants.player, `setAVCastRewind error ${e}`);
+    }
   }
 
 
   public async setAVCastVolume(volume: number) {
-    let avCommand: avSession.AVCastControlCommand = { command: 'setVolume', parameter: volume };
-    await this.avCastController?.sendControlCommand(avCommand);
+    try {
+      let avCommand: avSession.AVCastControlCommand = { command: 'setVolume', parameter: volume };
+      await this.avCastController?.sendControlCommand(avCommand);
+    } catch (e) {
+      logError(LogConstants.player, `setAVCastVolume error ${e}`);
+    }
   }
 
   public async setAVCastSpeed(speed: media.PlaybackSpeed) {
@@ -319,18 +353,30 @@ export class VideoCastController extends PlayerBaseController {
       case 1:
         let avCommand: avSession.AVCastControlCommand =
           { command: 'setSpeed', parameter: media.PlaybackSpeed.SPEED_FORWARD_1_00_X };
-        await this.avCastController?.sendControlCommand(avCommand);
+        try {
+          await this.avCastController?.sendControlCommand(avCommand);
+        } catch (error) {
+          logError(LogConstants.player, `speedRate error ${error}`);
+        }
 
         break;
       case 2:
         let avCommand2: avSession.AVCastControlCommand =
           { command: 'setSpeed', parameter: media.PlaybackSpeed.SPEED_FORWARD_2_00_X };
-        await this.avCastController?.sendControlCommand(avCommand2);
+        try {
+          await this.avCastController?.sendControlCommand(avCommand2);
+        } catch (error) {
+          logError(LogConstants.player, `speedRate error ${error}`);
+        }
         break;
       case 3:
         let avCommand3: avSession.AVCastControlCommand =
           { command: 'setSpeed', parameter: media.PlaybackSpeed.SPEED_FORWARD_3_00_X };
-        await this.avCastController?.sendControlCommand(avCommand3);
+        try {
+          await this.avCastController?.sendControlCommand(avCommand3);
+        } catch (error) {
+          logError(LogConstants.player, `speedRate error ${error}`);
+        }
         break;
     }
 
@@ -338,27 +384,47 @@ export class VideoCastController extends PlayerBaseController {
 
   public async start(): Promise<void> {
     let avCommand: avSession.AVCastControlCommand = { command: 'play' };
-    await this.avCastController?.sendControlCommand(avCommand);
+    try {
+      await this.avCastController?.sendControlCommand(avCommand);
+    } catch (error) {
+      logError(LogConstants.player, `start error ${error}`);
+    }
   }
 
   public async resume(): Promise<void> {
     let avCommand: avSession.AVCastControlCommand = { command: 'play' };
-    await this.avCastController?.sendControlCommand(avCommand);
+    try {
+      await this.avCastController?.sendControlCommand(avCommand);
+    } catch (error) {
+      logError(LogConstants.player, `resume error ${error}`);
+    }
   }
 
   public async seekTo(time: number): Promise<void> {
     let avCommand: avSession.AVCastControlCommand = { command: 'seek', parameter: time };
-    await this.avCastController?.sendControlCommand(avCommand);
+    try {
+      await this.avCastController?.sendControlCommand(avCommand);
+    } catch (error) {
+      logError(LogConstants.player, `seekTo error ${error}`);
+    }
   }
 
   public async stop(): Promise<void> {
     let avCommand: avSession.AVCastControlCommand = { command: 'stop' };
-    await this.avCastController?.sendControlCommand(avCommand);
+    try {
+      await this.avCastController?.sendControlCommand(avCommand);
+    } catch (error) {
+      logError(LogConstants.player, `stop error ${error}`);
+    }
   }
 
   public async pause(): Promise<void> {
     let avCommand: avSession.AVCastControlCommand = { command: 'pause' };
-    await this.avCastController?.sendControlCommand(avCommand);
+    try {
+      await this.avCastController?.sendControlCommand(avCommand);
+    } catch (error) {
+      logError(LogConstants.player, `pause error ${error}`);
+    }
   }
 
   getCurrentPosition(): Promise<number> {
