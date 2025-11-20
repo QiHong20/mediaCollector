@@ -110,7 +110,7 @@ class VideoSessionController {
    * @param curSource
    * @param duration
    */
-  public async setAVMetadata(curSource: VideoData,playList?:VideoData[]) {
+  public async setAVMetadata(curSource: VideoData, playList?: VideoData[]) {
     logInfo(LogConstants.player, `setAVMetadata ${JSON.stringify(curSource)}`)
 
     try {
@@ -140,9 +140,11 @@ class VideoSessionController {
         filter: avSession.ProtocolType.TYPE_DLNA | avSession.ProtocolType.TYPE_CAST_PLUS_STREAM |
         avSession.ProtocolType.TYPE_LOCAL
       };
-      if(curSource.subTitle){{
-        metadata.subtitle = curSource.subTitle;
-      }}
+      if (curSource.subTitle) {
+        {
+          metadata.subtitle = curSource.subTitle;
+        }
+      }
       if (imagePixelMap) {
         metadata.mediaImage = imagePixelMap;
       }
@@ -198,12 +200,16 @@ class VideoSessionController {
    * @param position Current playback position in milliseconds.
    */
   public async setAvSessionPosition(position: number) {
-    await this.videoSession?.setAVPlaybackState({
-      position: {
-        elapsedTime: position,
-        updateTime: new Date().getTime()
-      }
-    });
+    try {
+      await this.videoSession?.setAVPlaybackState({
+        position: {
+          elapsedTime: position,
+          updateTime: new Date().getTime()
+        }
+      });
+    } catch (e) {
+      logError(LogConstants.player, `setAvSessionPosition error ${JSON.stringify(e)}`)
+    }
   }
 
   public async stopCasting() {

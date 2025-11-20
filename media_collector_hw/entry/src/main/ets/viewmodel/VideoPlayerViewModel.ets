@@ -46,7 +46,7 @@ export class VideoPlayerViewModel {
   /**
    * 海报图片
    */
-  posterUrl: string ='';
+  posterUrl: string = '';
   willSeekProgress: number = 0
   playListInitIndex: number = 0
   versionListInitIndex: number = 0
@@ -108,6 +108,7 @@ export class VideoPlayerViewModel {
   playerControl?: PlayerBaseController;
   isShowAVPlayerController: boolean = false;
   avPlayerControllerTimeID: number = 0;
+  // 监听播放器状态
   listenPlayerStateHandle: (status: PlayerEvent, extra?: Object) => void = (status: PlayerEvent, extra?: Object) => {
     logInfo(LogConstants.player,
       ` videoPlayerVideoModel default player event handle ${JSON.stringify(status)} extra: ${JSON.stringify(extra)}`)
@@ -116,12 +117,6 @@ export class VideoPlayerViewModel {
     logInfo(LogConstants.player, `sessionEvent ${JSON.stringify(sessionEvent)} data: ${JSON.stringify(extra)}`);
     this.handleSessionEvent(sessionEvent, extra)
   }
-
-  // listenCastEvent = async (sessionEvent: CastControllerEvent, extra?: object | number) => {
-  //   logInfo(LogConstants.player, `castEvent ${JSON.stringify(sessionEvent)} data: ${JSON.stringify(extra)}`);
-  //   this.handleCastEvent(sessionEvent, extra)
-  // }
-
 
   avCastStateChange(state: AVCastPickerState) {
     if (state === AVCastPickerState.STATE_APPEARING) {
@@ -144,10 +139,10 @@ export class VideoPlayerViewModel {
     // 配置session
     logInfo(LogConstants.player, "videoPlayerViewModel configSession")
     //配置会话 元数据 顶部的视频播放进度（当前播放的进度
-    let videoData:VideoData = {
+    let videoData: VideoData = {
       videoId: this.movieFileId,
       videoSrc: this.url!,
-      posterUrl:this.posterUrl,
+      posterUrl: this.posterUrl,
       title: this.title!,
       duration: this.duration,
       currentTime: this.currentTime,
@@ -230,7 +225,7 @@ export class VideoPlayerViewModel {
             currentTime: this.currentTime
           }
           //修改顶部
-          await VideoSessionController.setAVMetadata(videoData,this.playListOrigin?.map(item => {
+          await VideoSessionController.setAVMetadata(videoData, this.playListOrigin?.map(item => {
             let videoDataItem: VideoData = {
               videoId: this.movieFileId,
               videoSrc: this.url!,
@@ -468,11 +463,11 @@ export class VideoPlayerViewModel {
           let playListItem: PlayListItem = {
             title: `第${v.number}话 ${v.title}`,
             movieFileId: v.videoFileId,
-            posterUrl:ResourceService.getInstance()
+            posterUrl: ResourceService.getInstance()
               .getTvEpisodePosterUrl({
                 id: v.id,
                 width: 320,
-                version:v.posterVersion
+                version: v.posterVersion
               }),
           }
           return playListItem;
@@ -490,11 +485,11 @@ export class VideoPlayerViewModel {
           let playListItem: PlayListItem = {
             title: `第${v.number}话 ${v.title}`,
             movieFileId: v.videoFileId,
-            posterUrl:ResourceService.getInstance()
+            posterUrl: ResourceService.getInstance()
               .getTvSeasonPosterUrl({
                 id: v.id,
                 width: 320,
-                version:v.posterVersion
+                version: v.posterVersion
               }),
           }
           return playListItem;
@@ -512,11 +507,11 @@ export class VideoPlayerViewModel {
           let playListItem: PlayListItem = {
             title: `第${v.number}话 ${v.title}`,
             movieFileId: v.videoFileId,
-            posterUrl:ResourceService.getInstance()
+            posterUrl: ResourceService.getInstance()
               .getTvEpisodePosterUrl({
                 id: v.id,
                 width: 320,
-                version:v.posterVersion
+                version: v.posterVersion
               }),
           }
           return playListItem;
@@ -530,14 +525,14 @@ export class VideoPlayerViewModel {
       return;
     }
     //获取影片文件关联的影片信息
-    this.getInfo();
+    this.getMovieFileInfo();
 
     if (playerParam.time) {
       this.currentTime = playerParam.time * 1000
       this.progress = (playerParam.time * 1000 / (lastPlayInfo.duration * 1000)) * 100
     } else {
       logInfo(LogConstants.player, `lastPlayInfo:${JSON.stringify(lastPlayInfo)}`)
-      if(lastPlayInfo.time){
+      if (lastPlayInfo.time) {
         this.currentTime = lastPlayInfo.time * 1000
         this.progress = (lastPlayInfo.time * 1000 / (lastPlayInfo.duration * 1000)) * 100
       }
@@ -585,20 +580,26 @@ export class VideoPlayerViewModel {
 
   }
 
-  async getInfo() {
-    let info = await MovieFileService.getInstance().movieFileInfo(this.movieFileId, { httpCancel: this.httpCancel })
-    let movieFiles: Array<MovieFileShowVO> = info.movieFiles
-    this.movieFileOrigin = movieFiles ? movieFiles : [];
-    this.versionMovieFileList.setData(this.movieFileOrigin.filter(v => v.type === 0));
+  async getMovieFileInfo() {
+    try {
+      let info = await MovieFileService.getInstance().movieFileInfo(this.movieFileId, { httpCancel: this.httpCancel })
+      let movieFiles: Array<MovieFileShowVO> = info.movieFiles
+      this.movieFileOrigin = movieFiles ? movieFiles : [];
+      this.versionMovieFileList.setData(this.movieFileOrigin.filter(v => v.type === 0));
 
-    this.subtitleList.setData(info.subtitleList.map(v => {
-      return _.assign(new MovieFileSubtitleVO(), v);
-    }))
-    this.versionMovieFileLength = this.versionMovieFileList.data.length
-    if (!this.title) {
-      this.title = info.title;
+      if (info.subtitleList) {
+        this.subtitleList.setData(info.subtitleList.map(v => {
+          return _.assign(new MovieFileSubtitleVO(), v);
+        }))
+      }
+      this.versionMovieFileLength = this.versionMovieFileList.data.length
+      if (!this.title) {
+        this.title = info.title;
+      }
+      this.libraryId = info.libraryId
+    } catch (e) {
+      logError(LogConstants.player, `获取影片信息异常 ${JSON.stringify(e)}`)
     }
-    this.libraryId = info.libraryId
   }
 
 
@@ -674,8 +675,8 @@ export class VideoPlayerViewModel {
     logDebug(LogConstants.player, `updateTime:${time}`)
     this.progress = (time / this.duration) * 100
     this.currentTime = time
-    VideoSessionController.setAvSessionPosition(this.currentTime)
     this.view(this.currentTime)
+    VideoSessionController.setAvSessionPosition(this.currentTime)
   }
 
 
