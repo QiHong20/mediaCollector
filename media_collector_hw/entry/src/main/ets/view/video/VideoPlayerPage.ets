@@ -80,9 +80,8 @@ export struct VideoPlayerPage {
   // @StorageLink("videoPlayer") videoPlayerViewModel: VideoPlayerViewModel = new VideoPlayerViewModel(1);
   private windowClass = (context as common.UIAbilityContext).windowStage.getMainWindowSync();
 
-  aboutToDisappear(): void {
-    this.videoPlayerViewModel.destroy();
-    this.videoPlayerViewModel.playerControl = undefined;
+  async aboutToDisappear(): Promise<void> {
+    await this.videoPlayerViewModel.destroy();
   }
 
   async aboutToAppear(): Promise<void> {

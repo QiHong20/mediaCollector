@@ -21,9 +21,6 @@ export class AvPlayerController extends PlayerBaseController {
   currentTime: number = 0;
   isReady: boolean = false;
 
-
-
-
   public async initPlayer(videoData: VideoData) {
     this.url = videoData.videoSrc;
     this.currentTime = videoData.currentTime;
@@ -68,7 +65,7 @@ export class AvPlayerController extends PlayerBaseController {
       logInfo(LogConstants.player, `AVPlayer duration update: ${time}`);
     });
     this.avPlayer.on('timeUpdate', (time: number) => {
-      if(!this.isReady){
+      if (!this.isReady) {
         return;
       }
 
@@ -177,6 +174,7 @@ export class AvPlayerController extends PlayerBaseController {
           this.isReady = true;
           this.durationTime = this.avPlayer.duration;
           this.avPlayer.audioInterruptMode = audio.InterruptMode.SHARE_MODE;
+          // this.avPlayer.audioInterruptMode = audio.InterruptMode.INDEPENDENT_MODE;
 
           break;
         case 'playing': // After the play interface is successfully invoked, the state machine is reported.
@@ -198,16 +196,8 @@ export class AvPlayerController extends PlayerBaseController {
           this.currentTime = 0;
           this.avPlayer.seek(0)
           await this.avPlayer.play()
-          // let eventDataFalse: emitter.EventData = {
-          //   data: {
-          //     'flag': false
-          //   }
-          // };
-          // let innerEvent: emitter.InnerEvent = {
-          //   eventId: 1,
-          //   priority: emitter.EventPriority.HIGH
-          // };
-          // emitter.emit(innerEvent, eventDataFalse);
+          break;
+        case "stopped":
           break;
         default:
           logInfo(LogConstants.player, 'setAVPlayerCallback AVPlayer state unknown called.' + state);
@@ -221,38 +211,58 @@ export class AvPlayerController extends PlayerBaseController {
   }
 
   async resume(): Promise<void> {
-    await this.avPlayer!.play()
-    // this.emitPlayerEvent("playing")
-
+    try {
+      await this.avPlayer!.play()
+      // this.emitPlayerEvent("playing")
+    } catch (e) {
+      logError(LogConstants.player, `avPlayer resume error: ${e}`)
+    }
   }
 
   async seekTo(time: number): Promise<void> {
-
-    logInfo(LogConstants.player, `avPlayer seekTo time: ${time}`)
-    await this.avPlayer!.seek(time)
-
-
+    try {
+      logInfo(LogConstants.player, `avPlayer seekTo time: ${time}`)
+      this.avPlayer!.seek(time)
+    } catch (e) {
+      logError(LogConstants.player, `avPlayer seekTo error: ${e}`)
+    }
   }
 
   async stop(): Promise<void> {
-    await this.avPlayer!.stop()
-    // this.emitPlayerEvent("stopped")
-
+    try {
+      await this.avPlayer!.stop()
+      logInfo(LogConstants.player, 'avPlayer stop called.')
+    } catch (e) {
+      logError(LogConstants.player, `avPlayer pause error: ${e}`)
+    }
   }
 
   async pause(): Promise<void> {
-    await this.avPlayer!.pause()
+    try {
+      await this.avPlayer!.pause()
+    } catch (e) {
+      logError(LogConstants.player, `avPlayer pause error: ${e}`)
+    }
 
   }
 
   async release(): Promise<void> {
-    await this.avPlayer!.release()
-    this.isReady=false;
+    try {
+      await this.avPlayer?.release()
+      logInfo(LogConstants.player, 'avPlayer release called.')
+    } catch (e) {
+      logError(LogConstants.player, `avPlayer release error: ${e}`)
+    }
+    this.isReady = false;
   }
 
 
   async start(): Promise<void> {
-    await this.avPlayer!.play()
+    try {
+      await this.avPlayer!.play()
+    } catch (e) {
+      logError(LogConstants.player, `avPlayer release error: ${e}`)
+    }
   }
 
   async speedRate(rate: number): Promise<void> {

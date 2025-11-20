@@ -118,7 +118,6 @@ export class VideoPlayerViewModel {
   // }
 
 
-
   avCastStateChange(state: AVCastPickerState) {
     if (state === AVCastPickerState.STATE_APPEARING) {
       this.isShowAVPlayerController = true;
@@ -193,7 +192,7 @@ export class VideoPlayerViewModel {
           // description: this.title!,
           // head: $r("app.media.play"),
           // index: 0,
-          currentTime:this.currentTime,
+          currentTime: this.currentTime,
           duration: this.duration,
         })
       } else {
@@ -221,7 +220,7 @@ export class VideoPlayerViewModel {
             videoSrc: this.url!,
             name: this.title!,
             duration: this.duration,
-            currentTime:this.currentTime
+            currentTime: this.currentTime
           }
           await VideoSessionController.setAVMetadata(videoData)
           this.playerControl.initPlayer(videoData)
@@ -394,8 +393,8 @@ export class VideoPlayerViewModel {
   async init(playerParam: PlayerParam, needReset: boolean = false) {
     if (needReset) {
       logInfo(LogConstants.player, `needReset url is ${this.url} progress is ${this.progress}`)
-      this.stop()
-      this.release()
+      await this.stop()
+      await this.release()
       // this.initFfmpegDelayPlay(this.ffmpegContext!)
     } else {
       this.playListInitIndex = 0;
@@ -659,17 +658,30 @@ export class VideoPlayerViewModel {
   }
 
   async stop() {
-    await this.playerControl?.stop()
+    try {
+      await this.playerControl?.stop()
+    } catch (e) {
+      logError(LogConstants.player, `stop error is ${JSON.stringify(e)}`)
+    }
   }
 
 
   async release() {
-    this.url = ""
-    await this.playerControl?.release()
+    try {
+      this.url = undefined
+      await this.playerControl?.release()
+      this.playerControl = undefined;
+    } catch (e) {
+      logError(LogConstants.player, `release error is ${JSON.stringify(e)}`)
+    }
   }
 
   pause() {
-    this.playerControl?.pause()
+    try {
+      this.playerControl?.pause()
+    } catch (e) {
+      logError(LogConstants.player, `pause error is ${JSON.stringify(e)}`)
+    }
   }
 
   togglePause() {
@@ -772,7 +784,7 @@ export class VideoPlayerViewModel {
   async handlePlayerEvent(event: PlayerEvent, extra?: Object | number) {
     switch (event) {
       case "timeUpdate":
-        if(!this.isSeek){
+        if (!this.isSeek) {
           this.updateTime(extra as number)
         }
         break;
@@ -954,11 +966,12 @@ export class VideoPlayerViewModel {
   async destroy() {
     WindowUtils.showStatus();
     this.videoEngineType = -1;
-    logInfo(LogConstants.player, `destroy ,isCast is ${VideoSessionController.isCast}`)
+    logInfo(LogConstants.player, `videoPlayer videw Model destroy ,isCast is ${VideoSessionController.isCast}`)
     if (!VideoSessionController.isCast) {
+
       await this.stop();
       await this.release();
-      VideoSessionController.releaseAvSessionListener()
+      await VideoSessionController.releaseAvSessionListener()
     }
     this.setOrientation(window.Orientation.USER_ROTATION_PORTRAIT)
     VideoSessionController.offListenSessionEvent(this.listenSessionEvent)

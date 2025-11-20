@@ -149,11 +149,9 @@ class VideoSessionController {
    * @param state Current player state ('playing' or other).
    */
   public async setAvSessionState(state: avSession.PlaybackState) {
-    // [Start ArticleCitationsSetAvSessionState]
     await this.videoSession?.setAVPlaybackState({
       state: state,
     });
-    // [End ArticleCitationsSetAvSessionState]
   }
 
   /**
