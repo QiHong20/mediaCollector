@@ -27,14 +27,14 @@ const context: Context = getContext(this);
 export interface PlayListItem {
   title: string;
   movieFileId?: number;
-  posterUrl?: string;
+  posterUrl: string;
   movieId?: number;
   tvId?: number;
 }
 
 export interface PlayerParam {
   title?: string;
-  posterUrl?: string;
+  posterUrl: string;
   movieFileId?: number;
   movieId?: number;
   tvId?: number;
@@ -639,6 +639,7 @@ export struct VideoPlayerPage {
             title: this.videoPlayerViewModel.title,
             movieFileId: item.id,
             movieId: item.movieId,
+            posterUrl: this.videoPlayerViewModel.posterUrl,
             playList: this.videoPlayerViewModel.playListOrigin
           }, true)
         })
@@ -689,6 +690,7 @@ export struct VideoPlayerPage {
             title: item.title,
             movieFileId: item.movieFileId,
             movieId: item.movieId,
+            posterUrl: item.posterUrl,
             playList: this.videoPlayerViewModel.playListOrigin
           }, true)
         })

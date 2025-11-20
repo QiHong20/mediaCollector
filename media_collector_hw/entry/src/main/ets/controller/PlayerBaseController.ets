@@ -68,11 +68,11 @@ export abstract class PlayerBaseController {
 export interface VideoData {
   videoId:number,
   videoSrc: string;
-
   posterUrl?:string;
   currentTime: number;
   surfaceId?: string
   extra?: object;
-  name: string;
+  title: string;
+  subTitle?: string;
   duration: number;
 }

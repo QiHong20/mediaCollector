@@ -117,7 +117,7 @@ export class VideoCastController extends PlayerBaseController {
         itemId: videoData.videoId,
         description: {
           assetId: `VIDEO-${videoData.videoId}`,
-          title: videoData.name,
+          title: videoData.title,
           subtitle: 'video',
           mediaUri: videoData.videoSrc as string,
           mediaType: 'VIDEO',
@@ -143,7 +143,7 @@ export class VideoCastController extends PlayerBaseController {
           itemId: videoData.videoId,
           description: {
             assetId: `VIDEO-${videoData.videoId}`,
-            title: videoData.name,
+            title: videoData.title,
             subtitle: 'video',
             mediaType: 'VIDEO',
             // mediaImage: imgPixel,

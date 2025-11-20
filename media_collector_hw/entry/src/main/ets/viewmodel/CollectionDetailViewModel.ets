@@ -10,6 +10,7 @@ import { TvListResponseVO } from '../model/TvData';
 import { CartoonService } from '../service/CartoonService';
 import { CollectionService } from '../service/CollectionService';
 import { MovieService } from '../service/MovieService';
+import { ResourceService } from '../service/ResourceService';
 import { TvService } from '../service/TvService';
 import { UserEntityService } from '../service/UserEntityService';
 import { BaseDatasource } from '../utils/BaseDatasource';
@@ -126,10 +127,22 @@ export class CollectionDetailViewModel extends ListPageViewModel {
       let param: PlayerParam = {
         movieId: (this.datasource.data[0] as MovieListResponseVO).id,
         title: (this.datasource.data[0] as MovieListResponseVO).title,
+        posterUrl:ResourceService.getInstance()
+          .getTvEpisodePosterUrl({
+            id: (this.datasource.data[0] as MovieListResponseVO).id,
+            width: 320,
+            version:(this.datasource.data[0] as MovieListResponseVO).posterVersion
+          }),
         playList: this.datasource.data.map(v => {
           let playItem: PlayListItem = {
             title: (v as MovieListResponseVO).title,
             movieId: (v as MovieListResponseVO).id,
+            posterUrl:ResourceService.getInstance()
+              .getTvEpisodePosterUrl({
+                id: (v as MovieListResponseVO).id,
+                width: 320,
+                version:(v as MovieListResponseVO).posterVersion
+              }),
           }
           return playItem;
         })

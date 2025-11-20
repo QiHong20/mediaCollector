@@ -3,6 +3,7 @@ import _ from '@wolfx/lodash';
 import { PageConstant } from '../constant/PageConstant';
 import { ActorListResponseVO } from '../model/ActorData';
 import { TvInfoResponseVO, TvListResponseVO } from '../model/TvData';
+import { ResourceService } from '../service/ResourceService';
 import { TvService } from '../service/TvService';
 import { UserEntityService } from '../service/UserEntityService';
 import { BaseDatasource } from '../utils/BaseDatasource';
@@ -97,6 +98,12 @@ export class TvDetailViewModel extends BaseDetailViewModel {
     let param:PlayerParam={
       title: this.data.title,
       tvId: this.tvId,
+      posterUrl:ResourceService.getInstance()
+        .getTvPosterUrl({
+          id: this.data.id,
+          width: 320,
+          version:this.data.posterVersion
+        }),
       // playList: lastInfo.episodes.map(v => {
       //   let playListItem: PlayListItem = {
       //     title: `第${v.number}话 ${v.title}`,

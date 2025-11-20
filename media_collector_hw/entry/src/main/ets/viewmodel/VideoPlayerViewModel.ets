@@ -27,6 +27,7 @@ import { common } from '@kit.AbilityKit';
 import { avSession } from '@kit.AVSessionKit';
 import VideoSessionController, { OutputDeviceChangeData, SessionEvent } from '../controller/VideoSessionController';
 import { VideoCastController } from '../controller/VideoCastController';
+import { ResourceService } from '../service/ResourceService';
 
 /**
  * 播放页面视图模型
@@ -45,7 +46,7 @@ export class VideoPlayerViewModel {
   /**
    * 海报图片
    */
-  posterUrl?: string ;
+  posterUrl: string ='';
   willSeekProgress: number = 0
   playListInitIndex: number = 0
   versionListInitIndex: number = 0
@@ -143,19 +144,15 @@ export class VideoPlayerViewModel {
     // 配置session
     logInfo(LogConstants.player, "videoPlayerViewModel configSession")
     //配置会话 元数据 顶部的视频播放进度（当前播放的进度
-    await VideoSessionController.setAVMetadata({
+    let videoData:VideoData = {
       videoId: this.movieFileId,
       videoSrc: this.url!,
       posterUrl:this.posterUrl,
-      name: this.title!,
-      // description: this.title!,
-      // head: $r("app.media.play"),
-      // index: 1,
-
+      title: this.title!,
       duration: this.duration,
       currentTime: this.currentTime,
-
-    });
+    }
+    await VideoSessionController.setAVMetadata(videoData);
     //配置会话播放状态
     VideoSessionController.initAvSessionPlayState(this.currentTime, this.duration);
     // [Start ArticleCitationsSetExtras]
@@ -197,7 +194,7 @@ export class VideoPlayerViewModel {
         this.playerControl.initPlayer({
           videoId: this.movieFileId,
           videoSrc: this.url!,
-          name: this.title!,
+          title: this.title!,
           // description: this.title!,
           // head: $r("app.media.play"),
           // index: 0,
@@ -227,11 +224,12 @@ export class VideoPlayerViewModel {
           let videoData: VideoData = {
             videoId: this.movieFileId,
             videoSrc: this.url!,
-            name: this.title!,
+            title: this.title!,
             duration: this.duration,
             posterUrl: this.posterUrl,
             currentTime: this.currentTime
           }
+          //修改顶部
           await VideoSessionController.setAVMetadata(videoData)
           this.playerControl.initPlayer(videoData)
 
@@ -259,7 +257,7 @@ export class VideoPlayerViewModel {
       videoId: this.movieFileId,
       videoSrc: this.url!,
       extra: context,
-      name: this.title!,
+      title: this.title!,
       duration: this.duration,
       currentTime: this.currentTime
     })
@@ -279,7 +277,7 @@ export class VideoPlayerViewModel {
         videoId: this.movieFileId,
         surfaceId: this.videoPlayerSurfaceId,
         videoSrc: this.url!,
-        name: this.title!,
+        title: this.title!,
         duration: this.duration,
         currentTime: this.currentTime
       })
@@ -348,6 +346,7 @@ export class VideoPlayerViewModel {
       title: this.playListOrigin![index].title,
       movieFileId: this.playListOrigin![index].movieFileId,
       movieId: this.playListOrigin![index].movieId,
+      posterUrl: this.playListOrigin![index].posterUrl,
       playList: this.playListOrigin
     }, true)
 
@@ -376,6 +375,7 @@ export class VideoPlayerViewModel {
       title: this.playListOrigin![index].title,
       movieFileId: this.playListOrigin![index].movieFileId,
       movieId: this.playListOrigin![index].movieId,
+      posterUrl: this.playListOrigin![index].posterUrl,
       playList: this.playListOrigin
     }, true)
   }
@@ -457,7 +457,13 @@ export class VideoPlayerViewModel {
         this.playListOrigin = (lastPlayInfo as TvLastPlayInfoResponseVO).episodes.map(v => {
           let playListItem: PlayListItem = {
             title: `第${v.number}话 ${v.title}`,
-            movieFileId: v.videoFileId
+            movieFileId: v.videoFileId,
+            posterUrl:ResourceService.getInstance()
+              .getTvEpisodePosterUrl({
+                id: v.id,
+                width: 320,
+                version:v.posterVersion
+              }),
           }
           return playListItem;
         })
@@ -473,7 +479,13 @@ export class VideoPlayerViewModel {
         this.playListOrigin = (lastPlayInfo as TvLastPlayInfoResponseVO).episodes.map(v => {
           let playListItem: PlayListItem = {
             title: `第${v.number}话 ${v.title}`,
-            movieFileId: v.videoFileId
+            movieFileId: v.videoFileId,
+            posterUrl:ResourceService.getInstance()
+              .getTvSeasonPosterUrl({
+                id: v.id,
+                width: 320,
+                version:v.posterVersion
+              }),
           }
           return playListItem;
         })
@@ -489,7 +501,13 @@ export class VideoPlayerViewModel {
         this.playListOrigin = (lastPlayInfo as TvLastPlayInfoResponseVO).episodes.map(v => {
           let playListItem: PlayListItem = {
             title: `第${v.number}话 ${v.title}`,
-            movieFileId: v.videoFileId
+            movieFileId: v.videoFileId,
+            posterUrl:ResourceService.getInstance()
+              .getTvEpisodePosterUrl({
+                id: v.id,
+                width: 320,
+                version:v.posterVersion
+              }),
           }
           return playListItem;
         })
@@ -508,8 +526,11 @@ export class VideoPlayerViewModel {
       this.currentTime = playerParam.time * 1000
       this.progress = (playerParam.time * 1000 / (lastPlayInfo.duration * 1000)) * 100
     } else {
-      this.currentTime = lastPlayInfo.time * 1000
-      this.progress = (lastPlayInfo.time * 1000 / (lastPlayInfo.duration * 1000)) * 100
+      logInfo(LogConstants.player, `lastPlayInfo:${JSON.stringify(lastPlayInfo)}`)
+      if(lastPlayInfo.time){
+        this.currentTime = lastPlayInfo.time * 1000
+        this.progress = (lastPlayInfo.time * 1000 / (lastPlayInfo.duration * 1000)) * 100
+      }
     }
 
 
@@ -517,8 +538,10 @@ export class VideoPlayerViewModel {
     this.willSeekProgress = this.progress
     this.videoWidth = lastPlayInfo.width
     this.videoHeight = lastPlayInfo.height
+    // 设置横屏
     this.setOrientation(window.Orientation.AUTO_ROTATION_LANDSCAPE)
 
+    // 刷新按钮状态
     this.refreshBtnStatus()
 
     // 判断地址，已经下载则使用本地资源

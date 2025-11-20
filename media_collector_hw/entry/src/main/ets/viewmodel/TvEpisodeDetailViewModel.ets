@@ -74,10 +74,22 @@ export class TvEpisodeDetailViewModel extends BaseDetailViewModel {
     let param: PlayerParam = {
       title: this.data.title,
       movieFileId: this.data.videoFileId,
+      posterUrl:ResourceService.getInstance()
+        .getTvEpisodePosterUrl({
+          id: this.data.id,
+          width: 320,
+          version:this.data.posterVersion
+        }),
       playList: this.data.episodes.map(v => {
         let lastInfo: PlayListItem = {
           title: `第${v.number}话 ${v.title}`,
-          movieFileId: v.videoFileId
+          movieFileId: v.videoFileId,
+          posterUrl:ResourceService.getInstance()
+            .getTvEpisodePosterUrl({
+              id: v.id,
+              width: 320,
+              version:v.posterVersion
+            }),
         }
         return lastInfo;
       })

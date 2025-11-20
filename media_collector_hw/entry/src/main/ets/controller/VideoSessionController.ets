@@ -110,7 +110,7 @@ class VideoSessionController {
    * @param curSource
    * @param duration
    */
-  public async setAVMetadata(curSource: VideoData) {
+  public async setAVMetadata(curSource: VideoData,playList?:VideoData[]) {
     logInfo(LogConstants.player, `setAVMetadata ${JSON.stringify(curSource)}`)
 
     try {
@@ -121,7 +121,6 @@ class VideoSessionController {
             await ResourceService.getInstance().getResource(curSource.posterUrl, { httpCancel: this.httpCancel })
           let imageSource = image.createImageSource(data);
           let opts: image.DecodingOptions = { editable: false, desiredPixelFormat: image.PixelMapFormat.RGBA_8888 }
-          //注意：这里return的是Promise，因此使用时需要在业务侧拿到最终的PixelMap
           imagePixelMap = await imageSource.createPixelMap(opts);
           imageSource.release()
         }
@@ -133,12 +132,18 @@ class VideoSessionController {
       this.videoId = curSource.videoId;
       let metadata: avSession.AVMetadata = {
         assetId: `${curSource.videoId}`,
-        title: curSource.name,
+        //TODO previousAssetId: `${curSource.videoId}`,
+        //TODO nextAssetId: `${curSource.videoId}`,
+        title: curSource.title,
+        // description: "123465497979798789",
         duration: curSource.duration,
         filter: avSession.ProtocolType.TYPE_DLNA | avSession.ProtocolType.TYPE_CAST_PLUS_STREAM |
         avSession.ProtocolType.TYPE_LOCAL
       };
-      if(imagePixelMap){
+      if(curSource.subTitle){{
+        metadata.subtitle = curSource.subTitle;
+      }}
+      if (imagePixelMap) {
         metadata.mediaImage = imagePixelMap;
       }
       await this.videoSession?.setAVMetadata(metadata);
