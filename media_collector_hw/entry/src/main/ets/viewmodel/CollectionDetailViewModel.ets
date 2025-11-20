@@ -128,7 +128,7 @@ export class CollectionDetailViewModel extends ListPageViewModel {
         movieId: (this.datasource.data[0] as MovieListResponseVO).id,
         title: (this.datasource.data[0] as MovieListResponseVO).title,
         posterUrl:ResourceService.getInstance()
-          .getTvEpisodePosterUrl({
+          .getMoviePosterUrl({
             id: (this.datasource.data[0] as MovieListResponseVO).id,
             width: 320,
             version:(this.datasource.data[0] as MovieListResponseVO).posterVersion
@@ -138,7 +138,7 @@ export class CollectionDetailViewModel extends ListPageViewModel {
             title: (v as MovieListResponseVO).title,
             movieId: (v as MovieListResponseVO).id,
             posterUrl:ResourceService.getInstance()
-              .getTvEpisodePosterUrl({
+              .getMoviePosterUrl({
                 id: (v as MovieListResponseVO).id,
                 width: 320,
                 version:(v as MovieListResponseVO).posterVersion

@@ -91,7 +91,11 @@ export class VideoCastController extends PlayerBaseController {
   public async releaseAVCast() {
     logInfo(LogConstants.player, 'releaseAVCast')
     this.off();
-    await this.avCastController.release();
+    try {
+      await this.avCastController.release();
+    } catch (error) {
+      logError(LogConstants.player, `releaseAVCast error ${JSON.stringify(error)}`)
+    }
     // this.avCastController = undefined
   }
   async off(){

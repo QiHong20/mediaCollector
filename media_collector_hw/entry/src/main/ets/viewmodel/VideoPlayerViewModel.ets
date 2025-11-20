@@ -54,7 +54,7 @@ export class VideoPlayerViewModel {
   willPreviewTime: number = 0
   isSeek: boolean = false;
   showControl: boolean = false;
-  isDebug: boolean = true;
+  isDebug: boolean = false;
   //毫秒
   currentTime: number = 0;
   /**
@@ -71,8 +71,8 @@ export class VideoPlayerViewModel {
   xComponentHeight: number | string = "100%";
   // xComponentWidth: number=614.4
   // xComponentHeight: number =345.6
-  screenWidth: number = px2vp(display.getDefaultDisplaySync().width);
-  screenHeight: number = px2vp(display.getDefaultDisplaySync().height);
+  screenWidth: number = 0;
+  screenHeight: number = 0;
   videoWidth: number = 10;
   videoHeight: number = 10;
   //毫秒
@@ -117,316 +117,23 @@ export class VideoPlayerViewModel {
     logInfo(LogConstants.player, `sessionEvent ${JSON.stringify(sessionEvent)} data: ${JSON.stringify(extra)}`);
     this.handleSessionEvent(sessionEvent, extra)
   }
-
-  avCastStateChange(state: AVCastPickerState) {
-    if (state === AVCastPickerState.STATE_APPEARING) {
-      this.isShowAVPlayerController = true;
-      clearTimeout(this.avPlayerControllerTimeID);
-    } else {
-      this.avPlayerControllerTimeID = setTimeout(() => {
-        this.isShowAVPlayerController = false;
-      }, 2000)
-    }
-  }
-
-  /**
-   * 初始化avCast session
-   */
-  async initAvSession() {
-    //  初始化
-    await VideoSessionController.init(WindowUtils.getUiContext()
-      .getHostContext() as common.UIAbilityContext);
-    // 配置session
-    logInfo(LogConstants.player, "videoPlayerViewModel configSession")
-    //配置会话 元数据 顶部的视频播放进度（当前播放的进度
-    let videoData: VideoData = {
-      videoId: this.movieFileId,
-      videoSrc: this.url!,
-      posterUrl: this.posterUrl,
-      title: this.title!,
-      duration: this.duration,
-      currentTime: this.currentTime,
-    }
-    await VideoSessionController.setAVMetadata(videoData);
-    //配置会话播放状态
-    VideoSessionController.initAvSessionPlayState(this.currentTime, this.duration);
-    // [Start ArticleCitationsSetExtras]
-    try {
-      await VideoSessionController.videoSession?.setExtras({
-        'requireAbilityList': ['url-cast']
-      })
-    } catch (error) {
-      logError(LogConstants.player, `videoPlayerViewModel setExtras error ${JSON.stringify(error)}`)
-    }
-    //添加监听
-    VideoSessionController.listenSessionEvent(this.listenSessionEvent)
-    await VideoSessionController.setAvSessionState(avSession.PlaybackState.PLAYBACK_STATE_PREPARE)
-    //TODO this.playerControl.onSpeedChange(async (newSpeed: number) => {
-    //   VideoSessionController?.setAvSessionSpeed(newSpeed);
-    // });
-
-  }
-
-
-  //TODO 文件-花絮
-  //TODO 文件-额外的
-  async initPlayer() {
-    try {
-      logInfo(LogConstants.player,
-        `videoPlayerViewModel initPlayer isCast is ${VideoSessionController.isCast} ,videoEngineType is ${this.videoEngineType}`)
-
-      await this.playerControl?.release()
-      if (VideoSessionController.isCast) {
-
-        let avCastController = await VideoSessionController.videoSession!.getAVCastController();
-
-        let videoCastController = new VideoCastController(avCastController);
-        VideoSessionController.videoCastController = videoCastController
-        await this.playerControl?.release()
-        this.playerControl = videoCastController
-        logInfo(LogConstants.player, `videoPlayerViewModel listenPlayerEvent is ${this.listenPlayerStateHandle}`)
-        this.playerControl.listenPlayerEvent(this.listenPlayerStateHandle!)
-        this.playerControl.initPlayer({
-          videoId: this.movieFileId,
-          videoSrc: this.url!,
-          title: this.title!,
-          // description: this.title!,
-          // head: $r("app.media.play"),
-          // index: 0,
-          currentTime: this.currentTime,
-          duration: this.duration,
-        })
-      } else {
-        //初始化avPlayer或者ffmpegPlayer
-        await this.initVideoPlayer(this.videoEngineType)
-      }
-    } catch (e) {
-      logError(LogConstants.player, `initPlayer error ${e}`)
-    }
-  }
-
-  async initVideoPlayer(videoEngineType: number, extra?: object) {
-    if (VideoSessionController.isCast) {
-      //判断是否是同一个视频。不是则投播新影片
-      logInfo(LogConstants.player, `恢复投播状态`)
-      VideoSessionController.listenSessionEvent(this.listenSessionEvent)
-      this.playerControl = VideoSessionController.videoCastController!
-      //监听播放状态
-      this.playerControl.listenPlayerEvent(this.listenPlayerStateHandle!)
-      if (VideoSessionController.videoId !== this.movieFileId) {
-        logInfo(LogConstants.player, `投播其他影片：${this.movieFileId} ：${this.url}}`)
-        try {
-          let videoData: VideoData = {
-            videoId: this.movieFileId,
-            videoSrc: this.url!,
-            title: this.title!,
-            duration: this.duration,
-            posterUrl: this.posterUrl,
-            currentTime: this.currentTime
-          }
-          //修改顶部
-          await VideoSessionController.setAVMetadata(videoData, this.playListOrigin?.map(item => {
-            let videoDataItem: VideoData = {
-              videoId: this.movieFileId,
-              videoSrc: this.url!,
-              title: this.title!,
-              duration: this.duration,
-              posterUrl: this.posterUrl,
-              currentTime: this.currentTime
-            }
-            return videoDataItem;
-          }))
-          this.playerControl.initPlayer(videoData)
-
-        } catch (e) {
-          logError(LogConstants.player, `投播其他影片 error ${e}`)
-        }
-      }
-      return;
-    }
-
-
-    if (this.videoEngineType === 1) {
-      // this.videoController = new VideoController()
-    } else if (videoEngineType === 2) {
-      this._initFfmpegDelayPlay(extra! as object);
-    } else if (videoEngineType === 3) {
-      this._initAvPlayer();
-    }
-  }
-
-  async _initFfmpegDelayPlay(context: object) {
-    this.playerControl = new FfmpegPlayerController()
-    this.playerControl?.listenPlayerEvent(this.listenPlayerStateHandle!)
-    await this.playerControl?.initPlayer({
-      videoId: this.movieFileId,
-      videoSrc: this.url!,
-      extra: context,
-      title: this.title!,
-      duration: this.duration,
-      currentTime: this.currentTime
-    })
-
-
-  }
-
-  async _initAvPlayer() {
-
-    try {
-      this.playerControl = new AvPlayerController()
-      this.playerControl.listenPlayerEvent(this.listenPlayerStateHandle!)
-      this.videoPlayerSurfaceId =
-        this.videoPlayerXComponentController.getXComponentSurfaceId();
-      logInfo(LogConstants.player, "XComponent SurfaceId: " + this.videoPlayerSurfaceId)
-      await this.playerControl.initPlayer({
-        videoId: this.movieFileId,
-        surfaceId: this.videoPlayerSurfaceId,
-        videoSrc: this.url!,
-        title: this.title!,
-        duration: this.duration,
-        currentTime: this.currentTime
-      })
-    } catch (e) {
-      logError(LogConstants.player, `initVideoPlayer error ${e}`)
-    }
-  }
-
-  stopNextCountDown() {
-    clearInterval(this.nextInterval)
-  }
-
-  toggleLock() {
-    this.lock = !this.lock
-  }
-
-  startCompleteCountDown() {
-    this.nextRestSeconds = 5
-    this.nextInterval = setInterval(() => {
-      this.nextRestSeconds = this.nextRestSeconds - 1
-      if (this.nextRestSeconds <= 0) {
-        this.stopNextCountDown()
-        this.playNext()
-        this.nextDialogController?.close()
-      }
-
-    }, 1000)
-  }
-
-  async chooseSubtitle(subtitleId: number) {
-    if (this.subtitleId === subtitleId) {
-      this.subtitleId = undefined
-      this.subtitleDialogController?.close()
-      return;
-    }
-
-
-    this.subtitleId = subtitleId
-    this.subtitleDialogController?.close()
-    let subtitleContent: string =
-      await MovieService.getInstance().subtitleContent(subtitleId, { httpCancel: this.httpCancel })
-    logInfo(LogConstants.player, `subtitleContent is ${subtitleContent}`)
-    this.subtitleShower.init(subtitleContent)
-  }
-
-  playPre() {
-    if (this.preBtnStatus === 2) {
-      return;
-    }
-    let index: number = this.playListOrigin!.findIndex((v) => {
-      return v.movieId === this.movieId || v.movieFileId == this.movieFileId
-    }) - 1;
-    if (index === 0) {
-      this.preBtnStatus = 2
-    } else {
-      this.preBtnStatus = 1
-    }
-    if (index === this.playListOrigin!.length - 1) {
-      this.nextBtnStatus = 2
-    } else {
-      this.nextVideo = this.playListOrigin![index+1];
-      this.nextBtnStatus = 1
-    }
-
-    this.init({
-      title: this.playListOrigin![index].title,
-      movieFileId: this.playListOrigin![index].movieFileId,
-      movieId: this.playListOrigin![index].movieId,
-      posterUrl: this.playListOrigin![index].posterUrl,
-      playList: this.playListOrigin
-    }, true)
-
-
-  }
-
-  playNext() {
-    if (this.nextBtnStatus === 2) {
-      return;
-    }
-    let index: number = this.playListOrigin!.findIndex((v) => {
-      return v.movieId === this.movieId || v.movieFileId == this.movieFileId
-    }) + 1;
-    if (index === 0) {
-      this.preBtnStatus = 2
-    } else {
-      this.preBtnStatus = 1
-    }
-    if (index === this.playListOrigin!.length - 1) {
-      this.nextBtnStatus = 2
-    } else {
-      this.nextVideo = this.playListOrigin![index+1];
-      this.nextBtnStatus = 1
-    }
-    this.init({
-      title: this.playListOrigin![index].title,
-      movieFileId: this.playListOrigin![index].movieFileId,
-      movieId: this.playListOrigin![index].movieId,
-      posterUrl: this.playListOrigin![index].posterUrl,
-      playList: this.playListOrigin
-    }, true)
-  }
-
-  refreshBtnStatus() {
-    if (!(this.playListOrigin && this.playListOrigin.length > 0)) {
-      return;
-    }
-    let index: number = this.playListOrigin!.findIndex((v) => {
-      return v.movieId === this.movieId || v.movieFileId == this.movieFileId
-    })
-    if (index === 0) {
-      this.preBtnStatus = 2
-    } else {
-      this.preBtnStatus = 1
-    }
-    if (index === this.playListOrigin!.length - 1) {
-      this.nextBtnStatus = 2
-    } else {
-      this.nextVideo = this.playListOrigin![index+1];
-      this.nextBtnStatus = 1
-    }
-  }
-
-  async init(playerParam: PlayerParam, needReset: boolean = false) {
-    if (needReset) {
-      logInfo(LogConstants.player, `needReset url is ${this.url} progress is ${this.progress}`)
-      await this.stop()
-      await this.release()
-      // this.initFfmpegDelayPlay(this.ffmpegContext!)
-    } else {
-      this.playListInitIndex = 0;
-      this.versionListInitIndex = 0;
-      this.versionMovieFileLength = 0;
-    }
+  async init(playerParam: PlayerParam) {
+    logInfo(LogConstants.player, `needReset url is ${this.url} progress is ${this.progress}`)
+    await this.stop()
+    await this.release()
+    this.playListInitIndex = 0;
+    this.versionListInitIndex = 0;
+    this.versionMovieFileLength = 0;
     this.subtitleId = undefined
+    this.playListOrigin = undefined
+    this.nextBtnStatus = 0;
+    this.preBtnStatus = 0;
+    this.playList.setData([])
 
 
-    logInfo(LogConstants.player, `init param is ${JSON.stringify(playerParam)} needReset is ${needReset}`)
-    this.title = "";
-    if (playerParam.title) {
-      this.title = playerParam.title
-    }
-    if (playerParam.posterUrl) {
-      this.posterUrl = playerParam.posterUrl
-    }
+    logInfo(LogConstants.player, `init param is ${JSON.stringify(playerParam)}`)
+    this.title = playerParam.title??""
+    this.posterUrl = playerParam.posterUrl
     this.playListOrigin = playerParam.playList
     if (playerParam.playList) {
       this.playList.setData(playerParam.playList)
@@ -580,6 +287,305 @@ export class VideoPlayerViewModel {
 
   }
 
+
+  avCastStateChange(state: AVCastPickerState) {
+    if (state === AVCastPickerState.STATE_APPEARING) {
+      this.isShowAVPlayerController = true;
+      clearTimeout(this.avPlayerControllerTimeID);
+    } else {
+      this.avPlayerControllerTimeID = setTimeout(() => {
+        this.isShowAVPlayerController = false;
+      }, 2000)
+    }
+  }
+
+  /**
+   * 初始化avCast session
+   */
+  async initAvSession() {
+    //  初始化
+    await VideoSessionController.init(WindowUtils.getUiContext()
+      .getHostContext() as common.UIAbilityContext);
+    // 配置session
+    logInfo(LogConstants.player, "videoPlayerViewModel configSession")
+    //配置会话 元数据 顶部的视频播放进度（当前播放的进度
+    let videoData: VideoData = {
+      videoId: this.movieFileId,
+      videoSrc: this.url!,
+      posterUrl: this.posterUrl,
+      title: this.title!,
+      duration: this.duration,
+      currentTime: this.currentTime,
+    }
+    await VideoSessionController.setAVMetadata(videoData, this.playListOrigin ? this.playListOrigin.map(item => {
+      let videoDataItem: VideoData = {
+        videoId: item.movieId ? item.movieId : item.movieFileId ? item.movieFileId : item.tvId!,
+        videoSrc: "",
+        title: item.title!,
+        duration: 0,
+        posterUrl: item.posterUrl,
+        currentTime: 0
+      }
+      return videoDataItem;
+    }) : undefined);
+
+    if (this.playListOrigin) {
+      let index =
+        this.playListOrigin.findIndex(item => item.movieId === this.movieId || item.movieFileId === this.movieFileId)
+
+      if (index > 0) {
+        VideoSessionController.enablePrevious()
+      } else {
+        VideoSessionController.disablePrevious()
+      }
+
+      if (index < this.playListOrigin.length - 1) {
+        VideoSessionController.enableNext()
+      } else {
+        VideoSessionController.disableNext()
+      }
+
+    }
+
+
+    //配置会话播放状态
+    await VideoSessionController.initAvSessionPlayState(this.currentTime, this.duration);
+    // [Start ArticleCitationsSetExtras]
+    try {
+      await VideoSessionController.videoSession?.setExtras({
+        'requireAbilityList': ['url-cast']
+      })
+    } catch (error) {
+      logError(LogConstants.player, `videoPlayerViewModel setExtras error ${JSON.stringify(error)}`)
+    }
+    //添加监听
+    VideoSessionController.listenSessionEvent(this.listenSessionEvent)
+    await VideoSessionController.setAvSessionState(avSession.PlaybackState.PLAYBACK_STATE_PREPARE)
+    //TODO this.playerControl.onSpeedChange(async (newSpeed: number) => {
+    //   VideoSessionController?.setAvSessionSpeed(newSpeed);
+    // });
+
+  }
+
+
+  //TODO 文件-花絮
+  //TODO 文件-额外的
+  async initPlayer() {
+    try {
+      logInfo(LogConstants.player,
+        `videoPlayerViewModel initPlayer isCast is ${VideoSessionController.isCast} ,videoEngineType is ${this.videoEngineType}`)
+
+      await this.playerControl?.release()
+      if (VideoSessionController.isCast) {
+
+        let avCastController = await VideoSessionController.videoSession!.getAVCastController();
+
+        let videoCastController = new VideoCastController(avCastController);
+        VideoSessionController.videoCastController = videoCastController
+        await this.playerControl?.release()
+        this.playerControl = videoCastController
+        logInfo(LogConstants.player, `videoPlayerViewModel listenPlayerEvent is ${this.listenPlayerStateHandle}`)
+        this.playerControl.listenPlayerEvent(this.listenPlayerStateHandle!)
+        this.playerControl.initPlayer({
+          videoId: this.movieFileId,
+          videoSrc: this.url!,
+          title: this.title!,
+          // description: this.title!,
+          // head: $r("app.media.play"),
+          // index: 0,
+          currentTime: this.currentTime,
+          duration: this.duration,
+        })
+      } else {
+        //初始化avPlayer或者ffmpegPlayer
+        await this.initVideoPlayer(this.videoEngineType)
+      }
+    } catch (e) {
+      logError(LogConstants.player, `initPlayer error ${e}`)
+    }
+  }
+
+  async initVideoPlayer(videoEngineType: number, extra?: object) {
+    if (VideoSessionController.isCast) {
+      //判断是否是同一个视频。不是则投播新影片
+      logInfo(LogConstants.player, `恢复投播状态`)
+      VideoSessionController.listenSessionEvent(this.listenSessionEvent)
+      this.playerControl = VideoSessionController.videoCastController!
+      //监听播放状态
+      this.playerControl.listenPlayerEvent(this.listenPlayerStateHandle!)
+      if (VideoSessionController.videoId !== this.movieFileId) {
+        logInfo(LogConstants.player, `投播其他影片：${this.movieFileId} ：${this.url}}`)
+        try {
+          let videoData: VideoData = {
+            videoId: this.movieFileId,
+            videoSrc: this.url!,
+            title: this.title!,
+            duration: this.duration,
+            posterUrl: this.posterUrl,
+            currentTime: this.currentTime
+          }
+          //修改顶部
+          await VideoSessionController.setAVMetadata(videoData)
+          this.playerControl.initPlayer(videoData)
+
+        } catch (e) {
+          logError(LogConstants.player, `投播其他影片 error ${e}`)
+        }
+      }
+      return;
+    }
+
+
+    if (this.videoEngineType === 1) {
+      // this.videoController = new VideoController()
+    } else if (videoEngineType === 2) {
+      this._initFfmpegDelayPlay(extra! as object);
+    } else if (videoEngineType === 3) {
+      this._initAvPlayer();
+    }
+  }
+
+  async _initFfmpegDelayPlay(context: object) {
+    this.playerControl = new FfmpegPlayerController()
+    this.playerControl?.listenPlayerEvent(this.listenPlayerStateHandle!)
+    await this.playerControl?.initPlayer({
+      videoId: this.movieFileId,
+      videoSrc: this.url!,
+      extra: context,
+      title: this.title!,
+      duration: this.duration,
+      currentTime: this.currentTime
+    })
+
+
+  }
+
+  async _initAvPlayer() {
+
+    try {
+      this.playerControl = new AvPlayerController()
+      this.playerControl.listenPlayerEvent(this.listenPlayerStateHandle!)
+      this.videoPlayerSurfaceId =
+        this.videoPlayerXComponentController.getXComponentSurfaceId();
+      logInfo(LogConstants.player, "XComponent SurfaceId: " + this.videoPlayerSurfaceId)
+      await this.playerControl.initPlayer({
+        videoId: this.movieFileId,
+        surfaceId: this.videoPlayerSurfaceId,
+        videoSrc: this.url!,
+        title: this.title!,
+        duration: this.duration,
+        currentTime: this.currentTime
+      })
+    } catch (e) {
+      logError(LogConstants.player, `initVideoPlayer error ${e}`)
+    }
+  }
+
+  stopNextCountDown() {
+    clearInterval(this.nextInterval)
+  }
+
+  toggleLock() {
+    this.lock = !this.lock
+  }
+
+  startCompleteCountDown() {
+    this.nextRestSeconds = 5
+    this.nextInterval = setInterval(() => {
+      this.nextRestSeconds = this.nextRestSeconds - 1
+      if (this.nextRestSeconds <= 0) {
+        this.stopNextCountDown()
+        this.playNext()
+        this.nextDialogController?.close()
+      }
+
+    }, 1000)
+  }
+
+  async chooseSubtitle(subtitleId: number) {
+    if (this.subtitleId === subtitleId) {
+      this.subtitleId = undefined
+      this.subtitleDialogController?.close()
+      return;
+    }
+
+
+    this.subtitleId = subtitleId
+    this.subtitleDialogController?.close()
+    let subtitleContent: string =
+      await MovieService.getInstance().subtitleContent(subtitleId, { httpCancel: this.httpCancel })
+    logInfo(LogConstants.player, `subtitleContent is ${subtitleContent}`)
+    this.subtitleShower.init(subtitleContent)
+  }
+
+  /**
+   * 播放上一部
+   */
+  playPre() {
+    if (this.preBtnStatus === 2) {
+      return;
+    }
+    let preIndex: number = this.playListOrigin!.findIndex((v) => {
+      return v.movieId === this.movieId || v.movieFileId == this.movieFileId
+    }) - 1;
+
+    this.init({
+      title: this.playListOrigin![preIndex].title,
+      movieFileId: this.playListOrigin![preIndex].movieFileId,
+      movieId: this.playListOrigin![preIndex].movieId,
+      posterUrl: this.playListOrigin![preIndex].posterUrl,
+      playList: this.playListOrigin
+    })
+
+
+  }
+
+  /**
+   * 播放下一部
+   */
+  playNext() {
+    if (this.nextBtnStatus === 2) {
+      return;
+    }
+    let nextIndex: number = this.playListOrigin!.findIndex((v) => {
+      return v.movieId === this.movieId || v.movieFileId == this.movieFileId
+    }) + 1;
+
+    this.init({
+      title: this.playListOrigin![nextIndex].title,
+      movieFileId: this.playListOrigin![nextIndex].movieFileId,
+      movieId: this.playListOrigin![nextIndex].movieId,
+      posterUrl: this.playListOrigin![nextIndex].posterUrl,
+      playList: this.playListOrigin
+    })
+  }
+
+  /**
+   * 刷新按钮状态
+   */
+  refreshBtnStatus() {
+    logInfo(LogConstants.player, `检测 nextBtn 和 preBtn 状态 ${this.playListOrigin?.length}`)
+
+    if (!(this.playListOrigin && this.playListOrigin.length > 0)) {
+      return;
+    }
+    let index: number = this.playListOrigin!.findIndex((v) => {
+      return v.movieId === this.movieId || v.movieFileId == this.movieFileId
+    })
+    if (index === 0) {
+      this.preBtnStatus = 2
+    } else {
+      this.preBtnStatus = 1
+    }
+    if (index === this.playListOrigin!.length - 1) {
+      this.nextBtnStatus = 2
+    } else {
+      this.nextVideo = this.playListOrigin![index+1];
+      this.nextBtnStatus = 1
+    }
+  }
+
+
   async getMovieFileInfo() {
     try {
       let info = await MovieFileService.getInstance().movieFileInfo(this.movieFileId, { httpCancel: this.httpCancel })
@@ -620,9 +626,12 @@ export class VideoPlayerViewModel {
    * @param height
    */
   initPlayerSize() {
-    this.screenWidth = px2vp(display.getDefaultDisplaySync().width);
-    this.screenHeight = px2vp(display.getDefaultDisplaySync().height);
-
+    try {
+      this.screenWidth = WindowUtils.getUiContext().px2vp(display.getDefaultDisplaySync().width);
+      this.screenHeight = WindowUtils.getUiContext().px2vp(display.getDefaultDisplaySync().height);
+    } catch (e) {
+      logError(LogConstants.player, `获取屏幕尺寸异常 ${JSON.stringify(e)}`)
+    }
     let wh = this.videoWidth / this.videoHeight
     //横屏
     if (this.screenWidth >= this.screenHeight) {

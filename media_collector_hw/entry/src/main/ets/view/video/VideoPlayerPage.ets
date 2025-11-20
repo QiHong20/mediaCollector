@@ -641,7 +641,7 @@ export struct VideoPlayerPage {
             movieId: item.movieId,
             posterUrl: this.videoPlayerViewModel.posterUrl,
             playList: this.videoPlayerViewModel.playListOrigin
-          }, true)
+          })
         })
         .width("100%")
         .padding(10)
@@ -692,7 +692,7 @@ export struct VideoPlayerPage {
             movieId: item.movieId,
             posterUrl: item.posterUrl,
             playList: this.videoPlayerViewModel.playListOrigin
-          }, true)
+          })
         })
         .height(35)
         .width("100%")
