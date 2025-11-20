@@ -50,7 +50,7 @@ class VideoSessionController {
    */
 
   connectionState: avSession.ConnectionState = avSession.ConnectionState.STATE_DISCONNECTED;
-  isCast: boolean = false;
+  isCasting: boolean = false;
   public videoSession?: avSession.AVSession;
   sessionEventListener: Array<(event: SessionEvent, extra?: object | number) => void> = []
   public videoCastController?: VideoCastController;
@@ -309,7 +309,7 @@ class VideoSessionController {
         }
       });
     } catch (e) {
-      logError(LogConstants.player, `setAvSessionPosition error ${JSON.stringify(e)}`)
+      logError(LogConstants.player, `setAvSessionPosition error ${position} , ${JSON.stringify(e)}`)
     }
   }
 
@@ -379,7 +379,7 @@ class VideoSessionController {
       this.videoSession.on('outputDeviceChange',
         (state: avSession.ConnectionState, device: avSession.OutputDeviceInfo) => {
           this.connectionState = state;
-          this.isCast = (state === avSession.ConnectionState.STATE_CONNECTED &&
+          this.isCasting = (state === avSession.ConnectionState.STATE_CONNECTED &&
             device.devices[0].castCategory === avSession.AVCastCategory.CATEGORY_REMOTE)
 
           this.deviceName = device.devices[0].deviceName;

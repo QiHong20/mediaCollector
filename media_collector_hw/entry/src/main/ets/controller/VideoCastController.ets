@@ -406,7 +406,7 @@ export class VideoCastController extends PlayerBaseController {
     try {
       await this.avCastController?.sendControlCommand(avCommand);
     } catch (error) {
-      logError(LogConstants.player, `seekTo error ${error}`);
+      logError(LogConstants.player, `video cast seekTo error ${error}`);
     }
   }
 

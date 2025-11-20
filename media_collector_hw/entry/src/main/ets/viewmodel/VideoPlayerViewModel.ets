@@ -27,6 +27,7 @@ import { common } from '@kit.AbilityKit';
 import { avSession } from '@kit.AVSessionKit';
 import VideoSessionController, { OutputDeviceChangeData, SessionEvent } from '../controller/VideoSessionController';
 import { ResourceService } from '../service/ResourceService';
+import { VideoCastController } from '../controller/VideoCastController';
 
 /**
  * 播放页面视图模型
@@ -104,7 +105,8 @@ export class VideoPlayerViewModel {
   subtitleLine: string = "";
   videoPlayerXComponentController: XComponentController = new XComponentController();
   videoPlayerSurfaceId: string = '';
-  playerControl?: PlayerBaseController;
+  playerController?: PlayerBaseController;
+  lastPlayerController?: PlayerBaseController;
   isShowAVPlayerController: boolean = false;
   avPlayerControllerTimeID: number = 0;
   // 监听播放器状态
@@ -123,8 +125,6 @@ export class VideoPlayerViewModel {
     await this.initDefaultConfig()
     await this.releasePlayer()
 
-
-    logInfo(LogConstants.player, `init param is ${JSON.stringify(playerParam)}`)
     this.title = playerParam.title ?? ""
     this.posterUrl = playerParam.posterUrl
     this.playListOrigin = playerParam.playList
@@ -156,34 +156,6 @@ export class VideoPlayerViewModel {
    * @param extra
    */
   async initVideoPlayer(extra?: object) {
-    if (VideoSessionController.isCast) {
-      //判断是否是同一个视频。不是则投播新影片
-      logInfo(LogConstants.player, `恢复投播状态`)
-      VideoSessionController.listenSessionEvent(this.listenSessionEvent)
-      this.playerControl = VideoSessionController.videoCastController!
-      //监听播放状态
-      this.playerControl.listenPlayerEvent(this.listenPlayerStateHandle!)
-      if (VideoSessionController.videoId !== this.movieFileId) {
-        logInfo(LogConstants.player, `投播其他影片：${this.movieFileId} ：${this.url}}`)
-        try {
-          let videoData: VideoData = {
-            videoId: this.movieFileId,
-            videoSrc: this.url!,
-            title: this.title!,
-            duration: this.duration,
-            posterUrl: this.posterUrl,
-            currentTime: this.currentTime
-          }
-          //修改顶部
-          await VideoSessionController.setAVMetadata(videoData)
-          this.playerControl.initPlayer(videoData)
-
-        } catch (e) {
-          logError(LogConstants.player, `投播其他影片 error ${e}`)
-        }
-      }
-      return;
-    }
 
 
     if (this.videoEngineType === 1) {
@@ -428,7 +400,7 @@ export class VideoPlayerViewModel {
     //添加监听
     VideoSessionController.listenSessionEvent(this.listenSessionEvent)
     await VideoSessionController.setAvSessionState(avSession.PlaybackState.PLAYBACK_STATE_PREPARE)
-    //TODO this.playerControl.onSpeedChange(async (newSpeed: number) => {
+    //TODO this.playerController.onSpeedChange(async (newSpeed: number) => {
     //   VideoSessionController?.setAvSessionSpeed(newSpeed);
     // });
 
@@ -440,20 +412,20 @@ export class VideoPlayerViewModel {
   // async initPlayer() {
   //   try {
   //     logInfo(LogConstants.player,
-  //       `videoPlayerViewModel initPlayer isCast is ${VideoSessionController.isCast} ,videoEngineType is ${this.videoEngineType}`)
+  //       `videoPlayerViewModel initPlayer isCasting is ${VideoSessionController.isCasting} ,videoEngineType is ${this.videoEngineType}`)
   //
-  //     await this.playerControl?.release()
-  //     if (VideoSessionController.isCast) {
+  //     await this.playerController?.release()
+  //     if (VideoSessionController.isCasting) {
   //
   //       let avCastController = await VideoSessionController.videoSession!.getAVCastController();
   //
   //       let videoCastController = new VideoCastController(avCastController);
   //       VideoSessionController.videoCastController = videoCastController
-  //       await this.playerControl?.release()
-  //       this.playerControl = videoCastController
+  //       await this.playerController?.release()
+  //       this.playerController = videoCastController
   //       logInfo(LogConstants.player, `videoPlayerViewModel listenPlayerEvent is ${this.listenPlayerStateHandle}`)
-  //       this.playerControl.listenPlayerEvent(this.listenPlayerStateHandle!)
-  //       this.playerControl.initPlayer({
+  //       this.playerController.listenPlayerEvent(this.listenPlayerStateHandle!)
+  //       this.playerController.initPlayer({
   //         videoId: this.movieFileId,
   //         videoSrc: this.url!,
   //         title: this.title!,
@@ -473,9 +445,9 @@ export class VideoPlayerViewModel {
   // }
 
   async _initFfmpegDelayPlay(context: object) {
-    this.playerControl = new FfmpegPlayerController()
-    this.playerControl?.listenPlayerEvent(this.listenPlayerStateHandle!)
-    await this.playerControl?.initPlayer({
+    this.playerController = new FfmpegPlayerController()
+    this.playerController?.listenPlayerEvent(this.listenPlayerStateHandle!)
+    await this.playerController?.initPlayer({
       videoId: this.movieFileId,
       videoSrc: this.url!,
       extra: context,
@@ -490,12 +462,12 @@ export class VideoPlayerViewModel {
   async _initAvPlayer() {
 
     try {
-      this.playerControl = new AvPlayerController()
-      this.playerControl.listenPlayerEvent(this.listenPlayerStateHandle!)
+      this.playerController = new AvPlayerController()
+      this.playerController.listenPlayerEvent(this.listenPlayerStateHandle!)
       this.videoPlayerSurfaceId =
         this.videoPlayerXComponentController.getXComponentSurfaceId();
       logInfo(LogConstants.player, "XComponent SurfaceId: " + this.videoPlayerSurfaceId)
-      await this.playerControl.initPlayer({
+      await this.playerController.initPlayer({
         videoId: this.movieFileId,
         surfaceId: this.videoPlayerSurfaceId,
         videoSrc: this.url!,
@@ -641,7 +613,7 @@ export class VideoPlayerViewModel {
   }
 
   rate(rate: number) {
-    this.playerControl?.speedRate(rate)
+    this.playerController?.speedRate(rate)
 
 
   }
@@ -742,7 +714,7 @@ export class VideoPlayerViewModel {
 
   async stop() {
     try {
-      await this.playerControl?.stop()
+      await this.playerController?.stop()
     } catch (e) {
       logError(LogConstants.player, `stop error is ${JSON.stringify(e)}`)
     }
@@ -750,7 +722,7 @@ export class VideoPlayerViewModel {
 
   async reset() {
     try {
-      await this.playerControl?.reset()
+      await this.playerController?.reset()
     } catch (e) {
       logError(LogConstants.player, `stop reset is ${JSON.stringify(e)}`)
     }
@@ -760,8 +732,10 @@ export class VideoPlayerViewModel {
   async releasePlayer() {
     try {
       this.url = undefined
-      await this.playerControl?.release()
-      this.playerControl = undefined;
+      if (!VideoSessionController.isCasting) {
+        await this.playerController?.release()
+      }
+      this.playerController = undefined;
       this.videoEngineType = -1
     } catch (e) {
       logError(LogConstants.player, `release error is ${JSON.stringify(e)}`)
@@ -770,7 +744,7 @@ export class VideoPlayerViewModel {
 
   pause() {
     try {
-      this.playerControl?.pause()
+      this.playerController?.pause()
     } catch (e) {
       logError(LogConstants.player, `pause error is ${JSON.stringify(e)}`)
     }
@@ -786,11 +760,11 @@ export class VideoPlayerViewModel {
   }
 
   resume() {
-    this.playerControl?.start()
+    this.playerController?.start()
   }
 
   start() {
-    this.playerControl?.start()
+    this.playerController?.start()
   }
 
 
@@ -811,9 +785,9 @@ export class VideoPlayerViewModel {
     logInfo(LogConstants.player,
       `willSeekProgress is ${this.willSeekProgress} duration is ${this.duration} this.willSeekProgress * this.duration is ${this.willSeekProgress /
         100 * this.duration}`)
-    await this.playerControl?.pause()
-    await this.playerControl?.seekTo(this.willSeekProgress / 100 * this.duration)
-    await this.playerControl?.start()
+    await this.playerController?.pause()
+    await this.playerController?.seekTo(this.willSeekProgress / 100 * this.duration)
+    await this.playerController?.start()
   }
 
   willSeekPercentage(percentage: number) {
@@ -877,17 +851,58 @@ export class VideoPlayerViewModel {
     switch (event) {
       case "timeUpdate":
         if (!this.isSeek) {
-          this.updateTime(extra as number)
+          let time = extra as number
+          if (time !== 0) {
+            this.updateTime(time)
+          }
         }
         break;
       case "prepared":
         logInfo(LogConstants.player, `player prepared  will seek to ${this.currentTime}`)
-        // 初始化avSession
-        await this.initAvSession();
-        //播放器跳转
-        await this.playerControl?.seekTo(this.currentTime);
-        //播放器启动
-        await this.playerControl?.start()
+        //初始化avSession
+        if (VideoSessionController.isCasting) {
+
+          //判断是否是同一个视频。不是则投播新影片
+          logInfo(LogConstants.player, `恢复投播状态`)
+
+          VideoSessionController.listenSessionEvent(this.listenSessionEvent)
+          await this.playerController?.seekTo(this.currentTime);
+          await this.playerController?.pause()
+          this.lastPlayerController = this.playerController;
+          this.playerController = VideoSessionController.videoCastController
+          //监听播放状态
+
+          this.playerController?.listenPlayerEvent(this.listenPlayerStateHandle)
+          if (VideoSessionController.videoId !== this.movieFileId) {
+            logInfo(LogConstants.player, `投播其他影片：${this.movieFileId} ：${this.url}}`)
+            try {
+              let videoData: VideoData = {
+                videoId: this.movieFileId,
+                videoSrc: this.url!,
+                title: this.title!,
+                duration: this.duration,
+                posterUrl: this.posterUrl,
+                currentTime: this.currentTime
+              }
+              //修改顶部
+              await VideoSessionController.setAVMetadata(videoData)
+              this.playerController?.initPlayer(videoData)
+
+            } catch (e) {
+              logError(LogConstants.player, `投播其他影片 error ${e}`)
+            }
+          }
+
+
+        } else {
+          // 初始化avSession
+          await this.initAvSession();
+          //播放器跳转
+          await this.playerController?.seekTo(this.currentTime);
+          //播放器启动
+          await this.playerController?.start()
+        }
+
 
         // VideoSessionController.videoSession?.setAVQueueTitle("testTitle")
         // //添加播放列表
@@ -942,7 +957,7 @@ export class VideoPlayerViewModel {
   //   logInfo(LogConstants.player, `handleCastEvent: ${castEvent}, ${JSON.stringify(extra)}`)
   //   switch (castEvent) {
   //     case "playNext":
-  //       this.playerControl?.start()
+  //       this.playerController?.start()
   //       break;
   //     case "state":
   //       let state = extra as avSession.AVPlaybackState
@@ -964,6 +979,41 @@ export class VideoPlayerViewModel {
   // }
 
   /**
+   * 投播到远程设备
+   */
+  async castVideoToRemoteDevice() {
+    // 创建视频会话控制
+    let videoCastController = new VideoCastController(await VideoSessionController.videoSession!.getAVCastController());
+    VideoSessionController.videoCastController = videoCastController
+    // 释放播放器
+    await this.playerController?.pause()
+    this.lastPlayerController = this.playerController
+    // 创建视频会话控制
+    this.playerController = videoCastController
+    logInfo(LogConstants.player, `videoPlayerViewModel listenPlayerEvent is ${this.listenPlayerStateHandle}`)
+    this.playerController.listenPlayerEvent(this.listenPlayerStateHandle!)
+    // 初始化播放器
+    this.playerController.initPlayer({
+      videoId: this.movieFileId,
+      videoSrc: this.url!,
+      title: this.title!,
+      currentTime: this.currentTime,
+      duration: this.duration,
+    })
+  }
+
+  /**
+   * 恢复会话
+   */
+  async resumeCastToLocalVideoPlayer() {
+    logInfo(LogConstants.player, `resumeCastToLocalVideoPlayer:  this currentTime is ${this.currentTime}`)
+    let currentTime = this.currentTime
+    this.playerController = this.lastPlayerController;
+    await this.playerController?.seekTo(currentTime)
+    await this.playerController?.resume()
+  }
+
+  /**
    * 处理会话事件
    * @param sessionEvent 会话事件
    * @param extra 额外数据
@@ -971,34 +1021,34 @@ export class VideoPlayerViewModel {
   async handleSessionEvent(sessionEvent: SessionEvent, extra?: number | object) {
     switch (sessionEvent) {
       case "play":
-        this.playerControl?.start()
+        this.playerController?.start()
         break;
       case "pause":
-        this.playerControl?.pause()
+        this.playerController?.pause()
         break;
       case "stop":
-        this.playerControl?.pause()
+        this.playerController?.pause()
 
         break;
       case "seek":
-        this.playerControl?.seekTo(extra as number);
+        this.playerController?.seekTo(extra as number);
 
         break;
       case "fastForward":
         if (extra) {
-          this.playerControl?.seekTo(this.playerControl!.currentTime + (extra as number) * 1000);
+          this.playerController?.seekTo(this.playerController!.currentTime + (extra as number) * 1000);
 
         } else {
-          this.playerControl?.seekTo(this.playerControl!.currentTime + 15000);
+          this.playerController?.seekTo(this.playerController!.currentTime + 15000);
         }
 
         break;
       case "rewind":
         if (extra) {
-          this.playerControl?.seekTo(this.playerControl!.currentTime - (extra as number) * 1000);
+          this.playerController?.seekTo(this.playerController!.currentTime - (extra as number) * 1000);
 
         } else {
-          this.playerControl?.seekTo(this.playerControl!.currentTime - 15000);
+          this.playerController?.seekTo(this.playerController!.currentTime - 15000);
         }
         break;
       case "playNext":
@@ -1022,19 +1072,14 @@ export class VideoPlayerViewModel {
         if (device.devices[0].castCategory === avSession.AVCastCategory.CATEGORY_REMOTE &&
           connectState === avSession.ConnectionState.STATE_CONNECTED) {
           // 连接成功remote设备
-          this.playerControl?.pause()
-          //TODO await this.initPlayer()
+          // 暂停当前播放器
+          await this.castVideoToRemoteDevice();
 
         } else if (device.devices[0].castCategory === avSession.AVCastCategory.CATEGORY_REMOTE &&
           connectState === avSession.ConnectionState.STATE_DISCONNECTED) {
           await VideoSessionController?.stopCasting();
-          //TODO await this.initPlayer()
-          //断开remote设备
-          //TODO if (this.avCastController) {
-          //   await this.avCastController.releaseAVCast();
-          //   await VideoSessionController!.stopCasting();
-          //   this.avCastController = undefined;
-          // }
+          // 断开remote设备
+          this.resumeCastToLocalVideoPlayer()
           //TODO 断开连接
 
         }
@@ -1060,8 +1105,8 @@ export class VideoPlayerViewModel {
   async destroy() {
     WindowUtils.showStatus();
     this.videoEngineType = -1;
-    logInfo(LogConstants.player, `videoPlayer videw Model destroy ,isCast is ${VideoSessionController.isCast}`)
-    if (!VideoSessionController.isCast) {
+    logInfo(LogConstants.player, `videoPlayer videw Model destroy ,isCasting is ${VideoSessionController.isCasting}`)
+    if (!VideoSessionController.isCasting) {
       await this.stop();
       await this.releasePlayer();
       await VideoSessionController.releaseAvSessionListener()
