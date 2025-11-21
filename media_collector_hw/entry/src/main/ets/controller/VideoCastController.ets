@@ -86,6 +86,9 @@ export class VideoCastController extends PlayerBaseController {
       this.avCastController.off('playNext');
       this.avCastController.off('playPrevious');
       this.avCastController.off('endOfStream');
+      this.avCastController.off('keyRequest');
+      this.avCastController.off('validCommandChange');
+      this.avCastController.off('error');
     } catch (e) {
       logError(LogConstants.player, `off error ${JSON.stringify(e)}`)
     }
@@ -141,7 +144,7 @@ export class VideoCastController extends PlayerBaseController {
         };
         // [End ArticleCitationsInitLocalWork]
       } catch (err) {
-        hilog.error(0x0000, TAG, `open file ${err}`);
+        logError(LogConstants.player, `open file error ${err}`);
         return;
       }
     }
@@ -182,8 +185,7 @@ export class VideoCastController extends PlayerBaseController {
   }
 
   /**
-   * Sets up AV cast playback state change callbacks.
-   * Handles playback completion, position updates, volume changes and errors.
+   * 设置AVCast事件监听器。
    */
   initAVCastEventListener() {
     logInfo(LogConstants.player, 'setAVCastCallback')
@@ -193,9 +195,14 @@ export class VideoCastController extends PlayerBaseController {
       this.avCastController.on('seekDone', (pos: number) => {
         logInfo(LogConstants.player, `avCastEvent on seekDone pos：${pos} `);
         // this.emitCastEvent('seekDone', pos);
-
-        // this.emitPlayerEvent('playbackStateChange', pos)
-
+      });
+      this.avCastController.on('keyRequest', (assetId: string, requestData: Uint8Array) => {
+        logInfo(LogConstants.player,`avCastEvent keyRequest assetId: ${assetId}, requestData: ${requestData}`);
+      });
+      this.avCastController.on('validCommandChange', (validCommands: avSession.AVCastControlCommandType[]) => {
+        logInfo(LogConstants.player, `avCastEvent validCommandChange : SUCCESS : size : ${validCommands.length}`);
+        logInfo(LogConstants.player,
+          `avCastEvent validCommandChange : SUCCESS : validCommands : ${JSON.stringify(validCommands)}`);
       });
       this.avCastController.on('playNext', async () => {
         logInfo(LogConstants.player, 'avCastEvent playNext');
@@ -226,13 +233,11 @@ export class VideoCastController extends PlayerBaseController {
         } else {
           this.videoIndex = 0;
         }
-        // this.emitCastEvent('endOfStream');
         this.emitPlayerEvent('endOfStream')
 
       });
       this.avCastController.on('error', (error: BusinessError) => {
         logError(LogConstants.player, `error happened, error code: ${error.code}, error message : ${error.message}.`);
-        // this.emitCastEvent('error');
         this.emitPlayerEvent('error')
 
       })
@@ -328,12 +333,8 @@ export class VideoCastController extends PlayerBaseController {
     }
   }
 
-  public async setAVCastSpeed(speed: media.PlaybackSpeed) {
-
-  }
-
   public async speedRate(rate: number): Promise<void> {
-    logInfo(LogConstants.player, `speedRate rate: ${rate}`)
+    logInfo(LogConstants.player, `video cast speedRate rate: ${rate}`)
     switch (rate) {
       case 1:
         let avCommand: avSession.AVCastControlCommand =
