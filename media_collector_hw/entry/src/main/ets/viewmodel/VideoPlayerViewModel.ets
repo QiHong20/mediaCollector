@@ -23,7 +23,6 @@ import { common } from '@kit.AbilityKit';
 import { avSession } from '@kit.AVSessionKit';
 import VideoSessionController, { OutputDeviceChangeData, SessionEvent } from '../controller/VideoSessionController';
 import { VideoCastController } from '../controller/VideoCastController';
-import { FileUtils } from '../utils/FileUtils';
 
 /**
  * 播放页面视图模型
@@ -49,6 +48,7 @@ export class VideoPlayerViewModel {
   willSeekTime: number = 0
   willPreviewTime: number = 0
   isSeek: boolean = false;
+  isPrepared: boolean = false;
   showControl: boolean = false;
   isDebug: boolean = false;
   //毫秒
@@ -195,6 +195,7 @@ export class VideoPlayerViewModel {
     this.preBtnStatus = 0;
     this.duration = 0;
     this.isSeek = false;
+    this.isPrepared = false;
     this.willSeekProgress = 0;
 
     this.willSeekTime = 0;
@@ -241,62 +242,7 @@ export class VideoPlayerViewModel {
       //获取信息
       lastPlayInfo =
         await MovieFileService.getInstance().lastPlayInfo(this.movieFileId, { httpCancel: this.httpCancel })
-    } /* else if (playerParam.movieId) {
-      lastPlayInfo =
-        await MovieService.getInstance().lastPlayInfo(playerParam.movieId, { httpCancel: this.httpCancel })
-      this.movieFileId = lastPlayInfo.movieFileId
-      this.movieId = playerParam.movieId
-    } else if (playerParam.tvId) {
-      lastPlayInfo =
-        await TvService.getInstance().lastPlayInfo(playerParam.tvId, { httpCancel: this.httpCancel })
-      this.movieFileId = lastPlayInfo.movieFileId
-
-    } else if (playerParam.tvSeasonId) {
-      lastPlayInfo =
-        await TvSeasonService.getInstance().lastPlayInfo(playerParam.tvSeasonId, { httpCancel: this.httpCancel })
-      this.movieFileId = lastPlayInfo.movieFileId
-      if (!this.playListOrigin) {
-        this.playListOrigin = (lastPlayInfo as TvLastPlayInfoResponseVO).episodes.map(v => {
-          let playListItem: PlayListItem = {
-            title: `第${v.number}话 ${v.title}`,
-            movieFileId: v.videoFileId,
-            posterUrl: ResourceService.getInstance()
-              .getTvSeasonPosterUrl({
-                id: v.id,
-                width: 320,
-                version: v.posterVersion
-              }),
-          }
-          return playListItem;
-        })
-        if (this.playListOrigin && this.playListOrigin.length > 0) {
-          this.playList.setData(this.playListOrigin)
-        }
-      }
-    } else if (playerParam.tvEpisodeId) {
-      lastPlayInfo =
-        await TvEpisodeService.getInstance().lastPlayInfo(playerParam.tvEpisodeId, { httpCancel: this.httpCancel })
-      this.movieFileId = lastPlayInfo.movieFileId
-      if (!this.playListOrigin) {
-        this.playListOrigin = (lastPlayInfo as TvLastPlayInfoResponseVO).episodes.map(v => {
-          let playListItem: PlayListItem = {
-            title: `第${v.number}话 ${v.title}`,
-            movieFileId: v.videoFileId,
-            posterUrl: ResourceService.getInstance()
-              .getTvEpisodePosterUrl({
-                id: v.id,
-                width: 320,
-                version: v.posterVersion
-              }),
-          }
-          return playListItem;
-        })
-        if (this.playListOrigin && this.playListOrigin.length > 0) {
-          this.playList.setData(this.playListOrigin)
-        }
-      }
-    }*/
-    else {
+    } else {
       logError(LogConstants.player, `异常情况`)
       return;
     }
@@ -459,44 +405,46 @@ export class VideoPlayerViewModel {
     this.subtitleDialogController?.close()
     let subtitleContent: string =
       await MovieService.getInstance().subtitleContent(subtitleId, { httpCancel: this.httpCancel })
-    // logInfo(LogConstants.player, `subtitleContent is ${subtitleContent}`)
-    if (this.videoEngineType === 3) {
-      // avPlayer 设置字幕
-      let subtitleUri=await FileUtils.saveTempFile(WindowUtils.context,"temp.vtt", subtitleContent)
-      const file = fs.openSync(subtitleUri, fs.OpenMode.READ_ONLY);
-
-      this.playerController?.setSubtitleFd(file.fd)
-    } else {
-      this.subtitleShower.init(subtitleContent)
-    }
+    logDebug(LogConstants.player, `subtitleContent is ${subtitleContent}`)
+    //TODO if (this.videoEngineType === 3) {
+    //   // avPlayer 设置字幕
+    //   let subtitleUri=await FileUtils.saveTempFile(WindowUtils.context,"temp.vtt", subtitleContent)
+    //   const file = fs.openSync(subtitleUri, fs.OpenMode.READ_ONLY);
+    //
+    //   this.playerController?.setSubtitleFd(file.fd)
+    // } else {
+    this.subtitleShower.init(subtitleContent)
+    // }
 
   }
 
   /**
    * 播放上一部
    */
-  playPre() {
+  async playPrevious() {
     if (this.preBtnStatus === 2) {
       return;
     }
     let preIndex: number = this.playListOrigin!.findIndex((v) => {
       return v.movieFileId === this.movieFileId
     }) - 1;
-
-    this.init({
-      title: this.playListOrigin![preIndex].title,
-      movieFileId: this.playListOrigin![preIndex].movieFileId,
-      posterUrl: this.playListOrigin![preIndex].posterUrl,
-      playList: this.playListOrigin
-    })
-
+    try {
+      await this.init({
+        title: this.playListOrigin![preIndex].title,
+        movieFileId: this.playListOrigin![preIndex].movieFileId,
+        posterUrl: this.playListOrigin![preIndex].posterUrl,
+        playList: this.playListOrigin
+      })
+    } catch (e) {
+      logError(LogConstants.player, `playPrevious error ${e}`)
+    }
 
   }
 
   /**
    * 播放下一部
    */
-  playNext() {
+  async playNext() {
     if (this.nextBtnStatus === 2) {
       return;
     }
@@ -504,12 +452,16 @@ export class VideoPlayerViewModel {
       return v.movieFileId === this.movieFileId
     }) + 1;
 
-    this.init({
-      title: this.playListOrigin![nextIndex].title,
-      movieFileId: this.playListOrigin![nextIndex].movieFileId,
-      posterUrl: this.playListOrigin![nextIndex].posterUrl,
-      playList: this.playListOrigin
-    })
+    try {
+      await this.init({
+        title: this.playListOrigin![nextIndex].title,
+        movieFileId: this.playListOrigin![nextIndex].movieFileId,
+        posterUrl: this.playListOrigin![nextIndex].posterUrl,
+        playList: this.playListOrigin
+      })
+    } catch (e) {
+      logError(LogConstants.player, `playNext error ${e}`)
+    }
   }
 
   /**
@@ -801,7 +753,7 @@ export class VideoPlayerViewModel {
   async handlePlayerEvent(event: PlayerEvent, extra?: Object | number) {
     switch (event) {
       case "timeUpdate":
-        if (!this.isSeek) {
+        if (!this.isSeek && this.isPrepared) {
           let time = extra as number
           if (time !== 0) {
             this.updateTime(time)
@@ -809,6 +761,7 @@ export class VideoPlayerViewModel {
         }
         break;
       case "prepared":
+        this.isPrepared = true;
         logInfo(LogConstants.player, `player prepared  will seek to ${this.currentTime}`)
         //初始化avSession
         if (VideoSessionController.isCasting) {
@@ -893,38 +846,14 @@ export class VideoPlayerViewModel {
         VideoSessionController.setAvSessionState(avSession.PlaybackState.PLAYBACK_STATE_ERROR)
 
         break;
+      case "playNext":
+        await this.playNext()
+        break;
+      case "playPrevious":
+        await this.playPrevious()
+        break;
     }
   }
-
-  // /**
-  //  * 处理投屏事件
-  //  * @param castEvent 事件类型
-  //  * @param extra 额外数据
-  //  */
-  // async handleCastEvent(castEvent: CastControllerEvent, extra?: number | object) {
-  //   logInfo(LogConstants.player, `handleCastEvent: ${castEvent}, ${JSON.stringify(extra)}`)
-  //   switch (castEvent) {
-  //     case "playNext":
-  //       this.playerController?.start()
-  //       break;
-  //     case "state":
-  //       let state = extra as avSession.AVPlaybackState
-  //       //TODO
-  //       break;
-  //     case "position":
-  //       let positionState = extra as avSession.AVPlaybackState
-  //       if (positionState && positionState.position) {
-  //         let time = positionState.position.elapsedTime
-  //
-  //         this.time=time
-  //         //tODO
-  //       }
-  //       break;
-  //     case 'speed':
-  //
-  //       break;
-  //   }
-  // }
 
   /**
    * 投播到远程设备
@@ -1003,11 +932,11 @@ export class VideoPlayerViewModel {
         break;
       case "playNext":
         // 远程设备执行了播放下一部
-        //TODO
+        this.playNext();
         break;
       case "playPrevious":
         // 远程设备执行了播放上一部
-        //TODO
+        this.playPrevious();
         break;
       //用户切换输出设备
       case "outputDeviceChange":

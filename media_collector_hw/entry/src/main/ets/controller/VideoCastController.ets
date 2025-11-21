@@ -200,10 +200,7 @@ export class VideoCastController extends PlayerBaseController {
         } else {
           this.videoIndex = 0;
         }
-        // this.emitCastEvent('playNext');
         this.emitPlayerEvent('playNext')
-
-
       });
       this.avCastController.on('playPrevious', () => {
         logInfo(LogConstants.player, 'avCastEvent playPrevious');

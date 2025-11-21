@@ -369,7 +369,7 @@ export struct VideoPlayerPage {
             .width(40)
             .padding(10)
             .onClick(() => {
-              this.videoPlayerViewModel.playPre()
+              this.videoPlayerViewModel.playPrevious()
 
             })
 
