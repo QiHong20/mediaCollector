@@ -9,13 +9,9 @@ import { ClickUtil } from '@pura/harmony-utils';
 import { MovieFileService } from '../service/MovieFileService';
 import { MovieFileLastPlayInfoResponseVO, MovieFileShowVO, MovieFileSubtitleVO } from '../model/MovieData';
 import { MovieService } from '../service/MovieService';
-import { TvService } from '../service/TvService';
 import { BaseDatasource } from '../utils/BaseDatasource';
 import { DialogController } from '../utils/DialogUtils';
 import { UserEntityService } from '../service/UserEntityService';
-import { TvEpisodeService } from '../service/TvEpisodeService';
-import { TvSeasonService } from '../service/TvSeasonService';
-import { TvLastPlayInfoResponseVO } from '../model/TvData';
 import { fileIo as fs } from '@kit.CoreFileKit';
 import { SubtitleShower } from '../utils/SubtitleShower';
 import _ from '@wolfx/lodash';
@@ -26,8 +22,8 @@ import { AVCastPickerState } from '@ohos.multimedia.avCastPickerParam';
 import { common } from '@kit.AbilityKit';
 import { avSession } from '@kit.AVSessionKit';
 import VideoSessionController, { OutputDeviceChangeData, SessionEvent } from '../controller/VideoSessionController';
-import { ResourceService } from '../service/ResourceService';
 import { VideoCastController } from '../controller/VideoCastController';
+import { FileUtils } from '../utils/FileUtils';
 
 /**
  * 播放页面视图模型
@@ -245,7 +241,7 @@ export class VideoPlayerViewModel {
       //获取信息
       lastPlayInfo =
         await MovieFileService.getInstance().lastPlayInfo(this.movieFileId, { httpCancel: this.httpCancel })
-    }/* else if (playerParam.movieId) {
+    } /* else if (playerParam.movieId) {
       lastPlayInfo =
         await MovieService.getInstance().lastPlayInfo(playerParam.movieId, { httpCancel: this.httpCancel })
       this.movieFileId = lastPlayInfo.movieFileId
@@ -299,7 +295,8 @@ export class VideoPlayerViewModel {
           this.playList.setData(this.playListOrigin)
         }
       }
-    }*/ else {
+    }*/
+    else {
       logError(LogConstants.player, `异常情况`)
       return;
     }
@@ -334,7 +331,8 @@ export class VideoPlayerViewModel {
     //添加监听
     VideoSessionController.listenSessionEvent(this.listenSessionEvent)
   }
-  async setAvSessionMetadata(){
+
+  async setAvSessionMetadata() {
 
     //配置会话 元数据 顶部的视频播放进度（当前播放的进度
     let videoData: VideoData = {
@@ -347,7 +345,7 @@ export class VideoPlayerViewModel {
     }
     await VideoSessionController.setAVMetadata(videoData, this.playListOrigin ? this.playListOrigin.map(item => {
       let videoDataItem: VideoData = {
-        videoId:  item.movieFileId ,
+        videoId: item.movieFileId,
         videoSrc: "",
         title: item.title!,
         duration: 0,
@@ -359,7 +357,7 @@ export class VideoPlayerViewModel {
 
     if (this.playListOrigin) {
       let index =
-        this.playListOrigin.findIndex(item =>  item.movieFileId === this.movieFileId)
+        this.playListOrigin.findIndex(item => item.movieFileId === this.movieFileId)
 
       if (index > 0) {
         VideoSessionController.enablePrevious()
@@ -461,8 +459,17 @@ export class VideoPlayerViewModel {
     this.subtitleDialogController?.close()
     let subtitleContent: string =
       await MovieService.getInstance().subtitleContent(subtitleId, { httpCancel: this.httpCancel })
-    logInfo(LogConstants.player, `subtitleContent is ${subtitleContent}`)
-    this.subtitleShower.init(subtitleContent)
+    // logInfo(LogConstants.player, `subtitleContent is ${subtitleContent}`)
+    if (this.videoEngineType === 3) {
+      // avPlayer 设置字幕
+      let subtitleUri=await FileUtils.saveTempFile(WindowUtils.context,"temp.vtt", subtitleContent)
+      const file = fs.openSync(subtitleUri, fs.OpenMode.READ_ONLY);
+
+      this.playerController?.setSubtitleFd(file.fd)
+    } else {
+      this.subtitleShower.init(subtitleContent)
+    }
+
   }
 
   /**
@@ -473,7 +480,7 @@ export class VideoPlayerViewModel {
       return;
     }
     let preIndex: number = this.playListOrigin!.findIndex((v) => {
-      return  v.movieFileId === this.movieFileId
+      return v.movieFileId === this.movieFileId
     }) - 1;
 
     this.init({
@@ -494,7 +501,7 @@ export class VideoPlayerViewModel {
       return;
     }
     let nextIndex: number = this.playListOrigin!.findIndex((v) => {
-      return  v.movieFileId === this.movieFileId
+      return v.movieFileId === this.movieFileId
     }) + 1;
 
     this.init({
@@ -515,7 +522,7 @@ export class VideoPlayerViewModel {
       return;
     }
     let index: number = this.playListOrigin!.findIndex((v) => {
-      return  v.movieFileId === this.movieFileId
+      return v.movieFileId === this.movieFileId
     })
     if (index === 0) {
       this.preBtnStatus = 2
@@ -654,8 +661,6 @@ export class VideoPlayerViewModel {
     if (this.subtitleId) {
       this.subtitleLine = this.subtitleShower.getSubtitle(time)
     }
-
-
   }
 
   async stop() {

@@ -1001,20 +1001,22 @@ export struct VideoPlayerPage {
 
   @Builder
   subtitleBox() {
-    Column() {
-      Text(this.videoPlayerViewModel.subtitleLine)
-        .fontColor("#ffffff")
-        .hitTestBehavior(HitTestMode.None)
+    if (this.videoPlayerViewModel.videoEngineType === 2) {
+      Column() {
+        Text(this.videoPlayerViewModel.subtitleLine)
+          .fontColor("#ffffff")
+          .hitTestBehavior(HitTestMode.None)
+      }
+      .height("100%")
+      .width("100%")
+      .justifyContent(FlexAlign.SpaceAround)
+      .padding({
+        left: 20,
+        right: 20,
+        top: Math.min(this.videoPlayerViewModel.xComponentHeight as number, this.videoPlayerViewModel.screenHeight - 40)
+      })
+      .hitTestBehavior(HitTestMode.None)
     }
-    .height("100%")
-    .width("100%")
-    .justifyContent(FlexAlign.SpaceAround)
-    .padding({
-      left: 20,
-      right: 20,
-      top: Math.min(this.videoPlayerViewModel.xComponentHeight as number, this.videoPlayerViewModel.screenHeight - 40)
-    })
-    .hitTestBehavior(HitTestMode.None)
   }
 
   build() {

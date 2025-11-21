@@ -92,10 +92,10 @@ export class FileUtils {
    * @param data
    * @returns uri 沙箱地址
    */
-  static async saveTempFile(context: Context, fileName: string, data: ArrayBuffer): Promise<string> {
+  static async saveTempFile(context: Context, fileName: string, data: ArrayBuffer|string): Promise<string> {
 
 
-    logInfo(LogConstants.util, `data size is ${data.byteLength} ,cache dir is ${context?.cacheDir}`)
+    logInfo(LogConstants.util, ` cache dir is ${context?.cacheDir}`)
 
     // let path = context.tempDir + "/" + fileName
     let path = context.cacheDir + "/" + fileName

@@ -245,6 +245,14 @@ export class AvPlayerController extends PlayerBaseController {
     }
   }
 
+async   setSubtitleFd(fd: number) {
+    try {
+      await this.avPlayer?.addSubtitleFromFd(fd)
+    } catch (e) {
+      logError(LogConstants.player, `avPlayer setSubtitleFd error: ${e}`)
+    }
+  }
+
   async pause(): Promise<void> {
     try {
       await this.avPlayer!.pause()
