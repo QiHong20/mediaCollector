@@ -32,7 +32,7 @@ import { TypeDetailPageParam } from '../../typeList/TypeListPage';
 import { RateSelect } from '../../../components/RateSelectComponent';
 import { CollectionDetailPageParam } from '../../collection/detail/CollectionDetailPage';
 import { PlayerParam, PlayListItem } from '../../video/VideoPlayerPage';
-import { EntityEditPageParam } from '../edit/MovieEditPage';
+import { EntityEditPageParam } from '../../entity/EntityEditPage';
 import { ViewLogPageParam } from '../../viewLog/ViewLogPage';
 import { NotificationUtils } from '../../../utils/NotificationUtils';
 import { DownloadButton } from '../../../components/DownloadButton';
