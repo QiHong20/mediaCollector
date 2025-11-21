@@ -25,7 +25,7 @@ import { image } from '@kit.ImageKit';
 
 
 export type SessionEvent = 'playNext' | 'playPrevious' | 'outputDeviceChange' | "rewind" | "play" | "stop" | "pause"
-  | "fastForward" | "seek" | "setSpeed";
+  | "fastForward" | "seek" | "setSpeed" | "setLoopMode";
 
 export interface OutputDeviceChangeData {
   state: avSession.ConnectionState;
@@ -342,28 +342,18 @@ class VideoSessionController {
         this.emitSessionEvent('seek', time)
 
       });
-      this.videoSession.on('fastForward', (time?: number) => {
+      this.videoSession.on('setLoopMode', (mode: avSession.LoopMode) => {
+        this.emitSessionEvent('setLoopMode', mode)
 
+      });
+      this.videoSession.on('fastForward', (time?: number) => {
         this.emitSessionEvent('fastForward', time)
 
       });
       this.videoSession.on('setSpeed', (speed?: number) => {
         this.emitSessionEvent('setSpeed', speed)
       });
-
-      //判断是否支持上一集下一集
-      // this.videoSession.on('playNext', () => {
-      //   this.emitSessionEvent('playNext', )
-      //
-      // });
-      // this.videoSession.on('playPrevious', () => {
-      //   this.emitSessionEvent('playPrevious', )
-      //
-      // });
       this.videoSession.on('rewind', (time?: number) => {
-        if (time) {
-          // avPlayerController.seekTo(avPlayerController.currentTime - 15000);
-        }
         this.emitSessionEvent('rewind', time)
       });
       this.videoSession.on('outputDeviceChange',
@@ -416,6 +406,8 @@ class VideoSessionController {
       this.videoSession.off('playPrevious');
       this.videoSession.off('setLoopMode');
       this.videoSession.off('seek');
+      this.videoSession.off('stop');
+      this.videoSession.off('fastForward');
       this.videoSession.off('rewind');
       this.videoSession.off('setSpeed');
       this.videoSession.off('outputDeviceChange');
