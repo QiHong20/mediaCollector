@@ -345,7 +345,7 @@ export class VideoPlayerViewModel {
       extra: context,
       title: this.title!,
       duration: this.duration,
-      posterUrl:this.posterUrl,
+      posterUrl: this.posterUrl,
       currentTime: this.currentTime
     })
 
@@ -367,7 +367,7 @@ export class VideoPlayerViewModel {
         title: this.title!,
         duration: this.duration,
         currentTime: this.currentTime,
-        posterUrl:this.posterUrl
+        posterUrl: this.posterUrl
       })
     } catch (e) {
       logError(LogConstants.player, `initVideoPlayer error ${e}`)
@@ -401,22 +401,12 @@ export class VideoPlayerViewModel {
       this.subtitleDialogController?.close()
       return;
     }
-
-
     this.subtitleId = subtitleId
     this.subtitleDialogController?.close()
     let subtitleContent: string =
       await MovieService.getInstance().subtitleContent(subtitleId, { httpCancel: this.httpCancel })
     logDebug(LogConstants.player, `subtitleContent is ${subtitleContent}`)
-    //TODO if (this.videoEngineType === 3) {
-    //   // avPlayer 设置字幕
-    //   let subtitleUri=await FileUtils.saveTempFile(WindowUtils.context,"temp.vtt", subtitleContent)
-    //   const file = fs.openSync(subtitleUri, fs.OpenMode.READ_ONLY);
-    //
-    //   this.playerController?.setSubtitleFd(file.fd)
-    // } else {
     this.subtitleShower.init(subtitleContent)
-    // }
 
   }
 
@@ -878,7 +868,7 @@ export class VideoPlayerViewModel {
       title: this.title!,
       currentTime: this.currentTime,
       duration: this.duration,
-      posterUrl:this.posterUrl
+      posterUrl: this.posterUrl
     })
   }
 

@@ -26,9 +26,7 @@ export abstract class PlayerBaseController {
 
   abstract getCurrentPosition(): Promise<number>;
 
-  setSubtitleFd(fd: number){
 
-  }
   /**
    * 修改播放速度
    * @param rate
