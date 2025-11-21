@@ -56,6 +56,9 @@ class VideoSessionController {
   public videoCastController?: VideoCastController;
 
   listenSessionEvent(callback: (event: SessionEvent, extra?: object | number) => void) {
+    if (this.sessionEventListener.indexOf(callback) >= 0) {
+      return;
+    }
     this.sessionEventListener.push(callback)
   }
 
@@ -123,15 +126,16 @@ class VideoSessionController {
   }
 
   async init(context: common.UIAbilityContext) {
-    await this.releaseAvSessionListener()
+    if (this.videoSession) {
+      return;
+    }
     await this.initVideoSession(context);
     //配置会话事件监听
     await this.initAvSessionListener();
   }
 
   async initVideoSession(context: common.UIAbilityContext) {
-    await this.releaseAvSessionListener();
-    // [Start ArticleCitationsActiveAVSession]
+    // await this.release();
     logInfo(LogConstants.player, 'initVideoSession 初始化视频会话')
     try {
       this.videoSession = await avSession.createAVSession(context, 'VIDEO_SESSION', 'video');
@@ -248,7 +252,7 @@ class VideoSessionController {
    * Initializes AV session playback state from player controller.
    * @param avPlayerController The player controller providing playback state.
    */
-  public async  initAvSessionPlayState(position: number, duration: number) {
+  public async initAvSessionPlayState(position: number, duration: number) {
     try {
       await this.videoSession?.setAVPlaybackState({
         // state: avPlayerController.state === 'playing' ? avSession.PlaybackState.PLAYBACK_STATE_PLAY :
@@ -314,18 +318,23 @@ class VideoSessionController {
   }
 
   public async stopCasting() {
-    await this.videoCastController?.releaseAVCast();
+    try {
+      await this.videoCastController?.releaseAVCast();
+    } catch (error) {
+      logError(LogConstants.player, `releaseAVCast error ${JSON.stringify(error)}`)
+
+    }
     try {
       await this.videoSession?.stopCasting();
     } catch (error) {
       logError(LogConstants.player, `stopCasting error ${JSON.stringify(error)}`)
     }
+    this.videoCastController = undefined
+
   }
 
   /**
-   * Sets up AV session event listeners for playback control.
-   * Handles play/pause/stop commands, seeking, fast forward/rewind, and device changes.
-   * @param avPlayerController The player controller to manage playback.
+   * 监听AVSession事件
    */
   public async initAvSessionListener() {
 
@@ -394,7 +403,7 @@ class VideoSessionController {
     }
   }
 
-  public async releaseAvSessionListener() {
+  public async release() {
     if (!this.videoSession) {
       return;
     }

@@ -23,6 +23,7 @@ import { WindowUtils } from '../utils/WindowUtils';
 import { logError, logInfo } from '../utils/LogUtils';
 import { LogConstants } from '../common/LogConstants';
 import { PlayerBaseController, VideoData } from './PlayerBaseController';
+import { util } from '@kit.ArkTS';
 
 const TAG = 'AVCastPlayerController ';
 
@@ -52,37 +53,18 @@ export class VideoCastController extends PlayerBaseController {
   videoIndex: number = -1;
   avCastController: avSession.AVCastController;
   videoDataArray: VideoData[] = [];
+  uid:string;
 
-  // castEventListener: Array<(event: CastControllerEvent, extra?: object | number) => void> = []
-  //
-  // listenCastEvent(callback: (event: CastControllerEvent, extra?: object | number) => void) {
-  //   this.castEventListener.push(callback)
-  // }
-  //
-  // offListenCastEvent(listenCastControllerEvent: (sessionEvent: CastControllerEvent,
-  //   extra?: object | number) => Promise<void>) {
-  //   this.castEventListener.splice(this.castEventListener.indexOf(listenCastControllerEvent), 1)
-  // }
-  //
-  // emitCastEvent(castEvent: CastControllerEvent, extra?: object | number) {
-  //
-  //   // logInfo(LogConstants.player, `emitCastEvent ${castEvent} ${JSON.stringify(extra)}`)
-  //   this.castEventListener.forEach(callback => {
-  //     callback(castEvent, extra)
-  //   })
-  // }
+
 
   constructor(avCastController: avSession.AVCastController) {
     super();
     this.avCastController = avCastController;
+    this.uid= util.generateRandomUUID(true)
+
   }
 
-  // async initAvCastController(avCastController: avSession.AVCastController) {
-  //   if (this.avCastController) {
-  //     this.releaseAVCast()
-  //   }
-  //   this.avCastController = avCastController;
-  // }
+
 
 
   /**
@@ -90,7 +72,7 @@ export class VideoCastController extends PlayerBaseController {
    */
   public async releaseAVCast() {
     logInfo(LogConstants.player, 'releaseAVCast')
-    this.off();
+    await this.off();
     try {
       await this.avCastController.release();
     } catch (error) {
@@ -254,7 +236,7 @@ export class VideoCastController extends PlayerBaseController {
       })
       this.avCastController.on('playbackStateChange', 'all', async (playbackState: avSession.AVPlaybackState) => {
         if (playbackState.state) {
-          logInfo(LogConstants.player, `playbackStateChange state ${JSON.stringify(playbackState)}`);
+          logInfo(LogConstants.player, `playbackStateChange state ${JSON.stringify(playbackState)} uid=${this.uid}`);
 
           this.state = playbackState.state;
           // this.emitCastEvent('state', playbackState);

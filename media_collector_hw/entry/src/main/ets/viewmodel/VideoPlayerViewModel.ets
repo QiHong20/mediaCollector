@@ -125,6 +125,8 @@ export class VideoPlayerViewModel {
     await this.initDefaultConfig()
     await this.releasePlayer()
 
+    // 初始化avSession
+    await this.initAvSession();
     this.title = playerParam.title ?? ""
     this.posterUrl = playerParam.posterUrl
     this.playListOrigin = playerParam.playList
@@ -345,8 +347,11 @@ export class VideoPlayerViewModel {
     //  初始化
     await VideoSessionController.init(WindowUtils.getUiContext()
       .getHostContext() as common.UIAbilityContext);
-    // 配置session
-    logInfo(LogConstants.player, "videoPlayerViewModel configSession")
+    //添加监听
+    VideoSessionController.listenSessionEvent(this.listenSessionEvent)
+  }
+  async setAvSessionMetadata(){
+
     //配置会话 元数据 顶部的视频播放进度（当前播放的进度
     let videoData: VideoData = {
       videoId: this.movieFileId,
@@ -385,8 +390,6 @@ export class VideoPlayerViewModel {
       }
 
     }
-
-
     //配置会话播放状态
     await VideoSessionController.initAvSessionPlayState(this.currentTime, this.duration);
     // [Start ArticleCitationsSetExtras]
@@ -397,52 +400,13 @@ export class VideoPlayerViewModel {
     } catch (error) {
       logError(LogConstants.player, `videoPlayerViewModel setExtras error ${JSON.stringify(error)}`)
     }
-    //添加监听
-    VideoSessionController.listenSessionEvent(this.listenSessionEvent)
-    await VideoSessionController.setAvSessionState(avSession.PlaybackState.PLAYBACK_STATE_PREPARE)
-    //TODO this.playerController.onSpeedChange(async (newSpeed: number) => {
-    //   VideoSessionController?.setAvSessionSpeed(newSpeed);
-    // });
 
+    await VideoSessionController.setAvSessionState(avSession.PlaybackState.PLAYBACK_STATE_PREPARE)
   }
 
 
   // //TODO 文件-花絮
   // //TODO 文件-额外的
-  // async initPlayer() {
-  //   try {
-  //     logInfo(LogConstants.player,
-  //       `videoPlayerViewModel initPlayer isCasting is ${VideoSessionController.isCasting} ,videoEngineType is ${this.videoEngineType}`)
-  //
-  //     await this.playerController?.release()
-  //     if (VideoSessionController.isCasting) {
-  //
-  //       let avCastController = await VideoSessionController.videoSession!.getAVCastController();
-  //
-  //       let videoCastController = new VideoCastController(avCastController);
-  //       VideoSessionController.videoCastController = videoCastController
-  //       await this.playerController?.release()
-  //       this.playerController = videoCastController
-  //       logInfo(LogConstants.player, `videoPlayerViewModel listenPlayerEvent is ${this.listenPlayerStateHandle}`)
-  //       this.playerController.listenPlayerEvent(this.listenPlayerStateHandle!)
-  //       this.playerController.initPlayer({
-  //         videoId: this.movieFileId,
-  //         videoSrc: this.url!,
-  //         title: this.title!,
-  //         // description: this.title!,
-  //         // head: $r("app.media.play"),
-  //         // index: 0,
-  //         currentTime: this.currentTime,
-  //         duration: this.duration,
-  //       })
-  //     } else {
-  //       //初始化avPlayer或者ffmpegPlayer
-  //       await this.initVideoPlayer()
-  //     }
-  //   } catch (e) {
-  //     logError(LogConstants.player, `initPlayer error ${e}`)
-  //   }
-  // }
 
   async _initFfmpegDelayPlay(context: object) {
     this.playerController = new FfmpegPlayerController()
@@ -871,7 +835,6 @@ export class VideoPlayerViewModel {
           this.lastPlayerController = this.playerController;
           this.playerController = VideoSessionController.videoCastController
           //监听播放状态
-
           this.playerController?.listenPlayerEvent(this.listenPlayerStateHandle)
           if (VideoSessionController.videoId !== this.movieFileId) {
             logInfo(LogConstants.player, `投播其他影片：${this.movieFileId} ：${this.url}}`)
@@ -892,11 +855,9 @@ export class VideoPlayerViewModel {
               logError(LogConstants.player, `投播其他影片 error ${e}`)
             }
           }
-
-
         } else {
-          // 初始化avSession
-          await this.initAvSession();
+          // 设置AvSession元数据
+          await this.setAvSessionMetadata();
           //播放器跳转
           await this.playerController?.seekTo(this.currentTime);
           //播放器启动
@@ -1011,6 +972,8 @@ export class VideoPlayerViewModel {
     this.playerController = this.lastPlayerController;
     await this.playerController?.seekTo(currentTime)
     await this.playerController?.resume()
+
+    VideoSessionController.stopCasting()
   }
 
   /**
@@ -1109,7 +1072,7 @@ export class VideoPlayerViewModel {
     if (!VideoSessionController.isCasting) {
       await this.stop();
       await this.releasePlayer();
-      await VideoSessionController.releaseAvSessionListener()
+      await VideoSessionController.release()
     }
     this.setOrientation(window.Orientation.USER_ROTATION_PORTRAIT)
     VideoSessionController.offListenSessionEvent(this.listenSessionEvent)
