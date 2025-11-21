@@ -74,7 +74,13 @@ export struct PreviewCard {
             handler: (operate: SheetOperate) => {
               let param: PlayerParam = {
                 movieFileId: this.data.movieFileId,
-                time: this.data.startTime
+                time: this.data.startTime,
+                posterUrl:ResourceService.getInstance()
+                  .getMovieFilePosterUrl({
+                    id:  this.data.movieFileId,
+                    width: 320,
+                    version: this.data.id
+                  }),
               }
               HMRouterMgr.push({
                 pageUrl: PageConstant.VideoPlayerPage,

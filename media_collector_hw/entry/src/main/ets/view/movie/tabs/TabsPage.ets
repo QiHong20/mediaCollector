@@ -96,7 +96,13 @@ export function MoviePreviewFavoriteCardBuild(data: BaseEntityData) {
           handler: (operate) => {
             let param: PlayerParam = {
               movieFileId: (data as MoviePreviewItemVO).movieFileId,
-              time: (data as MoviePreviewItemVO).startTime
+              time: (data as MoviePreviewItemVO).startTime,
+             posterUrl: ResourceService.getInstance()
+              .getMoviePosterUrl({
+                id: (data as MoviePreviewItemVO).movieId,
+                width: 320,
+                version:(data as MoviePreviewItemVO).id
+              }),
             }
             HMRouterMgr.push({
               pageUrl: PageConstant.VideoPlayerPage,

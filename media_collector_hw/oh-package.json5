@@ -7,8 +7,8 @@
     "@ohos/ijkplayer": "2.0.6",
     "@visactor/harmony-vchart": "^1.13.5",
     "@wolfx/lodash": "^4.17.21-rc.2",
-    "@hadss/hmrouter": "^1.2.0-rc.0",
-    "@hadss/hmrouter-transitions": "^1.2.0-rc.0",
+    "@hadss/hmrouter": "^1.2.2",
+    "@hadss/hmrouter-transitions": "^1.2.2",
     "@ohos/crypto-js": "^2.0.5"
   },
   "devDependencies": {

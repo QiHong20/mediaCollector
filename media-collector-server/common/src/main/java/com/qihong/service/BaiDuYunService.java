@@ -818,7 +818,7 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
                 String fileName = "bdpart-%s-%s".formatted(result.fsId(), index);
                 //只有第一次需要跳过
                 int skipDataLength = isFirst ? startSkip : 0;
-                int dataLength = this.getDataLength(index, endPartIndex, partSize, totalBytes, skipDataLength);
+                int dataLength = getDataLength(index, endPartIndex, partSize, totalBytes, skipDataLength);
 //                DataHandler dataHandle = new DataHandler(os, skipDataLength, dataLength);
 //                DataHandler dataHandle = new DataHandler(skipDataLength, dataLength);
                 log.info("传输数据，第{}个块，跳过{}个字节，该块共传输{}个字节", index, skipDataLength, dataLength);
@@ -1093,17 +1093,26 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
      * @param totalBytes   总字节数量
      * @param skipLength   跳过字节长度
      */
-    private int getDataLength(int currIndex, int endPartIndex, int partSize, long totalBytes, int skipLength) {
+    private static int getDataLength(int currIndex, int endPartIndex, int partSize, long totalBytes, int skipLength) {
         int dataLength;
         if (currIndex < endPartIndex) {
             dataLength = partSize;
         } else {
             //最后一块
             dataLength = (int) ((totalBytes + skipLength) % partSize);
+            if (dataLength == 0) {
+                return Math.toIntExact(totalBytes);
+            }
         }
         return dataLength - skipLength;
 
     }
+
+    public static void main(String[] args) {
+
+        System.out.println(getDataLength(4, 4, 32 * 1024 * 1024, 2097152, 31457280));
+    }
+
 
     private List<BDFileVO> getAllFileList(String path) {
 
@@ -1201,11 +1210,7 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
         return dest;
     }
 
-    public static void main(String[] args) {
-        log.info("胡克需要一个假期后这个鸡巴！\uD83D\uDE31\uD83C\uDF4C\uD83C\uDF51");
-        log.info(getLinuxStylePath("胡克需要一个假期后这个鸡巴！\uD83D\uDE31\uD83C\uDF4C\uD83C\uDF51"));
 
-    }
 
 
     public BaiduUserInfoVO getUserInfo() {

@@ -11,6 +11,7 @@ import { UserEntityService } from '../service/UserEntityService';
 import { PlayerParam, PlayListItem } from '../view/video/VideoPlayerPage';
 import { HMRouterMgr } from '@hadss/hmrouter';
 import { PageConstant } from '../constant/PageConstant';
+import { ResourceService } from '../service/ResourceService';
 
 
 @Observed
@@ -103,10 +104,22 @@ export class ActorDetailViewModel extends BaseDetailViewModel {
     let param: PlayerParam = {
       movieId: (this.movieList.data[0] as MovieListResponseVO).id,
       title: (this.movieList.data[0] as MovieListResponseVO).title,
+      posterUrl:ResourceService.getInstance()
+        .getMoviePosterUrl({
+          id: (this.movieList.data[0] as MovieListResponseVO).id,
+          width: 320,
+          version:(this.movieList.data[0] as MovieListResponseVO).posterVersion
+        }),
       playList: this.movieList.data.map(v => {
         let playItem: PlayListItem = {
           title: (v as MovieListResponseVO).title,
           movieId: (v as MovieListResponseVO).id,
+          posterUrl:ResourceService.getInstance()
+            .getMoviePosterUrl({
+              id: (v as MovieListResponseVO).id,
+              width: 320,
+              version:(v as MovieListResponseVO).posterVersion
+            }),
         }
         return playItem;
       })

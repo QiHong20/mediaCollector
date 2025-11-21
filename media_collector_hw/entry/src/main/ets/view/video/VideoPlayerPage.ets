@@ -18,18 +18,23 @@ import { MovieFileShowVO, MovieFileSubtitleVO } from '../../model/MovieData';
 import { byteAmountToPretty } from '../../utils/FileUtils';
 import { ConfirmDialogParam } from '../../utils/dialog/Confirm';
 import { MovieFileService } from '../../service/MovieFileService';
+import { PlayerEvent } from '../../controller/PlayerBaseController';
+import { AVCastPicker, AVCastPickerState, AVCastPickerStyle } from '@kit.AVSessionKit';
+import VideoSessionController from '../../controller/VideoSessionController';
 
 const context: Context = getContext(this);
 
 export interface PlayListItem {
   title: string;
   movieFileId?: number;
+  posterUrl: string;
   movieId?: number;
   tvId?: number;
 }
 
 export interface PlayerParam {
   title?: string;
+  posterUrl: string;
   movieFileId?: number;
   movieId?: number;
   tvId?: number;
@@ -48,19 +53,44 @@ export struct VideoPlayerPage {
   @StorageProp("deviceStatusHeight") statusHeight: number = 0;
   @StorageProp("deviceNavHeight") navHeight: number = 0;
   @State curRate: PlaybackSpeed = PlaybackSpeed.Speed_Forward_1_00_X
-  @StorageLink("videoPlayer") videoPlayerViewModel: VideoPlayerViewModel = new VideoPlayerViewModel(2);
+  @StorageLink("videoPlayer") videoPlayerViewModel: VideoPlayerViewModel = new VideoPlayerViewModel();
+  listenStateHandle = async (status: PlayerEvent, extra?: Object | number) => {
+    // logInfo(LogConstants.player, `playerPage listenStateHandle: ${status}`)
+    switch (status) {
+
+      case 'completed':
+        this.videoPlayerViewModel.playing = false;
+        if (this.videoPlayerViewModel.nextBtnStatus === 1) {
+          let param = new CustomDialogParam()
+          param.onClose = () => {
+            logInfo(LogConstants.player, `this.videoPlayerViewModel.stopNextCountDown()`)
+            this.videoPlayerViewModel.stopNextCountDown();
+          }
+          this.videoPlayerViewModel.startCompleteCountDown()
+          this.videoPlayerViewModel.nextDialogController =
+            DialogUtils.openCustomDialog(this.getUIContext(), () => {
+              this.completeWaitBox()
+            }, param)
+        }
+
+        break;
+      default:
+        this.videoPlayerViewModel.handlePlayerEvent(status, extra)
+        break;
+    }
+  }
   // @StorageLink("videoPlayer") videoPlayerViewModel: VideoPlayerViewModel = new VideoPlayerViewModel(1);
   private windowClass = (context as common.UIAbilityContext).windowStage.getMainWindowSync();
 
-  aboutToDisappear(): void {
-    this.videoPlayerViewModel.destroy();
+  async aboutToDisappear(): Promise<void> {
+    await this.videoPlayerViewModel.destroy();
   }
 
   async aboutToAppear(): Promise<void> {
     let data = HMRouterMgr.getCurrentParam() as PlayerParam
+
     this.videoPlayerViewModel.init(data)
-
-
+    this.videoPlayerViewModel.listenPlayerStateHandle = this.listenStateHandle
     // 窗口监听
     this.windowClass.on('windowSizeChange', (size) => {
       this.videoPlayerViewModel.initPlayerSize()
@@ -113,9 +143,41 @@ export struct VideoPlayerPage {
             .fontSize(14)
             .maxLines(1)
             .layoutWeight(1)
+
+          // Blank()
+          //   .layoutWeight(1)
+          Column() {
+            Stack() {
+              AVCastPicker({
+                normalColor: Color.Red,
+                pickerStyle: AVCastPickerStyle.STYLE_PANEL,
+                sessionType: 'video',
+                onStateChange: ((state: AVCastPickerState) => {
+                  this.videoPlayerViewModel.avCastStateChange(state);
+                })
+              })
+                .height(CommonConstants.header_icon_width)
+                .width(CommonConstants.header_icon_width)
+                .border({ width: 1, color: Color.Red })
+
+              Image($r("app.media.avcast"))
+                .height(CommonConstants.header_icon_width)
+                .width(CommonConstants.header_icon_width)
+                .fillColor($r("app.color.point_color"))
+                .hitTestBehavior(HitTestMode.None)
+            }
+
+          }
+          .justifyContent(FlexAlign.Start)
+          .height(CommonConstants.header_height)
+          .width(CommonConstants.header_height)
+          .onClick(() => {
+            //显示投播
+
+          })
+
         }
       }
-
       .alignItems(VerticalAlign.Top)
       .width('100%')
       .height(CommonConstants.header_height)
@@ -202,7 +264,7 @@ export struct VideoPlayerPage {
         onConfirm: async (): Promise<void> => {
           await MovieFileService.getInstance().createPreview({
             movieFileId: this.videoPlayerViewModel.movieFileId,
-            time: this.videoPlayerViewModel.time / 1000,
+            time: this.videoPlayerViewModel.currentTime / 1000,
             duration: 10
           }, { httpCancel: this.videoPlayerViewModel.httpCancel })
           this.videoPlayerViewModel.resume()
@@ -241,7 +303,7 @@ export struct VideoPlayerPage {
         GestureGroup(
           GestureMode.Exclusive,
           TapGesture({ count: 1 }).onAction((event: GestureEvent) => {
-            logInfo(LogConstants.component, `event is ${JSON.stringify(event)}`)
+            logInfo(LogConstants.player, `event is ${JSON.stringify(event)}`)
             let windowWidth = AppStorage.get("windowWidth") as number
 
             this.videoPlayerViewModel.willSeekPercentage(event.fingerList[0].globalX / windowWidth)
@@ -280,7 +342,7 @@ export struct VideoPlayerPage {
         RelativeContainer() {
           Row({ space: 5 }) {
             Text(secondToTime(this.videoPlayerViewModel.isSeek ? this.videoPlayerViewModel.willSeekTime / 1000 :
-              this.videoPlayerViewModel.time / 1000))
+              this.videoPlayerViewModel.currentTime / 1000))
               .fontColor("#fff")
               .fontSize(12)
             Text("/")
@@ -577,8 +639,9 @@ export struct VideoPlayerPage {
             title: this.videoPlayerViewModel.title,
             movieFileId: item.id,
             movieId: item.movieId,
+            posterUrl: this.videoPlayerViewModel.posterUrl,
             playList: this.videoPlayerViewModel.playListOrigin
-          }, true)
+          })
         })
         .width("100%")
         .padding(10)
@@ -602,6 +665,9 @@ export struct VideoPlayerPage {
     .height("100%")
   }
 
+  /**
+   * 播放列表
+   */
   @Builder
   playList() {
     List({ initialIndex: this.videoPlayerViewModel.playListInitIndex, space: 10 }) {
@@ -624,8 +690,9 @@ export struct VideoPlayerPage {
             title: item.title,
             movieFileId: item.movieFileId,
             movieId: item.movieId,
+            posterUrl: item.posterUrl,
             playList: this.videoPlayerViewModel.playListOrigin
-          }, true)
+          })
         })
         .height(35)
         .width("100%")
@@ -714,9 +781,13 @@ export struct VideoPlayerPage {
         .fontColor("#ffffff").hitTestBehavior(HitTestMode.None)
       Text(`视频地址:${this.videoPlayerViewModel.url}`)
         .fontColor("#ffffff").hitTestBehavior(HitTestMode.None)
-      Text(`当前时间:${secondToTime(this.videoPlayerViewModel.time / 1000)}`)
+      Text(`当前时间:${secondToTime(this.videoPlayerViewModel.currentTime / 1000)}`)
         .fontColor("#ffffff").hitTestBehavior(HitTestMode.None)
       Text(`即将seek:${this.videoPlayerViewModel.willSeekProgress}`)
+        .fontColor("#ffffff")
+        .hitTestBehavior(HitTestMode.None)
+
+      Text(`AvSession state:${VideoSessionController.connectionState}`)
         .fontColor("#ffffff")
         .hitTestBehavior(HitTestMode.None)
     }
@@ -767,7 +838,7 @@ export struct VideoPlayerPage {
   videoBox() {
 
     RelativeContainer() {
-      if (this.videoPlayerViewModel.videoEngineType === 1) {
+      if (this.videoPlayerViewModel.videoEngineType === 1) { /*
         Video({
           controller: this.videoPlayerViewModel.videoController,
           src: this.videoPlayerViewModel.url
@@ -801,8 +872,8 @@ export struct VideoPlayerPage {
             {
               middle: { anchor: "__container__", align: HorizontalAlign.Center },
               center: { anchor: "__container__", align: VerticalAlign.Center },
-            })
-      } else {
+            })*/
+      } else if (this.videoPlayerViewModel.videoEngineType === 2) {
         if (this.videoPlayerViewModel.xComponentWidth) {
           XComponent({
             id: 'xcomponentId',
@@ -812,23 +883,9 @@ export struct VideoPlayerPage {
             .width(this.videoPlayerViewModel.xComponentWidth)
             .height(this.videoPlayerViewModel.xComponentHeight)// .width(614.4)
             .onLoad((context: object) => {
-              this.videoPlayerViewModel.initFfmpegDelayPlay(context);
+              logInfo(LogConstants.player, `initFfmpegPlayer=======================================`)
+              this.videoPlayerViewModel.initVideoPlayer(context);
 
-              this.videoPlayerViewModel.onComplete = () => {
-                if (this.videoPlayerViewModel.nextBtnStatus === 1) {
-                  let param = new CustomDialogParam()
-                  param.onClose = () => {
-                    logInfo(LogConstants.component, `this.videoPlayerViewModel.stopNextCountDown()`)
-                    this.videoPlayerViewModel.stopNextCountDown();
-                  }
-                  this.videoPlayerViewModel.startCompleteCountDown()
-                  this.videoPlayerViewModel.nextDialogController =
-                    DialogUtils.openCustomDialog(this.getUIContext(), () => {
-                      this.completeWaitBox()
-                    }, param)
-                }
-
-              }
 
             })
             .onDestroy(() => {
@@ -842,6 +899,31 @@ export struct VideoPlayerPage {
 
 
       }
+      //videoPlayer
+      else if (this.videoPlayerViewModel.videoEngineType === 3) {
+        XComponent({
+          type: XComponentType.SURFACE,
+          controller: this.videoPlayerViewModel.videoPlayerXComponentController,
+        })
+          .width(this.videoPlayerViewModel.xComponentWidth)
+          .height(this.videoPlayerViewModel.xComponentHeight)
+          // .width("100%")
+          // .height("100%")
+          .onLoad(() => {
+            logInfo(LogConstants.player, `initAvPlayer=======================================`)
+            logInfo(LogConstants.player, `xComponentWidth is ${this.videoPlayerViewModel.xComponentWidth}`)
+            logInfo(LogConstants.player, `xComponentHeight is ${this.videoPlayerViewModel.xComponentHeight}`)
+            this.videoPlayerViewModel.initVideoPlayer();
+          })
+          .onDestroy(() => {
+          })
+          .alignRules(
+            {
+              middle: { anchor: "__container__", align: HorizontalAlign.Center },
+              center: { anchor: "__container__", align: VerticalAlign.Center },
+            })
+      }
+
 
     }
     .width("100%")
@@ -849,13 +931,13 @@ export struct VideoPlayerPage {
     .gesture(
       GestureGroup(
         GestureMode.Exclusive,
-        TapGesture({ count: 2 }).onAction((event: GestureEvent) => {
+        TapGesture({ count: 2 }).onAction(() => {
           if (this.videoPlayerViewModel.lock) {
             return;
           }
           this.videoPlayerViewModel.togglePause()
         }),
-        TapGesture({ count: 1 }).onAction((event: GestureEvent) => {
+        TapGesture({ count: 1 }).onAction(() => {
           this.videoPlayerViewModel.toggleOperateBox()
         }),
         LongPressGesture({ repeat: false })// 由于repeat设置为true，长按动作存在时会连续触发，触发间隔为duration（默认值500ms）
@@ -865,14 +947,14 @@ export struct VideoPlayerPage {
             }
             this.videoPlayerViewModel.rate(3.0)
           })// 长按动作一结束触发
-          .onActionEnd((event: GestureEvent) => {
+          .onActionEnd(() => {
             if (this.videoPlayerViewModel.lock) {
               return;
             }
             this.videoPlayerViewModel.rate(1.0)
           }),
         PanGesture({ direction: PanDirection.Horizontal })
-          .onActionStart((event: GestureEvent | undefined) => {
+          .onActionStart(() => {
             if (this.videoPlayerViewModel.lock) {
               return;
             }
@@ -897,7 +979,7 @@ export struct VideoPlayerPage {
             this.videoPlayerViewModel.endSeek()
           }),
         PanGesture({ direction: PanDirection.Vertical })
-          .onActionStart((event: GestureEvent | undefined) => {
+          .onActionStart(() => {
             if (this.videoPlayerViewModel.lock) {
               return;
             }
@@ -960,34 +1042,7 @@ export struct VideoPlayerPage {
       }
 
       if (this.videoPlayerViewModel.isSeek) {
-        Column({ space: 10 }) {
-          CoverImage({
-            customBackgroundColor: "#00ffffff",
-            imageUrl: ResourceService.getInstance()
-              .getMovieFilePreviewSecondUrl({ id: this.videoPlayerViewModel.movieFileId },
-                Math.floor(this.videoPlayerViewModel.willPreviewTime / 1000))
-
-          })
-            .width(200)
-            .height(150)
-          Row({ space: 5 }) {
-            Text(secondToTime(this.videoPlayerViewModel.isSeek ? this.videoPlayerViewModel.willSeekTime / 1000 :
-              this.videoPlayerViewModel.time / 1000))
-              .fontColor("#fff")
-              .fontSize(12)
-            Text("/")
-              .fontColor("#fff")
-              .fontSize(12)
-            Text(secondToTime(this.videoPlayerViewModel.duration / 1000))
-              .fontColor("#fff")
-              .fontSize(12)
-          }.alignRules(
-            {
-              left: { anchor: "__container__", align: HorizontalAlign.Start },
-              center: { anchor: "__container__", align: VerticalAlign.Center },
-            })
-        }
-
+        this.seekBox()
       }
     }
     .backgroundColor($r("app.color.background_color1"))
@@ -996,5 +1051,36 @@ export struct VideoPlayerPage {
     .width("100%")
     .padding({ top: this.statusHeight, bottom: this.navHeight })
 
+  }
+
+  @Builder
+  seekBox() {
+    Column({ space: 10 }) {
+      CoverImage({
+        customBackgroundColor: "#00ffffff",
+        imageUrl: ResourceService.getInstance()
+          .getMovieFilePreviewSecondUrl({ id: this.videoPlayerViewModel.movieFileId },
+            Math.floor(this.videoPlayerViewModel.willPreviewTime / 1000))
+
+      })
+        .width(200)
+        .height(150)
+      Row({ space: 5 }) {
+        Text(secondToTime(this.videoPlayerViewModel.isSeek ? this.videoPlayerViewModel.willSeekTime / 1000 :
+          this.videoPlayerViewModel.currentTime / 1000))
+          .fontColor("#fff")
+          .fontSize(12)
+        Text("/")
+          .fontColor("#fff")
+          .fontSize(12)
+        Text(secondToTime(this.videoPlayerViewModel.duration / 1000))
+          .fontColor("#fff")
+          .fontSize(12)
+      }.alignRules(
+        {
+          left: { anchor: "__container__", align: HorizontalAlign.Start },
+          center: { anchor: "__container__", align: VerticalAlign.Center },
+        })
+    }
   }
 }

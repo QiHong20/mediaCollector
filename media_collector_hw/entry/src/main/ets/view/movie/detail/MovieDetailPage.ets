@@ -146,15 +146,15 @@ export struct MovieDetailPage {
             })
 
           DownloadButton({
-            downloadStatus:this.movieDetailViewModel.fileDownloadStatus,
-            downloadProgress:this.movieDetailViewModel.fileDownloadProgress,
-            download:()=>{
+            downloadStatus: this.movieDetailViewModel.fileDownloadStatus,
+            downloadProgress: this.movieDetailViewModel.fileDownloadProgress,
+            download: () => {
               this.movieDetailViewModel.downloadFile()
             },
-            resume:()=>{
+            resume: () => {
               this.movieDetailViewModel.downloadFileResume()
             },
-            pause:()=>{
+            pause: () => {
               this.movieDetailViewModel.downloadFilePause()
             },
           })
@@ -271,7 +271,7 @@ export struct MovieDetailPage {
       }
 
       Text(this.movieDetailViewModel.data.plot ? this.movieDetailViewModel.data.plot :
-      this.movieDetailViewModel.data.outline)
+        this.movieDetailViewModel.data.outline)
         .attributeModifier(new DetailPlotModifier())
       GridRow({
         columns: 12,
@@ -857,9 +857,9 @@ export struct MovieDetailPage {
   @Builder
   movieList(movieList: BaseDatasource<MovieListResponseVO>) {
     List({ space: 10 }) {
-      LazyForEach(movieList, (item: BaseEntityData) => {
+      LazyForEach(movieList, (item: MovieListResponseVO) => {
         ListItem() {
-          MovieCard({ data: item as MovieListResponseVO })
+          MovieCard({ data: item })
         }
         .gesture(LongPressGesture({ repeat: false })
           .onAction((event: GestureEvent) => {
@@ -868,14 +868,27 @@ export struct MovieDetailPage {
               handler: (operate: SheetOperate) => {
                 let param: PlayerParam = {
                   movieId: item.id,
+
                   title: (item as MovieListResponseVO).title,
                   playList: movieList.data.map((v: MovieListResponseVO) => {
                     let item: PlayListItem = {
                       title: v.title,
-                      movieId: v.id
+                      movieId: v.id,
+                      posterUrl: ResourceService.getInstance()
+                        .getMoviePosterUrl({
+                          id:  v.id,
+                          width: 320,
+                          version: v.posterVersion
+                        })
                     }
                     return item;
-                  })
+                  }),
+                  posterUrl: ResourceService.getInstance()
+                    .getMoviePosterUrl({
+                      id: item.id,
+                      width: 320,
+                      version:item.posterVersion
+                    }),
                 }
                 HMRouterMgr.push({
                   pageUrl: PageConstant.VideoPlayerPage,
