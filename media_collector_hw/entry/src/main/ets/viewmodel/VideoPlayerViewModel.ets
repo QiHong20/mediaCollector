@@ -137,6 +137,8 @@ export class VideoPlayerViewModel {
     // WindowUtils.startCustomWindowBrightness()
     // 初始化视频信息
     await this.initVideoInfo(playerParam)
+    //获取影片文件关联的影片信息 (版本、额外视频、字幕等)
+    this.getMovieFileInfo();
     // 设置横屏
     this.setOrientation(window.Orientation.AUTO_ROTATION_LANDSCAPE)
     // 刷新按钮状态 是否显示上一集下一集
@@ -243,7 +245,7 @@ export class VideoPlayerViewModel {
       //获取信息
       lastPlayInfo =
         await MovieFileService.getInstance().lastPlayInfo(this.movieFileId, { httpCancel: this.httpCancel })
-    } else if (playerParam.movieId) {
+    }/* else if (playerParam.movieId) {
       lastPlayInfo =
         await MovieService.getInstance().lastPlayInfo(playerParam.movieId, { httpCancel: this.httpCancel })
       this.movieFileId = lastPlayInfo.movieFileId
@@ -252,24 +254,7 @@ export class VideoPlayerViewModel {
       lastPlayInfo =
         await TvService.getInstance().lastPlayInfo(playerParam.tvId, { httpCancel: this.httpCancel })
       this.movieFileId = lastPlayInfo.movieFileId
-      if (!this.playListOrigin) {
-        this.playListOrigin = (lastPlayInfo as TvLastPlayInfoResponseVO).episodes.map(v => {
-          let playListItem: PlayListItem = {
-            title: `第${v.number}话 ${v.title}`,
-            movieFileId: v.videoFileId,
-            posterUrl: ResourceService.getInstance()
-              .getTvEpisodePosterUrl({
-                id: v.id,
-                width: 320,
-                version: v.posterVersion
-              }),
-          }
-          return playListItem;
-        })
-        if (this.playListOrigin && this.playListOrigin.length > 0) {
-          this.playList.setData(this.playListOrigin)
-        }
-      }
+
     } else if (playerParam.tvSeasonId) {
       lastPlayInfo =
         await TvSeasonService.getInstance().lastPlayInfo(playerParam.tvSeasonId, { httpCancel: this.httpCancel })
@@ -314,12 +299,11 @@ export class VideoPlayerViewModel {
           this.playList.setData(this.playListOrigin)
         }
       }
-    } else {
+    }*/ else {
       logError(LogConstants.player, `异常情况`)
       return;
     }
-    //获取影片文件关联的影片信息
-    this.getMovieFileInfo();
+
 
     if (playerParam.time) {
       this.currentTime = playerParam.time * 1000
@@ -363,7 +347,7 @@ export class VideoPlayerViewModel {
     }
     await VideoSessionController.setAVMetadata(videoData, this.playListOrigin ? this.playListOrigin.map(item => {
       let videoDataItem: VideoData = {
-        videoId: item.movieId ? item.movieId : item.movieFileId ? item.movieFileId : item.tvId!,
+        videoId:  item.movieFileId ,
         videoSrc: "",
         title: item.title!,
         duration: 0,
@@ -375,7 +359,7 @@ export class VideoPlayerViewModel {
 
     if (this.playListOrigin) {
       let index =
-        this.playListOrigin.findIndex(item => item.movieId === this.movieId || item.movieFileId === this.movieFileId)
+        this.playListOrigin.findIndex(item =>  item.movieFileId === this.movieFileId)
 
       if (index > 0) {
         VideoSessionController.enablePrevious()
@@ -489,13 +473,12 @@ export class VideoPlayerViewModel {
       return;
     }
     let preIndex: number = this.playListOrigin!.findIndex((v) => {
-      return v.movieId === this.movieId || v.movieFileId == this.movieFileId
+      return  v.movieFileId === this.movieFileId
     }) - 1;
 
     this.init({
       title: this.playListOrigin![preIndex].title,
       movieFileId: this.playListOrigin![preIndex].movieFileId,
-      movieId: this.playListOrigin![preIndex].movieId,
       posterUrl: this.playListOrigin![preIndex].posterUrl,
       playList: this.playListOrigin
     })
@@ -511,13 +494,12 @@ export class VideoPlayerViewModel {
       return;
     }
     let nextIndex: number = this.playListOrigin!.findIndex((v) => {
-      return v.movieId === this.movieId || v.movieFileId == this.movieFileId
+      return  v.movieFileId === this.movieFileId
     }) + 1;
 
     this.init({
       title: this.playListOrigin![nextIndex].title,
       movieFileId: this.playListOrigin![nextIndex].movieFileId,
-      movieId: this.playListOrigin![nextIndex].movieId,
       posterUrl: this.playListOrigin![nextIndex].posterUrl,
       playList: this.playListOrigin
     })
@@ -533,7 +515,7 @@ export class VideoPlayerViewModel {
       return;
     }
     let index: number = this.playListOrigin!.findIndex((v) => {
-      return v.movieId === this.movieId || v.movieFileId == this.movieFileId
+      return  v.movieFileId === this.movieFileId
     })
     if (index === 0) {
       this.preBtnStatus = 2

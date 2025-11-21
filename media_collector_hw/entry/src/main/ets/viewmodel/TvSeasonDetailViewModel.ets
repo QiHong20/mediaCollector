@@ -68,11 +68,11 @@ export class TvSeasonDetailViewModel extends BaseDetailViewModel {
   }
   async play() {
 
-    // let lastInfo = await TvSeasonService.getInstance()
-    //   .lastPlayInfo(this.tvSeasonId,
-    //     { httpCancel: this.httpCancel })
+    let lastInfo = await TvSeasonService.getInstance()
+      .lastPlayInfo(this.tvSeasonId,
+        { httpCancel: this.httpCancel })
     let param: PlayerParam = {
-      tvSeasonId: this.tvSeasonId,
+      movieFileId: lastInfo.movieFileId,
       title: this.data.title,
       posterUrl:ResourceService.getInstance()
         .getTvSeasonPosterUrl({

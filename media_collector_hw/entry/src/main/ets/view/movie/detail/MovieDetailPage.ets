@@ -867,13 +867,12 @@ export struct MovieDetailPage {
               name: "跳转播放",
               handler: (operate: SheetOperate) => {
                 let param: PlayerParam = {
-                  movieId: item.id,
-
+                  movieFileId:item.videoFileId,
                   title: (item as MovieListResponseVO).title,
                   playList: movieList.data.map((v: MovieListResponseVO) => {
                     let item: PlayListItem = {
                       title: v.title,
-                      movieId: v.id,
+                      movieFileId: v.videoFileId,
                       posterUrl: ResourceService.getInstance()
                         .getMoviePosterUrl({
                           id:  v.id,

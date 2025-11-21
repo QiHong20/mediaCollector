@@ -125,7 +125,7 @@ export class CollectionDetailViewModel extends ListPageViewModel {
     if (this.libraryType === 1) {
       this.entityType = "movie"
       let param: PlayerParam = {
-        movieId: (this.datasource.data[0] as MovieListResponseVO).id,
+        movieFileId: (this.datasource.data[0] as MovieListResponseVO).videoFileId,
         title: (this.datasource.data[0] as MovieListResponseVO).title,
         posterUrl:ResourceService.getInstance()
           .getMoviePosterUrl({
@@ -136,7 +136,7 @@ export class CollectionDetailViewModel extends ListPageViewModel {
         playList: this.datasource.data.map(v => {
           let playItem: PlayListItem = {
             title: (v as MovieListResponseVO).title,
-            movieId: (v as MovieListResponseVO).id,
+            movieFileId: (v as MovieListResponseVO).videoFileId,
             posterUrl:ResourceService.getInstance()
               .getMoviePosterUrl({
                 id: (v as MovieListResponseVO).id,

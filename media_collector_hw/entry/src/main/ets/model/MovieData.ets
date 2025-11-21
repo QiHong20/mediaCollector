@@ -350,6 +350,7 @@ export class MovieListResponseVO implements BaseEntityData {
   extendProperty: string = '';
   extendPropertyType: string = '';
   selectStatus: number = 0;
+  videoFileId:number=0;
 }
 
 export class PropertyValueVO {
