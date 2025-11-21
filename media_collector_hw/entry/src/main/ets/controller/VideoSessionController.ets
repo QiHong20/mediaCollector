@@ -173,39 +173,20 @@ class VideoSessionController {
   /**
    * 设置会话元数据
    * https://developer.huawei.com/consumer/cn/doc/harmonyos-references/arkts-apis-avsession-i#avmetadata10
-   * @param curSource
+   * @param videoData
    * @param duration
    */
-  public async setAVMetadata(curSource: VideoData, playList?: VideoData[]) {
+  public async setAVMetadata(videoData: VideoData, playList?: VideoData[]) {
     logInfo(LogConstants.player,
-      `setAVMetadata original data ${JSON.stringify(curSource)},playList is ${JSON.stringify(playList)}`)
-
+      `setAVMetadata original data ${JSON.stringify(videoData)},playList is ${JSON.stringify(playList)}`)
     try {
-      let imagePixelMap: image.PixelMap | undefined = undefined;
-      try {
-        if (curSource.posterUrl) {
-          logInfo(LogConstants.player,
-            `setAVMetadata getImage  url is ${curSource.posterUrl}`)
-          let data =
-            await ResourceService.getInstance().getResource(curSource.posterUrl, { httpCancel: this.httpCancel })
-          let imageSource = image.createImageSource(data);
-          let opts: image.DecodingOptions = { editable: false, desiredPixelFormat: image.PixelMapFormat.RGBA_8888 }
-          imagePixelMap = await imageSource.createPixelMap(opts);
-          imageSource.release()
-        }
-      } catch (e) {
-        logError(LogConstants.player,
-          `setAVMetadata getImage error  ${JSON.stringify(e)} url is ${curSource.posterUrl}`)
-      }
-
-      let index = playList?.findIndex(item => item.videoId === curSource.videoId)
-
-
-      this.videoId = curSource.videoId;
+      let imagePixelMap: image.PixelMap | undefined = await ResourceService.getInstance().getImage(videoData.posterUrl)
+      let index = playList?.findIndex(item => item.videoId === videoData.videoId)
+      this.videoId = videoData.videoId;
       let metadata: avSession.AVMetadata = {
-        assetId: `${curSource.videoId}`,
-        title: curSource.title,
-        duration: curSource.duration,
+        assetId: `${videoData.videoId}`,
+        title: videoData.title,
+        duration: videoData.duration,
         filter: avSession.ProtocolType.TYPE_DLNA | avSession.ProtocolType.TYPE_CAST_PLUS_STREAM |
         avSession.ProtocolType.TYPE_LOCAL
       };
@@ -216,9 +197,9 @@ class VideoSessionController {
         metadata.nextAssetId = `${playList![index+1].videoId}`
       }
 
-      if (curSource.subTitle) {
+      if (videoData.subTitle) {
         {
-          metadata.subtitle = curSource.subTitle;
+          metadata.subtitle = videoData.subTitle;
         }
       }
       if (imagePixelMap) {

@@ -2,7 +2,8 @@ import { getData, getHost, getToken, HttpRequestConfig } from '../utils/HttpUtil
 import { request } from '@kit.BasicServicesKit';
 import { LogConstants } from '../common/LogConstants';
 
-import { logInfo } from '../utils/LogUtils';
+import { logError, logInfo } from '../utils/LogUtils';
+import { image } from '@kit.ImageKit';
 
 
 export class ResourceRequest {
@@ -92,6 +93,24 @@ export class ResourceService {
           reject(error);
         });
     });
+  }
+
+  async getImage(imageUrl:string,httpRequestConfig?: HttpRequestConfig):Promise<image.PixelMap|undefined>{
+    try {
+
+        let data =
+          await ResourceService.getInstance().getResource(imageUrl, httpRequestConfig)
+        let imageSource = image.createImageSource(data);
+        let opts: image.DecodingOptions = { editable: false, desiredPixelFormat: image.PixelMapFormat.RGBA_8888 }
+       let  imagePixelMap = await imageSource.createPixelMap(opts);
+        imageSource.release()
+      return imagePixelMap
+
+    } catch (e) {
+      logError(LogConstants.http,
+        ` getImage error  ${JSON.stringify(e)} url is ${imageUrl}`)
+      return undefined
+    }
   }
 
   getPreviewUrl(request: ResourceRequest): string {

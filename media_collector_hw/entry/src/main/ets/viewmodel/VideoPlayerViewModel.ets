@@ -345,6 +345,7 @@ export class VideoPlayerViewModel {
       extra: context,
       title: this.title!,
       duration: this.duration,
+      posterUrl:this.posterUrl,
       currentTime: this.currentTime
     })
 
@@ -365,7 +366,8 @@ export class VideoPlayerViewModel {
         videoSrc: this.url!,
         title: this.title!,
         duration: this.duration,
-        currentTime: this.currentTime
+        currentTime: this.currentTime,
+        posterUrl:this.posterUrl
       })
     } catch (e) {
       logError(LogConstants.player, `initVideoPlayer error ${e}`)
@@ -876,6 +878,7 @@ export class VideoPlayerViewModel {
       title: this.title!,
       currentTime: this.currentTime,
       duration: this.duration,
+      posterUrl:this.posterUrl
     })
   }
 

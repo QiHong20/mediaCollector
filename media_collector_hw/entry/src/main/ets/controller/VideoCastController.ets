@@ -24,6 +24,8 @@ import { logError, logInfo } from '../utils/LogUtils';
 import { LogConstants } from '../common/LogConstants';
 import { PlayerBaseController, VideoData } from './PlayerBaseController';
 import { util } from '@kit.ArkTS';
+import { ResourceService } from '../service/ResourceService';
+import { image } from '@kit.ImageKit';
 
 const TAG = 'AVCastPlayerController ';
 
@@ -53,18 +55,14 @@ export class VideoCastController extends PlayerBaseController {
   videoIndex: number = -1;
   avCastController: avSession.AVCastController;
   videoDataArray: VideoData[] = [];
-  uid:string;
-
-
+  uid: string;
 
   constructor(avCastController: avSession.AVCastController) {
     super();
     this.avCastController = avCastController;
-    this.uid= util.generateRandomUUID(true)
+    this.uid = util.generateRandomUUID(true)
 
   }
-
-
 
 
   /**
@@ -99,13 +97,15 @@ export class VideoCastController extends PlayerBaseController {
    * @param startPosition Starting position for playback in milliseconds.
    */
   async setCastResource(videoIndex: number) {
-    //TODO  获取略缩图 let imgPixel = await getPixmapFromMedia(this.videoDataArray[videoIndex].head);
     this.videoIndex = videoIndex;
     let videoData = this.videoDataArray[videoIndex];
     let uri = videoData.videoSrc
     this.duration = this.videoDataArray[videoIndex].duration
+    let imagePixelMap: image.PixelMap | undefined = await ResourceService.getInstance().getImage(videoData.posterUrl);
+    let playItem: avSession.AVQueueItem;
+
     if (uri.startsWith('http') || uri.startsWith('https')) {
-      let playItem: avSession.AVQueueItem = {
+      playItem = {
         itemId: videoData.videoId,
         description: {
           assetId: `VIDEO-${videoData.videoId}`,
@@ -118,20 +118,7 @@ export class VideoCastController extends PlayerBaseController {
           duration: this.duration
         }
       };
-      // 准备资源
-      logInfo(LogConstants.player, `准备播放远端设备资源 ${JSON.stringify(videoData)} `)
-      try {
-        await this.avCastController.prepare(playItem);
-      } catch (error) {
-        logError(LogConstants.player, `prepare CastResource error ${JSON.stringify(error)}`)
-      }
-      // await this.seekTo(videoData.currentTime)
-      //开始播放
-      try {
-        await this.avCastController.start(playItem);
-      } catch (error) {
-        logError(LogConstants.player, `start AvCast error ${JSON.stringify(error)}`)
-      }
+
       // [End ArticleCitationsInitNetwork]
     } else {
       let context = WindowUtils.getUiContext().getHostContext() as common.UIAbilityContext;
@@ -139,7 +126,7 @@ export class VideoCastController extends PlayerBaseController {
         // [Start ArticleCitationsInitLocalWork]
         let file = await fileIo.open(context.filesDir + '/' + videoData.videoSrc);
         let avFileDescriptor: media.AVFileDescriptor = { fd: file.fd };
-        let playItem: avSession.AVQueueItem = {
+        playItem = {
           itemId: videoData.videoId,
           description: {
             assetId: `VIDEO-${videoData.videoId}`,
@@ -152,12 +139,31 @@ export class VideoCastController extends PlayerBaseController {
             duration: videoData.duration
           }
         };
-        await this.avCastController.prepare(playItem);
-        await this.avCastController.start(playItem);
         // [End ArticleCitationsInitLocalWork]
       } catch (err) {
         hilog.error(0x0000, TAG, `open file ${err}`);
+        return;
       }
+    }
+
+
+    if (imagePixelMap) {
+      playItem.description!.mediaImage = imagePixelMap
+    }
+
+    // 准备资源
+    logInfo(LogConstants.player, `准备播放远端设备资源 ${JSON.stringify(videoData)} `)
+    try {
+      await this.avCastController.prepare(playItem);
+    } catch (error) {
+      logError(LogConstants.player, `prepare CastResource error ${JSON.stringify(error)}`)
+    }
+    // await this.seekTo(videoData.currentTime)
+    //开始播放
+    try {
+      await this.avCastController.start(playItem);
+    } catch (error) {
+      logError(LogConstants.player, `start AvCast error ${JSON.stringify(error)}`)
     }
   }
 
@@ -175,7 +181,6 @@ export class VideoCastController extends PlayerBaseController {
     }
   }
 
-  // [EndExclude VideoCastController]
   /**
    * Sets up AV cast playback state change callbacks.
    * Handles playback completion, position updates, volume changes and errors.
