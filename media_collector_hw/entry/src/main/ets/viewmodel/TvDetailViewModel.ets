@@ -92,25 +92,32 @@ export class TvDetailViewModel extends BaseDetailViewModel {
     },{httpCancel:this.httpCancel})
   }
   async play() {
-    // let lastInfo = await TvService.getInstance()
-    //   .lastPlayInfo(this.tvId,
-    //     { httpCancel: this.httpCancel })
+    let lastInfo = await TvService.getInstance()
+      .lastPlayInfo(this.tvId,
+        { httpCancel: this.httpCancel })
+
     let param:PlayerParam={
       title: this.data.title,
-      tvId: this.tvId,
+      movieFileId: lastInfo.movieFileId,
       posterUrl:ResourceService.getInstance()
         .getTvPosterUrl({
           id: this.data.id,
           width: 320,
           version:this.data.posterVersion
         }),
-      // playList: lastInfo.episodes.map(v => {
-      //   let playListItem: PlayListItem = {
-      //     title: `第${v.number}话 ${v.title}`,
-      //     movieFileId: v.videoFileId
-      //   }
-      //   return playListItem;
-      // })
+      playList: lastInfo.episodes.map(v => {
+        let playListItem: PlayListItem = {
+          title: `第${v.number}话 ${v.title}`,
+          movieFileId: v.videoFileId,
+          posterUrl: ResourceService.getInstance()
+            .getTvEpisodePosterUrl({
+              id: v.id,
+              width: 320,
+              version:this.data.posterVersion
+            })
+        }
+        return playListItem;
+      })
     }
     HMRouterMgr.push({
       pageUrl: PageConstant.VideoPlayerPage,

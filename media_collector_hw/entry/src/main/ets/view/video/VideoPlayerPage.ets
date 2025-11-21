@@ -26,20 +26,14 @@ const context: Context = getContext(this);
 
 export interface PlayListItem {
   title: string;
-  movieFileId?: number;
+  movieFileId: number;
   posterUrl: string;
-  movieId?: number;
-  tvId?: number;
 }
 
 export interface PlayerParam {
   title?: string;
   posterUrl: string;
-  movieFileId?: number;
-  movieId?: number;
-  tvId?: number;
-  tvSeasonId?: number;
-  tvEpisodeId?: number;
+  movieFileId: number;
   time?: number;
   playList?: Array<PlayListItem>
 }
@@ -638,7 +632,6 @@ export struct VideoPlayerPage {
           this.videoPlayerViewModel.init({
             title: this.videoPlayerViewModel.title,
             movieFileId: item.id,
-            movieId: item.movieId,
             posterUrl: this.videoPlayerViewModel.posterUrl,
             playList: this.videoPlayerViewModel.playListOrigin
           })
@@ -680,8 +673,7 @@ export struct VideoPlayerPage {
             .textOverflow({ overflow: TextOverflow.Ellipsis })
             .wordBreak(WordBreak.BREAK_ALL)
             .textAlign(TextAlign.Start)
-            .fontColor((item.movieFileId === this.videoPlayerViewModel.movieFileId
-              || item.movieId === this.videoPlayerViewModel.movieId) ? $r("app.color.point_color") :
+            .fontColor((item.movieFileId === this.videoPlayerViewModel.movieFileId) ? $r("app.color.point_color") :
               "#fff")
             .fontSize(14)
         }
@@ -689,7 +681,6 @@ export struct VideoPlayerPage {
           this.videoPlayerViewModel.init({
             title: item.title,
             movieFileId: item.movieFileId,
-            movieId: item.movieId,
             posterUrl: item.posterUrl,
             playList: this.videoPlayerViewModel.playListOrigin
           })

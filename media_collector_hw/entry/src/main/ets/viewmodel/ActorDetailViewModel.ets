@@ -45,17 +45,17 @@ export class ActorDetailViewModel extends BaseDetailViewModel {
       onFinish: () => {
         if (this.isRefreshScraper) {
           this.refreshScraperAnimation(uiContext)
-        }else{
-          this.refreshRotateAngle =0
+        } else {
+          this.refreshRotateAngle = 0
         }
       }
     }, [
-    {
-      duration: 400,
-      event: () => {
-        this.refreshRotateAngle +=360
+      {
+        duration: 400,
+        event: () => {
+          this.refreshRotateAngle += 360
+        }
       }
-    }
     ]);
   }
 
@@ -97,28 +97,30 @@ export class ActorDetailViewModel extends BaseDetailViewModel {
       entityId: this.data!.id,
       rate: value,
       type: 9
-    },{httpCancel:this.httpCancel})
+    }, { httpCancel: this.httpCancel })
   }
 
   play() {
+    //生成播放信息
+
     let param: PlayerParam = {
-      movieId: (this.movieList.data[0] as MovieListResponseVO).id,
+      movieFileId: (this.movieList.data[0] as MovieListResponseVO).videoFileId,
       title: (this.movieList.data[0] as MovieListResponseVO).title,
-      posterUrl:ResourceService.getInstance()
+      posterUrl: ResourceService.getInstance()
         .getMoviePosterUrl({
           id: (this.movieList.data[0] as MovieListResponseVO).id,
           width: 320,
-          version:(this.movieList.data[0] as MovieListResponseVO).posterVersion
+          version: (this.movieList.data[0] as MovieListResponseVO).posterVersion
         }),
       playList: this.movieList.data.map(v => {
         let playItem: PlayListItem = {
           title: (v as MovieListResponseVO).title,
-          movieId: (v as MovieListResponseVO).id,
-          posterUrl:ResourceService.getInstance()
+          movieFileId: (v as MovieListResponseVO).videoFileId,
+          posterUrl: ResourceService.getInstance()
             .getMoviePosterUrl({
               id: (v as MovieListResponseVO).id,
               width: 320,
-              version:(v as MovieListResponseVO).posterVersion
+              version: (v as MovieListResponseVO).posterVersion
             }),
         }
         return playItem;
