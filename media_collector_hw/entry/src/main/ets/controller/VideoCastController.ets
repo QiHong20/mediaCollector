@@ -159,6 +159,25 @@ export class VideoCastController extends PlayerBaseController {
     } catch (error) {
       logError(LogConstants.player, `prepare CastResource error ${JSON.stringify(error)}`)
     }
+    try {
+      let supportSpeeds = await this.avCastController.getSupportedPlaySpeeds()
+      logInfo(LogConstants.player, `getSupportedPlaySpeeds ${JSON.stringify(supportSpeeds)} `)
+    } catch (e) {
+      logError(LogConstants.player, `getSupportedPlaySpeeds error ${JSON.stringify(e)}`)
+    }
+    try {
+      let supportedHdrCapabilities = await this.avCastController.getSupportedHdrCapabilities()
+      logInfo(LogConstants.player, `supportedHdrCapabilities ${JSON.stringify(supportedHdrCapabilities)} `)
+    } catch (e) {
+      logError(LogConstants.player, `supportedHdrCapabilities error ${JSON.stringify(e)}`)
+    }
+    try {
+      let supportedDecoders = await this.avCastController.getSupportedDecoders()
+      logInfo(LogConstants.player, `supportedDecoders ${JSON.stringify(supportedDecoders)} `)
+    } catch (e) {
+      logError(LogConstants.player, `supportedDecoders error ${JSON.stringify(e)}`)
+    }
+
     // await this.seekTo(videoData.currentTime)
     //开始播放
     try {
