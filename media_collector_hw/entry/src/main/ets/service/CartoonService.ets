@@ -53,11 +53,11 @@ export class CartoonService {
     });
   }
 
-  update(movieUpdateRequestVO: CartoonUpdateRequestVO,
+  update(cartoonUpdateRequestVO: CartoonUpdateRequestVO,
     httpRequestConfig: HttpRequestConfig): Promise<void> {
     return new Promise((resolve: Function, reject: Function) => {
       let url = `/cartoon/update`;
-      post(url, movieUpdateRequestVO, httpRequestConfig)
+      post(url, cartoonUpdateRequestVO, httpRequestConfig)
         .then((data: ResponseResult) => {
           resolve(data.data);
         })

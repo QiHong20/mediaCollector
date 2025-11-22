@@ -7,7 +7,7 @@ import { customRefreshComponent, doNothing } from './BaseDetailPage';
 import { ComponentContent } from '@kit.ArkUI';
 import { LogConstants } from '../common/LogConstants';
 import { logInfo } from '../utils/LogUtils';
-import { EntityEditPageParam } from '../view/movie/edit/MovieEditPage';
+import { EntityEditPageParam } from '../view/entity/EntityEditPage';
 import { HMRouterMgr } from '@hadss/hmrouter';
 import { PageConstant } from '../constant/PageConstant';
 import { DialogUtils } from '../utils/DialogUtils';

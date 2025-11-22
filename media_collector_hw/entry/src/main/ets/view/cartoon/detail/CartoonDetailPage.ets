@@ -21,7 +21,7 @@ import { displaySync } from '@kit.ArkGraphics2D';
 import { DetailLabelModifier, DetailValueModifier, DetailValueRandomColorModifier } from '../../../style/DetailStyle';
 import { TypeDetailPageParam } from '../../typeList/TypeListPage';
 import { RateSelect } from '../../../components/RateSelectComponent';
-import { EntityEditPageParam } from '../../movie/edit/MovieEditPage';
+import { EntityEditPageParam } from '../../entity/EntityEditPage';
 import { SheetDialogParam } from '../../../utils/dialog/Sheet';
 import { LogConstants } from '../../../common/LogConstants';
 import { logInfo } from '../../../utils/LogUtils';

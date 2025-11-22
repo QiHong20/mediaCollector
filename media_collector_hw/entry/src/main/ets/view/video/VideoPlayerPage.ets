@@ -637,7 +637,7 @@ export struct VideoPlayerPage {
           })
         })
         .width("100%")
-        .padding(10)
+        .padding({ bottom: 10, top: this.statusHeight, left: 10, right: 10 })
         .backgroundColor($r("app.color.background_color1"))
         .alignSelf(ItemAlign.Center)
       }, (item: MovieFileShowVO) => {
@@ -693,14 +693,12 @@ export struct VideoPlayerPage {
       }, (item: PlayListItem) => {
         return JSON.stringify(item)
       })
-
-
     }
     .onScrollIndex((start: number) => {
       this.videoPlayerViewModel.playListInitIndex = start
     })
     .align(Alignment.TopStart)
-    .padding(10)
+    .padding({ top:this.statusHeight, bottom:10, left:10, right:10})
     .constraintSize({
       maxWidth: "50%",
       minWidth: 100

@@ -28,7 +28,7 @@ import { DialogUtils } from '../../../utils/DialogUtils';
 import { SheetDialogParam } from '../../../utils/dialog/Sheet';
 import { TypeDetailPageParam } from '../../typeList/TypeListPage';
 import { RateSelect } from '../../../components/RateSelectComponent';
-import { EntityEditPageParam } from '../../movie/edit/MovieEditPage';
+import { EntityEditPageParam } from '../../entity/EntityEditPage';
 import { ViewLogPageParam } from '../../viewLog/ViewLogPage';
 
 export interface TvDetailPageParam {
