@@ -109,10 +109,7 @@ public class CartoonPageServiceImpl extends ServiceImpl<CartoonPageMapper, Carto
     @Transactional
     public void removeByCartoonId(Integer cartoonId) {
         List<CartoonPage> cartoonPageList = cartoonPageService.selectByCartoonId(cartoonId);
-        for (CartoonPage cartoonPage : cartoonPageList) {
-            resourceBackupService.setNeedDelete(cartoonPage.getUuid(), BackupFileTypeEnum.CARTOON_PAGE.getType());
-        }
-
+        resourceBackupService.setNeedDeleteBatch(cartoonPageList.stream().map(CartoonPage::getUuid).collect(Collectors.toList()), BackupFileTypeEnum.CARTOON_PAGE.getType());
         cartoonPageService.remove(new QueryWrapper<CartoonPage>().eq("cartoon_id", cartoonId));
     }
 

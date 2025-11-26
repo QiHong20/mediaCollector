@@ -55,8 +55,6 @@ public class Library implements Serializable {
      */
     private Integer nsfw;
 
-
-
     /**
      * 库位置
      */

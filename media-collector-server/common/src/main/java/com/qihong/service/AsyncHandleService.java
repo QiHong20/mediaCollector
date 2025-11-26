@@ -116,7 +116,6 @@ public class AsyncHandleService {
 
     public void newCartoonPage(Integer libraryId, File file) {
         this.runDataUpdateFfmpegTask(o -> cartoonService.newCartoonPage(libraryId, file));
-
     }
 
     public void newCartoon(Integer libraryId, File cartoonDirectoryOrFile) {
