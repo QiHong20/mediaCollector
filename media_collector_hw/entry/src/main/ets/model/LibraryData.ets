@@ -92,6 +92,7 @@ export class QueryOrderSelectVO {
 export class PropertyQueryVO {
   property1: Array<PropertyData> = []
   property2: Array<PropertyData> = []
+  queryMode: Array<PropertyData> = []
 }
 
 export class PropertyData {

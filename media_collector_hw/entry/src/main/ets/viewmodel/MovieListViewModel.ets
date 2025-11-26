@@ -34,6 +34,7 @@ export class MovieListViewModel extends ListPageViewModel {
       asc: this.selectSortOption.asc,
       queryProperty1: this.selectedProperty1.property,
       queryProperty2List: this.selectedProperty2,
+      queryMode:this.selectedQueryMode.property,
       keyword: this.keyword
     },{httpCancel:this.httpCancel})).data.map(v => {
       return _.assign(new MovieListResponseVO(), v);

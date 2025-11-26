@@ -29,7 +29,8 @@ export struct ListPage {
   @Prop canMultiSelect: boolean = false;
   @StorageProp('currentBreakpoint') currentBreakpoint: string = 'sm';
   private refreshContentNode?: ComponentContent<Object> = undefined
-  dialogController: CustomDialogController = new CustomDialogController({
+  //左上角筛选弹出框控制器
+  filterDialogController: CustomDialogController = new CustomDialogController({
     builder: ListFilterSelect({
       listPageViewModel: this.listPageViewModel,
     }),
@@ -216,9 +217,10 @@ export struct ListPage {
           .height(18)
       }
       .onClick((event) => {
+        //打开筛选
         logInfo(LogConstants.component, `event is ${JSON.stringify(event)}`)
         this.listPageViewModel.currentProperty2 = undefined
-        this.dialogController.open()
+        this.filterDialogController.open()
       })
       .visibility(this.listPageViewModel.property1Options.length <= 1 &&
         this.listPageViewModel.property2Options.length <= 0 ? Visibility.None : Visibility.Visible)
