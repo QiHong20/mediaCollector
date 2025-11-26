@@ -154,7 +154,7 @@ public class CartoonController extends BaseController {
 //                && StringUtils.equalsIgnoreCase(cartoonListRequestVO.getQueryProperty1(), "all")
 //                && this.showCollection(cartoonListRequestVO)) {
 //            Library library = libraryService.getById(cartoonListRequestVO.getLibraryId());
-//            if (Objects.equals(library.getCollectionMode(), 2) || Objects.equals(library.getCollectionMode(), 3)) {
+//            if (Objects.equals(library.getQueryMode(), 2) || Objects.equals(library.getQueryMode(), 3)) {
 //                //查出所有的集合
 //                List<com.qihong.model.entity.Collections> collectionsList = collectionsService.selectByLibraryId(cartoonListRequestVO.getLibraryId());
 //                collect.addAll(collectionsList.stream().filter(v -> {

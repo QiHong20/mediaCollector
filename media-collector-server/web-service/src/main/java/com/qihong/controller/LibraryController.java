@@ -5,8 +5,8 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.google.common.collect.Lists;
 import com.qihong.annotations.ModifyData;
-import com.qihong.model.entity.Collections;
 import com.qihong.model.entity.*;
+import com.qihong.model.entity.Collections;
 import com.qihong.model.enums.CollectionTypeEnum;
 import com.qihong.model.enums.ResolutionEnum;
 import com.qihong.model.enums.orderType.*;
@@ -1090,7 +1090,7 @@ public class LibraryController extends BaseController {
     public Result<QueryMetaResponseVO> queryMeta(@RequestBody @Validated QueryMetaRequestVO queryMetaRequestVO) throws IOException {
         QueryMetaResponseVO queryMetaResponseVO = new QueryMetaResponseVO();
         Library library = libraryService.getById(queryMetaRequestVO.getLibraryId());
-        Boolean isNsfw = Objects.equals(library.getNsfw(), 1);
+        boolean isNsfw = Objects.equals(library.getNsfw(), 1);
         String fileName;
         switch (queryMetaRequestVO.getType()) {
             case "tv" -> {

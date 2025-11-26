@@ -11,8 +11,8 @@ import com.fasterxml.jackson.dataformat.xml.ser.ToXmlGenerator;
 import com.google.common.collect.Lists;
 import com.qihong.common.task.FfmpegTask;
 import com.qihong.interceptor.LogInterceptor;
-import com.qihong.model.entity.Collections;
 import com.qihong.model.entity.*;
+import com.qihong.model.entity.Collections;
 import com.qihong.model.enums.*;
 import com.qihong.model.enums.orderType.MovieOrderTypeEnum;
 import com.qihong.model.mapper.MovieMapper;
@@ -46,8 +46,6 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.RandomAccessFile;
 import java.io.Serializable;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -767,7 +765,7 @@ public class MovieServiceImpl extends ServiceImpl<MovieMapper, Movie> implements
 
 
 //        合集显示模式 1 资料库中隐藏合集 2 资料库中显示合集,但不显示合集中的项 3 资料库中合集和项都显示
-        if (Objects.equals(movieVo.getCollectionMode(), 2)) {
+        if (Objects.equals(movieVo.getQueryMode(), 2)) {
             List<EntityCollection> entityCollectionList = entityCollectionService.selectByLibraryId(movieVo.getLibraryId());
             List<Integer> list = entityCollectionList.stream().map(EntityCollection::getEntityId).toList();
             movieVo.setNotIdList(list);

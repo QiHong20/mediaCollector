@@ -616,7 +616,7 @@ public class CartoonServiceImpl extends ServiceImpl<CartoonMapper, Cartoon> impl
         QueryWrapper<Cartoon> wrapper = new QueryWrapper<>();
         wrapper.apply("1=1");
         //        合集显示模式 1 资料库中隐藏合集 2 资料库中显示合集,但不显示合集中的项 3 资料库中合集和项都显示
-        if (Objects.equals(cartoonVO.getCollectionMode(), 2)) {
+        if (Objects.equals(cartoonVO.getQueryMode(), 2)) {
             List<EntityCollection> entityCollectionList = entityCollectionService.selectByLibraryId(cartoonVO.getLibraryId());
             List<Integer> list = entityCollectionList.stream().map(EntityCollection::getEntityId).toList();
             cartoonVO.setNotIdList(list);

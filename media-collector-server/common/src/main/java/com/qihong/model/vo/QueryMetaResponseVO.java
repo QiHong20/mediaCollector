@@ -22,6 +22,12 @@ public class QueryMetaResponseVO {
          * 查询2
          */
         private List<PropertyData> property2;
+        /**
+         * 查询模式
+         */
+        private List<PropertyData> queryMode;
+
+
 
         @Data
         public static class PropertyData {

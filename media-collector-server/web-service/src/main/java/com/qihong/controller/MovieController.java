@@ -4,8 +4,8 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.google.common.collect.Lists;
 import com.qihong.annotations.ModifyData;
-import com.qihong.model.entity.Collections;
 import com.qihong.model.entity.*;
+import com.qihong.model.entity.Collections;
 import com.qihong.model.enums.EntitySimilarityTypeEnum;
 import com.qihong.model.enums.MovieFileTypeEnum;
 import com.qihong.model.enums.ResolutionEnum;
@@ -161,13 +161,6 @@ public class MovieController extends BaseController {
         movieVO.setIsSimpleData(true);
         StopWatch stopWatch = new StopWatch();
         stopWatch.start("查询");
-
-//        if (pageRequestVO.getCollectionId() == null
-//                && StringUtils.equalsIgnoreCase(pageRequestVO.getOrderType(), "title")
-//                && StringUtils.isEmpty(pageRequestVO.getTitle())) {
-//            Library library = libraryService.getById(pageRequestVO.getLibraryId());
-//            movieVO.setCollectionMode(library.getCollectionMode());
-//        }
         if (pageRequestVO.getCollectionId() != null) {
             List<EntityCollection> entityCollectionList = entityCollectionService.selectByCollectionId(pageRequestVO.getCollectionId());
             movieVO.setMovieIdList(entityCollectionList.stream().map(EntityCollection::getEntityId).collect(Collectors.toList()));
@@ -184,31 +177,29 @@ public class MovieController extends BaseController {
                 .peek(v -> this.setExtendProperty(v, pageRequestVO))
                 .map(MovieListResponseVO::from)
                 .collect(Collectors.toList());
-//        if (pageRequestVO.getCollectionId() == null
-//                && StringUtils.equalsIgnoreCase(pageRequestVO.getOrderType(), "title")
-//                && StringUtils.equalsIgnoreCase(pageRequestVO.getQueryProperty1(), "all")
-//                && StringUtils.isEmpty(pageRequestVO.getTitle())) {
-//            Library library = libraryService.getById(pageRequestVO.getLibraryId());
-//            if (Objects.equals(library.getCollectionMode(), 2) || Objects.equals(library.getCollectionMode(), 3)) {
-//                //查出所有的集合
-//                List<Collections> collectionsList = collectionsService.selectByLibraryId(pageRequestVO.getLibraryId());
-//                collect.addAll(collectionsList.stream().filter(v -> {
-//                    if (StringUtils.isNotEmpty(pageRequestVO.getTitle())) {
-//                        return v.getName().contains(pageRequestVO.getTitle());
-//                    }
-//                    return true;
-//                }).map(MovieListResponseVO::from).toList());
-//
-//                if (pageRequestVO.getAsc()) {
-//                    collect.sort((a, b) -> StringUtils.compare(a.getTitle(), b.getTitle()));
-//                } else {
-//                    collect.sort((a, b) -> StringUtils.compare(b.getTitle(), a.getTitle()));
-//                }
-//
-//            }
-//        }
+        if (Objects.equals(pageRequestVO.getQueryMode(), 2) || Objects.equals(pageRequestVO.getQueryMode(), 3)) {
+            this.addCollection(pageRequestVO, collect);
+        }
 
-        return Result.success(new PageResultVO<>(collect, page.getTotal()));
+        return Result.success(new PageResultVO<>(collect, (long) collect.size()));
+    }
+
+    private void addCollection(MovieListRequestVO pageRequestVO, List<MovieListResponseVO> collect) {
+        //查出所有的集合
+        List<Collections> collectionsList = collectionsService.selectByLibraryId(pageRequestVO.getLibraryId());
+        collect.addAll(collectionsList.stream().filter(v -> {
+            if (StringUtils.isNotEmpty(pageRequestVO.getKeyword())) {
+                return v.getName().contains(pageRequestVO.getKeyword());
+            }
+            return true;
+        }).map(MovieListResponseVO::from).toList());
+        if (Objects.equals(pageRequestVO.getQueryMode(), 3)) {
+            if (pageRequestVO.getAsc()) {
+                collect.sort((a, b) -> StringUtils.compare(a.getTitle(), b.getTitle()));
+            } else {
+                collect.sort((a, b) -> StringUtils.compare(b.getTitle(), a.getTitle()));
+            }
+        }
     }
 
     private void setExtendProperty(Movie movie, MovieListRequestVO pageRequestVO) {
