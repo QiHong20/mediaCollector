@@ -65,20 +65,38 @@ public class ResourceBackupLog {
      * 备份的细节
      */
     private String backupDetail;
-
-
     /**
-     * 备份状态 0 待备份 1 正在备份  2 备份成功 3 备份失败
+     * 备份状态 0 未备份 1 正在备份  2 备份成功 3 备份失败
      */
-    private Integer uploadStatus;
+    private Integer backupStatus;
     /**
-     * 备份状态 0 待备份 1 正在备份  2 备份成功 3 备份失败
+     * 当前操作
+     * 0 无 1 备份  2 移动  3 删除
+     *
      */
-    private Integer moveStatus;
+    private Integer operate;
     /**
-     * 备份状态 0 待备份 1 正在备份  2 备份成功 3 备份失败
+     * 操作状态 0 待操作 1 正在操作 2 操作成功 3 操作失败
      */
-    private Integer deleteStatus;
+    private Integer operateStatus;
+    /**
+     * 操作失败原因
+     */
+    private String operateMsg;
+//
+//
+//    /**
+//     * 备份状态 0 待备份 1 正在备份  2 备份成功 3 备份失败
+//     */
+//    private Integer uploadStatus;
+//    /**
+//     * 备份状态 0 待备份 1 正在备份  2 备份成功 3 备份失败
+//     */
+//    private Integer moveStatus;
+//    /**
+//     * 备份状态 0 待备份 1 正在备份  2 备份成功 3 备份失败
+//     */
+//    private Integer deleteStatus;
 
     /**
      * 备份源 （aliyun

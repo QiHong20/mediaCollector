@@ -156,7 +156,7 @@ public class ResourceRecoveryService {
             MovieFile movieFile = movieFileService.getById(movieFileId);
             //默认生成图片且已上传
             if (moviePreviewType == MoviePreviewTypeEnum.IMAGE
-                    && resourceBackupService.isBackup(movieFile.getId().toString(), BackupFileTypeEnum.PREVIEW_SET_ZIP.getType())
+                    && resourceBackupService.isBackuped(movieFile.getId().toString(), BackupFileTypeEnum.PREVIEW_SET_ZIP.getType())
 //                    && movieFile.getBaiduyunPreviewFsId() != null
                     && sourceEnum == MoviePreviewSourceEnum.SYSTEM
             ) {
@@ -185,7 +185,7 @@ public class ResourceRecoveryService {
             //默认生成视频且已上传
             else if (moviePreviewType == MoviePreviewTypeEnum.VIDEO
 //                    && movieFile.getBaiduyunPreviewVideoFsId() != null
-                    && resourceBackupService.isBackup(movieFile.getId().toString(), BackupFileTypeEnum.PREVIEW_VIDEO_SET_ZIP.getType())
+                    && resourceBackupService.isBackuped(movieFile.getId().toString(), BackupFileTypeEnum.PREVIEW_VIDEO_SET_ZIP.getType())
                     && sourceEnum == MoviePreviewSourceEnum.SYSTEM
             ) {
                 //尝试从百度云获取
@@ -210,7 +210,7 @@ public class ResourceRecoveryService {
                 }
             }
             //源文件存在或已备份
-            else if (new File(movieFile.getFilePath()).exists() || resourceBackupService.isBackup(movieFile.getUuid(), BackupFileTypeEnum.MOVIE_FILE.getType())) {
+            else if (new File(movieFile.getFilePath()).exists() || resourceBackupService.isBackuped(movieFile.getUuid(), BackupFileTypeEnum.MOVIE_FILE.getType())) {
 
                 File destFile = resourceService.getTempFile(movieFile.getLibraryId(), moviePreview.getUuid(), roleType == MoviePreviewRoleEnum.PREVIEW ? MoviePreviewTypeEnum.VIDEO.getSuffix() : moviePreviewType.getSuffix());
                 try {

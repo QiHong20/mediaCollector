@@ -7,11 +7,10 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.google.common.collect.Lists;
-import com.qihong.common.is.ResourceBackFileInputStream;
 import com.qihong.common.task.executor.BaseTask;
 import com.qihong.interceptor.LogInterceptor;
-import com.qihong.model.entity.Collections;
 import com.qihong.model.entity.*;
+import com.qihong.model.entity.Collections;
 import com.qihong.model.enums.*;
 import com.qihong.model.enums.orderType.CartoonOrderTypeEnum;
 import com.qihong.model.mapper.CartoonMapper;
@@ -912,7 +911,7 @@ public class CartoonServiceImpl extends ServiceImpl<CartoonMapper, Cartoon> impl
             } else {
                 //通过备份动态获取
                 ResourceBackup resourceBackup = resourceBackupService.getByUuidAndFileType(cartoon.getId().toString(), BackupFileTypeEnum.CARTOON.getType());
-                if (!Objects.equals(resourceBackup.getUploadStatus(), 2)) {
+                if (!Objects.equals(resourceBackup.getBackupStatus(), 2)) {
                     throw new RuntimeException("未备份的文件");
                 }
                 return this.baiDuYunService.getFileInputStream(cartoonId.toString(), BackupFileTypeEnum.CARTOON.getType());
@@ -957,7 +956,7 @@ public class CartoonServiceImpl extends ServiceImpl<CartoonMapper, Cartoon> impl
                 }
                 return;
             }
-            if (resourceBackupService.isBackup(cartoon.getId().toString(), BackupFileTypeEnum.CARTOON.getType())) {
+            if (resourceBackupService.isBackuped(cartoon.getId().toString(), BackupFileTypeEnum.CARTOON.getType())) {
 
                 //移动流程
                 baiDuYunService.moveFile(cartoon.getId().toString(), BackupFileTypeEnum.CARTOON.getType(), file);

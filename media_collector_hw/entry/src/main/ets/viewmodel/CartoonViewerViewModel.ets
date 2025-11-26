@@ -10,6 +10,7 @@ import _ from '@wolfx/lodash';
 import { logInfo } from '../utils/LogUtils';
 import { LogConstants } from '../common/LogConstants';
 import { HttpCancel } from '../utils/HttpUtil';
+import { hidebug } from '@kit.PerformanceAnalysisKit';
 
 /**
  * 弹出框类型
@@ -199,6 +200,12 @@ export class CartoonViewerViewModel {
     this.showControl = !this.showControl
     if (this.showControl) {
       WindowUtils.showStatus()
+      // hidebug.getAppNativeMemInfoAsync().then((nativeMemInfo: hidebug.NativeMemInfo)=>{
+      //   logInfo(LogConstants.viewer,`pss: ${nativeMemInfo.pss}, vss: ${nativeMemInfo.vss}, rss: ${nativeMemInfo.rss}, ` +
+      //     `sharedDirty: ${nativeMemInfo.sharedDirty}, privateDirty: ${nativeMemInfo.privateDirty}, ` +
+      //     `sharedClean: ${nativeMemInfo.sharedClean}, privateClean: ${nativeMemInfo.privateClean}`)
+      // });
+
     } else {
       WindowUtils.hideStatus()
     }

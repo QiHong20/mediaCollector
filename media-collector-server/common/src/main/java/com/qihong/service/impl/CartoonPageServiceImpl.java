@@ -51,8 +51,6 @@ public class CartoonPageServiceImpl extends ServiceImpl<CartoonPageMapper, Carto
     @Autowired
     private ICartoonPageService cartoonPageService;
 
-    @Autowired
-    private IBaiduDeleteFileTaskService baiduDeleteFileTaskService;
 
     @Autowired
     private ILibraryService libraryService;
@@ -322,7 +320,7 @@ public class CartoonPageServiceImpl extends ServiceImpl<CartoonPageMapper, Carto
             File file = new File(cartoonPage.getFilePath());
             if (file.exists()) {
                 binaryData = FileUtils.toBytes(file);
-            } else if (resourceBackupService.isBackup(cartoonPage.getUuid(), BackupFileTypeEnum.CARTOON_PAGE.getType())) {
+            } else if (resourceBackupService.isBackuped(cartoonPage.getUuid(), BackupFileTypeEnum.CARTOON_PAGE.getType())) {
                 binaryData = baiDuYunService.getFileBytes(cartoonPage.getUuid(), BackupFileTypeEnum.CARTOON_PAGE.getType(), 0, cartoonPage.getFileSize() - 1);
             } else {
                 throw new RuntimeException("未找到该漫画页");
@@ -361,7 +359,7 @@ public class CartoonPageServiceImpl extends ServiceImpl<CartoonPageMapper, Carto
                 if (file.exists()) {
                     binaryData = FileUtils.toBytes(file);
 
-                } else if (resourceBackupService.isBackup(cartoonPage.getUuid(), BackupFileTypeEnum.CARTOON_PAGE.getType())) {
+                } else if (resourceBackupService.isBackuped(cartoonPage.getUuid(), BackupFileTypeEnum.CARTOON_PAGE.getType())) {
                     File fileWithBytes = baiDuYunService.getFile(cartoonPage.getUuid(), BackupFileTypeEnum.CARTOON_PAGE.getType());
                     File tempFile = FileUtils.createTempFile();
                     try (FileInputStream fileInputStream = new FileInputStream(fileWithBytes); FileOutputStream outputStream = new FileOutputStream(tempFile)) {
@@ -501,7 +499,7 @@ public class CartoonPageServiceImpl extends ServiceImpl<CartoonPageMapper, Carto
     @Override
     public byte[] readByteRange(CartoonPage cartoonPage, long start, long end) throws IOException {
         File file = new File(cartoonPage.getFilePath());
-        if (!file.exists() && !resourceBackupService.isBackup(cartoonPage.getUuid(), BackupFileTypeEnum.CARTOON_PAGE.getType())) {
+        if (!file.exists() && !resourceBackupService.isBackuped(cartoonPage.getUuid(), BackupFileTypeEnum.CARTOON_PAGE.getType())) {
             throw new RuntimeException("未找到该文件");
         }
         if (file.exists()) {
@@ -529,7 +527,7 @@ public class CartoonPageServiceImpl extends ServiceImpl<CartoonPageMapper, Carto
     @Override
     public void readByteRange(OutputStream os, CartoonPage cartoonPage, long start, long end) throws IOException {
         File file = new File(cartoonPage.getFilePath());
-        if (!file.exists() && !resourceBackupService.isBackup(cartoonPage.getUuid(), BackupFileTypeEnum.CARTOON_PAGE.getType())) {
+        if (!file.exists() && !resourceBackupService.isBackuped(cartoonPage.getUuid(), BackupFileTypeEnum.CARTOON_PAGE.getType())) {
             throw new RuntimeException("未找到该文件");
         }
         if (file.exists()) {

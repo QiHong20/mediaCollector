@@ -10,8 +10,8 @@ import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 import com.fasterxml.jackson.dataformat.xml.ser.ToXmlGenerator;
 import com.google.common.collect.Lists;
 import com.qihong.exception.ServiceException;
-import com.qihong.model.entity.Collections;
 import com.qihong.model.entity.*;
+import com.qihong.model.entity.Collections;
 import com.qihong.model.enums.*;
 import com.qihong.model.enums.orderType.TvOrderTypeEnum;
 import com.qihong.model.mapper.TvMapper;
@@ -97,8 +97,6 @@ public class TvServiceImpl extends ServiceImpl<TvMapper, Tv>
     @Autowired
     private ITvStudioService tvStudioService;
 
-    @Autowired
-    private IBaiduDeleteFileTaskService baiduDeleteFileTaskService;
 
     @Autowired
     private ITvSeasonService tvSeasonService;
@@ -894,7 +892,7 @@ public class TvServiceImpl extends ServiceImpl<TvMapper, Tv>
         //检测
         for (MovieFile movieFile : movieFiles) {
             //已上传百度云则跳过检测
-            if (resourceBackupService.isBackup(movieFile.getUuid(), BackupFileTypeEnum.MOVIE_FILE.getType())) {
+            if (resourceBackupService.isBackuped(movieFile.getUuid(), BackupFileTypeEnum.MOVIE_FILE.getType())) {
                 continue;
             }
             if (Objects.equals(movieFile.getSource(), MovieFileSourceEnum.NETWORK.getType())) {

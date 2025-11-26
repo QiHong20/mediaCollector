@@ -5,7 +5,6 @@ import com.qihong.annotations.ModifyData;
 import com.qihong.exception.ServiceException;
 import com.qihong.model.entity.*;
 import com.qihong.model.enums.BackupFileTypeEnum;
-import com.qihong.model.enums.BackupStatusEnum;
 import com.qihong.model.enums.MovieFileTypeEnum;
 import com.qihong.model.enums.UserEntityTypeEnum;
 import com.qihong.model.vo.*;
@@ -192,7 +191,8 @@ public class MovieFileController extends BaseController {
                         .peek(v -> {
                             v.setIsBackup(false);
                             list.stream().filter(vv -> StringUtils.equalsIgnoreCase(vv.getUuid(), v.getUuid())).findFirst().ifPresent(vv -> {
-                                if (Objects.equals(vv.getUploadStatus(), BackupStatusEnum.BACKUP_SUCCESS.getType())) {
+//                                if (Objects.equals(vv.getUploadStatus(), BackupStatusEnum.BACKUP_SUCCESS.getType())) {
+                                if (vv.isBackuped()) {
                                     v.setIsBackup(true);
                                 }
                             });
@@ -233,7 +233,7 @@ public class MovieFileController extends BaseController {
                 return success(movieFileList.stream().map(MovieFileShowVO::from).peek(v -> {
                     v.setIsBackup(false);
                     list.stream().filter(vv -> StringUtils.equalsIgnoreCase(vv.getUuid(), v.getUuid())).findFirst().ifPresent(vv -> {
-                        if (Objects.equals(vv.getUploadStatus(), BackupStatusEnum.BACKUP_SUCCESS.getType())) {
+                        if (vv.isBackuped()) {
                             v.setIsBackup(true);
                         }
                     });

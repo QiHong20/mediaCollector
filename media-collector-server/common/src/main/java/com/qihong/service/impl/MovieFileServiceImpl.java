@@ -678,7 +678,7 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
                 return;
             }
             File file = new File(movieFile.getFilePath());
-            if (!file.exists() && !resourceBackupService.isBackup(movieFile.getUuid(), BackupFileTypeEnum.MOVIE_FILE.getType())) {
+            if (!file.exists() && !resourceBackupService.isBackuped(movieFile.getUuid(), BackupFileTypeEnum.MOVIE_FILE.getType())) {
                 progressHandler.error("未找到该影片");
                 return;
             }
@@ -1012,7 +1012,7 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
         if (!(movieFile.getMovieFileType().isVideoType())) {
             return;
         }
-        if (resourceBackupService.isBackup(movieFile.getId().toString(), BackupFileTypeEnum.PREVIEW_SET_ZIP.getType())) {
+        if (resourceBackupService.isBackuped(movieFile.getId().toString(), BackupFileTypeEnum.PREVIEW_SET_ZIP.getType())) {
             return;
         }
         List<MoviePreview> moviePreviewList = moviePreviewService.selectByMovieFileIdAndRoleAndSource(movieFileId, MoviePreviewRoleEnum.PART, MoviePreviewSourceEnum.SYSTEM);
@@ -1094,7 +1094,7 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
             return;
         }
 
-        if (resourceBackupService.isBackup(movieFile.getId().toString(), BackupFileTypeEnum.PREVIEW_VIDEO_SET_ZIP.getType())) {
+        if (resourceBackupService.isBackuped(movieFile.getId().toString(), BackupFileTypeEnum.PREVIEW_VIDEO_SET_ZIP.getType())) {
             progressHandler.error("文件不存在");
             return;
         }
@@ -1309,7 +1309,7 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
         File newFile = new File(movieFile.getFilePath());
         File oldFile = new File(movieFile.getTempFilePath());
         //如果文件不存在并且已上传百度云，则跳过
-        if (!oldFile.exists() && resourceBackupService.isBackup(movieFile.getUuid(), BackupFileTypeEnum.MOVIE_FILE.getType())) {
+        if (!oldFile.exists() && resourceBackupService.isBackuped(movieFile.getUuid(), BackupFileTypeEnum.MOVIE_FILE.getType())) {
             return;
         }
 
@@ -1344,7 +1344,7 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
      */
     public byte[] readByteRange(MovieFile movieFile, long start, long end) throws IOException {
         File file = new File(movieFile.getFilePath());
-        if (!file.exists() && !resourceBackupService.isBackup(movieFile.getUuid(), BackupFileTypeEnum.MOVIE_FILE.getType())) {
+        if (!file.exists() && !resourceBackupService.isBackuped(movieFile.getUuid(), BackupFileTypeEnum.MOVIE_FILE.getType())) {
             throw new RuntimeException("未找到该文件");
         }
         if (file.exists()) {
@@ -1372,7 +1372,7 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
     public void readByteRange(OutputStream os, MovieFile movieFile, long start, long end) throws IOException {
         File file = new File(movieFile.getFilePath());
 
-        if (!file.exists() && !resourceBackupService.isBackup(movieFile.getUuid(), BackupFileTypeEnum.MOVIE_FILE.getType())) {
+        if (!file.exists() && !resourceBackupService.isBackuped(movieFile.getUuid(), BackupFileTypeEnum.MOVIE_FILE.getType())) {
             throw new RuntimeException("未找到该文件");
         }
         if (file.exists()) {

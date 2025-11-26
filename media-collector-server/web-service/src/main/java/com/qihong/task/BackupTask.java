@@ -58,7 +58,9 @@ public class BackupTask {
     @Value("${task.run:true}")
     private Boolean taskRun;
 
-
+    /**
+     * 自动刷新用户信息任务
+     */
     @Scheduled(cron = "0 0 1 * * *")
     public void refreshUserInfo() {
         if (!taskRun) {
@@ -68,7 +70,9 @@ public class BackupTask {
         baiDuYunService.refreshNetdiskInfo();
     }
 
-
+    /**
+     * 备份任务检查
+     */
     @Scheduled(cron = "*/5 * * * * *")
     public void checkBackupData() {
         if (!taskRun) {
@@ -83,13 +87,13 @@ public class BackupTask {
         BaiduyunConfigVO baiduyunConfigVO = JsonUtils.parse(config.getValue(), BaiduyunConfigVO.class);
         if (!BaiDuYunService.backupData && baiduyunConfigVO.isNeedRunning()) {
             BaiDuYunService.backupData = true;
-            //上传
+            //上传任务
             this.upload();
-            //删除
+            //删除任务
             this.delete();
-            //上传略缩图
+            //上传略缩图任务
             this.uploadPreview();
-            //上传预览视频
+            //上传预览视频任务
             this.uploadPreviewVideo();
         } else if (BaiDuYunService.backupData && !baiduyunConfigVO.isNeedRunning()) {
             BaiDuYunService.backupData = false;
@@ -98,6 +102,9 @@ public class BackupTask {
 
     }
 
+    /**
+     * 自动删除任务
+     */
     public void delete() {
         List<ResourceBackup> resourceBackups = resourceBackupService.list(new QueryWrapper<ResourceBackup>().eq("delete_status", BackupStatusEnum.BACKUPING.getType()));
         for (ResourceBackup baiduDeleteFileTask : resourceBackups) {
@@ -108,7 +115,16 @@ public class BackupTask {
         }
     }
 
+    /**
+     * 自动上传略缩图任务
+     */
     public void uploadPreview() {
+        _uploadPreview();
+
+
+    }
+
+    private void _uploadPreview() {
         if (!BaiDuYunService.backupData) {
             return;
         }
@@ -162,8 +178,6 @@ public class BackupTask {
             }
 
         }
-
-
     }
 
     public void uploadPreviewVideo() {

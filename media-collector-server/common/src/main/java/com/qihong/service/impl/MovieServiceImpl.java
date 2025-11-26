@@ -11,8 +11,8 @@ import com.fasterxml.jackson.dataformat.xml.ser.ToXmlGenerator;
 import com.google.common.collect.Lists;
 import com.qihong.common.task.FfmpegTask;
 import com.qihong.interceptor.LogInterceptor;
-import com.qihong.model.entity.Collections;
 import com.qihong.model.entity.*;
+import com.qihong.model.entity.Collections;
 import com.qihong.model.enums.*;
 import com.qihong.model.enums.orderType.MovieOrderTypeEnum;
 import com.qihong.model.mapper.MovieMapper;
@@ -46,8 +46,6 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.RandomAccessFile;
 import java.io.Serializable;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -478,7 +476,7 @@ public class MovieServiceImpl extends ServiceImpl<MovieMapper, Movie> implements
     private void handleMoveTempFile(MovieFile movieFile) {
         File oldFile = new File(movieFile.getOldFilePath());
         //如果文件不存在并且已上传百度云，则跳过
-        if (!oldFile.exists() && resourceBackupService.isBackup(movieFile.getUuid(), BackupFileTypeEnum.MOVIE_FILE.getType())) {
+        if (!oldFile.exists() && resourceBackupService.isBackuped(movieFile.getUuid(), BackupFileTypeEnum.MOVIE_FILE.getType())) {
             return;
         }
 
@@ -548,7 +546,7 @@ public class MovieServiceImpl extends ServiceImpl<MovieMapper, Movie> implements
                 continue;
             }
             //已上传百度云则跳过检测
-            if (resourceBackupService.isBackup(movieFile.getUuid(), BackupFileTypeEnum.MOVIE_FILE.getType())) {
+            if (resourceBackupService.isBackuped(movieFile.getUuid(), BackupFileTypeEnum.MOVIE_FILE.getType())) {
                 continue;
             }
 
