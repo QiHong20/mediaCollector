@@ -222,7 +222,7 @@ export const DEFAULT_LIBRARY_DETAIL = {
     downloadFilePath: null,
     cacheFilePath: null,
     type: null,
-    collectionMode: null,
+    queryMode: null,
     posterRate: null,
 };
 export const DEFAULT_COLLECTION_DETAIL = {
