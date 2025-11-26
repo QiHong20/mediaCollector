@@ -9,6 +9,7 @@ import com.qihong.model.vo.search.javlibrary.XXXSearchVo;
 import com.qihong.model.vo.search.tmdb.SearchPage;
 import com.qihong.service.api.DmmApi;
 import com.qihong.utils.DateUtils;
+import com.qihong.utils.HttpClientUtil;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -53,6 +54,7 @@ public abstract class DmmScraperService extends MovieScraperService {
 
     @Override
     public SearchPage<? extends BaseMovieSearchVo> searchHandle(String keyword, Integer page) {
+        HttpClientUtil.needProxy(true);
         return getApi().searchMovie(keyword, page);
     }
 

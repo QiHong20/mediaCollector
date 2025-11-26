@@ -116,6 +116,10 @@ public class MovieListResponseVO extends EntityListResponseVO {
      * @see com.qihong.model.enums.orderType.MovieOrderTypeEnum#type
      */
     private String extendPropertyType;
+    /**
+     * 视频文件id movieFile type ===0
+     */
+    private Integer videoFileId;
 
     @Override
     public Integer getLibraryType() {

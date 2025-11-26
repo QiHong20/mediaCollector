@@ -7,7 +7,7 @@ import { LibraryService } from '../service/LibraryService';
 import { BaseSelectItem } from '../model/BaseData';
 import { CollectionService } from '../service/CollectionService';
 import { HMRouterMgr } from '@hadss/hmrouter';
-import { EntityEditPageParam } from '../view/movie/edit/MovieEditPage';
+import { EntityEditPageParam } from '../view/entity/EntityEditPage';
 import { CartoonService } from '../service/CartoonService';
 import { TvService } from '../service/TvService';
 
@@ -184,6 +184,18 @@ export class EntityEditViewModel {
         httpCancel: this.httpCancel
       })
     } else if (this.type === 'tv') {
+      await CartoonService.getInstance().update({
+        idList: this.entityId ? [this.entityId] : this.entityIdList,
+        title: this.title,
+        desc: this.outline,
+        tagList: this.tags,
+        authorList: this.authors,
+        collectionList: this.collections,
+      }, {
+        httpCancel: this.httpCancel
+      })
+    }
+    else if (this.type === 'cartoon') {
       await CartoonService.getInstance().update({
         idList: this.entityId ? [this.entityId] : this.entityIdList,
         title: this.title,

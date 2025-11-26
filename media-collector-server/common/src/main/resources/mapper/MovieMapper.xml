@@ -34,6 +34,10 @@
         `user_entity`.viewed_percent as viewed_percent,
         `user_entity`.last_view_time as last_view_time,
         `user_entity`.view_config_json as view_config_json,
+        (select movie_file.id from movie_file where movie_file.type=0 and movie_file.movie_id=`movie`.id order by
+        movie_file.sort asc limit 1 ) as video_file_id,
+
+
         IFNULL(`user_entity`.viewed,0) as viewed
 
         <if test="param.orderType=='bitRate'">

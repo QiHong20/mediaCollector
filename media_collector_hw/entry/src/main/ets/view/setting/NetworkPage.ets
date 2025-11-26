@@ -2,7 +2,7 @@ import { HMRouter } from '@hadss/hmrouter';
 import { BaseDetailPage } from '../../components/BaseDetailPage';
 import { SubmitButton } from '../../components/SubmitButton';
 import { SettingPageConstant } from '../../constant/SettingPageConstant';
-import { NetworkManagerViewModel } from '../../viewmodel/NetworkManagerViewModel';
+import { BroadcastMessage, NetworkManagerViewModel } from '../../viewmodel/NetworkManagerViewModel';
 
 
 @Component
@@ -13,6 +13,9 @@ export struct NetworkPage {
 
   async aboutToAppear(): Promise<void> {
     this.networkManagerViewModel.init()
+  }
+  async aboutToDisappear() {
+    this.networkManagerViewModel.destory()
   }
 
   @Builder
@@ -36,6 +39,24 @@ export struct NetworkPage {
               this.networkManagerViewModel.serverAddress = v
             })
             .placeholderColor($r("app.color.text_color_unselected"))
+          List({space:5}){
+            ForEach(this.networkManagerViewModel.suggestList, (item:BroadcastMessage, index) => {
+              ListItem(){
+                Text(`http://${item.ip}:${item.port}/api`)
+                  .fontColor($r("app.color.text_color1"))
+                  .fontSize(14)
+                  .width("100%")
+                  .textAlign(TextAlign.Start)
+                  .onClick(()=>{
+                    this.networkManagerViewModel.serverAddress=`http://${item.ip}:${item.port}/api`
+                  })
+              }
+
+            }, (item:BroadcastMessage) => JSON.stringify(item))
+          }.height("100%")
+          .width("100%")
+
+
         }
         // .backgroundColor("#ff0000")
         .align(Alignment.TopStart)

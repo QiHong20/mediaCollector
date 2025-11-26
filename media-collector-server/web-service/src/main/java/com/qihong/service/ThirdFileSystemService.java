@@ -419,32 +419,44 @@ public class ThirdFileSystemService {
         }
 
         MovieFile movieFile = null;
-        if (FileUtils.isPoster(movieFileName)) {
-            movieFile = movieFileService.getByTvSeasonIdAndType(tvSeason.getId(), MovieFileTypeEnum.POSTER);
-
-        } else if (FileUtils.isNfo(movieFileName)) {
-            TvEpisode tvEpisode = tvEpisodeService.getBySeasonIdAndNumber(tvSeason.getId(), FileUtils.getEpisodeNumberFromEpisodeFileName(movieFileName));
-            if (tvEpisode == null) {
-                log.error("未找到文件:{}", movieFileName);
-                return null;
-            }
-            return MovieFileResource.nfoFrom(tv, tvSeason, tvEpisode);
-
-        } else {
-            TvEpisode tvEpisode = tvEpisodeService.getBySeasonIdAndNumber(tvSeason.getId(), FileUtils.getEpisodeNumberFromEpisodeFileName(movieFileName));
-            if (tvEpisode == null) {
-                log.error("未找到文件:{}", movieFileName);
-                return null;
-            }
-            movieFile = movieFileService.getByTvEpisodeIdAndType(tvEpisode.getId(), FileUtils.isImage(movieFileName) ? MovieFileTypeEnum.MOVIE_IMAGE : MovieFileTypeEnum.VIDEO);
+        TvEpisode tvEpisode = tvEpisodeService.getBySeasonIdAndNumber(tvSeason.getId(), FileUtils.getEpisodeNumberFromEpisodeFileName(movieFileName));
+        if (tvEpisode == null) {
+            log.error("未找到文件:{}", movieFileName);
+            return null;
         }
+        int index = 0;
+        if (FileUtils.isVideo(movieFileName)) {
+            List<MovieFile> movieFiles = movieFileService.selectByTvEpisodeIdAndType(tvEpisode.getId(), MovieFileTypeEnum.VIDEO);
+            movieFile = movieFiles.get(0);
+        } else if (FileUtils.isPoster(movieFileName)) {
+            index = FileUtils.getPosterIndex(movieFileName);
+            List<MovieFile> movieFiles = movieFileService.selectByTvEpisodeIdAndType(tvEpisode.getId(), MovieFileTypeEnum.POSTER);
+            movieFile = movieFiles.get(index);
+        } else if (FileUtils.isBackground(movieFileName)) {
+            index = FileUtils.getBackgroundIndex(movieFileName);
+            List<MovieFile> movieFiles = movieFileService.selectByTvEpisodeIdAndType(tvEpisode.getId(), MovieFileTypeEnum.BACKGROUND);
+            movieFile = movieFiles.get(index);
+        } else if (FileUtils.isJacketImg(movieFileName)) {
+            index = FileUtils.getJacketImgIndex(movieFileName);
+            List<MovieFile> movieFiles = movieFileService.selectByTvEpisodeIdAndType(tvEpisode.getId(), MovieFileTypeEnum.JACKET_IMG);
+            movieFile = movieFiles.get(index);
+        } else if (FileUtils.isSubtitle(movieFileName)) {
+            index = FileUtils.getSubtitleIndex(movieFileName);
+            List<MovieFile> movieFiles = movieFileService.selectByTvEpisodeIdAndType(tvEpisode.getId(), MovieFileTypeEnum.SUBTITLE);
+            movieFile = movieFiles.get(index);
+        } else if (FileUtils.isNfo(movieFileName)) {
+            return MovieFileResource.nfoFrom(tv, tvSeason, tvEpisode);
+        } else {
+//TODO                movieFile = movieFileService.getByTvEpisodeIdAndFileName(movie.getId(), movieFileName);
+            return null;
+        }
+
         if (movieFile == null) {
-            log.error("未找到文件:{}:{}", tvName, movieFileName);
+            log.error("未找到文件:{}:{}", tv.getTitle(), movieFileName);
 //            throw new RuntimeException("未找到文件");
             return null;
         }
-        //TODO index
-        return MovieFileResource.from(movieFile, 0);
+        return MovieFileResource.from(movieFile, index);
     }
 
     public List<ThirdFileResource> getChildList(ThirdFileResource thirdFileResource) {

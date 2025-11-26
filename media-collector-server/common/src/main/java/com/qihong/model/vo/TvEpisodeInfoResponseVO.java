@@ -219,6 +219,7 @@ public class TvEpisodeInfoResponseVO {
         if (tvEpisode.getTvSeason() != null) {
             copy.setTvSeasonInfo(TvSeasonSimpleResponseVO.from(tvEpisode.getTvSeason()));
         }
+        copy.setMovieFiles(tvEpisode.getMovieFileList().stream().map(MovieFileShowVO::from).collect(Collectors.toList()));
 
         copy.setIndex(IntStream.range(0, tvEpisode.getEpisodes().size())
                 .filter(i -> Objects.equals(tvEpisode.getEpisodes().get(i).getId(), tvEpisode.getId()))

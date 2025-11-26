@@ -249,6 +249,11 @@ public class Movie {
     @TableField(exist = false)
     private List<String> director;
     /**
+     * videoFileId
+     */
+    @TableField(exist = false)
+    private Integer videoFileId;
+    /**
      * 制作商;出品公司
      */
 //    @JacksonXmlElementWrapper(useWrapping = false)

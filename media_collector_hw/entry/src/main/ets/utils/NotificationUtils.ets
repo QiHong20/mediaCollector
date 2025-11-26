@@ -16,16 +16,6 @@ export class NotificationUtils {
    */
   public static async notificationText(context: Context, id: number, title: string): Promise<void> {
     try {
-
-      // let id = NotificationUtil.generateNotificationId(); //通知id
-      // NotificationUtil.publishLongText({
-      //   id: id,
-      //   title: "鸿蒙工具包",
-      //   text: "HarmonyOS工具包，封装了常用工具类，提供一系列简单易用的方法。帮助开发者快速构建鸿蒙应用",
-      //   longText: "harmony-utils 一款高效的OpenHarmony/HarmonyOS工具包，封装了常用工具类，提供一系列简单易用的方法。帮助初学者了解API，帮助开发者快速构建鸿蒙应用",
-      //   briefText: "111111111111111111111111111111111111111111",
-      //   expandedTitle: "OpenHarmony/HarmonyOS工具包",
-      // })
       let isNotificationEnabled = await notificationManager.isNotificationEnabled()
       logInfo(LogConstants.notification,
         "isNotificationEnabled  " + JSON.stringify(isNotificationEnabled));

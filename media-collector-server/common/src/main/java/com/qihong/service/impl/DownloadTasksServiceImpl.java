@@ -625,6 +625,9 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
             }
             File resumeFile = getResumeFile(downloadTasks);
 
+            if (!resumeFile.exists()) {
+                return;
+            }
             try {
                 org.apache.commons.io.FileUtils.delete(resumeFile);
             } catch (IOException e) {

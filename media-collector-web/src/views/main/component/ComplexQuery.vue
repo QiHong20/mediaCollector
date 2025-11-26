@@ -27,6 +27,12 @@
                 {{ property.name }}
               </div>
             </el-dropdown-item>
+            <el-dropdown-item :divided="index===0" @click.native="handleQueryModeCommand(property)" :key="property.property"
+                              v-for="(property , index) in propertyMeta.queryMode">
+              <div class="query-dropdown-item" :class="{selected:where.queryMode===property.property}">
+                {{ property.name }}
+              </div>
+            </el-dropdown-item>
             <el-dropdown-item :divided="index===0" @click.native="handleProperty2Command(property)"
                               :key="property.property" v-for="(property , index) in propertyMeta.property2">
               <div class="query-dropdown-item" :class="{selected:where.queryProperty2===property.property}">
@@ -108,6 +114,7 @@ const DEFAULT_WHERE = {
   mode: "电影",
   title: null,
   page: 1,
+  queryMode: "1",
   queryProperty1: 'all',
   queryProperty2: null,
   queryProperty2Value: null,
@@ -143,10 +150,11 @@ export default {
       isLoading: true,
       data: [],
       orderList: [],
+      //2 子项
       queryPropertyStatus: 1,
       queryProperty2Filter: null,
       queryPropertyConfig: Object.assign({}, DEFAULT_QUERY_PROPERTY_CONFIG),
-      propertyMeta: {property1: [], property2: [], property2Item: []},
+      propertyMeta: {property1: [], queryMode: [], property2: [], property2Item: []},
       showComplexQuery: false,
       searchDebounce: debounce(700, () => {
         this._search();
@@ -313,6 +321,15 @@ export default {
       this.setDefaultQuery({
         queryProperty1: this.where.queryProperty1,
         queryProperty1Name: this.where.queryProperty1Name
+      });
+      this.search()
+    },
+    handleQueryModeCommand(property) {
+      console.log(property)
+      this.where.queryMode = property.property
+      this.$refs.propertyDropdown.hide();
+      this.setDefaultQuery({
+        queryMode: this.where.queryMode,
       });
       this.search()
     },

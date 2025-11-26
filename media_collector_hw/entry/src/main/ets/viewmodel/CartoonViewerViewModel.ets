@@ -1,4 +1,4 @@
-import { display } from '@kit.ArkUI';
+import { display, matrix4 } from '@kit.ArkUI';
 import { BaseDatasource } from '../utils/BaseDatasource';
 import { CartoonInfoResponseVO, CartoonPageShowVO } from '../model/CartoonData';
 import { WindowUtils } from '../utils/WindowUtils';
@@ -30,6 +30,16 @@ export class CartoonViewerViewModel {
    * 进度条
    */
   progress: number = 0;
+
+   pntX: number = 0;
+   pntY: number = 0;
+   curScale: number = 1;
+   preScale: number = 1;
+   offsetX: number = 0;
+   offsetY: number = 0;
+  matrix: matrix4.Matrix4Transit = matrix4.identity()
+    .translate({ x: this.offsetX, y: this.offsetY })
+    .scale({ x: this.curScale, y: this.curScale });
   willSeekProgress: number = 0
   /**
    * 是否显示控制器
@@ -65,10 +75,16 @@ export class CartoonViewerViewModel {
    */
   dialogMode: CartoonViewerDialogMode = CartoonViewerDialogMode.setting
 
+  public updateMatrix(): void {
+    this.matrix = matrix4.identity()
+      .scale({ x: this.curScale, y: this.curScale })
+      .translate({ x: vp2px(this.offsetX), y: vp2px(this.offsetY) });
+  }
+
   async init(cartoonViewVO: CartoonViewVO) {
     this.httpCancel.init();
     this.playListInitIndex = 0;
-    WindowUtils.startCustomWindowBrightness()
+    // WindowUtils.startCustomWindowBrightness()
     WindowUtils.hideStatus()
     if (cartoonViewVO.title) {
       this.title = cartoonViewVO.title
@@ -203,7 +219,7 @@ export class CartoonViewerViewModel {
   destroy() {
     this.httpCancel.cancel()
     WindowUtils.showStatus()
-    WindowUtils.stopCustomWindowBrightness()
+    // WindowUtils.stopCustomWindowBrightness()
   }
 
   viewed() {

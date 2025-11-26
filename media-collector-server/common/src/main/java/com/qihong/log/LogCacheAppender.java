@@ -28,9 +28,11 @@ public class LogCacheAppender extends AppenderBase<ILoggingEvent> {
 
         String message = new String(encoder.encode(eventObject), StandardCharsets.UTF_8);
         list.add(message);
+        if (SpringContextUtils.getApplicationContext() != null) {
+            MessageService messageService = SpringContextUtils.getBean(MessageService.class);
+            messageService.appendLog(message);
+        }
 
-        MessageService messageService = SpringContextUtils.getBean(MessageService.class);
-        messageService.appendLog(message);
     }
 
     public void setEncoder(Encoder<ILoggingEvent> encoder) {

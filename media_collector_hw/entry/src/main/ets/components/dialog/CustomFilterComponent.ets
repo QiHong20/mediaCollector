@@ -60,6 +60,48 @@ export struct ListFilterSelect {
         .color($r("app.color.point_color"))
         .margin({ left: 8, right: 8 })
 
+      //queryMode
+      GridRow({
+        columns: 6,
+        gutter: { x: 5, y: 10 },
+        breakpoints: {
+          value: ["400vp", "600vp", "800vp"],
+          reference: BreakpointsReference.WindowSize
+        },
+        direction: GridRowDirection.Row
+      }) {
+        ForEach(this.listPageViewModel.queryModeOptions, (item: PropertyData) => {
+          GridCol({
+            span: {
+              xs: 3,
+              sm: 3,
+              md: 3,
+              lg: 3
+            },
+            offset: 0,
+            order: 0
+          }) {
+            Text(item.name)
+              .fontColor(this.listPageViewModel.selectedQueryMode.property === item.property ?
+                $r("app.color.point_color") : "#fff")
+          }
+          .onClick(() => {
+            this.listPageViewModel.selectedQueryMode = item
+            this.listPageViewModel.search()
+            this.controller?.close();
+          })
+          .padding(10)
+        }, (item: PropertyData) => item.property)
+
+
+      }
+
+      Divider()
+        .vertical(false)
+        .strokeWidth(2)
+        .color($r("app.color.point_color"))
+        .margin({ left: 8, right: 8 })
+
       GridRow({
         columns: 6,
         gutter: { x: 5, y: 10 },

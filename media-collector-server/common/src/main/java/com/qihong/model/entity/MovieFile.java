@@ -376,6 +376,52 @@ public class MovieFile  implements FileEntityType {
                     }
                 }
 
+
+            }
+        } else if ((tvSeason != null && tv != null && tvEpisode != null)) {
+            String tvMovieFileHead = FileUtils.getTvMovieFileHead(tv, tvSeason, tvEpisode);
+            switch (getMovieFileType()) {
+                case POSTER -> {
+
+                    if (index <= 0) {
+                        return "%s-poster.webp".formatted(tvMovieFileHead);
+                    } else {
+                        return "%s-poster%s.webp".formatted(tvMovieFileHead, index);
+                    }
+                }
+                case BACKGROUND -> {
+
+                    if (index <= 0) {
+                        return "%s-background.webp".formatted(tvMovieFileHead);
+                    } else {
+                        return "%s-background%s.webp".formatted(tvMovieFileHead, index);
+                    }
+                }
+                case JACKET_IMG -> {
+
+                    if (index <= 0) {
+                        return "%s-jacketImg.webp".formatted(tvMovieFileHead);
+                    } else {
+                        return "%s-jacketImg%s.webp".formatted(tvMovieFileHead, index);
+                    }
+                }
+                case VIDEO -> {
+                    if (index <= 0) {
+                        return tvMovieFileHead + FileUtils.getSuffixName(fileName);
+                    } else {
+                        return tvMovieFileHead + "-" + index + FileUtils.getSuffixName(fileName);
+                    }
+                }
+                case SUBTITLE -> {
+                    if (index <= 0) {
+                        return "%s%s".formatted(tvMovieFileHead, FileUtils.getSuffixName(fileName));
+                    } else {
+                        return "%s-%s%s".formatted(tvMovieFileHead, index, FileUtils.getSuffixName(fileName));
+
+                    }
+                }
+
+
             }
         }
 

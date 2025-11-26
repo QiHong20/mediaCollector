@@ -47,6 +47,10 @@ export class MoreActorMovieList {
 }
 
 export class MovieFileSubtitleVO {
+  name: string = '';
+  source: number = 0;
+  type: number = 0;
+  id: number = 0;
 }
 
 export interface MovieStudio extends BaseSelectItem<number> {}
@@ -78,8 +82,7 @@ export class MoviePreviewItemVO {
   height: number = 0;
   createTime: string = '';
   showVideo: boolean = false;
-  isFavorite: number=0;
-
+  isFavorite: number = 0;
 }
 
 export interface MovieFileLastPlayInfoResponseVO {
@@ -99,6 +102,9 @@ export class MovieFileShowVO {
   resolution: string = '';
   movieId: number = 0;
   libraryId: number = 0;
+  /**
+   * 0 视频文件
+   */
   type: number = 0;
   typeName: string = '';
   isImage: boolean = false;
@@ -195,6 +201,7 @@ export class MovieMixInfoResponseVO {
   producer: Array<MovieProducer> = []
   studio: Array<MovieStudio> = []
 }
+
 export class MovieInfoResponseVO {
   id: number = 0;
   title: string = '';
@@ -343,7 +350,7 @@ export class MovieListResponseVO implements BaseEntityData {
   extendProperty: string = '';
   extendPropertyType: string = '';
   selectStatus: number = 0;
-
+  videoFileId:number=0;
 }
 
 export class PropertyValueVO {
@@ -362,6 +369,7 @@ export class MovieListRequestVO extends PageRequest {
   exclude?: number;
   genreIdList?: number[];
   tagIdList?: number[];
+  queryMode?:string;
   actorIdList?: number[];
   notActorIdList?: number[];
   actorList?: string[];

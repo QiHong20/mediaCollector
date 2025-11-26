@@ -23,8 +23,8 @@ import org.springframework.util.StopWatch;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Collections;
 import java.util.*;
+import java.util.Collections;
 import java.util.stream.Collectors;
 
 @RestController
@@ -332,7 +332,8 @@ public class TvController extends BaseController {
             VideoInfo videoInfo = videoInfoService.getByMovieFileId(movieFile.getId());
             TvEpisode tvEpisode = tvEpisodeService.getById(movieFile.getTvEpisodeId());
             lastPlayInfoResponseVO.setTitle(tvEpisode.getTitle());
-
+            lastPlayInfoResponseVO.setWidth(movieFile.getWidth());
+            lastPlayInfoResponseVO.setHeight(movieFile.getHeight());
             lastPlayInfoResponseVO.setDuration(videoInfo.getDurationInSeconds());
             lastPlayInfoResponseVO.setEpisodes(tvEpisodeService.selectBySeasonId(tvEpisode.getSeasonId()).stream().map(TvEpisodeSimpleInfoResponseVO::from).toList());
 
@@ -385,7 +386,8 @@ public class TvController extends BaseController {
             lastPlayInfoResponseVO.setMovieFileId(movieFile.getId());
             VideoInfo videoInfo = videoInfoService.getByMovieFileId(movieFile.getId());
             lastPlayInfoResponseVO.setDuration(videoInfo.getDurationInSeconds());
-
+            lastPlayInfoResponseVO.setWidth(movieFile.getWidth());
+            lastPlayInfoResponseVO.setHeight(movieFile.getHeight());
             TvEpisode tvEpisode = tvEpisodeService.getById(movieFile.getTvEpisodeId());
             lastPlayInfoResponseVO.setTitle(tvEpisode.getTitle());
 
@@ -417,16 +419,19 @@ public class TvController extends BaseController {
             lastPlayInfoResponseVO.setMovieFileId(movieFile.getId());
             VideoInfo videoInfo = videoInfoService.getByMovieFileId(movieFile.getId());
             lastPlayInfoResponseVO.setDuration(videoInfo.getDurationInSeconds());
-
+            lastPlayInfoResponseVO.setWidth(movieFile.getWidth());
+            lastPlayInfoResponseVO.setHeight(movieFile.getHeight());
 
         } else {
             UserEntity userEntityMovieFile = userEntityService.getByLibraryIdAndTypeAndEntityIdAndUserId(tvEpisode.getLibraryId(), UserEntityTypeEnum.MOVIE_FILE, Integer.parseInt(userEntity.getLastViewPoint()), this.getUserId());
             lastPlayInfoResponseVO.setMovieFileId(userEntityMovieFile.getEntityId());
+            MovieFile movieFile = movieFileService.getById(userEntityMovieFile.getEntityId());
             lastPlayInfoResponseVO.setTime(userEntityMovieFile.getLastViewPoint());
             VideoInfo videoInfo = videoInfoService.getByMovieFileId(userEntityMovieFile.getEntityId());
             lastPlayInfoResponseVO.setDuration(videoInfo.getDurationInSeconds());
 
-
+            lastPlayInfoResponseVO.setWidth(movieFile.getWidth());
+            lastPlayInfoResponseVO.setHeight(movieFile.getHeight());
         }
         lastPlayInfoResponseVO.setEpisodes(tvEpisodeService.selectBySeasonId(tvEpisode.getSeasonId()).stream().map(TvEpisodeSimpleInfoResponseVO::from).toList());
 

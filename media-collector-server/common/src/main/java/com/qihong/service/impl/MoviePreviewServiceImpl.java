@@ -144,6 +144,7 @@ public class MoviePreviewServiceImpl extends ServiceImpl<MoviePreviewMapper, Mov
 
         VideoInfo videoInfo = videoInfoService.getByMovieFileId(movieFileId);
         if (videoInfo == null) {
+            log.error("异常，未找到videoInfo ");
             return;
         }
         List<MoviePreview> list = new ArrayList<>();
@@ -210,6 +211,8 @@ public class MoviePreviewServiceImpl extends ServiceImpl<MoviePreviewMapper, Mov
         moviePreviewQueryWrapper.orderByAsc("start_time");
         return this.getBaseMapper().selectPreviewList(moviePreviewQueryWrapper, moviePreviewVO);
     }
+
+
 
 
     @Override

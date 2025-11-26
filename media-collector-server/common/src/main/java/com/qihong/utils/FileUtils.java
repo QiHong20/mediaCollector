@@ -3,6 +3,9 @@ package com.qihong.utils;
 import com.google.common.collect.Lists;
 import com.qihong.common.Handler;
 import com.qihong.exception.ServiceException;
+import com.qihong.model.entity.Tv;
+import com.qihong.model.entity.TvEpisode;
+import com.qihong.model.entity.TvSeason;
 import com.qihong.model.vo.Directory;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.binary.Base64;
@@ -631,6 +634,9 @@ public final class FileUtils {
         }
     }
 
+    public static String getTvMovieFileHead(Tv tv, TvSeason tvSeason, TvEpisode tvEpisode) {
+        return "%s - S%02dE%02d - %s".formatted(tv.getTitle(), tvSeason.getNumber(), tvEpisode.getNumber(), tvEpisode.getTitle());
+    }
 
     /**
      * 返回一个可以被文件系统保存的文件名
@@ -1163,6 +1169,27 @@ public final class FileUtils {
     public static int getJacketImgIndex(String fileName) {
 
         String regex = ".*jacketImg(\\d)\\."; // 正则表达式匹配 "第数字季"
+
+        Pattern pattern = Pattern.compile(regex);
+        Matcher matcher = pattern.matcher(fileName);
+
+        if (matcher.find()) {
+            String number = matcher.group(1); // 提取括号内的数字
+
+            return Integer.parseInt(number);
+        } else {
+            return 0;
+        }
+    }
+
+    /**
+     * 获取字母是第几个
+     * 比如 poster1.jpg 返回1
+     * poster.jpg 返回0
+     */
+    public static int getSubtitleIndex(String fileName) {
+
+        String regex = ".*(\\d)\\."; // 正则表达式匹配 "第数字季"
 
         Pattern pattern = Pattern.compile(regex);
         Matcher matcher = pattern.matcher(fileName);

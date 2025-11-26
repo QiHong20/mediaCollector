@@ -9,7 +9,6 @@ import { CartoonPageShowVO } from '../../model/CartoonData';
 import { ResourceService } from '../../service/ResourceService';
 import { CoverImage } from '../../components/CoverImage';
 import { image } from '@kit.ImageKit';
-import { AnimationHelper } from '@pura/harmony-dialog';
 import { WindowUtils } from '../../utils/WindowUtils';
 import { CustomSheetDialogPopupBuilder, CustomSheetDialogViewModel } from '../../components/dialog/CustomSheetDialog';
 import { ShareUtils } from '../../utils/ShareUtils';
@@ -19,6 +18,7 @@ import { DialogUtils } from '../../utils/DialogUtils';
 import { SheetDialogParam } from '../../utils/dialog/Sheet';
 import { logInfo } from '../../utils/LogUtils';
 import { LogConstants } from '../../common/LogConstants';
+import { AnimationHelper } from '@pura/harmony-dialog';
 
 
 const context: Context = getContext(this);
@@ -45,8 +45,8 @@ export interface CartoonViewVO {
 export struct CartoonViewerPage {
   @StorageLink("cartoonViewer") cartoonViewerViewModel: CartoonViewerViewModel = new CartoonViewerViewModel();
   private windowClass = (context as common.UIAbilityContext).windowStage.getMainWindowSync();
-  @StorageProp("statusHeight") statusHeight: number = 0;
-  @StorageProp("navHeight") navHeight: number = 0;
+  @StorageProp("deviceStatusHeight") statusHeight: number = 0;
+  @StorageProp("deviceNavHeight") navHeight: number = 0;
   @State sheetDialogViewModel: CustomSheetDialogViewModel = new CustomSheetDialogViewModel()
   sheetDialog: CustomDialogController = new CustomDialogController({
     builder: CustomSheetDialogPopupBuilder({
@@ -86,6 +86,8 @@ export struct CartoonViewerPage {
       this.cartoonViewerViewModel.screenHeight = px2vp(size.height);
       this.cartoonViewerViewModel.initPlayerSizeAndStart()
     });
+
+
   }
 
   aboutToDisappear(): void {
@@ -228,6 +230,7 @@ export struct CartoonViewerPage {
       .width("100%")
       .justifyContent(FlexAlign.SpaceBetween)
     }
+    .padding({ bottom: this.navHeight })
   }
 
   setOrientation(orientation: number) {
@@ -427,47 +430,78 @@ export struct CartoonViewerPage {
             .height("100%")
             .width("100%")
         }
+        .gesture(GestureGroup(GestureMode.Exclusive,
+          LongPressGesture({ repeat: false }).onAction(() => {
+            LogUtil.info(`LongPressGesture`)
+            let param = new SheetDialogParam([{
+              name: "分享", handler: async (operate) => {
+                operate.close();
+                let downloadUrl = ResourceService.getInstance()
+                  .getCartoonPageDownloadUrl({
+                    id: this.cartoonViewerViewModel.pageData.data[index].id
+                  })
+                logInfo(LogConstants.component, `下载原图并分享:${downloadUrl}`)
+                //下载原图
+                let data = await ResourceService.getInstance()
+                  .getResource(downloadUrl, { httpCancel: this.cartoonViewerViewModel.httpCancel })
+                //保存临时位置
+                let uri = await FileUtils.saveTempFile(getContext(this), MD5.digestSync(downloadUrl) + ".jpg", data)
+                //分享
+                ShareUtils.shareImage(getContext(this), uri)
+              }
+            }]);
+            DialogUtils.openSheetDialog(this.getUIContext(), param)
+          })
+          ,
+          PinchGesture({ fingers: 2 })
+            .onActionStart((event: GestureEvent) => {
+              // 图片本次缩放前展示大小
+              const displayWidth = this.cartoonViewerViewModel.screenWidth * this.cartoonViewerViewModel.curScale;
+              const displayHeight = this.cartoonViewerViewModel.screenHeight * this.cartoonViewerViewModel.curScale;
+              // 图片本次缩放前左上角顶点
+              const left =
+                (this.cartoonViewerViewModel.screenWidth - displayWidth) / 2 + this.cartoonViewerViewModel.offsetX;
+              const top =
+                (this.cartoonViewerViewModel.screenHeight - displayHeight) / 2 + this.cartoonViewerViewModel.offsetY;
+              // 本次缩放前手指终点相对图片左上角顶点尺寸占图片展示尺寸的百分比
+              this.cartoonViewerViewModel.pntX = (event.pinchCenterX - left) / displayWidth;
+              this.cartoonViewerViewModel.pntY = (event.pinchCenterY - top) / displayHeight;
+              // 图片本次缩放前的缩放比例
+              this.cartoonViewerViewModel.preScale = this.cartoonViewerViewModel.curScale;
 
-        .gesture(LongPressGesture({ repeat: false }).onAction(() => {
-          LogUtil.info(`LongPressGesture`)
-          let param = new SheetDialogParam([{
-            name: "分享", handler: async (operate) => {
-              operate.close();
-              let downloadUrl = ResourceService.getInstance()
-                .getCartoonPageDownloadUrl({
-                  id: this.cartoonViewerViewModel.pageData.data[index].id
-                })
-              logInfo(LogConstants.component, `下载原图并分享:${downloadUrl}`)
-              //下载原图
-              let data = await ResourceService.getInstance()
-                .getResource(downloadUrl,{httpCancel:this.cartoonViewerViewModel.httpCancel})
-              //保存临时位置
-              let uri = await FileUtils.saveTempFile(getContext(this), MD5.digestSync(downloadUrl) + ".jpg", data)
-              //分享
-              ShareUtils.shareImage(getContext(this), uri)
-            }
-          }, {
-            name: "分享", handler: async (operate) => {
-              operate.close();
-              let downloadUrl = ResourceService.getInstance()
-                .getCartoonPageDownloadUrl({
-                  id: this.cartoonViewerViewModel.pageData.data[index].id
-                })
-              logInfo(LogConstants.component, `下载原图并分享:${downloadUrl}`)
-              //下载原图
-              let data = await ResourceService.getInstance()
-                .getResource(downloadUrl, { httpCancel: this.cartoonViewerViewModel.httpCancel })
-              //保存临时位置
-              let uri = await FileUtils.saveTempFile(getContext(this), MD5.digestSync(downloadUrl) + ".jpg", data)
-              //分享
-              ShareUtils.shareImage(getContext(this), uri)
-            }
-          }]);
 
-          DialogUtils.openSheetDialog(this.getUIContext(), param)
+              logInfo(LogConstants.component, `pinchGesture start ${JSON.stringify(event)}`)
 
+            })
+            .onActionUpdate((event: GestureEvent) => {
+              // 目标缩放比
+              this.cartoonViewerViewModel.curScale = this.cartoonViewerViewModel.preScale * event.scale;
+              let targetDisplayWidth = this.cartoonViewerViewModel.screenWidth * this.cartoonViewerViewModel.curScale;
+              let targetDisplayHeight = this.cartoonViewerViewModel.screenHeight * this.cartoonViewerViewModel.curScale;
+              // 本次缩放前手指中点在本次缩放后的坐标
+              const pointX = (this.cartoonViewerViewModel.screenWidth - targetDisplayWidth) / 2 +
+                targetDisplayWidth * this.cartoonViewerViewModel.pntX;
+              const pointY = (this.cartoonViewerViewModel.screenHeight - targetDisplayHeight) / 2 +
+                targetDisplayHeight * this.cartoonViewerViewModel.pntY;
+              // 将pointX、pointY移动到缩放后的手指中点，需要移动的距离
+              this.cartoonViewerViewModel.offsetX = event.pinchCenterX - pointX;
+              this.cartoonViewerViewModel.offsetY = event.pinchCenterY - pointY;
+              this.cartoonViewerViewModel.updateMatrix();
 
-        }))
+              logInfo(LogConstants.component, `pinchGesture update ${JSON.stringify(event)}`)
+
+            })
+            .onActionEnd((event: GestureEvent) => {
+              if (this.cartoonViewerViewModel.curScale < 1 || this.cartoonViewerViewModel.curScale > 30) {
+                this.cartoonViewerViewModel.curScale = 1;
+                this.cartoonViewerViewModel.offsetX = 0;
+                this.cartoonViewerViewModel.offsetY = 0;
+                this.cartoonViewerViewModel.updateMatrix();
+              }
+              logInfo(LogConstants.component, `pinchGesture end ${JSON.stringify(event)}`)
+
+            })
+        ))
         .width("100%")
         .height(this.cartoonViewerViewModel.getHeight(item))
       }, (item: CartoonPageShowVO) => {
@@ -475,13 +509,13 @@ export struct CartoonViewerPage {
       })
     }
     .onScrollIndex((start: number, end, center) => {
-
       this.cartoonViewerViewModel.view(start)
       if (end >= this.cartoonViewerViewModel.pageTotal - 1) {
         this.cartoonViewerViewModel.viewed()
       }
 
     })
+    .transform(this.cartoonViewerViewModel.matrix)
     .height("100%")
     .width("100%")
 

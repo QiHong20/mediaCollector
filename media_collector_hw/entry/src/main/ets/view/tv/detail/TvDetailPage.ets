@@ -28,7 +28,7 @@ import { DialogUtils } from '../../../utils/DialogUtils';
 import { SheetDialogParam } from '../../../utils/dialog/Sheet';
 import { TypeDetailPageParam } from '../../typeList/TypeListPage';
 import { RateSelect } from '../../../components/RateSelectComponent';
-import { EntityEditPageParam } from '../../movie/edit/MovieEditPage';
+import { EntityEditPageParam } from '../../entity/EntityEditPage';
 import { ViewLogPageParam } from '../../viewLog/ViewLogPage';
 
 export interface TvDetailPageParam {
@@ -50,7 +50,7 @@ export struct TvDetailPage {
     let param = HMRouterMgr.getCurrentParam() as TvDetailPageParam
     this.tvDetailViewModel.tvId = param.id
     this.title = param.title ? param.title : '';
-    await this.tvDetailViewModel.init(getContext(this))
+    await this.tvDetailViewModel.init(this.getUIContext())
 
     this.displaySync = displaySync.create()
     // 设置期望帧率
@@ -159,12 +159,6 @@ export struct TvDetailPage {
 
 
             })
-          // Rating({ rating: this.tvDetailViewModel.data.userRate, indicator: false })
-          //   .stars(5)
-          //   .stepSize(0.5)// .margin({ top: 24 })
-          //   .onChange((value: number) => {
-          //     //TODO 评分
-          //   })
           Row() {
             RateSelect({
               rating: this.tvDetailViewModel.data.userRate,

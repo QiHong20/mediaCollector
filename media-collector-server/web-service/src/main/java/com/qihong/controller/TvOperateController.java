@@ -109,6 +109,10 @@ public class TvOperateController extends BaseController {
     @ModifyData
     public Result<Void> scan(@PathVariable Integer tvId) {
         tvService.collectTvFile(tvId);
+        List<MovieFile> movieFileList = movieFileService.selectNewFileByTvId(tvId);
+        for (MovieFile movieFile : movieFileList) {
+            asyncHandleService.runDataUpdateFfmpegTask(oo -> tvService.analysisMovieFile(movieFile.getId()));
+        }
         return success();
     }
 

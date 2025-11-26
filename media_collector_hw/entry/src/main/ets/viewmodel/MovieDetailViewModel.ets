@@ -43,11 +43,6 @@ export class MovieDetailViewModel extends BaseDetailViewModel {
   previewList: Array<MoviePreviewListResponseVO> = [];
   interviewList: Array<MoviePreviewListResponseVO> = [];
   otherList: Array<MoviePreviewListResponseVO> = [];
-  /**
-   * -1 待下载 0 暂停下载 1 正在下载 2 下载完成 3 下载失败
-   */
-  fileDownloadStatus: number = -1;
-  fileDownloadProgress: number = 0;
   title: string = '';
 
   getId(): number {
@@ -127,43 +122,18 @@ export class MovieDetailViewModel extends BaseDetailViewModel {
       })
 
     } catch (e) {
-      logError(LogConstants.component, `error is ${e}`)
+      logError(LogConstants.component, `initHandle error is ${e}`)
 
     }
 
-    //检测是否已经下载了该文件
-    let downloadFiles = await DownloadFileMapper.getInstance().selectByMovieId(this.movieId)
-    // let downloadFiles = await DownloadFileMapper.getInstance().list()
-    logInfo(LogConstants.download, `movieId is ${this.movieId},downloadFiles is ${JSON.stringify(downloadFiles)}`)
-    // 更新下载任务进度
-    try {
-      for (let downloadFile of downloadFiles) {
-        let task: request.agent.TaskInfo = await request.agent.touch(downloadFile.taskId, "123456789")
-        downloadFile.downloadedSize = task.progress.processed
-        downloadFile.fileSize = task.progress.sizes[0]
-        this.fileDownloadProgress = task.progress.processed / task.progress.sizes[0] * 100
-        if (task.progress.state === request.agent.State.COMPLETED) {
-          downloadFile.downloadedTime = new Date().getTime()
-          downloadFile.status = 2
-          this.fileDownloadStatus = 2
-        } else if (task.progress.state === request.agent.State.RUNNING) {
-          downloadFile.status = 1
-          this.fileDownloadStatus = 1
-        } else {
-          downloadFile.status = 0
-          this.fileDownloadStatus = 0
-        }
-        logInfo(LogConstants.download,
-          `Succeeded in querying a  task.taskId is ${downloadFile.taskId}  result: ${JSON.stringify(task.progress)}`);
-        logInfo(LogConstants.download, ` result: ${JSON.stringify(task)}`);
-        await DownloadFileMapper.getInstance().updateById(downloadFile)
 
-      }
-    } catch (e) {
-      logError(LogConstants.download, `${e}`)
-    }
+  }
 
-
+  async getDownloadFiles(): Promise<DownloadFile[]> {
+    let downloadFiles: DownloadFile[] = await DownloadFileMapper.getInstance().selectByMovieId(this.movieId)
+    logInfo(LogConstants.download,
+      `check download movieId is ${this.movieId},downloadFiles is ${JSON.stringify(downloadFiles)}`)
+    return downloadFiles;
   }
 
   async rate(value: number) {
@@ -174,115 +144,41 @@ export class MovieDetailViewModel extends BaseDetailViewModel {
     }, { httpCancel: this.httpCancel })
   }
 
-  async downloadFileHandle() {
+
+  async downloadFileHandle(folder: string) {
     if (this.fileDownloadStatus !== -1) {
       return;
     }
     this.fileDownloadStatus = 1;
-
-
     let url = ResourceService.getInstance().getMovieDownloadUrl({ id: this.movieId })
     let videoFile = this.data.movieFiles.filter((v) => v.type === 0)[0]
-    // let fileName = `${this.movieDetailViewModel.movieInfoData.id}-${videoFile.id}${FileUtils.getSuffixName(videoFile.filePath)}`
     let fileName =
       `${this.data.title}${FileUtils.getSuffixName(videoFile.filePath)}`
-
-    // const documentSaveOptions = new picker.DocumentSaveOptions(); // 创建文件管理器选项实例
-    // documentSaveOptions.newFileNames = [fileName]; // 保存文件名（可选）
-    // const documentViewPicker = new picker.DocumentViewPicker(); // 创建文件选择器实例
-    // let documentSaveResult: Array<string> = await documentViewPicker.save(documentSaveOptions)
-    //
-    // let URI = documentSaveResult[0];
-    // logInfo(LogConstants.download, 'documentViewPicker.save to file succeed and URI is:' + URI);
-    // logInfo(LogConstants.test, `${fileName}`)
-    // let file = fs.openSync(URI, fs.OpenMode.READ_WRITE);
-    // let policyInfo: fileShare.PolicyInfo = {
-    //   uri: URI,
-    //   operationMode: fileShare.OperationMode.READ_MODE,
-    // };
-    // let policies: Array<fileShare.PolicyInfo> = [policyInfo];
-    // await fileShare.persistPermission(policies)
-
-
-    //创建通知
-    // await NotificationUtils.notificationDownloading(getContext(this), videoFile.id,
-    //   this.movieDetailViewModel.movieInfoData.title, 0)
-
     // 创建下载任务            添加监听，回写数据库，刷新通知进度
+    let completeSavePath: string = folder + '/' + fileName;
+
     let task: request.agent.Task | null = await ResourceService.getInstance().download(
-      getContext(this),
+      this.context?.getHostContext()!,
       {
         url,
-        // savePath: URI,
+        // savePath: folder+'/xxx.mp4',
+        completeSavePath,
         title: this.data.title,
         description: this.data.title,
         fileName,
-        progress: async (taskId: string, progress: request.agent.Progress) => {
-
-          logInfo(LogConstants.download,
-            "download receivedSize:" + progress.processed + " totalSize:" + progress.sizes[0]);
-          this.fileDownloadProgress = progress.processed / progress.sizes[0] * 100
-
-          // await NotificationUtils.notificationDownloading(getContext(this), videoFile.id,
-          //   this.movieDetailViewModel.movieInfoData.title, (progress.processed / progress.sizes[0] * 100))
-          let downloadFile: DownloadFile | null = await DownloadFileMapper.getInstance().getByTaskId(taskId)
-          if (!downloadFile) {
-            logInfo(LogConstants.download, `未找到下载任务：${taskId}`)
-            return;
-          }
-          downloadFile.downloadedSize = progress.processed
-          downloadFile.fileSize = progress.sizes[0]
-          DownloadFileMapper.getInstance().updateById(downloadFile)
-
-        },
-        complete: async (taskId: string) => {
-          let downloadFile: DownloadFile | null = await DownloadFileMapper.getInstance().getByTaskId(taskId)
-          if (!downloadFile) {
-            logInfo(LogConstants.download, `未找到下载任务：${taskId}`)
-            return;
-          }
-          downloadFile.status = 2;
-          downloadFile.downloadedSize = downloadFile.fileSize
-          downloadFile.downloadedTime = new Date().getTime()
-          DownloadFileMapper.getInstance().updateById(downloadFile)
-
-          this.fileDownloadProgress = 100
-          this.fileDownloadStatus = 2
-
-
-        },
-        pause: async (taskId: string, progress: request.agent.Progress) => {
-
-          let downloadFile: DownloadFile | null = await DownloadFileMapper.getInstance().getByTaskId(taskId)
-          if (!downloadFile) {
-            logInfo(LogConstants.download, `未找到下载任务：${taskId}`)
-            return;
-          }
-          this.fileDownloadProgress = progress.processed / progress.sizes[0] * 100
-          this.fileDownloadStatus = 0
-          downloadFile.downloadedSize = progress.processed
-          DownloadFileMapper.getInstance().updateById(downloadFile)
-        },
-        remove: async (taskId: string) => {
-          let downloadFile: DownloadFile | null = await DownloadFileMapper.getInstance().getByTaskId(taskId)
-          if (!downloadFile) {
-            return;
-          }
-          DownloadFileMapper.getInstance().deleteById(downloadFile)
-        }
-
       }
     )
     if (!task) {
       //TODO 报错
       return;
     }
+    this.setDownloadListener( task)
 
     // 入库
     let downloadFile: DownloadFile = new DownloadFile()
     downloadFile.taskId = task.tid
     downloadFile.fileName = fileName
-    downloadFile.filePath = task.config.saveas!
+    downloadFile.filePath = completeSavePath
     downloadFile.movieId = this.data.id
     downloadFile.movieFileId = videoFile.id
     downloadFile.libraryId = this.data.libraryId
@@ -301,7 +197,13 @@ export class MovieDetailViewModel extends BaseDetailViewModel {
   async play() {
     let param: PlayerParam = {
       movieFileId: this.data.movieFiles.filter(v => v.type === 0)[0].id,
-      title: this.data.title
+      title: this.data.title,
+      posterUrl: ResourceService.getInstance()
+        .getMoviePosterUrl({
+          id: this.data.id,
+          width: 320,
+          version:this.data.posterVersion
+        }),
     }
     HMRouterMgr.push({
       pageUrl: PageConstant.VideoPlayerPage,

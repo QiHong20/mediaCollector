@@ -25,6 +25,7 @@ public class CartoonListResponseVO extends EntityListResponseVO {
     private Integer type;
 
     private Integer pageAmount;
+    private Integer childAmount;
     private Object extendProperty;
     private String extendPropertyType;
 

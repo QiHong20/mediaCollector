@@ -21,7 +21,7 @@ import { displaySync } from '@kit.ArkGraphics2D';
 import { DetailLabelModifier, DetailValueModifier, DetailValueRandomColorModifier } from '../../../style/DetailStyle';
 import { TypeDetailPageParam } from '../../typeList/TypeListPage';
 import { RateSelect } from '../../../components/RateSelectComponent';
-import { EntityEditPageParam } from '../../movie/edit/MovieEditPage';
+import { EntityEditPageParam } from '../../entity/EntityEditPage';
 import { SheetDialogParam } from '../../../utils/dialog/Sheet';
 import { LogConstants } from '../../../common/LogConstants';
 import { logInfo } from '../../../utils/LogUtils';
@@ -30,8 +30,9 @@ import { DialogUtils } from '../../../utils/DialogUtils';
 import { FileUtils } from '../../../utils/FileUtils';
 import { ShareUtils } from '../../../utils/ShareUtils';
 import { WindowUtils } from '../../../utils/WindowUtils';
-import { MD5 } from '@pura/harmony-utils';
+import { MD5, ToastUtil } from '@pura/harmony-utils';
 import { UserFavoriteService } from '../../../service/UserFavoriteService';
+import { fileUri, fileIo as fs, picker } from '@kit.CoreFileKit';
 
 
 export interface CartoonDetailPageParam {
@@ -55,7 +56,7 @@ export struct CartoonDetailPage {
     if (param.title) {
       this.title = param.title
     }
-    await this.cartoonDetailViewModel.init(getContext(this))
+    await this.cartoonDetailViewModel.init(this.getUIContext())
     this.title = this.cartoonDetailViewModel.data.title
 
     this.displaySync = displaySync.create()
@@ -125,6 +126,56 @@ export struct CartoonDetailPage {
               }
               HMRouterMgr.push({ pageUrl: PageConstant.ENTITY_EDIT, param: param })
             })
+          Stack() {
+
+            if (this.cartoonDetailViewModel.fileDownloadStatus === 0) {
+              Progress({ value: this.cartoonDetailViewModel.fileDownloadProgress, total: 100, type: ProgressType.Ring })
+                .style({ strokeWidth: 3, enableScanEffect: false })
+                .color($r("app.color.point_color"))// .color({ colors:[[$r("app.color.point_color"),2],[$r("app.color.point_color"),2]] })
+                .height("100%")
+                .width("100%")
+              Image($r("app.media.download_pause"))
+                .fillColor($r("app.color.point_color"))
+                .padding(5)
+                .width(28)
+                .height(28)
+            } else {
+              if (this.cartoonDetailViewModel.fileDownloadStatus === 1) {
+                Progress({
+                  value: this.cartoonDetailViewModel.fileDownloadProgress,
+                  total: 100,
+                  type: ProgressType.Ring
+                })
+                  .style({ strokeWidth: 3, enableScanEffect: true })
+                  .color($r("app.color.point_color"))// .color({ colors:[[$r("app.color.point_color"),2],[$r("app.color.point_color"),2]] })
+                  .height("100%")
+                  .width("100%")
+              }
+              Image($r("app.media.download"))
+                .fillColor(this.cartoonDetailViewModel.fileDownloadStatus === 2 ? $r("app.color.point_color") :
+                  "#ffababab")
+                .padding(5)
+                .width(28)
+                .height(28)
+            }
+
+          }
+          .width(28)
+          .height(28)
+          .onClick(async () => {
+            if(this.cartoonDetailViewModel.fileDownloadStatus !== -1){
+              return;
+            }
+            //下载文件
+            DialogUtils.openConfirmDialog(this.getUIContext(), {
+              title: `是否下载至本地`,
+              onConfirm: async () => {
+                this.cartoonDetailViewModel.downloadFile()
+              },
+              onCancel() {
+              }
+            })
+          })
           Image($r("app.media.more"))
             .fillColor("#ffababab")
             .padding(5)
@@ -505,6 +556,26 @@ export struct CartoonDetailPage {
                     cartoonTitle: this.cartoonDetailViewModel.data.title,
                     onLongPressHandle: (showData) => {
                       let param: SheetDialogParam = new SheetDialogParam([{
+                        name: "下载",
+                        handler: async (operate) => {
+                          operate.close();
+                          let downloadUrl = ResourceService.getInstance()
+                            .getCartoonPageDownloadUrl({
+                              id: showData.id
+                            })
+                          // 下载
+                          let data = await ResourceService.getInstance()
+                            .getResource(downloadUrl)
+                          // //保存临时位置
+
+                          if(await FileUtils.saveFileToDownloadDirectory(this.getUIContext().getHostContext() as Context,data,this.cartoonDetailViewModel.data.title,item.title!)){
+                            ToastUtil.showShort("下载成功")
+                          }else{
+                            ToastUtil.showShort("下载失败")
+                          }
+
+                        }
+                      }, {
                         name: "分享",
                         handler: async (operate) => {
                           operate.close();

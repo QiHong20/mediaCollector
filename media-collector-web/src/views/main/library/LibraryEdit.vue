@@ -43,7 +43,7 @@
           <!--          </div>-->
           <!--          <div v-if="libraryInfo.type!==4">合集模式</div>-->
           <!--          <div>-->
-          <!--            <el-select v-model="libraryInfo.collectionMode" placeholder="请选择" v-if="libraryInfo.type!==4">-->
+          <!--            <el-select v-model="libraryInfo.queryMode" placeholder="请选择" v-if="libraryInfo.type!==4">-->
           <!--              <el-option label="资料库中隐藏合集" :value="1"></el-option>-->
           <!--              <el-option label="资料库中显示合集,但不显示合集中的项" :value="2"></el-option>-->
           <!--              <el-option label="资料库中合集和项都显示" :value="3"></el-option>-->

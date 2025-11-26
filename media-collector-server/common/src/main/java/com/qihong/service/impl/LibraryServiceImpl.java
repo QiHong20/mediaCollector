@@ -9,14 +9,15 @@ import com.qihong.model.mapper.LibraryMapper;
 import com.qihong.model.vo.ConfigVo;
 import com.qihong.model.vo.NameCloudReportVO;
 import com.qihong.service.*;
-import com.qihong.utils.*;
+import com.qihong.utils.FileUtils;
+import com.qihong.utils.JsonUtils;
+import com.qihong.utils.ValidateUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import javax.crypto.Cipher;
 import java.io.File;
 import java.util.Arrays;
 import java.util.List;
@@ -120,7 +121,7 @@ public class LibraryServiceImpl extends ServiceImpl<LibraryMapper, Library> impl
                     continue;
                 }
                 if (StringUtils.containsIgnoreCase(file.getAbsolutePath(), "@eaDir")) {
-                    return;
+                    continue;
                 }
                 if (!this.checkIsTv(file)) {
                     continue;
@@ -131,11 +132,9 @@ public class LibraryServiceImpl extends ServiceImpl<LibraryMapper, Library> impl
                     Tv tv = tvService.newTv(library.getId(), file);
                     //TODO 收集EXTRA 文件
                     //分析文件
-                    List<MovieFile> movieFileList = movieFileService.selectNewFileByTvIdAnd(tv.getId());
+                    List<MovieFile> movieFileList = movieFileService.selectNewFileByTvId(tv.getId());
                     for (MovieFile movieFile : movieFileList) {
-                        asyncHandleService.runDataUpdateFfmpegTask(oo -> {
-                            tvService.analysisMovieFile(movieFile.getId());
-                        });
+                        asyncHandleService.runDataUpdateFfmpegTask(oo -> tvService.analysisMovieFile(movieFile.getId()));
                     }
                     if (tv.getIsNew()) {
                         asyncHandleService.waitTimeAsyncHandle(oo -> messageService.notifyAddEntity("tv", tv.getId()), 1000);
@@ -149,22 +148,37 @@ public class LibraryServiceImpl extends ServiceImpl<LibraryMapper, Library> impl
 
     private void scanCartoon(Integer id, Library library) {
         //预热所有的漫画图片
-        List<String> pageFilePathList = cartoonPageService.list(new QueryWrapper<CartoonPage>().select("file_path").eq("library_id", id)).stream().filter(Objects::nonNull).map(CartoonPage::getFilePath).filter(Objects::nonNull).toList();
-        List<String> cartoonPdfPathList = cartoonService.list(new QueryWrapper<Cartoon>().select("file_path").eq("file_type", 2).eq("library_id", id)).stream().map(Cartoon::getFilePath).toList();
+        List<String> pageFilePathList = cartoonPageService.list(new QueryWrapper<CartoonPage>()
+                        .select("file_path")
+                        .eq("library_id", id))
+                .stream()
+                .filter(Objects::nonNull).map(CartoonPage::getFilePath)
+                .filter(Objects::nonNull).toList();
+        //预热所有pdf
+        List<String> cartoonPdfPathList = cartoonService.list(new QueryWrapper<Cartoon>()
+                        .select("file_path")
+                        .eq("file_type", 2)
+                        .eq("library_id", id))
+                .stream()
+                .map(Cartoon::getFilePath).toList();
 
         for (String filePath : StringUtils.split(library.getFilePath(), ",")) {
+            //扫描漫画
             asyncHandleService.scan(filePath, (file) -> {
                 if (StringUtils.containsIgnoreCase(file.getAbsolutePath(), "@eaDir")) {
                     return;
                 }
-
+                //漫画图片
                 if (FileUtils.isImage(file.getFile())) {
-                    //收录漫画文件
+                    //已收录
                     if (pageFilePathList.contains(file.getFile().getAbsolutePath())) {
                         return;
                     }
                     asyncHandleService.newCartoonPage(library.getId(), file.getFile());
-                } else if (FileUtils.isPdf(file.getFile())) {
+                }
+                //pdf漫画
+                else if (FileUtils.isPdf(file.getFile())) {
+                    //已收录
                     if (cartoonPdfPathList.contains(file.getFile().getAbsolutePath())) {
                         return;
                     }

@@ -41,12 +41,14 @@ export class WindowUtils {
         //设备如果有状态栏的话，状态栏的高度
         AppStorage.setOrCreate('deviceStatusHeight', statusHeight);
       }
+      //设备如果有状态栏的话，状态栏的高度
+      AppStorage.setOrCreate('deviceNavHeight', 28);
       //保存到到全局变量
       //当前的状态栏高度
       AppStorage.setOrCreate('statusHeight', statusHeight);
       AppStorage.setOrCreate('navHeight', navHeight);
       // AppStorage.setOrCreate('navHeight', 0);
-      logInfo(LogConstants.system, `statusHeight is ${statusHeight} navHeight is ${navHeight}`)
+      logInfo(LogConstants.system, `statusHeight is ${statusHeight}  navHeight is ${navHeight}  `)
     }, 100)
 
   }

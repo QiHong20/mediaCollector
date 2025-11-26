@@ -18,6 +18,7 @@ import { logInfo } from '../../../utils/LogUtils';
 import { LogConstants } from '../../../common/LogConstants';
 import { RateSelect } from '../../../components/RateSelectComponent';
 import { AnimationUtils } from '../../../utils/AnimationUtils';
+import { ActorEditPageParam } from '../edit/ActorEditPage';
 
 
 export interface ActorDetailPageParam {
@@ -41,7 +42,7 @@ export struct ActorDetailPage {
     let param = HMRouterMgr.getCurrentParam() as ActorDetailPageParam
     this.actorDetailViewModel.actorId = param.id
     this.title = param.title
-    await this.actorDetailViewModel.init(getContext(this))
+    await this.actorDetailViewModel.init(this.getUIContext())
 
 
   }
@@ -88,7 +89,11 @@ export struct ActorDetailPage {
             .width(28)
             .height(28)
             .onClick(async () => {
-
+              let param: ActorEditPageParam = {
+                id: this.actorDetailViewModel.actorId,
+                name: this.actorDetailViewModel.data.name,
+              }
+              HMRouterMgr.push({ pageUrl: PageConstant.ACTOR_EDIT, param: param })
               // const documentSaveOptions = new picker.DocumentSaveOptions(); // 创建文件管理器选项实例
               // documentSaveOptions.newFileNames = ["DocumentViewPicker01.txt"]; // 保存文件名（可选）
               // const documentViewPicker = new picker.DocumentViewPicker(); // 创建文件选择器实例
@@ -96,6 +101,10 @@ export struct ActorDetailPage {
               //
               // let URI = documentSaveResult[0];
               // console.info('documentViewPicker.save to file succeed and URI is:' + URI);
+
+
+
+
 
             })
           Image($r("app.media.refresh_info"))

@@ -218,8 +218,8 @@ public class ImageUtils {
     /**
      * 修改图片尺寸 使用Ffmpeg
      *
-     * @param width     图片输出宽度
-     * @param quality   图片输出质量
+     * @param width   图片输出宽度
+     * @param quality 图片输出质量
      */
     public static File resizeImageByFfmpeg(File image, int width, double quality) {
         if (width < 0) {
@@ -690,11 +690,20 @@ public class ImageUtils {
             } catch (Exception e) {
                 ffprobePath = FfmpegServiceImpl.getLibFfprobePath();
             }
-            FfprobeResult videoInfoProbeResult = VideoUtils.getVideoInfoProbeResult(imageFile.getAbsolutePath(), ffprobePath);
-            FfprobeResult.Stream stream = videoInfoProbeResult.getStreams().get(0);
+
             ImageMetaInfo imageMetaInfo = new ImageMetaInfo();
-            imageMetaInfo.setHeight(stream.getHeight());
-            imageMetaInfo.setWidth(stream.getWidth());
+            try {
+                FfprobeResult videoInfoProbeResult = VideoUtils.getVideoInfoProbeResult(imageFile.getAbsolutePath(), ffprobePath);
+                FfprobeResult.Stream stream = videoInfoProbeResult.getStreams().get(0);
+                imageMetaInfo.setHeight(stream.getHeight());
+                imageMetaInfo.setWidth(stream.getWidth());
+            } catch (Exception e) {
+//                log.error("error is", e);
+
+                ImageMetaInfo imageMetaInfo1 = ImageUtils.getImageMetaInfo(imageFile.getAbsolutePath());
+                imageMetaInfo.setHeight(imageMetaInfo1.getHeight());
+                imageMetaInfo.setWidth(imageMetaInfo1.getWidth());
+            }
             imageMetaInfo.setFileSize(imageFile.length());
             return imageMetaInfo;
         } catch (Exception e) {

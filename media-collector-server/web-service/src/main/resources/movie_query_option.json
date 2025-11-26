@@ -25,6 +25,20 @@
       "property": "repeat"
     }
   ],
+  "queryMode": [
+    {
+      "name": "所有影片",
+      "property": "1"
+    },
+    {
+      "name": "合集+未归档",
+      "property": "2"
+    },
+    {
+      "name": "合集+所有影片",
+      "property": "3"
+    }
+  ],
   "property2": [
     {
       "name": "流派",

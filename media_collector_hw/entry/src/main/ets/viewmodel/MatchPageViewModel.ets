@@ -32,7 +32,7 @@ export class MatchPageViewModel {
     this.type = matchPageParam.type
     this.title = matchPageParam.title
 
-    //TODO 初始化来源
+    // 初始化来源
     switch (this.type) {
       case 1:
         this.oriScraperList = await MovieService.getInstance().matchScraperList({ httpCancel: this.httpCancel })

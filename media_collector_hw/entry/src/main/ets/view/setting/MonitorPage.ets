@@ -18,6 +18,7 @@ import { NameCloudReportVO } from '../../model/ChartData';
 import { VChart } from '@visactor/harmony-vchart';
 import { HttpCancel } from '../../utils/HttpUtil';
 import { LogMonitor } from './tab/LogMonitor';
+import { DateUtils } from '../../utils/DateUtils';
 
 
 @Component
@@ -188,7 +189,8 @@ export struct CpuMonitor {
       this.chartWidth, this.chartHeight,
       {
         orient: 'bottom',
-        startValue: DateUtil.getFormatDateStr(DateUtil.getCalendarAdd(new Date(), "minute", -5), "yyyy-MM-dd HH:mm:ss"),
+
+        startValue: DateUtil.getFormatDateStr(DateUtils.addMinutes(new Date(), -5), "yyyy-MM-dd HH:mm:ss"),
       })
     LogUtil.info(`this.spec.dataZoom is ${JSON.stringify(this.spec.dataZoom)} `)
     this.loading = false;
@@ -254,7 +256,7 @@ export struct MemoryMonitor {
       this.chartWidth, this.chartHeight,
       {
         orient: 'bottom',
-        startValue: DateUtil.getFormatDateStr(DateUtil.getCalendarAdd(new Date(), "minute", -5), "yyyy-MM-dd HH:mm:ss"),
+        startValue: DateUtil.getFormatDateStr(DateUtils.addMinutes(new Date(), -5), "yyyy-MM-dd HH:mm:ss"),
       })
     LogUtil.info(`this.spec.dataZoom is ${JSON.stringify(this.spec.dataZoom)} `)
     this.loading = false;
@@ -321,7 +323,7 @@ export struct NetworkMonitor {
       this.chartWidth, this.chartHeight,
       {
         orient: 'bottom',
-        startValue: DateUtil.getFormatDateStr(DateUtil.getCalendarAdd(new Date(), "minute", -5), "yyyy-MM-dd HH:mm:ss"),
+        startValue: DateUtil.getFormatDateStr(DateUtils.addMinutes(new Date(), -5), "yyyy-MM-dd HH:mm:ss"),
       })
     LogUtil.info(`this.spec.dataZoom is ${JSON.stringify(this.spec.dataZoom)} `)
     this.loading = false;

@@ -92,7 +92,7 @@ public class DownloadEventService implements AlertListener {
                     log.error("handle 已失效");
                     return;
                 }
-                log.info("任务：{} ADD_TORRENT", addTorrentAlert.torrentName());
+                log.info("任务：{} ADD_TORRENT",addTorrentAlert.params().getName());
 
                 String infoHash = handle.infoHash().toHex();
                 DownloadTasks downloadTasks = downloadTasksService.getByInfoHash(infoHash);
@@ -111,7 +111,7 @@ public class DownloadEventService implements AlertListener {
             }
             case METADATA_FAILED -> {
                 if (alert instanceof MetadataFailedAlert metadataFailedAlert) {
-                    log.info("任务：{} METADATA_FAILED", metadataFailedAlert.torrentName());
+                    log.info("任务：{} METADATA_FAILED", metadataFailedAlert.message());
                 } else {
                     log.error("错误的类型");
                 }
@@ -125,7 +125,7 @@ public class DownloadEventService implements AlertListener {
                 }
                 String hex = handle.infoHash().toHex();
                 DownloadTasks downloadTasks = downloadTasksService.getByInfoHash(hex);
-                log.info("任务：{} TORRENT_PAUSED", torrentPausedAlert.torrentName());
+                log.info("任务：{} TORRENT_PAUSED", torrentPausedAlert.message());
                 DownloadTaskStatusVO taskStatus = getTaskStatus(handle);
                 taskStatus.setStatus(MagnetDownloadTaskStatusEnum.PAUSE.getType());
                 taskStatus.setDownloadSpeed(0L);
@@ -152,7 +152,7 @@ public class DownloadEventService implements AlertListener {
                     log.error("handle 已失效");
                     return;
                 }
-                log.info("任务：{} TORRENT_RESUMED", torrentResumedAlert.torrentName());
+                log.info("任务：{} TORRENT_RESUMED", torrentResumedAlert.message());
                 String hex = handle.infoHash().toHex();
                 DownloadTasks downloadTasks = downloadTasksService.getByInfoHash(hex);
                 if (downloadTasks != null && !Objects.equals(downloadTasks.getStatus(), 2)) {
@@ -168,7 +168,7 @@ public class DownloadEventService implements AlertListener {
             case SAVE_RESUME_DATA -> {
 
                 SaveResumeDataAlert resumeAlert = (SaveResumeDataAlert) alert;
-                log.info("任务：{} SAVE_RESUME_DATA", resumeAlert.torrentName());
+                log.info("任务：{} SAVE_RESUME_DATA", resumeAlert.message());
                 TorrentHandle handle = resumeAlert.handle();
                 if (!handle.isValid()) {
                     log.error("handle 已失效");
@@ -179,7 +179,7 @@ public class DownloadEventService implements AlertListener {
                 if (downloadTaskStatusVO != null) {
                     long now = System.currentTimeMillis();
                     if (downloadTaskStatusVO.getLastSaveResumeDataTime() + downloadTasksService.getResumeInterval() < now) {
-                        log.debug("任务：{} ,SAVE_RESUME_DATA peers:{} seeds:{}", resumeAlert.torrentName(), ((SaveResumeDataAlert) alert).handle().status().numPeers(), ((SaveResumeDataAlert) alert).handle().status().numSeeds());
+                        log.debug("任务：{} ,SAVE_RESUME_DATA peers:{} seeds:{}", resumeAlert.message(), ((SaveResumeDataAlert) alert).handle().status().numPeers(), ((SaveResumeDataAlert) alert).handle().status().numSeeds());
                         // 以infohash为文件名保存
                         byte[] bytes = AddTorrentParams.writeResumeDataBuf(resumeAlert.params());
                         downloadTaskStatusVO.setLastSaveResumeDataTime(System.currentTimeMillis());
@@ -230,7 +230,7 @@ public class DownloadEventService implements AlertListener {
             case FILE_COMPLETED -> {
 
                 FileCompletedAlert fileCompletedAlert = (FileCompletedAlert) alert;
-                log.info("任务：{} 其中一个文件下载完成", fileCompletedAlert.torrentName());
+                log.info("任务：{} 其中一个文件下载完成", fileCompletedAlert.message());
 
                 int fileIndex = fileCompletedAlert.index();
 
@@ -262,7 +262,7 @@ public class DownloadEventService implements AlertListener {
             case FILE_PROGRESS -> {
 
                 FileProgressAlert fileProgressAlert = (FileProgressAlert) alert;
-                log.info("任务：{} FILE_PROGRESS", fileProgressAlert.torrentName());
+                log.info("任务：{} FILE_PROGRESS", fileProgressAlert.message());
 
             }
             case METADATA_RECEIVED -> {
@@ -272,7 +272,7 @@ public class DownloadEventService implements AlertListener {
                     log.error("handle 已失效");
                     return;
                 }
-                log.info("任务：{} METADATA_RECEIVED ,numPeers:{},numSeeds:{}", metadataReceivedAlert.torrentName(), handle.status().numPeers(), handle.status().numSeeds());
+                log.info("任务：{} METADATA_RECEIVED ,numPeers:{},numSeeds:{}", metadataReceivedAlert.message(), handle.status().numPeers(), handle.status().numSeeds());
             }
             case DHT_STATS -> {
                 DhtStatsAlert dhtStatsAlert = (DhtStatsAlert) alert;
@@ -281,16 +281,16 @@ public class DownloadEventService implements AlertListener {
 
             case BLOCK_UPLOADED -> {
                 BlockUploadedAlert blockUploadedAlert = (BlockUploadedAlert) alert;
-                log.debug("任务：{} BLOCK_UPLOADED", blockUploadedAlert.torrentName());
+                log.debug("任务：{} BLOCK_UPLOADED", blockUploadedAlert.message());
                 this.noticeDownloadTaskDownloadingStatus(blockUploadedAlert.handle());
             }
             case PIECE_AVAILABILITY -> {
                 PieceAvailabilityAlert pieceAvailabilityAlert = (PieceAvailabilityAlert) alert;
-                log.info("任务：{} PIECE_AVAILABILITY", pieceAvailabilityAlert.torrentName());
+                log.info("任务：{} PIECE_AVAILABILITY", pieceAvailabilityAlert.message());
             }
             case PIECE_INFO -> {
                 PieceInfoAlert pieceInfoAlert = (PieceInfoAlert) alert;
-                log.info("任务：{} PIECE_INFO", pieceInfoAlert.torrentName());
+                log.info("任务：{} PIECE_INFO", pieceInfoAlert.message());
             }
             case PIECE_FINISHED -> {
                 //块下载完成
@@ -300,13 +300,13 @@ public class DownloadEventService implements AlertListener {
                     log.error("handle 已失效");
                     return;
                 }
-                log.debug("任务：{} PIECE_FINISHED pieceIndex:{}", pieceFinishedAlert.torrentName(), pieceFinishedAlert.pieceIndex());
+                log.info("任务：{} PIECE_FINISHED pieceIndex:{}", pieceFinishedAlert.message(), pieceFinishedAlert.pieceIndex());
                 //上报进度
                 this.progressUpdate(handle);
             }
             case BLOCK_FINISHED -> {
                 BlockFinishedAlert blockFinishedAlert = (BlockFinishedAlert) alert;
-                log.debug("任务：{} BLOCK_FINISHED blockIndex:{} pieceIndex:{}", blockFinishedAlert.torrentName(), blockFinishedAlert.blockIndex(), blockFinishedAlert.pieceIndex());
+                log.debug("任务：{} BLOCK_FINISHED blockIndex:{} pieceIndex:{}", blockFinishedAlert.message(), blockFinishedAlert.blockIndex(), blockFinishedAlert.pieceIndex());
 
                 //上报进度
                 this.progressUpdate(blockFinishedAlert.handle());
@@ -324,7 +324,7 @@ public class DownloadEventService implements AlertListener {
             case STATE_CHANGED -> {
                 StateChangedAlert stateChangedAlert = (StateChangedAlert) alert;
 
-                log.info("任务：{} STATE_CHANGED , pre:{},now:{}", stateChangedAlert.torrentName(), stateChangedAlert.getPrevState().name(), stateChangedAlert.getState().name());
+                log.info("任务：{} STATE_CHANGED , pre:{},now:{}", stateChangedAlert.message(), stateChangedAlert.getPrevState().name(), stateChangedAlert.getState().name());
                 TorrentHandle handle = stateChangedAlert.handle();
                 if (!handle.isValid()) {
                     log.error("handle 已失效");
@@ -336,7 +336,7 @@ public class DownloadEventService implements AlertListener {
                     downloadTaskStatusVO.setTorrentState(stateChangedAlert.getState().name());
                     switch (stateChangedAlert.getState()) {
                         case UNKNOWN -> {
-                            log.error("任务:{},未知的状态", stateChangedAlert.torrentName());
+                            log.error("任务:{},未知的状态", stateChangedAlert.message());
                         }
                         //下载元数据中
                         case DOWNLOADING_METADATA -> {
@@ -375,13 +375,13 @@ public class DownloadEventService implements AlertListener {
             }
             case TORRENT_CHECKED -> {
                 TorrentCheckedAlert torrentCheckedAlert = (TorrentCheckedAlert) alert;
-                log.info("任务：{} TORRENT_CHECKED", torrentCheckedAlert.torrentName());
+                log.info("任务：{} TORRENT_CHECKED", torrentCheckedAlert.message());
             }
 
 
             case SAVE_RESUME_DATA_FAILED -> {
                 SaveResumeDataFailedAlert saveResumeDataFailedAlert = (SaveResumeDataFailedAlert) alert;
-                log.info("任务：{} SAVE_RESUME_DATA_FAILED", saveResumeDataFailedAlert.torrentName());
+                log.info("任务：{} SAVE_RESUME_DATA_FAILED", saveResumeDataFailedAlert.message());
             }
 
             case PEER_CONNECT -> {
@@ -391,8 +391,8 @@ public class DownloadEventService implements AlertListener {
                     log.error("handle 已失效");
                     return;
                 }
-                log.debug("任务：{}  PEER_CONNECT:{}", peerConnectAlert.torrentName(), peerConnectAlert.endpoint());
-                String torrentName = peerConnectAlert.torrentName();
+                log.debug("任务：{}  PEER_CONNECT:{}", peerConnectAlert.message(), peerConnectAlert.endpoint());
+                String torrentName = peerConnectAlert.message();
                 if (StringUtils.startsWith(torrentName, "fetch_magnet")) {
                     return;
                 }
@@ -406,7 +406,7 @@ public class DownloadEventService implements AlertListener {
                     log.error("handle 已失效");
                     return;
                 }
-                String torrentName = peerDisconnectedAlert.torrentName();
+                String torrentName = peerDisconnectedAlert.message();
                 log.debug("任务：{}  PEER_DISCONNECTED :{}", torrentName, peerDisconnectedAlert.endpoint());
                 if (StringUtils.startsWith(torrentName, "fetch_magnet")) {
                     return;
@@ -421,8 +421,8 @@ public class DownloadEventService implements AlertListener {
                     log.error("handle 已失效");
                     return;
                 }
-                log.info("任务：{} PEER_INFO", peerInfoAlert.torrentName());
-                if (StringUtils.startsWith(peerInfoAlert.torrentName(), "fetch_magnet")) {
+                log.info("任务：{} PEER_INFO", peerInfoAlert.message());
+                if (StringUtils.startsWith(peerInfoAlert.message(), "fetch_magnet")) {
                     return;
                 }
                 this.refreshPeerNums(peerInfoAlert.handle());
@@ -434,7 +434,7 @@ public class DownloadEventService implements AlertListener {
                     log.error("handle 已失效");
                     return;
                 }
-                log.info("任务：{} TORRENT_FINISHED", torrentFinishedAlert.torrentName());
+                log.info("任务：{} TORRENT_FINISHED", torrentFinishedAlert.message());
                 DownloadTasks downloadTasks = downloadTasksService.getByInfoHash(torrentFinishedAlert.handle().infoHash().toHex());
                 DownloadTasks downloadTasksUpdate = new DownloadTasks();
                 downloadTasksUpdate.setId(downloadTasks.getId());
@@ -560,7 +560,7 @@ public class DownloadEventService implements AlertListener {
 //            long uploadSpeed = (totalUpload - lastProgressUploaded) / (currentTimeMillis - downloadTaskStatusVO.getLastNoticeTime()) * 1000;
             log.info("{}:当前进度{},下载速度:{},上传速度:{}", downloadTaskStatusVO.getName(), progress, downloadRate / 1024 + "KB/s", uploadRate / 1024 + "KB/s");
 
-            log.info("当前getAnnouncePort:{}", getSessionManager().settings().getAnnouncePort());
+            log.debug("当前getAnnouncePort:{}", getSessionManager().settings().getAnnouncePort());
             switch (downloadTaskStatusVO.getTorrentState()) {
                 case "DOWNLOADING" -> {
                     downloadTaskStatusVO.setProgress(progress);

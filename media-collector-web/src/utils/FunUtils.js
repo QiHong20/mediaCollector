@@ -80,6 +80,8 @@ export const DEFAULT_CARTOON_DETAIL = {
     pageList: [],
     type: null,
     nHentaiId: null,
+    pageAmount: null,
+    childAmount: null,
     coverUrl: null,
     jmttId: null,
     sameAuthorList: {
@@ -220,7 +222,7 @@ export const DEFAULT_LIBRARY_DETAIL = {
     downloadFilePath: null,
     cacheFilePath: null,
     type: null,
-    collectionMode: null,
+    queryMode: null,
     posterRate: null,
 };
 export const DEFAULT_COLLECTION_DETAIL = {

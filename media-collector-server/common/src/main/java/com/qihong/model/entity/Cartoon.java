@@ -231,6 +231,8 @@ public class Cartoon {
 
     @TableField(exist = false)
     private Integer pageAmount;
+    @TableField(exist = false)
+    private Integer childAmount;
 
     @TableField(exist = false)
     private Date lastViewTime;

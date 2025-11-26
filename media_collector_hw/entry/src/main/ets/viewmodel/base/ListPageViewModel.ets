@@ -29,10 +29,13 @@ export abstract class ListPageViewModel {
   sortOptions: SortSelectItem<string>[] = []
   //已选择
   selectedProperty1: PropertyData = new PropertyData();
+  selectedQueryMode: PropertyData = new PropertyData();
   //当前的第二级
   currentProperty2?: PropertyData;
   //第一级的选项
   property1Options: PropertyData[] = [];
+  //查询模式选项
+  queryModeOptions: PropertyData[] = [];
   //第二级的选项
   property2Options: PropertyData[] = [];
   //已选择的第二级
@@ -211,8 +214,10 @@ export abstract class ListPageViewModel {
     //初始化排序及过滤
     this.sortOptions = res.orderList
     this.property1Options = res.propertyQuery.property1
+    this.queryModeOptions = res.propertyQuery.queryMode
     this.property2Options = res.propertyQuery.property2
     this.selectedProperty1 = this.property1Options[0]
+    this.selectedQueryMode = this.queryModeOptions[0]
     if (this.sortOptions.length > 0) {
       //通过本地获取
       let sortV = PreferencesUtil.getStringSync(this.getSortKey())

@@ -161,5 +161,20 @@ export class MovieService {
     });
 
   }
+
+  subtitleContent(subtitleId: number, httpRequestConfig: HttpRequestConfig): Promise<string> {
+
+    return new Promise((resolve: Function, reject: Function) => {
+      let url = `/movie/stream/boxed/subtitle/${subtitleId}/vtt`;
+      post(url, Object(), httpRequestConfig)
+        .then((data: ResponseResult) => {
+          resolve(data.data);
+        })
+        .catch((error: Object) => {
+          reject(error);
+        });
+    });
+
+  }
 }
 

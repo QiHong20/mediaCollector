@@ -476,7 +476,7 @@ export default {
       let subtitleInfo = this.videoInfo.subtitleList[index]
       console.debug("subtitleInfo is", subtitleInfo);
       this.player.addRemoteTextTrack({
-        src: `/api/movie/stream/subtitle/${subtitleInfo.id}/${subtitleInfo.source}/vtt`,
+        src: `/api/movie/stream/subtitle/${subtitleInfo.id}/vtt?token=${this.token}`,
         mode: 'showing'
       }, true);
     },

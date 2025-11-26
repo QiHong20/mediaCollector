@@ -3,6 +3,7 @@ import _ from '@wolfx/lodash';
 import { PageConstant } from '../constant/PageConstant';
 import { ActorListResponseVO } from '../model/ActorData';
 import { TvEpisodeSimpleInfoResponseVO, TvSeasonInfoResponseVO } from '../model/TvData';
+import { ResourceService } from '../service/ResourceService';
 import { TvSeasonService } from '../service/TvSeasonService';
 import { UserEntityService } from '../service/UserEntityService';
 import { BaseDatasource } from '../utils/BaseDatasource';
@@ -67,16 +68,28 @@ export class TvSeasonDetailViewModel extends BaseDetailViewModel {
   }
   async play() {
 
-    // let lastInfo = await TvSeasonService.getInstance()
-    //   .lastPlayInfo(this.tvSeasonId,
-    //     { httpCancel: this.httpCancel })
+    let lastInfo = await TvSeasonService.getInstance()
+      .lastPlayInfo(this.tvSeasonId,
+        { httpCancel: this.httpCancel })
     let param: PlayerParam = {
-      tvSeasonId: this.tvSeasonId,
+      movieFileId: lastInfo.movieFileId,
       title: this.data.title,
+      posterUrl:ResourceService.getInstance()
+        .getTvSeasonPosterUrl({
+          id: this.data.id,
+          width: 320,
+          version:this.data.posterVersion
+        }),
       playList: this.data.episodes.map(v => {
         let playListItem: PlayListItem = {
           title: `第${v.number}话 ${v.title}`,
-          movieFileId: v.videoFileId
+          movieFileId: v.videoFileId,
+          posterUrl:ResourceService.getInstance()
+            .getTvSeasonPosterUrl({
+              id: v.id,
+              width: 320,
+              version:v.posterVersion
+            }),
         }
         return playListItem;
       })

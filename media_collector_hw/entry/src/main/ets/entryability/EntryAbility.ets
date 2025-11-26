@@ -3,7 +3,6 @@ import { AbilityConstant, UIAbility, Want } from '@kit.AbilityKit';
 import { display, window } from '@kit.ArkUI';
 import { CommonConstants } from '../common/CommonConstants';
 import { HMRouterMgr } from '@hadss/hmrouter';
-import { DialogHelper } from '@pura/harmony-dialog';
 
 import { WindowUtils } from '../utils/WindowUtils';
 import { WebsocketService } from '../service/WebsocketService';
@@ -12,6 +11,9 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import { logError, logInfo } from '../utils/LogUtils';
 import { relationalStore } from '@kit.ArkData';
 import { HMRouterTransitions } from '@hadss/hmrouter-transitions';
+import { AppUtil } from '@pura/harmony-utils';
+import { DialogHelper } from '@pura/harmony-dialog/Index';
+import { PageConstant } from '../constant/PageConstant';
 
 export default class EntryAbility extends UIAbility {
   private curBp: string = '';
@@ -19,13 +21,15 @@ export default class EntryAbility extends UIAbility {
   private windowStage?: window.WindowStage;
 
   onNewWant(want: Want, launchParam: AbilityConstant.LaunchParam): void {
-    //TODO 通知点击事件
     logInfo(LogConstants.system, '%{public}s' + `Ability onNewWant ${JSON.stringify(want)}`);
+    //TODO 按照uri等信息跳转具体的页面
+    // HMRouterMgr.push({ pageUrl: PageConstant.Search })
   }
 
   onWindowStageDestroy(): void {
     // Main window is destroyed, release UI related resources
     hilog.info(0x0000, 'testTag', '%{public}s', 'Ability onWindowStageDestroy');
+
   }
 
   onForeground(): void {
@@ -46,15 +50,15 @@ export default class EntryAbility extends UIAbility {
   }
 
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
+    AppUtil.init(this.context);
     logInfo(LogConstants.system, '%{public}s' + `Ability onCreate ${JSON.stringify(want)}`);
-
     HMRouterMgr.openLog("DEBUG")
     HMRouterMgr.init({
       context: this.context
     })
 
     DialogHelper.setDefaultConfig((config) => {
-      config.uiContext = this.context;
+      config.uiAbilityContext = this.context;
     })
 
     // PreferencesUtil.init("media_collector")
@@ -71,12 +75,12 @@ export default class EntryAbility extends UIAbility {
     // Main window is created, set main page for this ability
     hilog.info(0x0000, 'testTag', '%{public}s', 'Ability onWindowStageCreate');
     hilog.info(0x0000, 'testTag', '%{public}s', `this.contextfilesDir is ${this.context.cacheDir}`);
-    this.windowStage = windowStage
+
     WindowUtils.init(windowStage)
     //一镜到底
     HMRouterTransitions.init(windowStage);
     WebsocketService.init(this.context.getApplicationContext())
-    this.windowInit()
+    this.windowInit(windowStage)
 
     this.initDb();
     windowStage.loadContent('pages/Index', (err) => {
@@ -116,11 +120,9 @@ export default class EntryAbility extends UIAbility {
     this.updateBreakpoint(windowClass.getWindowProperties().windowRect.width);
 
   }
+  private async windowInit(windowStage: window.WindowStage) {
+    this.windowStage = windowStage
 
-  private async windowInit() {
-    if (!this.windowStage) {
-      return;
-    }
 
     let windowClass: window.Window = this.windowStage.getMainWindowSync();
 
@@ -171,7 +173,6 @@ export default class EntryAbility extends UIAbility {
     // 判断数据库版本，如果不匹配则需进行升降级操作
     // 假设当前数据库版本为3，表结构：EMPLOYEE (NAME, AGE, SALARY, CODES, IDENTITY)
     const SQL_CREATE_TABLE = `
-
     CREATE TABLE "download_file" (
   "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
   "fileName" TEXT,
@@ -212,8 +213,6 @@ CREATE INDEX "idx_tvid"
 ON "download_file" (
   "tvid"
 );
-
-
     `; // 建表Sql语句, IDENTITY为bigint类型，sql中指定类型为UNLIMITED INT
 
     relationalStore.getRdbStore(this.context, STORE_CONFIG, (err, store: relationalStore.RdbStore) => {

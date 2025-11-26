@@ -50,7 +50,7 @@ public class LibraryInfoResponseVO {
     /**
      * 合集显示模式 1 资料库中隐藏合集 2 资料库中显示合集,但不显示合集中的项 3 资料库中合集和项都显示
      */
-    private Integer collectionMode;
+    private Integer queryMode;
 
 
     public static LibraryInfoResponseVO from(Library library) {

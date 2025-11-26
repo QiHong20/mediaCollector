@@ -1,7 +1,9 @@
 import { getData, getHost, getToken, HttpRequestConfig } from '../utils/HttpUtil';
 import { request } from '@kit.BasicServicesKit';
 import { LogConstants } from '../common/LogConstants';
-import { logInfo } from '../utils/LogUtils';
+
+import { logError, logInfo } from '../utils/LogUtils';
+import { image } from '@kit.ImageKit';
 
 
 export class ResourceRequest {
@@ -16,12 +18,10 @@ export interface DownloadConfig {
   url: string;
   fileName: string;
   title: string;
+
+  //下载完成后移动至哪个位置
+  completeSavePath: string;
   description: string;
-  savePath?: string;
-  progress: (taskId: string, progress: request.agent.Progress) => void;
-  complete: (taskId: string, progress: request.agent.Progress) => void
-  pause: (taskId: string, progress: request.agent.Progress) => void
-  remove: (taskId: string, progress: request.agent.Progress) => void
 }
 
 export class ResourceService {
@@ -37,14 +37,15 @@ export class ResourceService {
   async download(context: Context, downloadConfig: DownloadConfig): Promise<request.agent.Task | null> {
     try {
       let downloadUrl = getHost() + downloadConfig.url
-      logInfo(LogConstants.download, `开始下载:${downloadUrl} token is ${getToken()}`);
-      if (!downloadConfig.savePath) {
-        downloadConfig.savePath = context.filesDir + '/' + downloadConfig.fileName
-      }
+
+      let savePath = context.filesDir + '/' + downloadConfig.fileName
+      logInfo(LogConstants.download,
+        `开始下载:${downloadUrl} token is ${getToken()} filePath is ${savePath}`);
+
       //添加下载任务；获取下载id
       let config: request.agent.Config = {
         action: request.agent.Action.DOWNLOAD,
-        url: downloadUrl, // 需要手动将 url 替换为真实服务器的 HTTP 协议地址
+        url: downloadUrl,
         title: downloadConfig.title,
         description: downloadConfig.title,
         mode: request.agent.Mode.BACKGROUND,
@@ -53,11 +54,8 @@ export class ResourceService {
         headers: {
           'authorization': getToken()
         },
-        // data: "",
-        // saveas: "./",
-        // saveas: context.filesDir + '/' + downloadConfig.fileName,
-        saveas: downloadConfig.savePath,
-        network: request.agent.Network.ANY,
+        saveas: savePath,
+        network: request.agent.Network.WIFI,
         metered: false,
         roaming: true,
         retry: true,
@@ -70,27 +68,19 @@ export class ResourceService {
         token: "123456789"
       };
       logInfo(LogConstants.download, `创建下载：${JSON.stringify(downloadConfig)}`)
-      let task: request.agent.Task = await request.agent.create(getContext(), config)
-      task.on('progress', (progress) => {
-        downloadConfig.progress(task.tid, progress)
-      });
-      task.on('completed', (progress) => {
-        downloadConfig.complete(task.tid, progress)
-      });
-      task.on('pause', (progress) => {
-        downloadConfig.pause(task.tid, progress)
-      });
-      task.on('remove', (progress) => {
-        downloadConfig.remove(task.tid, progress)
-      });
+      let task: request.agent.Task = await request.agent.create(context, config)
+      logInfo(LogConstants.download, `创建下载done,taskid is ${task.tid}`)
       logInfo(LogConstants.download, `Succeeded in creating a download task. result: ${task.tid}`);
       return task;
 
     } catch (e) {
-      logInfo(LogConstants.download, `error is ${JSON.stringify(e)}}`);
-
+      logInfo(LogConstants.download, `download error is ${JSON.stringify(e)}}`);
       return null;
     }
+  }
+
+  async removeTask(taskId: string) {
+    await request.agent.remove(taskId);
   }
 
   getResource(url: string, httpRequestConfig?: HttpRequestConfig): Promise<ArrayBuffer> {
@@ -103,6 +93,24 @@ export class ResourceService {
           reject(error);
         });
     });
+  }
+
+  async getImage(imageUrl:string,httpRequestConfig?: HttpRequestConfig):Promise<image.PixelMap|undefined>{
+    try {
+
+        let data =
+          await ResourceService.getInstance().getResource(imageUrl, httpRequestConfig)
+        let imageSource = image.createImageSource(data);
+        let opts: image.DecodingOptions = { editable: false, desiredPixelFormat: image.PixelMapFormat.RGBA_8888 }
+       let  imagePixelMap = await imageSource.createPixelMap(opts);
+        imageSource.release()
+      return imagePixelMap
+
+    } catch (e) {
+      logError(LogConstants.http,
+        ` getImage error  ${JSON.stringify(e)} url is ${imageUrl}`)
+      return undefined
+    }
   }
 
   getPreviewUrl(request: ResourceRequest): string {
@@ -122,7 +130,7 @@ export class ResourceService {
   }
 
   getPreviewGifUrl(request: ResourceRequest): string {
-    return `/resource/preview/${request.id}/gif/byte?width=${request.width?request.width:400}`
+    return `/resource/preview/${request.id}/gif/byte?width=${request.width ? request.width : 400}`
   }
 
   getMoviePosterUrl(request: ResourceRequest): string {
@@ -197,6 +205,10 @@ export class ResourceService {
 
   getMovieDownloadUrl(request: ResourceRequest): string {
     return `/resource/download/movie/movie/${request.id}`
+  }
+
+  getTvEpisodeDownloadUrl(request: ResourceRequest): string {
+    return `/resource/download/tvEpisode/movieFile/${request.id}`
   }
 
   getCartoonBackgroundUrl(request: ResourceRequest): string {

@@ -8,7 +8,10 @@ const movieConfigMd: EntityConfig = {
   line: new LineConfig(140, 250),
   grid: new GridConfig('1fr 1fr 1fr 1fr 1fr', 250)
 }
-const movieConfigLg: EntityConfig = movieConfigMd
+const movieConfigLg: EntityConfig = {
+  line: new LineConfig(140, 250),
+  grid: new GridConfig('1fr 1fr 1fr 1fr 1fr 1fr 1fr', 350)
+}
 
 export {
   movieConfigXs, movieConfigSm, movieConfigMd, movieConfigLg

@@ -1,17 +1,17 @@
 import { HMRouter, HMRouterMgr } from '@hadss/hmrouter';
-import { PageConstant } from '../../../constant/PageConstant';
-import { BaseDetailPage } from '../../../components/BaseDetailPage';
+import { PageConstant } from '../../constant/PageConstant';
+import { BaseDetailPage } from '../../components/BaseDetailPage';
 
 import { displaySync } from '@kit.ArkGraphics2D';
-import { EntityEditViewModel, TagSelectItem } from '../../../viewmodel/MovieEditlViewModel';
-import { EditAreaValueModifier, EditLabelModifier, EditValueModifier } from '../../../style/EditStyle';
-import { SubmitButton } from '../../../components/SubmitButton';
-import { logInfo } from '../../../utils/LogUtils';
-import { LogConstants } from '../../../common/LogConstants';
+import { EntityEditViewModel, TagSelectItem } from '../../viewmodel/EntityEditlViewModel';
+import { EditAreaValueModifier, EditLabelModifier, EditValueModifier } from '../../style/EditStyle';
+import { SubmitButton } from '../../components/SubmitButton';
+import { logInfo } from '../../utils/LogUtils';
+import { LogConstants } from '../../common/LogConstants';
 import { LengthMetrics } from '@kit.ArkUI';
-import { DialogController, DialogUtils } from '../../../utils/DialogUtils';
-import { CustomDrawerDialogParam, DrawerDirection } from '../../../utils/dialog/Drawer';
-import { DetailValueRandomColorModifier } from '../../../style/DetailStyle';
+import { DialogController, DialogUtils } from '../../utils/DialogUtils';
+import { CustomDrawerDialogParam, DrawerDirection } from '../../utils/dialog/Drawer';
+import { DetailValueRandomColorModifier } from '../../style/DetailStyle';
 
 export interface EntityEditPageParam {
   idList?: Array<number>;
@@ -91,7 +91,7 @@ export struct EntityEditPage {
       }) {
         ForEach(this.entityEditViewModel.tagSelectedList, (item: TagSelectItem, index: number) => {
           Text(item.name)
-            // .fontColor("#FFF")
+          // .fontColor("#FFF")
             .attributeModifier(new DetailValueRandomColorModifier(item.name))
             .fontSize(14)
             .padding(10)
@@ -144,13 +144,13 @@ export struct EntityEditPage {
           }) {
             ForEach(this.entityEditViewModel.tagSelectList, (item: TagSelectItem, index: number) => {
               Text(item.name)// .fontColor(this.movieEditViewModel.tagSelectedList.indexOf(item) >= 0 ? $r("app.color.point_color") :
-                //   "#FFF")
+              //   "#FFF")
                 .attributeModifier(new DetailValueRandomColorModifier(item.name))
                 .fontSize(14)
                 .padding(10)
                 .backgroundColor(item.selected ?
-                $r("app.color.point_color") :
-                $r("app.color.background_color3"))
+                  $r("app.color.point_color") :
+                  $r("app.color.background_color3"))
                 .borderRadius(15)
                 .onClick(() => {
                   this.entityEditViewModel.toggleTagSelect(item)
@@ -338,6 +338,7 @@ export struct EntityEditPage {
     return type === 'genre' ? this.entityEditViewModel.genres :
       type === 'tag' ? this.entityEditViewModel.tags :
         type === 'studio' ? this.entityEditViewModel.studio :
+        type === 'author' ? this.entityEditViewModel.authors :
           type === 'collection' ? this.entityEditViewModel.collections : [];
   }
 
@@ -351,13 +352,12 @@ export struct EntityEditPage {
       direction: FlexDirection.Row,
       space: { main: LengthMetrics.vp(10), cross: LengthMetrics.vp(10) }
     }) {
-      ForEach(this.getData(type)
-        , (item: string) => {
-          Text(item)
-            // .fontColor("#FFF")
-            .attributeModifier(new DetailValueRandomColorModifier(item))
-            .fontSize(14)
-        }, (item: string) => item)
+      ForEach(this.getData(type), (item: string) => {
+        Text(item)
+        // .fontColor("#FFF")
+          .attributeModifier(new DetailValueRandomColorModifier(item))
+          .fontSize(14)
+      }, (item: string) => item)
 
       Text(`+`).fontColor($r("app.color.point_color"))
         .padding({ left: 5, right: 5 })
@@ -381,6 +381,9 @@ export struct EntityEditPage {
                 break;
               case "collection":
                 this.entityEditViewModel.collections = this.entityEditViewModel.tagSelectedList.map(v => v.name)
+                break;
+              case "author":
+                this.entityEditViewModel.authors = this.entityEditViewModel.tagSelectedList.map(v => v.name)
                 break;
 
             }

@@ -1,5 +1,6 @@
 import { ComponentContent } from '@kit.ArkUI';
 import _ from '@wolfx/lodash';
+import { LogConstants } from '../common/LogConstants';
 import { _ConfirmDialogParam, ConfirmDialogBox, ConfirmDialogParam } from './dialog/Confirm';
 import { _CustomDialogParam, CustomDialogComponent, CustomDialogParam, DialogParam } from './dialog/CustomDialog';
 import {
@@ -9,6 +10,8 @@ import {
   DrawerDirection
 } from './dialog/Drawer';
 import { _SheetDialogParam, SheetDialogBox, SheetDialogParam } from './dialog/Sheet';
+import { logInfo } from './LogUtils';
+
 
 
 export class DialogUtils {
@@ -35,10 +38,14 @@ export class DialogUtils {
         if (dismissDialogAction.reason == DismissReason.PRESS_BACK) {
           // param.onClose();
           dismissDialogAction.dismiss()
+          context.getPromptAction().closeCustomDialog(contentNode)
+
         }
         if (dismissDialogAction.reason == DismissReason.TOUCH_OUTSIDE) {
           // param.onClose();
           dismissDialogAction.dismiss()
+          context.getPromptAction().closeCustomDialog(contentNode)
+
         }
       }
     })
@@ -62,6 +69,8 @@ export class DialogUtils {
           animateTo({
             duration: dialogParam.closeAnimationDuration, onFinish: () => {
               dismissDialogAction.dismiss()
+              context.getPromptAction().closeCustomDialog(contentNode)
+
             }
           }, () => {
             param.onClose();
@@ -92,15 +101,22 @@ export class DialogUtils {
       offset: { dx: 0, dy: 0 },
       isModal: true,
       onWillDismiss: (dismissDialogAction: DismissDialogAction) => {
-        if (dismissDialogAction.reason == DismissReason.PRESS_BACK ||
+         if (dismissDialogAction.reason == DismissReason.PRESS_BACK ||
           dismissDialogAction.reason == DismissReason.TOUCH_OUTSIDE) {
           animateTo({
             duration: dialogParam.closeAnimationDuration, onFinish: () => {
+              logInfo(LogConstants.component, `正在关闭弹窗`)
               dismissDialogAction.dismiss()
+              context.getPromptAction().closeCustomDialog(contentNode)
             }
           }, () => {
-            param.onClose();
+            // setTimeout(() => {
+            // },100)
             dialogParam.show = false;
+            param.onClose();
+            // dismissDialogAction.dismiss()
+
+
           })
         }
       }
@@ -129,6 +145,7 @@ export class DialogUtils {
           animateTo({
             duration: dialogParam.closeAnimationDuration, onFinish: () => {
               dismissDialogAction.dismiss()
+              context.getPromptAction().closeCustomDialog(contentNode)
 
             }
           }, () => {

@@ -1297,7 +1297,7 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
     }
 
     @Override
-    public List<MovieFile> selectNewFileByTvIdAnd(Integer tvId) {
+    public List<MovieFile> selectNewFileByTvId(Integer tvId) {
         return movieFileService.list(new QueryWrapper<MovieFile>().eq("tv_id", tvId).eq("is_new", 1));
     }
 

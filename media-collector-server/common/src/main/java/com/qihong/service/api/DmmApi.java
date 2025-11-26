@@ -95,28 +95,29 @@ public abstract class DmmApi extends AbstractWebMovieScraperApi {
         List<XXXSearchVo> xxxSearchVoList = new ArrayList<>();
         searchPage.setResults(xxxSearchVoList);
         Document document = Jsoup.parse(body);
-        Elements select = document.select(".tmb");
+        Elements select = document.select(".flex-1 .grid > div");
         if (select.isEmpty()) {
             return searchPage;
         }
 
-        Elements dSectList = document.select(".d-sect");
-        List<Elements> tmbList = new ArrayList<>();
-        for (Element element : dSectList) {
-            if (element.select(".d-capt").isEmpty()) {
-                tmbList.add(element.select(".tmb"));
-            }
-
-        }
+//        Elements dSectList = document.select(".d-sect");
+//        List<Elements> tmbList = new ArrayList<>();
+//        for (Element element : dSectList) {
+//            if (element.select(".d-capt").isEmpty()) {
+//                tmbList.add(element.select(".tmb"));
+//            }
+//
+//        }
+//        select = tmbList.get(0);
         Pattern compile = Pattern.compile("cid=(.+?)\\/");
-        select = tmbList.get(0);
         for (Element element : select) {
             XXXSearchVo xxxSearchVo = new XXXSearchVo();
-            String url = element.select("a").attr("href");
-            String posterImgPath = element.select("img").attr("src");
-            String title = element.select("img").attr("alt");
+            Elements href = element.select("a.flex");
+            String url = href.attr("href");
+            String posterImgPath = href.select("img").attr("src");
+            String title = element.select("a p.text-link").text();
 
-            title = "[" + element.parent().select(".sublink").text() + "]" + title;
+            title = "[" + element.select(".space-x-1").text() + "]" + title;
             Matcher matcher = compile.matcher(url);
             if (!matcher.find()) {
                 continue;

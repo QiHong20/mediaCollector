@@ -20,6 +20,7 @@
             `cartoon`.create_time,
             `cartoon`.update_time,
             (select count(1) from cartoon_page where cartoon_page.cartoon_id=cartoon.id) as page_amount,
+            (select count(1) from cartoon child where child.parent_id=cartoon.id) as child_amount,
         </if>
         <if test='!param.isSimpleData'>
             `cartoon`.*,

@@ -9,7 +9,6 @@ import {
   MovieActorDataPage,
   MovieCollectionDataPage,
   MovieFavoriteDataPage,
-  MovieListDataPage,
   MovieRecommendDataPage,
   MovieStatisticsDataPage
 } from '../movie/tabs/TabsPage';
@@ -31,6 +30,7 @@ import {
 import { LogConstants } from '../../common/LogConstants';
 import { logInfo } from '../../utils/LogUtils';
 import { WindowUtils } from '../../utils/WindowUtils';
+import { MovieListDataPage } from '../movie/tabs/MovieListTab';
 
 
 @HMLifecycle({ lifecycleName: 'ExitAppLifecycle' })

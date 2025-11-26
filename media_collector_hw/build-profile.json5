@@ -1,11 +1,25 @@
 {
   "app": {
-    "signingConfigs": [],
+    "signingConfigs": [
+      {
+        "name": "default",
+        "type": "HarmonyOS",
+        "material": {
+          "certpath": "C:\\Users\\lovec\\.ohos\\config\\default_media_collector_hw_lziO64kzsLuy6iaegEdZiRxrlX0r78kC-jXPhK7K2fU=.cer",
+          "keyAlias": "debugKey",
+          "keyPassword": "0000001BA69DF4E250E3F7867A08377BE372607CC6D5DE392C113BEAD82C843AA9BD41FAEDFF283CEB9B37",
+          "profile": "C:\\Users\\lovec\\.ohos\\config\\default_media_collector_hw_lziO64kzsLuy6iaegEdZiRxrlX0r78kC-jXPhK7K2fU=.p7b",
+          "signAlg": "SHA256withECDSA",
+          "storeFile": "C:\\Users\\lovec\\.ohos\\config\\default_media_collector_hw_lziO64kzsLuy6iaegEdZiRxrlX0r78kC-jXPhK7K2fU=.p12",
+          "storePassword": "0000001B40BEB19D03CB90507A937C9A28E76605B62A4569C80C278E41C705DE0E829E066E0060E07841D7"
+        }
+      }
+    ],
     "products": [
       {
         "name": "default",
         "signingConfig": "default",
-        "compatibleSdkVersion": "5.0.0(12)",
+        "compatibleSdkVersion": "5.0.5(17)",
         "runtimeOS": "HarmonyOS",
         "buildOption": {
           "strictMode": {
@@ -15,15 +29,16 @@
           "arkOptions": {
             // 工程级自定义参数
             "buildProfileFields": {
-              "baseUrl": "172.25.192.1:9099/api"
+              "baseUrl": "192.168.2.147:9099/api"
             }
           }
-        }
+        },
+        "targetSdkVersion": "6.0.1(21)"
       },
       {
         "name": "home",
         "signingConfig": "default",
-        "compatibleSdkVersion": "5.0.0(12)",
+        "compatibleSdkVersion": "5.0.5(17)",
         "runtimeOS": "HarmonyOS",
         "buildOption": {
           "strictMode": {
@@ -36,12 +51,13 @@
               "baseUrl": "192.168.1.53:9099/api"
             }
           }
-        }
+        },
+        "targetSdkVersion": "6.0.1(21)"
       },
       {
         "name": "office",
         "signingConfig": "default",
-        "compatibleSdkVersion": "5.0.0(12)",
+        "compatibleSdkVersion": "5.0.5(17)",
         "runtimeOS": "HarmonyOS",
         "buildOption": {
           "strictMode": {
@@ -51,16 +67,16 @@
           "arkOptions": {
             // 工程级自定义参数
             "buildProfileFields": {
-              "baseUrl": "172.21.16.1:9099/api"
+              "baseUrl": "192.168.2.112:9099/api"
             }
           }
-        }
+        },
+        "targetSdkVersion": "6.0.1(21)"
       }
     ],
-
     "buildModeSet": [
       {
-        "name": "debug",
+        "name": "debug"
       },
       {
         "name": "release"
@@ -75,7 +91,9 @@
         {
           "name": "default",
           "applyToProducts": [
-            "default","home","office"
+            "default",
+            "home",
+            "office"
           ]
         }
       ]

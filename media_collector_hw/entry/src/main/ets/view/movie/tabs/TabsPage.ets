@@ -21,7 +21,7 @@ import { DialogUtils } from '../../../utils/DialogUtils'
 import { WindowUtils } from '../../../utils/WindowUtils'
 import { SheetDialogParam } from '../../../utils/dialog/Sheet'
 import { ResourceService } from '../../../service/ResourceService'
-import { MD5 } from '@pura/harmony-utils'
+import { MD5, ToastUtil } from '@pura/harmony-utils'
 import { FileUtils } from '../../../utils/FileUtils'
 import { ShareUtils } from '../../../utils/ShareUtils'
 import { PreviewCard } from '../../../components/card/PreviewCard'
@@ -31,7 +31,7 @@ import { UserFavoriteService } from '../../../service/UserFavoriteService'
 import { PlayerParam } from '../../video/VideoPlayerPage'
 
 @Builder
-function MovieCardBuild(data: BaseEntityData) {
+export function MovieCardBuild(data: BaseEntityData) {
 
 
   if ((data as MovieListResponseVO).isCollections) {
@@ -72,6 +72,7 @@ export struct MovieFavoriteDataPage {
 
 @Builder
 export function MoviePreviewFavoriteCardBuild(data: BaseEntityData) {
+
   PreviewCard({
     data: (data as MoviePreviewItemVO), onClickHandle: (itemData) => {
 
@@ -95,7 +96,13 @@ export function MoviePreviewFavoriteCardBuild(data: BaseEntityData) {
           handler: (operate) => {
             let param: PlayerParam = {
               movieFileId: (data as MoviePreviewItemVO).movieFileId,
-              time: (data as MoviePreviewItemVO).startTime
+              time: (data as MoviePreviewItemVO).startTime,
+             posterUrl: ResourceService.getInstance()
+              .getMoviePosterUrl({
+                id: (data as MoviePreviewItemVO).movieId,
+                width: 320,
+                version:(data as MoviePreviewItemVO).id
+              }),
             }
             HMRouterMgr.push({
               pageUrl: PageConstant.VideoPlayerPage,
@@ -104,23 +111,41 @@ export function MoviePreviewFavoriteCardBuild(data: BaseEntityData) {
             operate.close();
           }
         }, {
-        name: "分享",
-        handler: async (operate) => {
-          operate.close();
-          let downloadUrl = ResourceService.getInstance()
-            .getPreviewGifUrl({
-              id: itemData.id
-            })
-          // 下载
-          let data = await ResourceService.getInstance()
-            .getResource(downloadUrl)
-          //保存临时位置
-          let uri = await FileUtils.saveTempFile(WindowUtils.context, MD5.digestSync(downloadUrl) + ".gif", data)
-          //分享
-          ShareUtils.shareImage(WindowUtils.context, uri)
+          name: "分享",
+          handler: async (operate) => {
+            operate.close();
+            let downloadUrl = ResourceService.getInstance()
+              .getPreviewGifUrl({
+                id: itemData.id
+              })
+            // 下载
+            let data = await ResourceService.getInstance()
+              .getResource(downloadUrl)
+            //保存临时位置
+            let uri = await FileUtils.saveTempFile(WindowUtils.context, MD5.digestSync(downloadUrl) + ".gif", data)
+            //分享
+            ShareUtils.shareImage(WindowUtils.context, uri)
 
-        }
-      }, {
+          }
+        },
+        {
+          name: "下载",
+          handler: async (operate) => {
+            operate.close();
+            let downloadUrl = ResourceService.getInstance()
+              .getPreviewGifUrl({
+                id: itemData.id
+              })
+            // 下载
+            let data = await ResourceService.getInstance()
+              .getResource(downloadUrl)
+            if(await FileUtils.saveFileToDownloadDirectory(WindowUtils.getUiContext().getHostContext() as Context,data,undefined,MD5.digestSync(downloadUrl) + ".gif")){
+              ToastUtil.showShort("下载成功")
+            }else{
+              ToastUtil.showShort("下载失败")
+            }
+          }
+        },{
         name: (data as MoviePreviewItemVO).isFavorite === 1 ? "取消收藏" : "收藏",
         handler: async (operate) => {
           operate.close();
@@ -152,29 +177,7 @@ function ActorCardBuild(data: BaseEntityData) {
 }
 
 
-@Component
-export struct MovieListDataPage {
-  @Prop listPageViewModel: MovieListViewModel = new MovieListViewModel()
-  @StorageProp('currentBreakpoint') currentBreakpoint: string = 'sm';
-  @Consume("currLibrary") library: LibraryListResponseVO;
 
-  build() {
-    Column() {
-      //头部
-      DrawerHeaderBar()
-
-      ListPage({
-        libraryId: this.library.id,
-        canMultiSelect: true,
-        entityCardBuilder: MovieCardBuild,
-        listPageViewModel: this.listPageViewModel,
-        gridItemHeight: CommonConstants.getBoxConfigType(this.currentBreakpoint).movie.grid.height,
-        gridColumnsTemplate: CommonConstants.getBoxConfigType(this.currentBreakpoint).movie.grid.columnsTemplate,
-
-      }).layoutWeight(1)
-    }
-  }
-}
 
 
 @Component
