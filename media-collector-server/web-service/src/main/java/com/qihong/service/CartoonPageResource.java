@@ -1,17 +1,12 @@
 package com.qihong.service;
 
-import com.qihong.exception.ServiceException;
-import com.qihong.model.entity.*;
-import com.qihong.model.enums.MovieFileTypeEnum;
-import com.qihong.utils.FileUtils;
+import com.qihong.model.entity.Library;
+import com.qihong.model.entity.MovieFile;
 import com.qihong.utils.SpringContextUtils;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 
-import java.io.ByteArrayInputStream;
 import java.io.InputStream;
-import java.util.List;
-import java.util.Objects;
 
 @Data
 @Slf4j
@@ -48,10 +43,8 @@ public class CartoonPageResource extends ThirdFileResource {
 
     @Override
     public InputStream getInputStream() {
-        IMovieFileService cartoonPageService = SpringContextUtils.getBean(IMovieFileService.class);
-
-        byte[] byteByUuid = cartoonPageService.getBytesByUuid(cartoonPage.getUuid());
-        return new ByteArrayInputStream(byteByUuid);
+        IResourceService resourceService = SpringContextUtils.getBean(IResourceService.class);
+        return resourceService.getResourceInputStream(cartoonPage.getUuid());
     }
 
 

@@ -503,48 +503,50 @@ public class CollectionsServiceImpl extends ServiceImpl<CollectionsMapper, Colle
 
     @Nullable
     private byte[] generateThumbByChildFile(Collections collections) {
-
-        Library library = libraryService.getById(collections.getLibraryId());
-        byte[] data = null;
-        switch (library.getTypeEnum()) {
-            case CARTOON -> {
-//TODO
-            }
-            case MOVIE -> {
-                MovieVO movieVO = new MovieVO();
-                movieVO.setChildOfPath(collections.getName());
-                movieVO.setOrder("LENGTH(`movie`.original_file_path)");
-                movieVO.setAsc(true);
-                movieVO.setLibraryId(collections.getLibraryId());
-                Page<Movie> objectPage = new Page<>();
-                objectPage.setSize(4);
-                objectPage.setCurrent(1);
-                List<Movie> movies = movieService.selectMoviePage(objectPage, movieVO).getRecords();
-                List<byte[]> imageData = movies.stream().map(v -> {
-                    if (!StringUtils.isEmpty(v.getPosterUuid())) {
-                        return movieFileService.getBytesByUuid(v.getPosterUuid());
-                    } else {
-                        //TODO
-                        return null;
-                    }
-
-
-                }).filter(Objects::nonNull).toList();
-
-                if (!CollectionUtils.isEmpty(imageData)) {
-                    data = ImageUtils.generateFourImageToOne(imageData.get(0),
-                            imageData.get(Math.min(1, imageData.size() - 1)),
-                            imageData.get(Math.min(2, imageData.size() - 1)),
-                            imageData.get(Math.min(3, imageData.size() - 1)),
-                            250, 250 * library.getPosterRate() / 100
-
-                    );
-                }
-
-            }
-
-        }
-        return data;
+        return null;
+//
+//        Library library = libraryService.getById(collections.getLibraryId());
+//        byte[] data = null;
+//        switch (library.getTypeEnum()) {
+//            case CARTOON -> {
+////TODO
+//            }
+//            case MOVIE -> {
+//                MovieVO movieVO = new MovieVO();
+//                movieVO.setChildOfPath(collections.getName());
+//                movieVO.setOrder("LENGTH(`movie`.original_file_path)");
+//                movieVO.setAsc(true);
+//                movieVO.setLibraryId(collections.getLibraryId());
+//                Page<Movie> objectPage = new Page<>();
+//                objectPage.setSize(4);
+//                objectPage.setCurrent(1);
+//                List<Movie> movies = movieService.selectMoviePage(objectPage, movieVO).getRecords();
+//                List<byte[]> imageData = movies.stream().map(v -> {
+//                    if (!StringUtils.isEmpty(v.getPosterUuid())) {
+//                        return null;
+////   TODO                     return movieFileService.getBytesByUuid(v.getPosterUuid());
+//                    } else {
+//                        //TODO
+//                        return null;
+//                    }
+//
+//
+//                }).filter(Objects::nonNull).toList();
+//
+//                if (!CollectionUtils.isEmpty(imageData)) {
+//                    data = ImageUtils.generateFourImageToOne(imageData.get(0),
+//                            imageData.get(Math.min(1, imageData.size() - 1)),
+//                            imageData.get(Math.min(2, imageData.size() - 1)),
+//                            imageData.get(Math.min(3, imageData.size() - 1)),
+//                            250, 250 * library.getPosterRate() / 100
+//
+//                    );
+//                }
+//
+//            }
+//
+//        }
+//        return data;
 
     }
 
@@ -562,7 +564,7 @@ public class CollectionsServiceImpl extends ServiceImpl<CollectionsMapper, Colle
                     switch (library.getTypeEnum()) {
                         case MOVIE -> posterResponse = movieService.getPosterResponse(v.getEntityId(), -1, 1.0);
                         case TV -> posterResponse = tvService.getPosterResponse(v.getEntityId(), -1, 1.0);
-                        case CARTOON -> posterResponse = cartoonService.getPosterResponse(v.getEntityId(), -1, 1.0);
+                        case CARTOON -> posterResponse = cartoonService.getCoverResponse(v.getEntityId(), -1, 1.0);
                     }
 
 

@@ -2,7 +2,6 @@ package com.qihong.service;
 
 import com.qihong.model.entity.Library;
 import com.qihong.model.entity.Movie;
-import com.qihong.model.entity.MovieActor;
 import com.qihong.model.entity.MovieFile;
 import com.qihong.utils.SpringContextUtils;
 import lombok.Data;
@@ -42,7 +41,7 @@ public class MovieExtrasDirectoryResource extends ThirdFileResource {
         int interview=0;
         for (MovieFile movieFile : movieFiles) {
             movieFile.setMovie(movie);
-            switch (movieFile.getMovieFileType()) {
+            switch (movieFile.getMovieFileTypeEnum()) {
                 case VIDEO -> {
                     if (isFirstVideo) {
                         isFirstVideo=false;

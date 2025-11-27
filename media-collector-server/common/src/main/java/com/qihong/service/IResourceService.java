@@ -20,11 +20,27 @@ public interface IResourceService extends IService<Resource> {
 
     ResponseEntity<byte[]> getImageByteData(String uuid, Integer width, Double quality);
 
+    /**
+     * 共享资源
+     *
+     * @param resourceSourceTypeEnum
+     * @param uuid
+     * @param movieImageData
+     * @param suffixName
+     * @return
+     */
     @Transactional
     Resource newResource(ResourceSourceTypeEnum resourceSourceTypeEnum, String uuid, byte[] movieImageData, String suffixName);
 
     void newResource(ResourceSourceTypeEnum resourceSourceTypeEnum, String uuid);
 
+    /**
+     * 本地资源
+     * @param resourceSourceTypeEnum
+     * @param uuid
+     * @param file
+     * @return
+     */
     @Transactional
     Resource newResource(ResourceSourceTypeEnum resourceSourceTypeEnum, String uuid, File file);
 

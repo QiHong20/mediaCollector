@@ -511,7 +511,7 @@ public class TvEpisodeServiceImpl extends ServiceImpl<TvEpisodeMapper, TvEpisode
                 file.setTv(tv);
                 file.setTvSeason(tvSeason);
                 file.setTvEpisode(tvEpisode);
-                if (file.getMovieFileType() == MovieFileTypeEnum.POSTER) {
+                if (file.getMovieFileTypeEnum() == MovieFileTypeEnum.POSTER) {
                     if (isWebdav) {
                         ThumbXmlVO thumbXmlPoster = new ThumbXmlVO();
                         thumbXmlPoster.setAspect("poster");

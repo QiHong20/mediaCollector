@@ -124,7 +124,7 @@ public class LibraryFileWatchService {
         //存在库中则检测文件类型 非影片则直接删除 并通知ui
         MovieFile movieFile = MovieFile.from(file);
         MovieFile movieFileLocal = movieFileService.getByFilePath(movieFile.getFilePath());
-        switch (movieFileLocal.getMovieFileType()) {
+        switch (movieFileLocal.getMovieFileTypeEnum()) {
             case VIDEO -> {
                 //延迟处理
                 asyncHandleService.waitTimeAsyncHandle(voidO -> {

@@ -19,7 +19,7 @@
             `cartoon`.cover_version,
             `cartoon`.create_time,
             `cartoon`.update_time,
-            (select count(1) from cartoon_page where cartoon_page.cartoon_id=cartoon.id) as page_amount,
+            (select count(1) from movie_file where movie_file.cartoon_id=cartoon.id) as page_amount,
             (select count(1) from cartoon child where child.parent_id=cartoon.id) as child_amount,
         </if>
         <if test='!param.isSimpleData'>
@@ -49,15 +49,15 @@
         </if>
 
         <if test="param.orderType=='cartoonSize'">
-            ,(select sum(`cartoon_page`.file_size) FROM `cartoon_page` WHERE `cartoon_page`.`cartoon_id` =
+            ,(select sum(`movie_file`.file_size) FROM `movie_file` WHERE `movie_file`.`cartoon_id` =
             `cartoon`.`id` )
             as cartoon_size
         </if>
 
         <if test="param.orderType=='quality'">
 
-            ,( select avg(`cartoon_page`.width * `cartoon_page`.height) FROM `cartoon_page` WHERE
-            `cartoon_page`.`cartoon_id` = `cartoon`.`id` )
+            ,( select avg(`movie_file`.width * `movie_file`.height) FROM `movie_file` WHERE
+            `movie_file`.`cartoon_id` = `cartoon`.`id` )
             as quality
         </if>
 

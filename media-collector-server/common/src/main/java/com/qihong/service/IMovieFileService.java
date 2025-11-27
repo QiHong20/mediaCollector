@@ -127,7 +127,6 @@ public interface IMovieFileService extends IService<MovieFile> {
 
     void updateMovieAllFileInfo(Integer movieId);
 
-    byte[] getBytesByUuid(String uuid);
 
     List<MovieFile> selectByTvId(Integer tvId);
 
@@ -211,6 +210,8 @@ public interface IMovieFileService extends IService<MovieFile> {
     List<MovieFile> queryRepeatMovie(Integer libraryId);
 
     ResponseEntity<byte[]> getPosterResponse(Integer id, Integer width, Double quality);
+
+    ResponseEntity<byte[]> getImageResponse(String uuid, Integer width, Double quality);
 
     ResponseEntity<byte[]> getPreviewResponse(Integer id, Integer width, Double quality);
 

@@ -46,7 +46,7 @@ public class MovieFileResource extends ThirdFileResource {
             thirdFileResource.setFileSize(resourceService.getFileSize(movieFile.getUuid()));
         }
         //nfo 特殊处理
-        if (movieFile.getMovieFileType() == MovieFileTypeEnum.NFO) {
+        if (movieFile.getMovieFileTypeEnum() == MovieFileTypeEnum.NFO) {
             return null;
         }
         thirdFileResource.movieFile = movieFile;

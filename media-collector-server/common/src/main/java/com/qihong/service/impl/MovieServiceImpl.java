@@ -224,7 +224,7 @@ public class MovieServiceImpl extends ServiceImpl<MovieMapper, Movie> implements
             log.error("异常的影片文件:{}", file.getAbsolutePath());
             return;
         }
-        switch (movieFile.getMovieFileType()) {
+        switch (movieFile.getMovieFileTypeEnum()) {
             case NFO -> { //TODO 分析该nfo
 //                movieService.loadFromNfo(movie.getId(), movieFile.getId());
             }
@@ -507,12 +507,12 @@ public class MovieServiceImpl extends ServiceImpl<MovieMapper, Movie> implements
 
             //如果是网络下载的
             if (StringUtils.isNotEmpty(movieFile.getUrl())) {
-                MovieFile m = networkLeastFileMap.get(movieFile.getMovieFileType());
+                MovieFile m = networkLeastFileMap.get(movieFile.getMovieFileTypeEnum());
                 if (m == null) {
-                    networkLeastFileMap.put(movieFile.getMovieFileType(), movieFile);
+                    networkLeastFileMap.put(movieFile.getMovieFileTypeEnum(), movieFile);
                 } else {
                     if (m.getId() < movieFile.getId()) {
-                        networkLeastFileMap.put(movieFile.getMovieFileType(), movieFile);
+                        networkLeastFileMap.put(movieFile.getMovieFileTypeEnum(), movieFile);
                         m.setNeedDelete(true);
                     } else {
                         movieFile.setNeedDelete(true);
@@ -521,9 +521,9 @@ public class MovieServiceImpl extends ServiceImpl<MovieMapper, Movie> implements
             }
 
 
-            Integer index = movieFileTypeToAmount.computeIfAbsent(movieFile.getMovieFileType(), v -> 0);
+            Integer index = movieFileTypeToAmount.computeIfAbsent(movieFile.getMovieFileTypeEnum(), v -> 0);
             int sort = ++index;
-            movieFileTypeToAmount.put(movieFile.getMovieFileType(), sort);
+            movieFileTypeToAmount.put(movieFile.getMovieFileTypeEnum(), sort);
             movieFile.setSort(sort);
             String newFileName = movieFileService.getNewMovieFileName(movieFile, fileName, sort);
             //新位置
@@ -1071,7 +1071,7 @@ public class MovieServiceImpl extends ServiceImpl<MovieMapper, Movie> implements
             for (int i = 0; i < movie.getMovieFiles().size(); i++) {
                 MovieFile file = movie.getMovieFiles().get(i);
                 file.setMovie(movie);
-                if (file.getMovieFileType() == MovieFileTypeEnum.POSTER) {
+                if (file.getMovieFileTypeEnum() == MovieFileTypeEnum.POSTER) {
                     if (isWebdav) {
                         ThumbXmlVO thumbXmlPoster = new ThumbXmlVO();
                         thumbXmlPoster.setAspect("poster");
@@ -1099,12 +1099,11 @@ public class MovieServiceImpl extends ServiceImpl<MovieMapper, Movie> implements
                     MovieFile file = movie.getMovieFiles().get(i);
                     file.setMovie(movie);
 
-                    if (file.getMovieFileType() == MovieFileTypeEnum.BACKGROUND) {
+                    if (file.getMovieFileTypeEnum() == MovieFileTypeEnum.BACKGROUND) {
                         String thirdFileName = file.getThirdFileName(backgroundIndex++);
                         String preview = getHead(request) + "/" + thirdFileName;
                         fanartList.add(preview);
-                    }
-                    else if (file.getMovieFileType() == MovieFileTypeEnum.JACKET_IMG) {
+                    } else if (file.getMovieFileTypeEnum() == MovieFileTypeEnum.JACKET_IMG) {
                         String thirdFileName = file.getThirdFileName(jacketImageIndex++);
                         String preview = getHead(request) + "/" + thirdFileName;
                         fanartList.add(preview);

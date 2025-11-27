@@ -71,7 +71,7 @@ public class UserFavoriteServiceImpl extends ServiceImpl<UserFavoriteMapper, Use
             case PREVIEW ->
                     wrapper.eq(userFavoriteVO.getLibraryId() != null, "`movie_file`.library_id", userFavoriteVO.getLibraryId());
             case CARTOON_PAGE ->
-                    wrapper.eq(userFavoriteVO.getLibraryId() != null, "`cartoon_page`.library_id", userFavoriteVO.getLibraryId());
+                    wrapper.eq(userFavoriteVO.getLibraryId() != null, "`movie_file`.library_id", userFavoriteVO.getLibraryId());
 
         }
 

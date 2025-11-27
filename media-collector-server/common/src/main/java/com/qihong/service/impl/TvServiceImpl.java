@@ -10,8 +10,8 @@ import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 import com.fasterxml.jackson.dataformat.xml.ser.ToXmlGenerator;
 import com.google.common.collect.Lists;
 import com.qihong.exception.ServiceException;
-import com.qihong.model.entity.Collections;
 import com.qihong.model.entity.*;
+import com.qihong.model.entity.Collections;
 import com.qihong.model.enums.*;
 import com.qihong.model.enums.orderType.TvOrderTypeEnum;
 import com.qihong.model.mapper.TvMapper;
@@ -619,7 +619,7 @@ public class TvServiceImpl extends ServiceImpl<TvMapper, Tv>
                 for (int i = 0; i < tv.getMovieFiles().size(); i++) {
                     MovieFile file = tv.getMovieFiles().get(i);
                     file.setTv(tv);
-                    if (file.getMovieFileType() == MovieFileTypeEnum.POSTER) {
+                    if (file.getMovieFileTypeEnum() == MovieFileTypeEnum.POSTER) {
 
                         ThumbXmlVO thumbXmlPoster = new ThumbXmlVO();
                         thumbXmlPoster.setAspect("poster");
@@ -653,7 +653,7 @@ public class TvServiceImpl extends ServiceImpl<TvMapper, Tv>
                         file.setTv(tv);
                         file.setTvSeason(tvSeason);
 
-                        if (file.getMovieFileType() == MovieFileTypeEnum.POSTER) {
+                        if (file.getMovieFileTypeEnum() == MovieFileTypeEnum.POSTER) {
 
                             ThumbXmlVO thumbXmlPoster = new ThumbXmlVO();
                             thumbXmlPoster.setAspect("poster");
@@ -678,11 +678,11 @@ public class TvServiceImpl extends ServiceImpl<TvMapper, Tv>
             if (isWebdav) {
                 for (int i = 0; i < tv.getMovieFiles().size(); i++) {
                     MovieFile file = tv.getMovieFiles().get(i);
-                    if (file.getMovieFileType() == MovieFileTypeEnum.BACKGROUND) {
+                    if (file.getMovieFileTypeEnum() == MovieFileTypeEnum.BACKGROUND) {
                         String thirdFileName = file.getThirdFileName(backgroundIndex++);
                         String preview = getHead(request) + "/" + thirdFileName;
                         fanartList.add(preview);
-                    } else if (file.getMovieFileType() == MovieFileTypeEnum.JACKET_IMG) {
+                    } else if (file.getMovieFileTypeEnum() == MovieFileTypeEnum.JACKET_IMG) {
                         String thirdFileName = file.getThirdFileName(jacketImageIndex++);
                         String preview = getHead(request) + "/" + thirdFileName;
                         fanartList.add(preview);
@@ -763,7 +763,7 @@ public class TvServiceImpl extends ServiceImpl<TvMapper, Tv>
             return;
         }
 
-        switch (movieFile.getMovieFileType()) {
+        switch (movieFile.getMovieFileTypeEnum()) {
             case NFO -> { //TODO 分析该nfo
 //                tvService.loadFromNfo(tv.getId(), movieFile.getId());
             }
@@ -863,7 +863,7 @@ public class TvServiceImpl extends ServiceImpl<TvMapper, Tv>
         if (movieFile.getTvEpisodeId() != null) {
             index += movieFile.getTvEpisodeId();
         }
-        return index + "." + movieFile.getMovieFileType().getType();
+        return index + "." + movieFile.getMovieFileTypeEnum().getType();
     }
 
     private void checkPath(File parentFile, List<MovieFile> movieFiles) {

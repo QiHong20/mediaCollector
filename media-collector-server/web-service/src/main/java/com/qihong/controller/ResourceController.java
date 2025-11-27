@@ -266,17 +266,22 @@ public class ResourceController extends BaseController {
     }
 
 
-
-
-
-
+    /**
+     *
+     * @param type
+     * @param id
+     * @param imgType
+     * @param width   -1 表示不修改
+     * @param quality -1 表示原画质
+     * @param headers
+     * @return
+     */
     @GetMapping("{type}/{id}/{imgType}/byte")
     @LogInterceptor.NoNeedLog
     public ResponseEntity<byte[]> bytePreview(@PathVariable("type") String type,
                                               @PathVariable("id") Integer id,
                                               @PathVariable("imgType") String imgType,
                                               @RequestParam(required = false, defaultValue = "-1") Integer width,
-                                              @RequestParam(required = false, defaultValue = "false") Boolean original,
                                               @RequestParam(required = false, defaultValue = "0.8") Double quality,
                                               @RequestHeader HttpHeaders headers
     ) {
@@ -307,9 +312,9 @@ public class ResourceController extends BaseController {
             }
             case "cartoon" -> {
                 switch (imgType) {
-                    case "cover" -> response = cartoonService.getPosterResponse(id, width, quality);
+                    case "cover" -> response = cartoonService.getCoverResponse(id, width, quality);
                     //page的uuid
-                    default -> response = cartoonService.getPageByte(imgType, width, quality, original, false);
+                    default -> response = movieFileService.getImageResponse(imgType, width, quality);
                 }
             }
             case "tv" -> {

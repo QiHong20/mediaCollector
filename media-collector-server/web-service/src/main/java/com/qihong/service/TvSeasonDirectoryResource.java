@@ -71,19 +71,19 @@ public class TvSeasonDirectoryResource extends ThirdFileResource {
                 movieFile.setTv(tv);
                 movieFile.setTvSeason(tvSeason);
                 movieFile.setTvEpisode(tvEpisode);
-                if (movieFile.getMovieFileType() == MovieFileTypeEnum.VIDEO && videoFile == null) {
+                if (movieFile.getMovieFileTypeEnum() == MovieFileTypeEnum.VIDEO && videoFile == null) {
                     videoFile = movieFile;
                 }
-                if (movieFile.getMovieFileType() == MovieFileTypeEnum.POSTER) {
+                if (movieFile.getMovieFileTypeEnum() == MovieFileTypeEnum.POSTER) {
                     posterFileList.add(movieFile);
                 }
-                if (movieFile.getMovieFileType() == MovieFileTypeEnum.BACKGROUND) {
+                if (movieFile.getMovieFileTypeEnum() == MovieFileTypeEnum.BACKGROUND) {
                     fanartFileList.add(movieFile);
                 }
-                if (movieFile.getMovieFileType() == MovieFileTypeEnum.JACKET_IMG) {
+                if (movieFile.getMovieFileTypeEnum() == MovieFileTypeEnum.JACKET_IMG) {
                     fanartFileList.add(movieFile);
                 }
-                if (movieFile.getMovieFileType() == MovieFileTypeEnum.SUBTITLE) {
+                if (movieFile.getMovieFileTypeEnum() == MovieFileTypeEnum.SUBTITLE) {
                     subtitleFileList.add(movieFile);
                 }
             }

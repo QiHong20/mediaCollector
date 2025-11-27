@@ -22,16 +22,8 @@ public interface ICartoonService extends IService<Cartoon>, IComputeSimilaritySe
     @Transactional
     void removeByFilePath(String filePath);
 
-    ResponseEntity<byte[]> getPosterResponse(Integer cartoonId, Integer width, Double quality);
+    ResponseEntity<byte[]> getCoverResponse(Integer cartoonId, Integer width, Double quality);
 
-    /**
-     * @param uuid    资源id
-     * @param width   宽度
-     * @param quality 质量
-     * @param original 是否原图
-     * @param isCover 是否封面
-     */
-    ResponseEntity<byte[]> getPageByte(String uuid, Integer width, Double quality, Boolean original, Boolean isCover);
 
     File getPageFile(String uuid, Integer width, Double quality, Boolean isCover);
 

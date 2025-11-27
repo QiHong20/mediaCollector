@@ -4,8 +4,6 @@ import com.qihong.annotations.ModifyData;
 import com.qihong.common.task.executor.BaseTask;
 import com.qihong.model.entity.Cartoon;
 import com.qihong.model.entity.MovieFile;
-import com.qihong.model.enums.CartoonTypeEnum;
-import com.qihong.model.enums.DownloadedEnum;
 import com.qihong.model.vo.*;
 import com.qihong.model.vo.search.tmdb.SearchPage;
 import com.qihong.service.*;
@@ -17,10 +15,8 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.File;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/cartoon/operate")
@@ -177,63 +173,64 @@ public class CartoonOperateController extends BaseController {
     }
 
     private List<File> getMovieFileFileList(Integer id) {
-        Cartoon cartoon = cartoonService.getById(id);
-
-        List<MovieFile> cartoonPageList = new ArrayList<>();
-        if (Objects.equals(cartoon.getType(), CartoonTypeEnum.MAIN.getType())) {
-
-            List<Cartoon> cartoonList = cartoonService.selectByParentId(id);
-
-            for (Cartoon childCartoon : cartoonList) {
-                List<MovieFile> cartoonPages = movieFileService.selectByCartoonId(childCartoon.getId());
-                movieFileService.sort(cartoonPages);
-                cartoonPageList.addAll(cartoonPages);
-            }
-        } else {
-            cartoonPageList = movieFileService.selectByCartoonId(id);
-            movieFileService.sort(cartoonPageList);
-        }
-
-
-        List<File> imageList = cartoonPageList.stream()
-                .map(v -> {
-                    File file = new File(v.getFilePath());
-                    if (!file.exists()) {
-                        // 下载至临时位置
-                        byte[] bytes = movieFileService.getBytesByUuid(v.getUuid());
-                        try {
-                            file = File.createTempFile(UuidUtils.getStringUuid(), "");
-                            FileUtils.write(bytes, file);
-                        } catch (Exception e) {
-                            log.error("error is ", e);
-                            return null;
-                        }
-
-                    }
-
-
-                    //TODO 判断是否是jmtt的格式
-                    if (cartoon.getJmttId() != null) {
-                        //处理图片
-                        byte[] imgByte = FileUtils.toBytes(file);
-                        try {
-                            imgByte = jmttCartoonScraperService.reComposeImage(cartoon, v, imgByte);
-                            file = File.createTempFile(UuidUtils.getStringUuid(), "");
-                            FileUtils.write(imgByte, file);
-                        } catch (Exception e) {
-                            log.error("error is ", e);
-                            return null;
-                        }
-                    }
-
-                    return file;
-
-                    //获取漫画
-                })
-                .filter(Objects::nonNull)
-                .collect(Collectors.toList());
-
-        return imageList;
+        return null;
+//  TODO      Cartoon cartoon = cartoonService.getById(id);
+//
+//        List<MovieFile> cartoonPageList = new ArrayList<>();
+//        if (Objects.equals(cartoon.getType(), CartoonTypeEnum.MAIN.getType())) {
+//
+//            List<Cartoon> cartoonList = cartoonService.selectByParentId(id);
+//
+//            for (Cartoon childCartoon : cartoonList) {
+//                List<MovieFile> cartoonPages = movieFileService.selectByCartoonId(childCartoon.getId());
+//                movieFileService.sort(cartoonPages);
+//                cartoonPageList.addAll(cartoonPages);
+//            }
+//        } else {
+//            cartoonPageList = movieFileService.selectByCartoonId(id);
+//            movieFileService.sort(cartoonPageList);
+//        }
+//
+//
+//        List<File> imageList = cartoonPageList.stream()
+//                .map(v -> {
+//                    File file = new File(v.getFilePath());
+//                    if (!file.exists()) {
+//                        // 下载至临时位置
+//                        byte[] bytes = movieFileService.getBytesByUuid(v.getUuid());
+//                        try {
+//                            file = File.createTempFile(UuidUtils.getStringUuid(), "");
+//                            FileUtils.write(bytes, file);
+//                        } catch (Exception e) {
+//                            log.error("error is ", e);
+//                            return null;
+//                        }
+//
+//                    }
+//
+//
+//                    //TODO 判断是否是jmtt的格式
+//                    if (cartoon.getJmttId() != null) {
+//                        //处理图片
+//                        byte[] imgByte = FileUtils.toBytes(file);
+//                        try {
+//                            imgByte = jmttCartoonScraperService.reComposeImage(cartoon, v, imgByte);
+//                            file = File.createTempFile(UuidUtils.getStringUuid(), "");
+//                            FileUtils.write(imgByte, file);
+//                        } catch (Exception e) {
+//                            log.error("error is ", e);
+//                            return null;
+//                        }
+//                    }
+//
+//                    return file;
+//
+//                    //获取漫画
+//                })
+//                .filter(Objects::nonNull)
+//                .collect(Collectors.toList());
+//
+//        return imageList;
     }
 
     /**

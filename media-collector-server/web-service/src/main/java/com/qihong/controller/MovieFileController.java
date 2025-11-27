@@ -297,7 +297,7 @@ public class MovieFileController extends BaseController {
         List<MovieFile> movieFileList = movieFileService.selectByMovieId(movieId);
 
         for (MovieFile movieFile : movieFileList) {
-            switch (movieFile.getMovieFileType()) {
+            switch (movieFile.getMovieFileTypeEnum()) {
                 case VIDEO -> {
                     movieFile.setVideoInfo(videoInfoService.getByMovieFileId(movieFile.getId()));
                     movieFile.setAudioInfoList(audioInfoService.selectByMovieFileId(movieFile.getId()));
@@ -320,7 +320,7 @@ public class MovieFileController extends BaseController {
         List<MovieFile> movieFileList = movieFileService.selectByTvId(tvId);
 
         for (MovieFile movieFile : movieFileList) {
-            switch (movieFile.getMovieFileType()) {
+            switch (movieFile.getMovieFileTypeEnum()) {
                 case VIDEO -> {
                     movieFile.setVideoInfo(videoInfoService.getByMovieFileId(movieFile.getId()));
                     movieFile.setAudioInfoList(audioInfoService.selectByMovieFileId(movieFile.getId()));
@@ -343,7 +343,7 @@ public class MovieFileController extends BaseController {
         List<MovieFile> movieFileList = movieFileService.selectByTvSeasonId(tvSeasonId);
 
         for (MovieFile movieFile : movieFileList) {
-            switch (movieFile.getMovieFileType()) {
+            switch (movieFile.getMovieFileTypeEnum()) {
                 case VIDEO -> {
                     movieFile.setVideoInfo(videoInfoService.getByMovieFileId(movieFile.getId()));
                     movieFile.setAudioInfoList(audioInfoService.selectByMovieFileId(movieFile.getId()));

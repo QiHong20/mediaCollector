@@ -74,19 +74,19 @@ public class MovieFile {
 
     @JsonProperty("isImage")
     public Boolean isImage() {
-        MovieFileTypeEnum movieFileType = getMovieFileType();
+        MovieFileTypeEnum movieFileType = getMovieFileTypeEnum();
 
         return MovieFileTypeEnum.getImageTypes().contains(movieFileType);
     }
 
     @JsonProperty("isVideo")
     public Boolean isVideo() {
-        MovieFileTypeEnum movieFileType = getMovieFileType();
+        MovieFileTypeEnum movieFileType = getMovieFileTypeEnum();
         return movieFileType == MovieFileTypeEnum.VIDEO;
     }
 
     @JsonIgnore
-    public MovieFileTypeEnum getMovieFileType() {
+    public MovieFileTypeEnum getMovieFileTypeEnum() {
         return MovieFileTypeEnum.parse(type);
     }
 
@@ -318,7 +318,7 @@ public class MovieFile {
     @JsonIgnore
     public String getThirdFileName(int index) {
         if (movie != null || (tvSeason == null && tv != null)) {
-            switch (getMovieFileType()) {
+            switch (getMovieFileTypeEnum()) {
                 case VIDEO -> {
                     if (index <= 0) {
                         return movie.getTitle() + FileUtils.getSuffixName(fileName);
@@ -369,7 +369,7 @@ public class MovieFile {
                 }
             }
         } else if ((tvSeason != null && tv != null && tvEpisode == null)) {
-            switch (getMovieFileType()) {
+            switch (getMovieFileTypeEnum()) {
                 case POSTER -> {
                     if (index <= 0) {
                         return "season%02d-poster.webp".formatted(tvSeason.getNumber());
@@ -396,7 +396,7 @@ public class MovieFile {
             }
         } else if ((tvSeason != null && tv != null && tvEpisode != null)) {
             String tvMovieFileHead = FileUtils.getTvMovieFileHead(tv, tvSeason, tvEpisode);
-            switch (getMovieFileType()) {
+            switch (getMovieFileTypeEnum()) {
                 case POSTER -> {
 
                     if (index <= 0) {
