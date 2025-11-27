@@ -1,7 +1,6 @@
 package com.qihong.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.qihong.common.task.executor.AbstractTaskManager;
 import com.qihong.common.task.executor.BaseTask;
 import com.qihong.model.entity.MovieFile;
 import com.qihong.model.enums.MovieFileSourceEnum;
@@ -207,7 +206,6 @@ public interface IMovieFileService extends IService<MovieFile> {
 
     MovieFile getByMovieIdAndFileName(Integer movieId, String fileName);
 
-    AbstractTaskManager getDataUpdateTaskManager();
 
     BaseTask updateCartoonPageInfo(Integer id);
 
