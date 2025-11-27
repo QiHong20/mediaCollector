@@ -50,6 +50,9 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
     private IMovieFileService movieFileService;
 
     @Autowired
+    private MovieFileCreatorService movieFileCreatorService;
+
+    @Autowired
     private ICartoonService cartoonService;
 
     @Autowired
@@ -121,6 +124,7 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
 
     @Autowired
     private DataUpdateTaskManager dataUpdateTaskManager;
+
 
     @Override
     @Transactional
@@ -388,7 +392,7 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
     public MovieFile addSubtitle(MovieFileAddSubtitleRequestVO movieFileAddSubtitleRequestVO) {
         MovieFile movieFile = movieFileService.getById(movieFileAddSubtitleRequestVO.getMovieFileId());
         ValidateUtils.notNull(movieFile, "未找到");
-        MovieFile subtitleFile = movieFileService.newUploadMovieFile(movieFile.getLibraryId(), movieFileAddSubtitleRequestVO.getFileName(), Base64.decodeBase64(movieFileAddSubtitleRequestVO.getFileData()));
+        MovieFile subtitleFile = movieFileCreatorService.newUploadMovieFile(movieFile.getLibraryId(), movieFileAddSubtitleRequestVO.getFileName(), Base64.decodeBase64(movieFileAddSubtitleRequestVO.getFileData()));
         MovieFileBindRequestVO movieFileBindRequestVO = new MovieFileBindRequestVO();
         movieFileBindRequestVO.setMovieId(movieFile.getMovieId());
         movieFileBindRequestVO.setMovieFileId(subtitleFile.getId());
@@ -636,25 +640,7 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
     }
 
 
-    @Override
-    @Transactional
-    public MovieFile newLocalMovieFile(Integer movieId, File file, Integer libraryId) {
-        try {
-            if (movieFileService.countByFilePath(file.getAbsolutePath()) > 0) {
-                return null;
-            }
-            MovieFile movieFile = MovieFile.from(file);
-            movieFile.setMovieId(movieId);
-            movieFile.setLibraryId(libraryId);
-            movieFileService.save(movieFile);
-            resourceService.newResource(ResourceSourceTypeEnum.MOVIE_FILE, movieFile.getUuid(), file);
 
-            return movieFile;
-        } catch (Exception e) {
-            log.error("error is ", e);
-            return null;
-        }
-    }
 
     @Override
     public List<MovieFile> selectList(MovieFileVO movieFileVO) {
@@ -760,100 +746,6 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
         );
     }
 
-    @Override
-    @Transactional
-    public MovieFile newLocalTvFile(Integer libraryId, File file) {
-        try {
-            if (movieFileService.countByFilePath(file.getAbsolutePath()) > 0) {
-                return null;
-            }
-            MovieFile tvFile = MovieFile.from(file);
-            tvFile.setLibraryId(libraryId);
-            movieFileService.save(tvFile);
-            resourceService.newResource(ResourceSourceTypeEnum.MOVIE_FILE, tvFile.getUuid(), file);
-
-            return tvFile;
-        } catch (Exception e) {
-            log.error("error is ", e);
-            return null;
-        }
-    }
-
-    @Override
-    @Transactional
-    public MovieFile newUploadMovieFile(Integer libraryId, String fileName, byte[] data) {
-        try {
-
-            MovieFile movieFile = MovieFile.from(fileName, data);
-            movieFile.setLibraryId(libraryId);
-            movieFileService.save(movieFile);
-            resourceService.newResource(ResourceSourceTypeEnum.MOVIE_FILE, movieFile.getUuid(), data, FileUtils.getSuffixName(fileName));
-
-            return movieFile;
-        } catch (Exception e) {
-            log.error("error is ", e);
-            return null;
-        }
-    }
-
-    @Override
-    public void newWaitDownloadMovieFile(Movie movie, MovieFileTypeEnum movieFileTypeEnum, String url) {
-        if (StringUtils.isEmpty(url)) {
-            return;
-        }
-        MovieFile movieFile = new MovieFile();
-        movieFile.setSource(MovieFileSourceEnum.NETWORK.getType());
-        movieFile.setType(movieFileTypeEnum.getType());
-        movieFile.setUrl(url);
-        movieFile.setMovieId(movie.getId());
-        movieFile.setLibraryId(movie.getLibraryId());
-        movieFileService.save(movieFile);
-    }
-
-    @Override
-    public void newWaitDownloadTvFile(Tv tv, MovieFileTypeEnum movieFileTypeEnum, String url) {
-        if (StringUtils.isEmpty(url)) {
-            return;
-        }
-        MovieFile movieFile = new MovieFile();
-        movieFile.setSource(MovieFileSourceEnum.NETWORK.getType());
-        movieFile.setType(movieFileTypeEnum.getType());
-        movieFile.setUrl(url);
-        movieFile.setTvId(tv.getId());
-        movieFile.setLibraryId(tv.getLibraryId());
-        movieFileService.save(movieFile);
-    }
-
-    @Override
-    public void newWaitDownloadTvFile(TvSeason tvSeason, MovieFileTypeEnum movieFileTypeEnum, String url) {
-        if (StringUtils.isEmpty(url)) {
-            return;
-        }
-        MovieFile movieFile = new MovieFile();
-        movieFile.setSource(MovieFileSourceEnum.NETWORK.getType());
-        movieFile.setType(movieFileTypeEnum.getType());
-        movieFile.setUrl(url);
-        movieFile.setTvId(tvSeason.getTvId());
-        movieFile.setTvSeasonId(tvSeason.getId());
-        movieFile.setLibraryId(tvSeason.getLibraryId());
-        movieFileService.save(movieFile);
-    }
-
-    @Override
-    public void newWaitDownloadTvFile(TvEpisode tvEpisode, MovieFileTypeEnum movieFileTypeEnum, String url) {
-        if (StringUtils.isEmpty(url)) {
-            return;
-        }
-        MovieFile movieFile = new MovieFile();
-        movieFile.setSource(MovieFileSourceEnum.NETWORK.getType());
-        movieFile.setType(movieFileTypeEnum.getType());
-        movieFile.setUrl(url);
-        movieFile.setTvId(tvEpisode.getTvId());
-        movieFile.setTvSeasonId(tvEpisode.getSeasonId());
-        movieFile.setTvEpisodeId(tvEpisode.getId());
-        movieFile.setLibraryId(tvEpisode.getLibraryId());
-        movieFileService.save(movieFile);
-    }
 
     @Override
     public void uploadBd(Integer movieFileId) {

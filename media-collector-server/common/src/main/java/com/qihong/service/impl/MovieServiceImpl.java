@@ -72,6 +72,9 @@ public class MovieServiceImpl extends ServiceImpl<MovieMapper, Movie> implements
     private IVideoInfoService videoInfoService;
 
     @Autowired
+    private MovieFileCreatorService movieFileCreatorService;
+
+    @Autowired
     private IAudioInfoService audioInfoService;
 
     @Autowired
@@ -193,7 +196,7 @@ public class MovieServiceImpl extends ServiceImpl<MovieMapper, Movie> implements
         movieService.init(movie.getId());
         // 检查并更新影片文件
         log.info("新增影片文件：{}", videoFile.getName());
-        MovieFile movieFile = movieFileService.newLocalMovieFile(movie.getId(), videoFile, libraryId);
+        MovieFile movieFile = movieFileCreatorService.newLocalMovieFile(movie.getId(), videoFile, libraryId);
         log.info("获取影片文件：{}", videoFile.getName());
         setMovieFileBelonged(videoFile, movie.getId());
         log.info("通知前端：{}", videoFile.getName());
@@ -219,7 +222,7 @@ public class MovieServiceImpl extends ServiceImpl<MovieMapper, Movie> implements
         if (movieFileBelong != null) {
             setMovieFileBelonged(file, movieFileBelong.getMovieId());
         }
-        MovieFile movieFile = movieFileService.newLocalMovieFile(movieFileBelong != null ? movieFileBelong.getMovieId() : null, file, libraryId);
+        MovieFile movieFile = movieFileCreatorService.newLocalMovieFile(movieFileBelong != null ? movieFileBelong.getMovieId() : null, file, libraryId);
         if (movieFile == null) {
             log.error("异常的影片文件:{}", file.getAbsolutePath());
             return;
@@ -1545,7 +1548,7 @@ public class MovieServiceImpl extends ServiceImpl<MovieMapper, Movie> implements
         } catch (Exception e) {
             log.error("error is ", e);
         }
-        movieFileService.newLocalMovieFile(movie.getId(), movieNfoFile, movie.getLibraryId());
+        movieFileCreatorService.newLocalMovieFile(movie.getId(), movieNfoFile, movie.getLibraryId());
     }
 
     /**

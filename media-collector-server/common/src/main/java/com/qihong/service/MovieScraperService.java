@@ -10,6 +10,7 @@ import com.qihong.model.enums.MovieScraperTypeEnum;
 import com.qihong.model.vo.MovieScraperMeta;
 import com.qihong.model.vo.search.base.BaseMovieSearchVo;
 import com.qihong.model.vo.search.tmdb.SearchPage;
+import com.qihong.service.impl.MovieFileCreatorService;
 import com.qihong.utils.FileUtils;
 import com.qihong.utils.HttpClientUtil;
 import com.qihong.utils.SimilarityUtils;
@@ -67,6 +68,9 @@ public abstract class MovieScraperService {
 
     @Autowired
     protected IMovieFileService movieFileService;
+
+    @Autowired
+    private MovieFileCreatorService movieFileCreatorService;
 
     @Autowired
     protected IMovieTagService movieTagService;
@@ -296,7 +300,7 @@ public abstract class MovieScraperService {
                 if (!StringUtils.isEmpty(jacketImgUrl)) {
                     movieFileService.clearMovieFile(movieId, MovieFileTypeEnum.JACKET_IMG, MovieFileSourceEnum.NETWORK);
                     log.info("获取保存影片({})jacketImg地址", movie.getTitle());
-                    movieFileService.newWaitDownloadMovieFile(movie, MovieFileTypeEnum.JACKET_IMG, jacketImgUrl);
+                    movieFileCreatorService.newWaitDownloadMovieFile(movie, MovieFileTypeEnum.JACKET_IMG, jacketImgUrl);
                 }
             }
             String posterUrl = getPosterUrl();
@@ -304,7 +308,7 @@ public abstract class MovieScraperService {
                 if (!StringUtils.isEmpty(posterUrl)) {
                     movieFileService.clearMovieFile(movieId, MovieFileTypeEnum.POSTER, MovieFileSourceEnum.NETWORK);
                     log.info("获取保存影片({})poster地址", movie.getTitle());
-                    movieFileService.newWaitDownloadMovieFile(movie, MovieFileTypeEnum.POSTER, posterUrl);
+                    movieFileCreatorService.newWaitDownloadMovieFile(movie, MovieFileTypeEnum.POSTER, posterUrl);
                 }
 
 
@@ -314,7 +318,7 @@ public abstract class MovieScraperService {
                 if (!StringUtils.isEmpty(bannerUrl)) {
                     movieFileService.clearMovieFile(movieId, MovieFileTypeEnum.BANNER, MovieFileSourceEnum.NETWORK);
                     log.info("获取保存影片({})banner地址", movie.getTitle());
-                    movieFileService.newWaitDownloadMovieFile(movie, MovieFileTypeEnum.BANNER, bannerUrl);
+                    movieFileCreatorService.newWaitDownloadMovieFile(movie, MovieFileTypeEnum.BANNER, bannerUrl);
                 }
 
             }
@@ -323,7 +327,7 @@ public abstract class MovieScraperService {
                 if (!StringUtils.isEmpty(backgroundUrl)) {
                     movieFileService.clearMovieFile(movieId, MovieFileTypeEnum.BACKGROUND, MovieFileSourceEnum.NETWORK);
                     log.info("获取保存影片({})background地址", movie.getTitle());
-                    movieFileService.newWaitDownloadMovieFile(movie, MovieFileTypeEnum.BACKGROUND, backgroundUrl);
+                    movieFileCreatorService.newWaitDownloadMovieFile(movie, MovieFileTypeEnum.BACKGROUND, backgroundUrl);
                 }
             }
 

@@ -11,6 +11,7 @@ import com.qihong.model.vo.BaseTvSeasonDetailVo;
 import com.qihong.model.vo.TvScraperMeta;
 import com.qihong.model.vo.search.base.BaseTvSearchVo;
 import com.qihong.model.vo.search.tmdb.SearchPage;
+import com.qihong.service.impl.MovieFileCreatorService;
 import com.qihong.utils.FileUtils;
 import com.qihong.utils.HttpClientUtil;
 import com.qihong.utils.SimilarityUtils;
@@ -57,6 +58,9 @@ public abstract class TvScraperService {
 
     @Autowired
     private ITvSeasonService tvSeasonService;
+
+    @Autowired
+    private MovieFileCreatorService movieFileCreatorService;
 
 //    @Autowired
 //    protected ITvActorService tvActorService;
@@ -380,31 +384,31 @@ public abstract class TvScraperService {
                 String jacketImgUrl = getJacketImgUrl();
                 if (!StringUtils.isEmpty(jacketImgUrl)) {
                     log.info("获取保存影片({})jacketImg地址", tv.getTitle());
-                    movieFileService.newWaitDownloadTvFile(tv, MovieFileTypeEnum.JACKET_IMG, jacketImgUrl);
+                    movieFileCreatorService.newWaitDownloadTvFile(tv, MovieFileTypeEnum.JACKET_IMG, jacketImgUrl);
                 }
 
                 String posterUrl = getPosterUrl();
                 if (!StringUtils.isEmpty(posterUrl)) {
                     log.info("获取保存影片({})poster地址", tv.getTitle());
-                    movieFileService.newWaitDownloadTvFile(tv, MovieFileTypeEnum.POSTER, posterUrl);
+                    movieFileCreatorService.newWaitDownloadTvFile(tv, MovieFileTypeEnum.POSTER, posterUrl);
                 }
 
                 String bannerUrl = getBannerUrl();
                 if (!StringUtils.isEmpty(bannerUrl)) {
                     log.info("获取保存影片({})banner地址", tv.getTitle());
-                    movieFileService.newWaitDownloadTvFile(tv, MovieFileTypeEnum.BANNER, bannerUrl);
+                    movieFileCreatorService.newWaitDownloadTvFile(tv, MovieFileTypeEnum.BANNER, bannerUrl);
                 }
 
                 String backgroundUrl = getBackgroundUrl();
                 if (!StringUtils.isEmpty(backgroundUrl)) {
                     log.info("获取保存影片({})background地址", tv.getTitle());
-                    movieFileService.newWaitDownloadTvFile(tv, MovieFileTypeEnum.BACKGROUND, backgroundUrl);
+                    movieFileCreatorService.newWaitDownloadTvFile(tv, MovieFileTypeEnum.BACKGROUND, backgroundUrl);
                 }
 
                 for (BaseTvSeasonDetailVo season : seasons) {
                     TvSeason tvSeason = tvSeasonService.getByTvIdAndNumber(tvId, season.getSeasonNumber());
                     log.info("获取保存季照片({})background地址", tv.getTitle());
-                    movieFileService.newWaitDownloadTvFile(tvSeason, MovieFileTypeEnum.POSTER, season.getPosterUrl());
+                    movieFileCreatorService.newWaitDownloadTvFile(tvSeason, MovieFileTypeEnum.POSTER, season.getPosterUrl());
 
 
                     List<? extends BaseTvEpisodeDetailVo> episodes = season.getEpisodes();
@@ -412,7 +416,7 @@ public abstract class TvScraperService {
                     for (BaseTvEpisodeDetailVo episode : episodes) {
                         TvEpisode tvEpisode = tvEpisodeService.getBySeasonIdAndNumber(tvSeason.getId(), episode.getEpisodeNumber());
                         log.info("获取保存集照片({}) 海报地址", tv.getTitle());
-                        movieFileService.newWaitDownloadTvFile(tvEpisode, MovieFileTypeEnum.MOVIE_IMAGE, episode.getPosterUrl());
+                        movieFileCreatorService.newWaitDownloadTvFile(tvEpisode, MovieFileTypeEnum.MOVIE_IMAGE, episode.getPosterUrl());
                     }
 
                 }

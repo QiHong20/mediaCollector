@@ -3,7 +3,7 @@ package com.qihong.service;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.qihong.common.task.executor.AbstractTaskManager;
 import com.qihong.common.task.executor.BaseTask;
-import com.qihong.model.entity.*;
+import com.qihong.model.entity.MovieFile;
 import com.qihong.model.enums.MovieFileSourceEnum;
 import com.qihong.model.enums.MovieFileTypeEnum;
 import com.qihong.model.vo.*;
@@ -90,25 +90,13 @@ public interface IMovieFileService extends IService<MovieFile> {
 
     MovieFile getCover(Integer cartoonId);
 
-    MovieFile newLocalTvFile(Integer libraryId, File file);
 
 
     void removeByMovieIdAndFilePath(Integer movieId, String filePath);
 
     MovieFile getByUuid(String uuid);
 
-    MovieFile newLocalMovieFile(Integer movieId, File file, Integer libraryId);
 
-
-    MovieFile newUploadMovieFile(Integer libraryId, String fileName, byte[] data);
-
-    void newWaitDownloadMovieFile(Movie movie, MovieFileTypeEnum fanart, String fanartUrl);
-
-    void newWaitDownloadTvFile(Tv tv, MovieFileTypeEnum movieFileTypeEnum, String url);
-
-    void newWaitDownloadTvFile(TvSeason tvSeason, MovieFileTypeEnum movieFileTypeEnum, String url);
-
-    void newWaitDownloadTvFile(TvEpisode tvEpisode, MovieFileTypeEnum movieFileTypeEnum, String url);
 
     void uploadBd(Integer movieFileId);
 

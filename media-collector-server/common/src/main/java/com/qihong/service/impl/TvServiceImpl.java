@@ -113,6 +113,9 @@ public class TvServiceImpl extends ServiceImpl<TvMapper, Tv>
     private IMovieFileService movieFileService;
 
     @Autowired
+    private MovieFileCreatorService movieFileCreatorService;
+
+    @Autowired
     private IResourceBackupService resourceBackupService;
 
     @Autowired
@@ -744,7 +747,7 @@ public class TvServiceImpl extends ServiceImpl<TvMapper, Tv>
         if (file.isDirectory()) {
             return null;
         }
-        MovieFile movieFile = movieFileService.newLocalTvFile(libraryId, file);
+        MovieFile movieFile = movieFileCreatorService.newLocalTvFile(libraryId, file);
         log.info("保存成功 {}", file.getName());
         return movieFile;
     }
