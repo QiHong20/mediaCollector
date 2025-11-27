@@ -46,7 +46,7 @@ public class Main {
                     case BLOCK_FINISHED:
                         BlockFinishedAlert a = (BlockFinishedAlert) alert;
                         int pp = (int) (a.handle().status().progress() * 100);
-                        System.out.println("Progress: " + pp + " for torrent name: " + a.torrentName());
+                        System.out.println("Progress: " + pp + " for torrent name: " + a.message());
                         System.out.println(s.stats().totalDownload());
                         break;
                     case TORRENT_FINISHED:
