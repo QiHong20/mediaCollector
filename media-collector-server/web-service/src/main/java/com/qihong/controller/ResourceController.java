@@ -7,6 +7,7 @@ import com.qihong.model.entity.User;
 import com.qihong.model.enums.MovieFileTypeEnum;
 import com.qihong.model.vo.Result;
 import com.qihong.service.*;
+import com.qihong.service.impl.MovieFileDataService;
 import com.qihong.utils.JWTUtils;
 import com.qihong.utils.ValidateUtils;
 import jakarta.servlet.http.HttpServletRequest;
@@ -38,6 +39,10 @@ public class ResourceController extends BaseController {
 
     @Autowired
     private IMovieService movieService;
+
+    @Autowired
+    private MovieFileDataService movieFileDataService;
+
 
     @Autowired
     private IActorService actorService;
@@ -297,8 +302,8 @@ public class ResourceController extends BaseController {
             }
             case "movieFile" -> {
                 switch (imgType) {
-                    case "poster" -> response = movieFileService.getPosterResponse(id, width, quality);
-                    case "preview" -> response = movieFileService.getPreviewResponse(id, width, quality);
+                    case "poster" -> response = movieFileDataService.getPosterResponse(id, width, quality);
+                    case "preview" -> response = movieFileDataService.getPreviewResponse(id, width, quality);
                 }
             }
             //秒级预览
@@ -308,13 +313,13 @@ public class ResourceController extends BaseController {
             }
             case "movieFilePreviewSecond" -> {
                 Integer seconds = Integer.parseInt(imgType);
-                response = movieFileService.getPreviewSecondResponse(id, seconds, width, quality);
+                response = movieFileDataService.getPreviewSecondResponse(id, seconds, width, quality);
             }
             case "cartoon" -> {
                 switch (imgType) {
                     case "cover" -> response = cartoonService.getCoverResponse(id, width, quality);
                     //page的uuid
-                    default -> response = movieFileService.getImageResponse(imgType, width, quality);
+                    default -> response = movieFileDataService.getImageResponse(imgType, width, quality);
                 }
             }
             case "tv" -> {

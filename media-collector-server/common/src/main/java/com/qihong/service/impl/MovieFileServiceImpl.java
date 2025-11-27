@@ -3,10 +3,8 @@ package com.qihong.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.qihong.common.task.FfmpegTask;
 import com.qihong.common.task.executor.BaseTask;
 import com.qihong.exception.ServiceException;
-import com.qihong.interceptor.LogInterceptor;
 import com.qihong.model.entity.*;
 import com.qihong.model.enums.*;
 import com.qihong.model.mapper.MovieFileMapper;
@@ -16,14 +14,10 @@ import com.qihong.utils.*;
 import com.qihong.websocket.WebsocketService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.binary.Base64;
-import org.apache.commons.codec.digest.DigestUtils;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.CacheControl;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,8 +25,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -53,8 +45,6 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
     @Autowired
     private ICartoonService cartoonService;
 
-    @Autowired
-    private CommonFileCacheService commonFileCacheService;
 
     @Autowired
     private CartoonPageFileCacheService cartoonPageFileCacheService;
@@ -274,89 +264,15 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
         return movieFileService.list(new QueryWrapper<MovieFile>().in("md5", md5List));
     }
 
-    /**
-     * @param movieFileId 电影文件id
-     * @param width       -1 表示原始宽度
-     * @param quality     0-1 质量
-     */
-    @Override
-    public ResponseEntity<byte[]> getPosterResponse(Integer movieFileId, Integer width, Double quality) {
-
-        MoviePreview moviePreview = moviePreviewService.getByMovieFileIdAndRole(movieFileId, MoviePreviewRoleEnum.PART);
-        if (moviePreview != null) {
-            return resourceService.getImageByteData(moviePreview.getUuid(), width, quality);
-//            if (!response.hasBody()) {
-//                moviePreview = moviePreviewService.getByMovieFileIdAndRole(movieFileId, MoviePreviewRoleEnum.PART);
-//                if (moviePreview != null) {
-//                    response = resourceService.getImageByteData(moviePreview.getUuid(), width, quality);
-//                }
-//            }
-        }
-        return ResponseEntity.notFound().build();
-    }
 
 
-    /**
-     * @param uuid    uuid
-     * @param width   -1 表示原始宽度
-     * @param quality 0-1 质量
-     */
-    @Override
-    public ResponseEntity<byte[]> getImageResponse(String uuid, Integer width, Double quality) {
-        return resourceService.getImageByteData(uuid, width, quality);
-    }
 
-    @Override
-    public ResponseEntity<byte[]> getPreviewResponse(Integer movieFileId, Integer width, Double quality) {
-        MoviePreview moviePreview = moviePreviewService.getByMovieFileIdAndRole(movieFileId, MoviePreviewRoleEnum.PREVIEW);
-        if (moviePreview != null) {
-            return moviePreviewService.getVideoPreviewResponse(moviePreview.getId());
-        }
-        return ResponseEntity.notFound().build();
-    }
 
     @Override
     public MovieFile getByMovieIdAndFileName(Integer movieId, String fileName) {
         return movieFileService.getOne(new QueryWrapper<MovieFile>().eq("movie_id", movieId).eq("file_name", fileName));
     }
 
-    @Override
-    public ResponseEntity<byte[]> getPreviewSecondResponse(Integer movieFileId, Integer seconds, Integer width, Double quality) {
-
-        MovieFile movieFile = movieFileService.getById(movieFileId);
-        String cacheId = DigestUtils.md5Hex(LogInterceptor.getUrl() + "?" + LogInterceptor.getQuery());
-        byte[] result = commonFileCacheService.getBytes(cacheId, key -> {
-
-            String filePath = movieFile.getFilePath();
-            if (!FileUtils.isExist(movieFile.getFilePath())) {
-                filePath = "http://127.0.0.1:9099/api/movie/stream/play/" + movieFile.getId();
-            }
-            File tempFile = FileUtils.createTempFile(UuidUtils.getStringUuid(), ".webp");
-            tempFile.deleteOnExit();
-            CountDownLatch cdl = new CountDownLatch(1);
-
-            FfmpegTask ffmpegTask = ffmpegService.generateVideoImage(filePath, seconds, tempFile);
-            ffmpegTask.successHandle((o) -> {
-                cdl.countDown();
-            });
-            asyncHandleService.runFastFfmpegTask(ffmpegTask);
-            try {
-                cdl.await(20, TimeUnit.SECONDS);
-                return FileUtils.toBytes(tempFile);
-            } catch (InterruptedException e) {
-                throw new RuntimeException(e);
-            }
-
-        });
-
-
-        if (result == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok().contentType(MediaType.parseMediaType("image/webp")).cacheControl(CacheControl.maxAge(60, TimeUnit.DAYS)).body(result);
-
-
-    }
 
     @Override
     @Transactional

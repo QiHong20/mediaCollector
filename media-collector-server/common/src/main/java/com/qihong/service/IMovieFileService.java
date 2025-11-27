@@ -6,7 +6,6 @@ import com.qihong.model.entity.MovieFile;
 import com.qihong.model.enums.MovieFileSourceEnum;
 import com.qihong.model.enums.MovieFileTypeEnum;
 import com.qihong.model.vo.*;
-import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.File;
@@ -196,13 +195,6 @@ public interface IMovieFileService extends IService<MovieFile> {
 
     List<MovieFile> queryRepeatMovie(Integer libraryId);
 
-    ResponseEntity<byte[]> getPosterResponse(Integer id, Integer width, Double quality);
-
-    ResponseEntity<byte[]> getImageResponse(String uuid, Integer width, Double quality);
-
-    ResponseEntity<byte[]> getPreviewResponse(Integer id, Integer width, Double quality);
-
-    ResponseEntity<byte[]> getPreviewSecondResponse(Integer movieFileId, Integer seconds, Integer width, Double quality);
 
     MovieFile getByMovieIdAndFileName(Integer movieId, String fileName);
 

@@ -51,6 +51,9 @@ public class CartoonServiceImpl extends ServiceImpl<CartoonMapper, Cartoon> impl
     private IMovieFileService movieFileService;
 
     @Autowired
+    private MovieFileDataService movieFileDataService;
+
+    @Autowired
     private MovieFileCreatorService movieFileCreatorService;
 
     @Autowired
@@ -155,7 +158,7 @@ public class CartoonServiceImpl extends ServiceImpl<CartoonMapper, Cartoon> impl
     public ResponseEntity<byte[]> getCoverResponse(Integer cartoonId, Integer width, Double quality) {
         MovieFile cartoonPageCover = movieFileService.getCover(cartoonId);
         if (cartoonPageCover != null) {
-            return movieFileService.getImageResponse(cartoonPageCover.getUuid(), width, quality);
+            return movieFileDataService.getImageResponse(cartoonPageCover.getUuid(), width, quality);
         }
         Cartoon cartoon = cartoonService.getById(cartoonId);
         if (Objects.equals(cartoon.getType(), CartoonTypeEnum.NORMAL.getType())) {
@@ -165,7 +168,7 @@ public class CartoonServiceImpl extends ServiceImpl<CartoonMapper, Cartoon> impl
                 asyncHandleService.guessAndSetCartoonCover(cartoon.getId());
                 return ResponseEntity.notFound().build();
             }
-            return movieFileService.getImageResponse(cartoonPage.getUuid(), width, quality);
+            return movieFileDataService.getImageResponse(cartoonPage.getUuid(), width, quality);
 
         } else {
             //合并主漫画则使用
@@ -186,7 +189,7 @@ public class CartoonServiceImpl extends ServiceImpl<CartoonMapper, Cartoon> impl
                 // 系统猜测封面
                 asyncHandleService.guessAndSetCartoonCover(cartoon.getId());
             }
-            return movieFileService.getImageResponse(cartoonPage.getUuid(), width, quality);
+            return movieFileDataService.getImageResponse(cartoonPage.getUuid(), width, quality);
         }
     }
 
