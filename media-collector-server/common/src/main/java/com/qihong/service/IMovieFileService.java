@@ -223,7 +223,5 @@ public interface IMovieFileService extends IService<MovieFile> {
 
     void removeByCartoonId(Integer cartoonId);
 
-    MovieFile saveLocalPage(Integer cartoonId, File cartoonPageFile, Integer libraryId);
-
     MovieFile getByCartoonIdAndFileName(Integer cartoonId, String cartoonFileName);
 }

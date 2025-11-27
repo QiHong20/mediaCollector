@@ -205,7 +205,7 @@ public class MovieServiceImpl extends ServiceImpl<MovieMapper, Movie> implements
             messageService.notifyAddEntity("movie", movie.getId());
 
         }, 3000);
-        log.info("更新文件详情：{}", videoFile.getName());
+        log.info("更新文件详情及VAS：{}", videoFile.getName());
         movieFileService.updateFileInfo(movieFile.getId());
         log.debug("新影片完成保存");
     }

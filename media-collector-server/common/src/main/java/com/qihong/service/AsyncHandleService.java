@@ -118,7 +118,7 @@ public class AsyncHandleService {
         this.runDataUpdateFfmpegTask(o -> cartoonService.newCartoonPage(libraryId, file));
     }
 
-    public void newCartoon(Integer libraryId, File cartoonDirectoryOrFile) {
+    public void newPdfCartoon(Integer libraryId, File cartoonDirectoryOrFile) {
 
         String absolutePath = cartoonDirectoryOrFile.getAbsolutePath();
         // 去除重复的任务

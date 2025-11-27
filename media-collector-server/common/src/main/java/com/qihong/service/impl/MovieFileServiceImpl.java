@@ -4,9 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.qihong.common.task.FfmpegTask;
-import com.qihong.common.task.executor.AbstractTaskManager;
 import com.qihong.common.task.executor.BaseTask;
-import com.qihong.common.task.executor.DataUpdateTaskManager;
 import com.qihong.exception.ServiceException;
 import com.qihong.interceptor.LogInterceptor;
 import com.qihong.model.entity.*;
@@ -121,9 +119,6 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
 
     @Autowired
     private DmmAllScraperService dmmAllScraperService;
-
-    @Autowired
-    private DataUpdateTaskManager dataUpdateTaskManager;
 
 
     @Override
@@ -477,29 +472,7 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
         return movieFileService.getOne(new QueryWrapper<MovieFile>().eq("cartoon_id", cartoonId).eq("file_name", fileName));
     }
 
-    @Override
-    public MovieFile saveLocalPage(Integer cartoonId, File cartoonFile, Integer libraryId) {
-        MovieFile cartoonPage = new MovieFile();
-        cartoonPage.setCartoonId(cartoonId);
-        cartoonPage.setLibraryId(libraryId);
-        cartoonPage.setSource(CartoonPageSourceEnum.LOCAL.getType());
-        cartoonPage.setFilePath(cartoonFile.getAbsolutePath());
-        cartoonPage.setFileName(new File(cartoonFile.getAbsolutePath()).getName());
-        cartoonPage.setParentFilePath(cartoonFile.getParentFile().getAbsolutePath());
-        cartoonPage.setFileSize(cartoonFile.length());
-        //获取图片的顺序，通过文件名中获取数字
-        movieFileService.save(cartoonPage);
-        Integer id = cartoonPage.getId();
-        asyncHandleService.waitTimeAsyncHandle((o) -> getDataUpdateTaskManager().addTask(movieFileService.updateCartoonPageInfo(id)), 10000);
-        return cartoonPage;
 
-
-    }
-
-    @Override
-    public AbstractTaskManager getDataUpdateTaskManager() {
-        return dataUpdateTaskManager;
-    }
 
     @Override
     public BaseTask updateCartoonPageInfo(Integer id) {

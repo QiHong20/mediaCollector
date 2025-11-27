@@ -180,7 +180,7 @@ public class LibraryServiceImpl extends ServiceImpl<LibraryMapper, Library> impl
                     if (cartoonPdfPathList.contains(file.getFile().getAbsolutePath())) {
                         return;
                     }
-                    asyncHandleService.newCartoon(library.getId(), file.getFile());
+                    asyncHandleService.newPdfCartoon(library.getId(), file.getFile());
                 }
             });
         }

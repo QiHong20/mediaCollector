@@ -8,6 +8,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.google.common.collect.Lists;
 import com.qihong.common.task.executor.BaseTask;
+import com.qihong.common.task.executor.DataUpdateTaskManager;
 import com.qihong.interceptor.LogInterceptor;
 import com.qihong.model.entity.*;
 import com.qihong.model.entity.Collections;
@@ -48,6 +49,9 @@ public class CartoonServiceImpl extends ServiceImpl<CartoonMapper, Cartoon> impl
 
     @Autowired
     private IMovieFileService movieFileService;
+
+    @Autowired
+    private MovieFileCreatorService movieFileCreatorService;
 
     @Autowired
     private JmttCartoonScraperService jmttCartoonScraperService;
@@ -117,6 +121,9 @@ public class CartoonServiceImpl extends ServiceImpl<CartoonMapper, Cartoon> impl
 
     @Autowired
     private IEntityCollectionService entityCollectionService;
+
+    @Autowired
+    private DataUpdateTaskManager dataUpdateTaskManager;
 
     @Override
     @Transactional
@@ -373,10 +380,10 @@ public class CartoonServiceImpl extends ServiceImpl<CartoonMapper, Cartoon> impl
 
         if (FileUtils.isDirectory(cartoonDirectory)) {
             //图片漫画
-            newDirectoryCartoon(libraryId, cartoonDirectory);
+            this.newDirectoryCartoon(libraryId, cartoonDirectory);
         } else if (FileUtils.isPdf(cartoonDirectory)) {
             //pdf漫画
-            newPdfCartoon(libraryId, cartoonDirectory);
+            this.newPdfCartoon(libraryId, cartoonDirectory);
         }
 
 
@@ -406,23 +413,13 @@ public class CartoonServiceImpl extends ServiceImpl<CartoonMapper, Cartoon> impl
 
 
         PdfUtils.PdfDataVO analysis = PdfUtils.analysis(cartoonDirectory);
-        List<MovieFile> cartoonPageList = new ArrayList<>();
         for (int i = 1; i <= analysis.getList().size(); i++) {
             PdfUtils.PdfDataVO.PdfImageInfoVO pdfImageInfoVO = analysis.getList().get(i - 1);
-            MovieFile movieFile = new MovieFile();
-            movieFile.setCartoonId(cartoon.getId());
-            movieFile.setFileName(i + "");
-            movieFile.setLibraryId(libraryId);
-            movieFile.setWidth(analysis.getWidth().intValue());
-            movieFile.setHeight(analysis.getHeight().intValue());
-            movieFile.setIsCover(i == 1 ? 1 : 0);
-            movieFile.setCartoonPdfPos(JsonUtils.toJson(pdfImageInfoVO));
-            movieFile.setSort(i);
-            movieFile.setType(MovieFileTypeEnum.CARTOON_PAGE.getType());
-            movieFile.setSource(MovieFileSourceEnum.PART.getType());
-            cartoonPageList.add(movieFile);
+
+            MovieFile movieFile = movieFileCreatorService.newPdfCartoonPageFile(cartoon.getId(), i, pdfImageInfoVO, analysis, libraryId);
+            asyncHandleService.waitTimeAsyncHandle((o) -> dataUpdateTaskManager.addTask(movieFileService.updateCartoonPageInfo(movieFile.getId())), 10000);
         }
-        movieFileService.saveBatch(cartoonPageList);
+
 
         log.info("添加一个漫画：{}", cartoon.getTitle());
 
@@ -471,14 +468,16 @@ public class CartoonServiceImpl extends ServiceImpl<CartoonMapper, Cartoon> impl
         Integer cartoonId = getCartoonId(cartoonPageFile);
         if (cartoonPageDb == null) {
             //保存漫画页
-            movieFileService.saveLocalPage(cartoonId, cartoonPageFile, libraryId);
+
+            MovieFile movieFile = movieFileCreatorService.newLocalCartoonFile(cartoonId, cartoonPageFile, libraryId);
+            asyncHandleService.waitTimeAsyncHandle((o) -> dataUpdateTaskManager.addTask(movieFileService.updateCartoonPageInfo(movieFile.getId())), 10000);
             log.info("保存成功 {}", cartoonPageFile.getName());
         }
         if (cartoonId != null) {
             //设置漫画页归属
             setMovieFileBelonged(cartoonPageFile.getParentFile(), cartoonId);
         } else {
-            asyncHandleService.newCartoon(libraryId, cartoonPageFile.getParentFile());
+            asyncHandleService.newPdfCartoon(libraryId, cartoonPageFile.getParentFile());
         }
 
 

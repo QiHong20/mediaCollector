@@ -7,6 +7,8 @@ import com.qihong.model.enums.ResourceSourceTypeEnum;
 import com.qihong.service.IMovieFileService;
 import com.qihong.service.IResourceService;
 import com.qihong.utils.FileUtils;
+import com.qihong.utils.JsonUtils;
+import com.qihong.utils.PdfUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -41,6 +43,43 @@ public class MovieFileCreatorService {
             return null;
         }
     }
+
+    @Transactional
+    public MovieFile newLocalCartoonFile(Integer cartoonId, File file, Integer libraryId) {
+        try {
+            if (movieFileService.countByFilePath(file.getAbsolutePath()) > 0) {
+                return null;
+            }
+            MovieFile movieFile = MovieFile.from(file);
+            movieFile.setType(MovieFileTypeEnum.CARTOON_PAGE.getType());
+            movieFile.setCartoonId(cartoonId);
+            movieFile.setLibraryId(libraryId);
+            movieFileService.save(movieFile);
+            resourceService.newResource(ResourceSourceTypeEnum.MOVIE_FILE, movieFile.getUuid(), file);
+            return movieFile;
+        } catch (Exception e) {
+            log.error("error is ", e);
+            return null;
+        }
+    }
+
+    public MovieFile newPdfCartoonPageFile(Integer id, Integer index, PdfUtils.PdfDataVO.PdfImageInfoVO pdfImageInfoVO, PdfUtils.PdfDataVO analysis, Integer libraryId) {
+        MovieFile movieFile = new MovieFile();
+        movieFile.setCartoonId(id);
+        movieFile.setFileName(index + "");
+        movieFile.setLibraryId(libraryId);
+        movieFile.setWidth(analysis.getWidth().intValue());
+        movieFile.setHeight(analysis.getHeight().intValue());
+        movieFile.setIsCover(index == 1 ? 1 : 0);
+        movieFile.setCartoonPdfPos(JsonUtils.toJson(pdfImageInfoVO));
+        movieFile.setSort(index);
+        movieFile.setType(MovieFileTypeEnum.CARTOON_PAGE.getType());
+        movieFile.setSource(MovieFileSourceEnum.PART.getType());
+        movieFileService.save(movieFile);
+        resourceService.newResource(ResourceSourceTypeEnum.MOVIE_FILE, movieFile.getUuid());
+        return movieFile;
+    }
+
 
     @Transactional
     public MovieFile newLocalTvFile(Integer libraryId, File file) {
@@ -130,4 +169,6 @@ public class MovieFileCreatorService {
         movieFile.setLibraryId(tvEpisode.getLibraryId());
         movieFileService.save(movieFile);
     }
+
+
 }
