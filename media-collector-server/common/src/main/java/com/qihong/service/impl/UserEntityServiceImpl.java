@@ -45,8 +45,6 @@ public class UserEntityServiceImpl extends ServiceImpl<UserEntityMapper, UserEnt
     @Autowired
     private IMovieFileService movieFileService;
 
-    @Autowired
-    private ICartoonPageService cartoonPageService;
 
     @Autowired
     private ILibraryService libraryService;
@@ -474,12 +472,12 @@ public class UserEntityServiceImpl extends ServiceImpl<UserEntityMapper, UserEnt
     @Override
     public Double getCartoonViewedPercent(Integer cartoonId, String viewPoint) {
         try {
-            List<CartoonPage> cartoonPageList = cartoonPageService.selectByCartoonId(cartoonId);
+            List<MovieFile> cartoonPageList = movieFileService.selectByCartoonId(cartoonId);
 
             Integer pageId = Integer.parseInt(viewPoint);
 
             int now = 1;
-            for (CartoonPage cartoonPage : cartoonPageList) {
+            for (MovieFile cartoonPage : cartoonPageList) {
                 if (Objects.equals(cartoonPage.getId(), pageId)) {
                     break;
                 }

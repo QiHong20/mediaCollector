@@ -226,14 +226,14 @@ public class VirtualFileSystemView implements FileSystemView {
             case "全部" -> {
                 String cartoonFileName = pathArr[4];
                 ICartoonService cartoonService = SpringContextUtils.getBean(ICartoonService.class);
-                ICartoonPageService cartoonPageService = SpringContextUtils.getBean(ICartoonPageService.class);
+                IMovieFileService cartoonPageService = SpringContextUtils.getBean(IMovieFileService.class);
 
                 Cartoon cartoon = cartoonService.getByLibraryIdAndTitle(library.getId(), entityName);
                 if (cartoon == null) {
                     log.error("未找到文件:{}", entityName);
                     throw new RuntimeException("未找到文件");
                 }
-                CartoonPage cartoonPage = cartoonPageService.getByCartoonIdAndFileName(cartoon.getId(), cartoonFileName);
+                MovieFile cartoonPage = cartoonPageService.getByCartoonIdAndFileName(cartoon.getId(), cartoonFileName);
                 return VirtualFtpFile.from(cartoonPage);
             }
             default -> {

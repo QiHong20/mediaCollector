@@ -32,7 +32,7 @@ public class CartoonDirectoryResource extends ThirdFileResource {
     @Override
     public List<? extends ThirdFileResource> getChildList() {
         ICartoonService cartoonService = SpringContextUtils.getBean(ICartoonService.class);
-        ICartoonPageService cartoonPageService = SpringContextUtils.getBean(ICartoonPageService.class);
+        IMovieFileService movieFileService = SpringContextUtils.getBean(IMovieFileService.class);
 
         Cartoon cartoon = cartoonService.getByLibraryIdAndTitle(library.getId(), cartoonName);
         if (cartoon == null) {
@@ -45,7 +45,7 @@ public class CartoonDirectoryResource extends ThirdFileResource {
 //                return List.of(ThirdFileResource.from(pathArr, cartoon));
 //            } else {
             //获取影片文件
-            List<CartoonPage> cartoonPageList = cartoonPageService.selectByCartoonId(cartoon.getId());
+            List<MovieFile> cartoonPageList = movieFileService.selectByCartoonId(cartoon.getId());
             return cartoonPageList.stream().map(v -> CartoonPageResource.from(v)).toList();
 //            }
         } else {

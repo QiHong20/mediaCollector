@@ -7,9 +7,13 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.qihong.exception.ServiceException;
+import com.qihong.model.enums.CartoonPageSourceEnum;
 import com.qihong.model.enums.MovieFileSourceEnum;
 import com.qihong.model.enums.MovieFileTypeEnum;
+import com.qihong.model.vo.CartoonPageDownloadItem;
 import com.qihong.utils.FileUtils;
+import com.qihong.utils.JsonUtils;
+import com.qihong.utils.PdfUtils;
 import com.qihong.utils.UuidUtils;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -45,6 +49,12 @@ public class MovieFile {
     private Integer tvSeasonId;
 
     private Integer tvEpisodeId;
+
+    private Integer cartoonId;
+
+    private String cartoonPdfPos;
+
+    private Integer isCover;
 
     /**
      * 库id
@@ -221,12 +231,19 @@ public class MovieFile {
 
     @TableField(exist = false)
     private Tv tv;
+    @TableField(exist = false)
+    private Cartoon cartoon;
 
     @TableField(exist = false)
     private TvEpisode tvEpisode;
 
     @TableField(exist = false)
     private TvSeason tvSeason;
+
+    @JsonIgnore
+    public PdfUtils.PdfDataVO.PdfImageInfoVO getPdfPosVO() {
+        return JsonUtils.parse(this.getCartoonPdfPos(), PdfUtils.PdfDataVO.PdfImageInfoVO.class);
+    }
 
 
     public static MovieFile from(File file) {
@@ -425,5 +442,27 @@ public class MovieFile {
         }
 
         return this.getFileName();
+    }
+
+    public static MovieFile from(CartoonPageDownloadItem cartoonPageDownloadItem, Cartoon cartoon) {
+
+        MovieFile cartoonPage = new MovieFile();
+        cartoonPage.setUrl(cartoonPageDownloadItem.getUrl());
+        cartoonPage.setCartoonId(cartoon.getId());
+        cartoonPage.setSort(cartoonPageDownloadItem.getSort());
+        File directoryFile = new File(cartoon.getFilePath());
+        File file = new File(directoryFile, FileUtils.getCanSaveFileName(cartoonPageDownloadItem.getFileName()));
+        cartoonPage.setFilePath(file.getAbsolutePath());
+        cartoonPage.setFileName(file.getName());
+        cartoonPage.setDownloaded(0);
+//        cartoonPage.setNeedUploadBd(1);
+        cartoonPage.setParentFilePath(directoryFile.getAbsolutePath());
+        cartoonPage.setSource(CartoonPageSourceEnum.NETWORK.getType());
+        cartoonPage.setLibraryId(cartoon.getLibraryId());
+//TODO        cartoonPage.setIsCover(cartoonPageDownloadItem.getIsCover());
+
+
+        return cartoonPage;
+
     }
 }

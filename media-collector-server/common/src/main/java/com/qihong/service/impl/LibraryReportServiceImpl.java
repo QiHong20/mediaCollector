@@ -32,7 +32,7 @@ public class LibraryReportServiceImpl extends ServiceImpl<LibraryReportMapper, L
     private IMovieFileService movieFileService;
 
     @Autowired
-    private ICartoonPageService cartoonPageService;
+    private IMovieFileService cartoonPageService;
 
     @Autowired
     private ITvService tvService;

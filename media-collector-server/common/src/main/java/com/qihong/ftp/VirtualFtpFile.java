@@ -61,19 +61,6 @@ public class VirtualFtpFile implements FtpFile {
         return virtualFtpFile;
     }
 
-    public static VirtualFtpFile from(CartoonPage cartoonPage) {
-
-        VirtualFtpFile virtualFtpFile = new VirtualFtpFile();
-        virtualFtpFile.isCartoonPage = true;
-        virtualFtpFile.fileName = cartoonPage.getFileName();
-        if (cartoonPage.getFileSize() != null) {
-            virtualFtpFile.fileSize = cartoonPage.getFileSize();
-        } else {
-            virtualFtpFile.fileSize = 1L;
-        }
-        virtualFtpFile.uuid = cartoonPage.getUuid();
-        return virtualFtpFile;
-    }
 
     public static VirtualFtpFile from(MovieFile movieFile) {
         VirtualFtpFile virtualFtpFile = new VirtualFtpFile();
@@ -86,6 +73,10 @@ public class VirtualFtpFile implements FtpFile {
             }
             case JACKET_IMG -> {
                 virtualFtpFile.fileName = "jacketImg.jpg";
+            }
+            case CARTOON_PAGE -> {
+                virtualFtpFile.isCartoonPage = true;
+
             }
             default -> {
                 virtualFtpFile.fileName = movieFile.getFileName();
@@ -316,7 +307,7 @@ public class VirtualFtpFile implements FtpFile {
                     if (cartoon.getTypeEnum() == CartoonTypeEnum.EPISODE
                             || cartoon.getTypeEnum() == CartoonTypeEnum.NORMAL
                             || pathLength == 5) {
-                        ICartoonPageService cartoonPageService = SpringContextUtils.getBean(ICartoonPageService.class);
+                        IMovieFileService cartoonPageService = SpringContextUtils.getBean(IMovieFileService.class);
                         if (pathLength == 5) {
                             cartoon = cartoonService.getByLibraryIdAndTitle(library.getId(), pathArr[4]);
                         }
@@ -328,7 +319,7 @@ public class VirtualFtpFile implements FtpFile {
                             return List.of(VirtualFtpFile.from(cartoon));
                         } else {
                             //获取影片文件
-                            List<CartoonPage> cartoonPageList = cartoonPageService.selectByCartoonId(cartoon.getId());
+                            List<MovieFile> cartoonPageList = cartoonPageService.selectByCartoonId(cartoon.getId());
 
                             return cartoonPageList
                                     .stream()
@@ -476,9 +467,9 @@ public class VirtualFtpFile implements FtpFile {
 //        // 动态inputstream
 
         if (isCartoonPage) {
-            ICartoonPageService cartoonPageService = SpringContextUtils.getBean(ICartoonPageService.class);
+            IMovieFileService cartoonPageService = SpringContextUtils.getBean(IMovieFileService.class);
 
-            byte[] byteByUuid = cartoonPageService.getByteByUuid(uuid);
+            byte[] byteByUuid = cartoonPageService.getBytesByUuid(uuid);
 
             ByteArrayInputStream byteArrayInputStream = new ByteArrayInputStream(byteByUuid);
             byteArrayInputStream.skip(offset);

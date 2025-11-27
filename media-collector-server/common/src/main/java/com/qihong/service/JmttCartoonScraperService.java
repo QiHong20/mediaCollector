@@ -5,7 +5,7 @@ import com.qihong.common.task.DownloadTask;
 import com.qihong.model.constant.SystemKeyEnum;
 import com.qihong.model.entity.Author;
 import com.qihong.model.entity.Cartoon;
-import com.qihong.model.entity.CartoonPage;
+import com.qihong.model.entity.MovieFile;
 import com.qihong.model.entity.Tag;
 import com.qihong.model.enums.CartoonScraperTypeEnum;
 import com.qihong.model.vo.CartoonPageDownloadItem;
@@ -237,7 +237,7 @@ public class JmttCartoonScraperService extends CartoonScraperService {
     }
 
     @Override
-    public byte[] handleImageData(CartoonPage cartoonPage, Cartoon cartoon, byte[] imageData) {
+    public byte[] handleImageData(MovieFile cartoonPage, Cartoon cartoon, byte[] imageData) {
 
         return imageData;
 
@@ -282,7 +282,7 @@ public class JmttCartoonScraperService extends CartoonScraperService {
 //        FileUtils.write(bytes1,new File("F:\\xxx\\dest2.jpg"));
 //    }
 
-    public byte[] reComposeImage(Cartoon cartoon, CartoonPage cartoonPage, byte[] imageData) {
+    public byte[] reComposeImage(Cartoon cartoon, MovieFile cartoonPage, byte[] imageData) {
         //   webp转换会失真,保存原图
         try {
             int num = getNum(cartoon.getJmttId(), FileUtils.getPrefixName(cartoonPage.getFileName()));
@@ -292,7 +292,7 @@ public class JmttCartoonScraperService extends CartoonScraperService {
         }
     }
 
-    public byte[] reComposeImage(Cartoon cartoon, CartoonPage cartoonPage, File imageFile) {
+    public byte[] reComposeImage(Cartoon cartoon, MovieFile cartoonPage, File imageFile) {
         return reComposeImage(cartoon, cartoonPage, FileUtils.toBytes(imageFile));
     }
 

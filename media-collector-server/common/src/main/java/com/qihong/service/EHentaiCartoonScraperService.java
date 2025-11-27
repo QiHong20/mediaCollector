@@ -2,7 +2,7 @@ package com.qihong.service;
 
 import com.qihong.model.entity.Author;
 import com.qihong.model.entity.Cartoon;
-import com.qihong.model.entity.CartoonPage;
+import com.qihong.model.entity.MovieFile;
 import com.qihong.model.entity.Tag;
 import com.qihong.model.enums.CartoonScraperTypeEnum;
 import com.qihong.model.vo.CartoonPageDownloadItem;
@@ -95,7 +95,7 @@ public class EHentaiCartoonScraperService extends CartoonScraperService {
 
 
     @Override
-    public byte[] handleImageData(CartoonPage cartoonPage, Cartoon cartoon, byte[] imageData) {
+    public byte[] handleImageData(MovieFile cartoonPage, Cartoon cartoon, byte[] imageData) {
         return imageData;
     }
 

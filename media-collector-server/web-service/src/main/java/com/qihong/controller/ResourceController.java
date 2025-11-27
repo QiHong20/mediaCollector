@@ -2,7 +2,6 @@ package com.qihong.controller;
 
 import com.qihong.config.JwtIgnore;
 import com.qihong.interceptor.LogInterceptor;
-import com.qihong.model.entity.CartoonPage;
 import com.qihong.model.entity.MovieFile;
 import com.qihong.model.entity.User;
 import com.qihong.model.enums.MovieFileTypeEnum;
@@ -67,8 +66,6 @@ public class ResourceController extends BaseController {
 
     @Autowired
     private ICartoonService cartoonService;
-    @Autowired
-    private ICartoonPageService cartoonPageService;
 
 
     @PostMapping("download/{type}/{subType}/{id}")
@@ -106,7 +103,7 @@ public class ResourceController extends BaseController {
             case "cartoon" -> {
                 switch (subType) {
                     case "page" -> {
-                        CartoonPage cartoonPage = cartoonPageService.getById(id);
+                        MovieFile cartoonPage = movieFileService.getById(id);
                         return this.getCartoonPageStream(cartoonPage, request);
                     }
 
@@ -139,7 +136,7 @@ public class ResourceController extends BaseController {
         return ResponseEntity.notFound().build();
     }
 
-    private ResponseEntity<StreamingResponseBody> getCartoonPageStream(CartoonPage cartoonPage, HttpServletRequest request) {
+    private ResponseEntity<StreamingResponseBody> getCartoonPageStream(MovieFile cartoonPage, HttpServletRequest request) {
         String rangeHeader = request.getHeader("Range");
         if (StringUtils.isNotEmpty(rangeHeader)) {
             long start;
@@ -169,7 +166,7 @@ public class ResourceController extends BaseController {
             headers.setContentLength(rangeLength);
             StreamingResponseBody stream = outputStream -> {
                 //返回完整的
-                cartoonPageService.readByteRange(outputStream, cartoonPage, start, end);
+                movieFileService.readByteRange(outputStream, cartoonPage, start, end);
             };
             headers.setContentDisposition(ContentDisposition.attachment().filename(URLEncoder.encode(cartoonPage.getFileName(), StandardCharsets.UTF_8)).build());
 
@@ -183,7 +180,7 @@ public class ResourceController extends BaseController {
         } else {
             StreamingResponseBody stream = outputStream -> {
                 //返回完整的
-                cartoonPageService.readByteRange(outputStream, cartoonPage, 0, cartoonPage.getFileSize() - 1);
+                movieFileService.readByteRange(outputStream, cartoonPage, 0, cartoonPage.getFileSize() - 1);
             };
             HttpHeaders headers = new HttpHeaders();
             headers.setContentDisposition(ContentDisposition.attachment().filename(URLEncoder.encode(cartoonPage.getFileName(), StandardCharsets.UTF_8)).build());

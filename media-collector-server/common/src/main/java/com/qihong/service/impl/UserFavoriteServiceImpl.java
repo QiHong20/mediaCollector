@@ -3,7 +3,7 @@ package com.qihong.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.qihong.model.entity.CartoonPage;
+import com.qihong.model.entity.MovieFile;
 import com.qihong.model.entity.MoviePreview;
 import com.qihong.model.entity.UserFavorite;
 import com.qihong.model.enums.UserFavoriteTypeEnum;
@@ -81,7 +81,7 @@ public class UserFavoriteServiceImpl extends ServiceImpl<UserFavoriteMapper, Use
 
     @Override
     @Transactional
-    public UserFavorite newCartoonPage(CartoonPage cartoonPage, Integer userId) {
+    public UserFavorite newCartoonPage(MovieFile cartoonPage, Integer userId) {
         UserFavorite userFavorite = new UserFavorite();
         userFavorite.setUserId(userId);
         userFavorite.setType(UserFavoriteTypeEnum.CARTOON_PAGE.getType());

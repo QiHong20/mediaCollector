@@ -21,9 +21,9 @@ public class CartoonPageResource extends ThirdFileResource {
 
     private String movieName;
 
-    private CartoonPage cartoonPage;
+    private MovieFile cartoonPage;
 
-    public static CartoonPageResource from(CartoonPage cartoonPage) {
+    public static CartoonPageResource from(MovieFile cartoonPage) {
 
         CartoonPageResource thirdFileResource = new CartoonPageResource();
 //        if (cartoonPage.getFileSize() != null) {
@@ -48,9 +48,9 @@ public class CartoonPageResource extends ThirdFileResource {
 
     @Override
     public InputStream getInputStream() {
-        ICartoonPageService cartoonPageService = SpringContextUtils.getBean(ICartoonPageService.class);
+        IMovieFileService cartoonPageService = SpringContextUtils.getBean(IMovieFileService.class);
 
-        byte[] byteByUuid = cartoonPageService.getByteByUuid(cartoonPage.getUuid());
+        byte[] byteByUuid = cartoonPageService.getBytesByUuid(cartoonPage.getUuid());
         return new ByteArrayInputStream(byteByUuid);
     }
 

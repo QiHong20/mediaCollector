@@ -4,7 +4,9 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.qihong.common.task.FfmpegTask;
+import com.qihong.common.task.executor.AbstractTaskManager;
 import com.qihong.common.task.executor.BaseTask;
+import com.qihong.common.task.executor.DataUpdateTaskManager;
 import com.qihong.exception.ServiceException;
 import com.qihong.interceptor.LogInterceptor;
 import com.qihong.model.entity.*;
@@ -30,12 +32,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
@@ -49,7 +50,13 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
     private IMovieFileService movieFileService;
 
     @Autowired
+    private ICartoonService cartoonService;
+
+    @Autowired
     private CommonFileCacheService commonFileCacheService;
+
+    @Autowired
+    private CartoonPageFileCacheService cartoonPageFileCacheService;
 
     @Autowired
     private BaiDuYunService baiDuYunService;
@@ -112,6 +119,8 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
     @Autowired
     private DmmAllScraperService dmmAllScraperService;
 
+    @Autowired
+    private DataUpdateTaskManager dataUpdateTaskManager;
 
     @Override
     @Transactional
@@ -442,6 +451,72 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
     }
 
     @Override
+    public void removeByCartoonId(Integer cartoonId) {
+        List<MovieFile> cartoonPageList = movieFileService.selectByCartoonId(cartoonId);
+        resourceBackupService.setNeedDeleteBatch(cartoonPageList.stream().map(MovieFile::getUuid).collect(Collectors.toList()), BackupFileTypeEnum.CARTOON_PAGE.getType());
+        movieFileService.remove(new QueryWrapper<MovieFile>().eq("cartoon_id", cartoonId));
+    }
+        @Override
+    public MovieFile getByCartoonIdAndFileName(Integer cartoonId, String fileName) {
+        return movieFileService.getOne(new QueryWrapper<MovieFile>().eq("cartoon_id", cartoonId).eq("file_name", fileName));
+    }
+
+    @Override
+    public MovieFile saveLocalPage(Integer cartoonId, File cartoonFile, Integer libraryId) {
+        MovieFile cartoonPage = new MovieFile();
+        cartoonPage.setCartoonId(cartoonId);
+        cartoonPage.setLibraryId(libraryId);
+        cartoonPage.setSource(CartoonPageSourceEnum.LOCAL.getType());
+        cartoonPage.setFilePath(cartoonFile.getAbsolutePath());
+        cartoonPage.setFileName(new File(cartoonFile.getAbsolutePath()).getName());
+        cartoonPage.setParentFilePath(cartoonFile.getParentFile().getAbsolutePath());
+        cartoonPage.setFileSize(cartoonFile.length());
+        //获取图片的顺序，通过文件名中获取数字
+        movieFileService.save(cartoonPage);
+        Integer id = cartoonPage.getId();
+        asyncHandleService.waitTimeAsyncHandle((o) -> getDataUpdateTaskManager().addTask(movieFileService.updateCartoonPageInfo(id)), 10000);
+        return cartoonPage;
+
+
+    }
+
+    @Override
+    public AbstractTaskManager getDataUpdateTaskManager() {
+        return dataUpdateTaskManager;
+    }
+
+    @Override
+    public BaseTask updateCartoonPageInfo(Integer id) {
+        return new BaseTask() {
+            @Override
+            public Object task() throws InterruptedException {
+                MovieFile cartoonPage = movieFileService.getById(id);
+
+                File imageFile = new File(cartoonPage.getFilePath());
+                if (!imageFile.exists()) {
+                    return null;
+                }
+                if (cartoonPage.getWidth() != null) {
+                    return cartoonPage;
+                }
+                ImageMetaInfo imageMetaInfoByFfmpeg = ImageUtils.getImageMetaInfoByFfmpeg(imageFile);
+                cartoonPage.setHeight(imageMetaInfoByFfmpeg.getHeight());
+                cartoonPage.setWidth(imageMetaInfoByFfmpeg.getWidth());
+                cartoonPage.setFileSize(imageMetaInfoByFfmpeg.getFileSize());
+                movieFileService.updateById(cartoonPage);
+                return cartoonPage;
+
+            }
+
+            @Override
+            public String getTaskName() {
+                return "更新漫画页数据";
+            }
+
+        };
+    }
+
+    @Override
     public List<MovieFile> selectByOnlyTvId(Integer tvId) {
         List<MovieFile> movieFiles = movieFileService.list(new QueryWrapper<MovieFile>()
                 .eq("tv_id", tvId)
@@ -567,6 +642,109 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
             log.error("error is ", e);
             return null;
         }
+    }
+
+    @Override
+    public List<MovieFile> selectList(MovieFileVO movieFileVO) {
+        QueryWrapper<MovieFile> queryWrapper = new QueryWrapper<>();
+        queryWrapper.in(!CollectionUtils.isEmpty(movieFileVO.getIdList()), "`cartoon_page`.id", movieFileVO.getIdList());
+        queryWrapper.eq(movieFileVO.getLibraryId() != null, "`cartoon_page`.library_id", movieFileVO.getLibraryId());
+        queryWrapper.eq(movieFileVO.getCartoonId() != null, "`cartoon_page`.cartoon_id", movieFileVO.getCartoonId());
+//        if (SubjectUtils.getUser() != null) {
+//            wrapper.select("cartoon_page.*", "( SELECT count(1) FROM user_favorite WHERE user_favorite.entity_id = cartoon_page.id AND user_favorite.type=3 and user_favorite.user_id=" + SubjectUtils.getUser().getId() + ") as is_favorite");
+//        }
+
+        queryWrapper.orderByAsc("file_name");
+        List<MovieFile> list = this.getBaseMapper().selectMovieFileList(queryWrapper, movieFileVO);
+        int max = list.stream().map(MovieFile::getFileName).mapToInt(StringUtils::length).max().orElse(20);
+        //        list.sort(Comparator.comparingLong(a -> getInteger(a.getFileName())));
+        list.sort(Comparator.comparing(a -> StringUtils.leftPad(getNumber(a.getFileName()), max, "0")));
+        return list;
+    }
+    public static String getNumber(String text) {
+        String regex = "\\d+";
+        Pattern pattern = Pattern.compile(regex);
+        Matcher matcher = pattern.matcher(text);
+
+        String number = null;
+        while (matcher.find()) {
+            number = matcher.group();
+        }
+
+        if (StringUtils.isEmpty(number)) {
+            return "";
+        }
+
+        return number;
+
+    }
+
+    @Override
+    public List<MovieFile> selectByCartoonId(Integer cartoonId) {
+        return movieFileService.list(new QueryWrapper<MovieFile>().eq("cartoon_id", cartoonId));
+    }
+
+    @Override
+    public File getFileByUuid(String uuid) {
+        return cartoonPageFileCacheService.getFileWithTempFile(uuid, uuidKey -> {
+            MovieFile cartoonPage = movieFileService.getByUuid(uuid);
+            if (cartoonPage == null
+                    || (Objects.equals(cartoonPage.getSource(), CartoonPageSourceEnum.NETWORK.getType()) && !Objects.equals(cartoonPage.getDownloaded(), DownloadedEnum.DONE.getType()))) {
+                return null;
+            }
+
+            byte[] binaryData = null;
+
+            if (cartoonPage.getSourceTypeEnum() == MovieFileSourceEnum.PART) {
+                Cartoon cartoon = cartoonService.getById(cartoonPage.getCartoonId());
+                PdfUtils.PdfDataVO.PdfImageInfoVO pdfPos = cartoonPage.getPdfPosVO();
+
+                File file = new File(cartoon.getFilePath());
+                if (file.exists()) {
+
+                    binaryData = PdfUtils.getPdfImageDataOfPage(file, pdfPos.getPage(), pdfPos.getName());
+                } else {
+                    File cartoonFile = baiDuYunService.getFile(cartoon.getId().toString(), BackupFileTypeEnum.CARTOON.getType());
+                    binaryData = PdfUtils.getPdfImageDataOfPage(cartoonFile, pdfPos.getPage(), pdfPos.getName());
+                }
+            } else {
+                File file = new File(cartoonPage.getFilePath());
+                if (file.exists()) {
+                    binaryData = FileUtils.toBytes(file);
+
+                } else if (resourceBackupService.isBackup(cartoonPage.getUuid(), BackupFileTypeEnum.CARTOON_PAGE.getType())) {
+                    File fileWithBytes = baiDuYunService.getFile(cartoonPage.getUuid(), BackupFileTypeEnum.CARTOON_PAGE.getType());
+                    File tempFile = FileUtils.createTempFile();
+                    try (FileInputStream fileInputStream = new FileInputStream(fileWithBytes); FileOutputStream outputStream = new FileOutputStream(tempFile)) {
+                        IOUtils.copy(fileInputStream, outputStream);
+                    } catch (Exception e) {
+                        throw new RuntimeException(e);
+                    }
+                    return tempFile;
+                } else {
+                    throw new RuntimeException("未找到该漫画页");
+                }
+            }
+
+            if (binaryData != null) {
+                File tempFile = FileUtils.createTempFile();
+                FileUtils.write(binaryData, tempFile);
+                return tempFile;
+
+            }
+            return null;
+
+        });
+
+    }
+
+    @Override
+    public MovieFile getCover(Integer cartoonId) {
+        return movieFileService.getOne(new QueryWrapper<MovieFile>()
+                .eq("cartoon_id", cartoonId)
+                .orderByDesc("is_cover", "sort")
+                .last("limit 1")
+        );
     }
 
     @Override

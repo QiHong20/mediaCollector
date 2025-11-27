@@ -2,7 +2,7 @@ package com.qihong.model.vo;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.qihong.model.entity.Cartoon;
-import com.qihong.model.entity.CartoonPage;
+import com.qihong.model.entity.MovieFile;
 import com.qihong.model.enums.CartoonPageSourceEnum;
 import com.qihong.model.enums.CartoonScraperTypeEnum;
 import com.qihong.model.enums.DownloadedEnum;
@@ -81,7 +81,7 @@ public class CartoonPageShowVO {
 
     private Integer isFavorite;
 
-    public static CartoonPageShowVO from(CartoonPage cartoonPage) {
+    public static CartoonPageShowVO from(MovieFile cartoonPage) {
         CartoonPageShowVO copy = BeanUtils.copy(cartoonPage, CartoonPageShowVO.class);
 //            copy.setFileName(new File(cartoonPage.getFilePath()).getName());
         if (Objects.equals(cartoonPage.getSource(), 1)

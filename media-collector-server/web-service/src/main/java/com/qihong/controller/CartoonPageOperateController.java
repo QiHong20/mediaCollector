@@ -1,7 +1,7 @@
 package com.qihong.controller;
 
 import com.qihong.annotations.ModifyData;
-import com.qihong.model.entity.CartoonPage;
+import com.qihong.model.entity.MovieFile;
 import com.qihong.model.vo.Result;
 import com.qihong.service.*;
 import com.qihong.utils.UuidUtils;
@@ -25,7 +25,7 @@ public class CartoonPageOperateController extends BaseController {
     private AsyncHandleService asyncHandleService;
 
     @Autowired
-    private ICartoonPageService cartoonPageService;
+    private IMovieFileService cartoonPageService;
 
     @Autowired
     private IUserFavoriteService userFavoriteService;
@@ -47,7 +47,7 @@ public class CartoonPageOperateController extends BaseController {
     @ModifyData
     public Result<Void> refreshPage(@PathVariable Integer id) throws InterruptedException {
 
-        CartoonPage cartoonPage = cartoonPageService.getById(id);
+        MovieFile cartoonPage = cartoonPageService.getById(id);
         cartoonPage.setUuid(UuidUtils.getStringUuid());
 
         cartoonPageService.updateById(cartoonPage);

@@ -12,7 +12,8 @@ public enum MovieFileSourceEnum {
     LOCAL(0, "本地"),
     NETWORK(1, "网络刮削"),
     GENERATE(2, "生成"),
-    UPLOAD(3, "上传");
+    UPLOAD(3, "上传"),
+    PART(4, "部分");
     private final static Logger logger = LoggerFactory.getLogger(MovieFileSourceEnum.class);
     private static final Map<Integer, MovieFileSourceEnum> DICT = new HashMap<Integer, MovieFileSourceEnum>();
     public static final Map<String, MovieFileSourceEnum> VALUES_MAP = new HashMap<String, MovieFileSourceEnum>();

@@ -26,12 +26,8 @@
         <result property="encode" column="encode" jdbcType="VARCHAR"/>
         <result property="runtime" column="runtime" jdbcType="BIGINT"/>
         <result property="fileSize" column="file_size" jdbcType="BIGINT"/>
-        <result property="needUploadBd" column="need_upload_bd" jdbcType="INTEGER"/>
-        <result property="lastUploadPath" column="last_upload_path" jdbcType="VARCHAR"/>
         <result property="originFilePath" column="origin_file_path" jdbcType="VARCHAR"/>
         <result property="originFileName" column="origin_file_name" jdbcType="VARCHAR"/>
-        <result property="bdUploadId" column="bd_upload_id" jdbcType="VARCHAR"/>
-        <result property="bdFsId" column="bd_fs_id" jdbcType="BIGINT"/>
         <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
         <result property="updateTime" column="update_time" jdbcType="TIMESTAMP"/>
     </resultMap>

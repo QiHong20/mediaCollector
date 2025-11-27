@@ -1,21 +1,23 @@
 package com.qihong.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.qihong.common.task.executor.AbstractTaskManager;
 import com.qihong.common.task.executor.BaseTask;
 import com.qihong.model.entity.*;
 import com.qihong.model.enums.MovieFileSourceEnum;
 import com.qihong.model.enums.MovieFileTypeEnum;
-import com.qihong.model.vo.LibraryBaiduUploadCondition;
-import com.qihong.model.vo.MovieFileAddSubtitleRequestVO;
-import com.qihong.model.vo.MovieFileBindRequestVO;
-import com.qihong.model.vo.MovieFileDeleteSubtitleRequestVO;
+import com.qihong.model.vo.*;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.File;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public interface IMovieFileService extends IService<MovieFile> {
     /**
@@ -41,7 +43,6 @@ public interface IMovieFileService extends IService<MovieFile> {
     long countNetworkFileByMovieIdAndTypeAndUrl(Integer movieId, MovieFileTypeEnum movieFileTypeEnum, String url);
 
 
-
     List<MovieFile> selectByMovieIdAndNeType(Integer movieId, MovieFileTypeEnum... fileType);
 
     MovieFile getByMovieIdAndType(Integer movieId, MovieFileTypeEnum fileType);
@@ -59,6 +60,35 @@ public interface IMovieFileService extends IService<MovieFile> {
      */
     void updateFileInfo(Integer movieFileId);
 
+
+    List<MovieFile> selectList(MovieFileVO movieFileVO);
+
+    List<MovieFile> selectByCartoonId(Integer cartoonId);
+
+    File getFileByUuid(String uuid);
+
+    default void sort(List<MovieFile> list) {
+        list.sort(Comparator.comparingInt(a -> getPageIndex(new File(a.getFilePath()).getName())));
+    }
+
+
+    default Integer getPageIndex(String name) {
+
+        try {
+            String target = name.toLowerCase(Locale.ROOT);
+            target = target.replaceAll("\\(", "");
+            target = target.replaceAll("\\)", "");
+            Matcher matcher = Pattern.compile("^.*?(\\d+)\\.(jpg|webp|png|jpeg)", Pattern.DOTALL).matcher(target);
+            while (matcher.find()) {
+                return Integer.parseInt(matcher.group(1));
+            }
+        } catch (Exception e) {
+
+        }
+        return 9999999;
+    }
+
+    MovieFile getCover(Integer cartoonId);
 
     MovieFile newLocalTvFile(Integer libraryId, File file);
 
@@ -188,6 +218,10 @@ public interface IMovieFileService extends IService<MovieFile> {
 
     MovieFile getByMovieIdAndFileName(Integer movieId, String fileName);
 
+    AbstractTaskManager getDataUpdateTaskManager();
+
+    BaseTask updateCartoonPageInfo(Integer id);
+
     List<MovieFile> selectByOnlyTvId(Integer tvId);
 
     MovieFile getByOnlyTvIdAndType(Integer tvId, MovieFileTypeEnum... movieFileTypeEnum);
@@ -195,5 +229,12 @@ public interface IMovieFileService extends IService<MovieFile> {
     List<MovieFile> selectByOnlyTvIdAndType(Integer tvId, MovieFileTypeEnum... movieFileTypeEnum);
 
     List<MovieFile> selectByOnlyTvIdAndSeasonId(Integer tvId, Integer tvSeasonId);
+
     List<MovieFile> selectByOnlyTvIdAndSeasonIdAndType(Integer tvId, Integer tvSeasonId, MovieFileTypeEnum... movieFileTypeEnum);
+
+    void removeByCartoonId(Integer cartoonId);
+
+    MovieFile saveLocalPage(Integer cartoonId, File cartoonPageFile, Integer libraryId);
+
+    MovieFile getByCartoonIdAndFileName(Integer cartoonId, String cartoonFileName);
 }

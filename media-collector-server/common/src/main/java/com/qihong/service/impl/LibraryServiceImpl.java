@@ -35,8 +35,6 @@ public class LibraryServiceImpl extends ServiceImpl<LibraryMapper, Library> impl
 
     @Autowired
     private IConfigService configService;
-    @Autowired
-    private ICartoonPageService cartoonPageService;
 
     @Autowired
     private ICartoonService cartoonService;
@@ -148,11 +146,11 @@ public class LibraryServiceImpl extends ServiceImpl<LibraryMapper, Library> impl
 
     private void scanCartoon(Integer id, Library library) {
         //预热所有的漫画图片
-        List<String> pageFilePathList = cartoonPageService.list(new QueryWrapper<CartoonPage>()
+        List<String> pageFilePathList = movieFileService.list(new QueryWrapper<MovieFile>()
                         .select("file_path")
                         .eq("library_id", id))
                 .stream()
-                .filter(Objects::nonNull).map(CartoonPage::getFilePath)
+                .filter(Objects::nonNull).map(MovieFile::getFilePath)
                 .filter(Objects::nonNull).toList();
         //预热所有pdf
         List<String> cartoonPdfPathList = cartoonService.list(new QueryWrapper<Cartoon>()
@@ -169,7 +167,7 @@ public class LibraryServiceImpl extends ServiceImpl<LibraryMapper, Library> impl
                     return;
                 }
                 //漫画图片
-                if (FileUtils.isImage(file.getFile())) {
+                if (FileUtils.isImage(file.getFile())||FileUtils.isVideo(file.getFile())) {
                     //已收录
                     if (pageFilePathList.contains(file.getFile().getAbsolutePath())) {
                         return;

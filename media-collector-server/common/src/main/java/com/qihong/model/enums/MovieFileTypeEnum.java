@@ -76,6 +76,7 @@ public enum MovieFileTypeEnum {
      * 视频额外的
      */
     VIDEO_OTHER(16, "视频额外的"),
+    CARTOON_PAGE(31, "漫画页"),
     UNKNOWN(99, "未知");
 //    PREVIEW_SET_ZIP(91, "预览图集合zip");
 

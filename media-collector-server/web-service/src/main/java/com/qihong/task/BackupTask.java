@@ -41,7 +41,7 @@ public class BackupTask {
     private ICartoonService cartoonService;
 
     @Autowired
-    private ICartoonPageService cartoonPageService;
+    private IMovieFileService cartoonPageService;
 
     @Autowired
     private AsyncHandleService asyncHandleService;
@@ -310,14 +310,14 @@ public class BackupTask {
                                 defaultProgressHandler);
                     }
                     //上传图片漫画
-                    List<CartoonPage> cartoonPageList = cartoonPageService.list(new QueryWrapper<CartoonPage>()
+                    List<MovieFile> cartoonPageList = cartoonPageService.list(new QueryWrapper<MovieFile>()
                             .eq("library_id", library.getId())
                             .and(v -> v.or(vv -> vv.exists("select id from resource_backup where resource_backup.uuid=cartoon_page.uuid and file_type=3 and (upload_status=1 or move_status=1)"))
                                     .or(vv -> vv.notExists("select id from resource_backup where resource_backup.uuid=cartoon_page.uuid and file_type=3")))
                             .orderByAsc("create_time")
                     );
 
-                    for (CartoonPage cartoonPage : cartoonPageList) {
+                    for (MovieFile cartoonPage : cartoonPageList) {
                         if (!BaiDuYunService.backupData) {
                             break;
                         }
