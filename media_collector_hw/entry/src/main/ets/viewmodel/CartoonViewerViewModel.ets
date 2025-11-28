@@ -10,7 +10,6 @@ import _ from '@wolfx/lodash';
 import { logInfo } from '../utils/LogUtils';
 import { LogConstants } from '../common/LogConstants';
 import { HttpCancel } from '../utils/HttpUtil';
-import { hidebug } from '@kit.PerformanceAnalysisKit';
 
 /**
  * 弹出框类型
@@ -31,13 +30,12 @@ export class CartoonViewerViewModel {
    * 进度条
    */
   progress: number = 0;
-
-   pntX: number = 0;
-   pntY: number = 0;
-   curScale: number = 1;
-   preScale: number = 1;
-   offsetX: number = 0;
-   offsetY: number = 0;
+  pntX: number = 0;
+  pntY: number = 0;
+  curScale: number = 1;
+  preScale: number = 1;
+  offsetX: number = 0;
+  offsetY: number = 0;
   matrix: matrix4.Matrix4Transit = matrix4.identity()
     .translate({ x: this.offsetX, y: this.offsetY })
     .scale({ x: this.curScale, y: this.curScale });
@@ -107,21 +105,20 @@ export class CartoonViewerViewModel {
       this.initParentCartoon()
       return;
     }
+    let pageList = this.data.pageList!.filter(v => !v.isVideo)
 
-
-    this.pageData.setData(this.data.pageList!.map(v => {
+    this.pageData.setData(pageList!.map(v => {
       return _.assign(new CartoonPageShowVO(), v);
     }))
-    this.pageTotal = this.data.pageList!.length
+    this.pageTotal = pageList!.length
 
 
     if (cartoonViewVO.pageId) {
-      let index = this.data.pageList!.findIndex(v => v.id === cartoonViewVO.pageId)
+      let index = pageList!.findIndex(v => v.id === cartoonViewVO.pageId)
       this.scroller.scrollToIndex(index, false)
       this.initialIndex = index;
     } else {
-      let index = this.data.pageList!.findIndex(v => v.id ===
-      this.data.lastViewPageId)
+      let index = pageList!.findIndex(v => v.id === this.data.lastViewPageId)
       logInfo(LogConstants.viewer, `index IS ${index}`)
       this.scroller.scrollToIndex(index, false)
       this.initialIndex = index;
