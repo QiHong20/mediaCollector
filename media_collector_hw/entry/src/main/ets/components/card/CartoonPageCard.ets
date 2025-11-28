@@ -78,7 +78,12 @@ export struct CartoonPageCard {
     Column({ space: 5 }) {
       Stack() {
         CoverImage({
-          imageUrl: ResourceService.getInstance()
+          imageUrl: this.data.isVideo?
+            ResourceService.getInstance()
+              .getMovieFilePosterUrl({
+                id: this.data.id, width: 320
+              })
+            :ResourceService.getInstance()
             .getCartoonPageUrl({
               id: this.data.cartoonId, width: 320, uuid: this.data.uuid
             }),
