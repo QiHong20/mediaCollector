@@ -71,6 +71,9 @@ public class MovieFileController extends BaseController {
     @Autowired
     private TvEpisodeController tvEpisodeController;
 
+    @Autowired
+    private CartoonController cartoonController;
+
     /**
      * 绑定
      */
@@ -287,6 +290,11 @@ public class MovieFileController extends BaseController {
             tvEpisodeInfoRequestVO.setNeedInfo(true);
             tvEpisodeInfoRequestVO.setNeedPreview(true);
             return tvEpisodeController.info(movieFile.getTvEpisodeId(), tvEpisodeInfoRequestVO);
+        } else if (movieFile.getCartoonId() != null) {
+            CartoonInfoRequestVO cartoonInfoRequestVO = new CartoonInfoRequestVO();
+            cartoonInfoRequestVO.setNeedInfo(true);
+            cartoonInfoRequestVO.setNeedPreview(true);
+            return cartoonController.info(movieFile.getCartoonId(), cartoonInfoRequestVO);
         }
         throw new ServiceException("未知的文件");
     }

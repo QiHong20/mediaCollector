@@ -117,6 +117,7 @@ export default {
         title: null,
         id: null,
         edit: false,
+        isVideo: false,
         viewed: null,
         lastViewTime: null,
         episodeName: null
@@ -175,11 +176,20 @@ export default {
       if (this.preventClickEvent) {
         return;
       }
+
+
       if (!this.isSelectMode) {
-        this.$viewerEvent.$emit("play", {
-          cartoonId: this.cartoonPage.cartoonId,
-          viewerUuid: this.cartoonPage.uuid,
-        })
+        if (this.cartoonPageData.isVideo) {
+          this.$playerEvent.$emit("play", {
+            movieFileId: this.cartoonPage.id,
+            // playList: this.playList
+          });
+        } else {
+          this.$viewerEvent.$emit("play", {
+            cartoonId: this.cartoonPage.cartoonId,
+            viewerUuid: this.cartoonPage.uuid,
+          })
+        }
       } else {
         this.selectItem();
       }
