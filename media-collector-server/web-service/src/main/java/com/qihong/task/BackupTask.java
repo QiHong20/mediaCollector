@@ -153,7 +153,7 @@ public class BackupTask {
                     List<MovieFile> movieFileList = movieFileService.list(new QueryWrapper<MovieFile>()
                             .eq("library_id", library.getId())
                             .in("type", MovieFileTypeEnum.VIDEO.getType(), MovieFileTypeEnum.VIDEO_OTHER.getType(), MovieFileTypeEnum.VIDEO_INTERVIEW.getType())
-                            .and(v -> v.or(vv -> vv.exists("select id from resource_backup where resource_backup.uuid=movie_file.uuid and file_type=91 and (upload_status=1 )"))
+                            .and(v -> v.or(vv -> vv.exists("select id from resource_backup where resource_backup.uuid=movie_file.uuid and file_type=91 and (backup_status!=2 )"))
                                     .or(vv -> vv.notExists("select id from resource_backup where resource_backup.uuid=movie_file.uuid and file_type=91")))
                             .orderByDesc("update_time")
                     );
@@ -210,7 +210,7 @@ public class BackupTask {
                             .eq("library_id", library.getId())
                             .isNotNull("bd_fs_id")
                             .in("type", MovieFileTypeEnum.VIDEO.getType(), MovieFileTypeEnum.VIDEO_OTHER.getType(), MovieFileTypeEnum.VIDEO_INTERVIEW.getType())
-                            .and(v -> v.or(vv -> vv.exists("select id from resource_backup where resource_backup.uuid=movie_file.uuid and file_type=90 and (upload_status=1 )"))
+                            .and(v -> v.or(vv -> vv.exists("select id from resource_backup where resource_backup.uuid=movie_file.uuid and file_type=90 and (backup_status!=2 )"))
                                     .or(vv -> vv.notExists("select id from resource_backup where resource_backup.uuid=movie_file.uuid and file_type=90")))
                             .orderByDesc("update_time")
                     );
@@ -272,7 +272,7 @@ public class BackupTask {
                 case MOVIE, TV -> {
                     List<MovieFile> movieFileList = movieFileService.list(new QueryWrapper<MovieFile>()
                             .eq("library_id", library.getId())
-                            .and(v -> v.or(vv -> vv.exists("select id from resource_backup where resource_backup.uuid=movie_file.uuid and file_type=1 and (upload_status=1 or move_status=1)"))
+                            .and(v -> v.or(vv -> vv.exists("select id from resource_backup where resource_backup.uuid=movie_file.uuid and file_type=1 and (backup_status!=2 or(operate_status =1 or operate_status =0))"))
                                     .or(vv -> vv.notExists("select id from resource_backup where resource_backup.uuid=movie_file.uuid and file_type=1")))
                             .orderByDesc("update_time")
                     );
@@ -304,7 +304,7 @@ public class BackupTask {
 
                             .ne("type", CartoonTypeEnum.MAIN.getType())
                             .eq("file_type", CartoonFileTypeEnum.PDF.type)
-                            .and(v -> v.or(vv -> vv.exists("select id from resource_backup where resource_backup.uuid=cartoon.id and file_type=2 and (upload_status=1 or move_status=1)"))
+                            .and(v -> v.or(vv -> vv.exists("select id from resource_backup where resource_backup.uuid=cartoon.id and file_type=2 and (backup_status!=2 or(operate_status =1 or operate_status =0))"))
                                     .or(vv -> vv.notExists("select id from resource_backup where resource_backup.uuid=cartoon.id and file_type=2")))
                             .orderByAsc("create_time")
                     );
@@ -329,7 +329,7 @@ public class BackupTask {
                     //上传图片漫画
                     List<MovieFile> cartoonPageList = cartoonPageService.list(new QueryWrapper<MovieFile>()
                             .eq("library_id", library.getId())
-                            .and(v -> v.or(vv -> vv.exists("select id from resource_backup where resource_backup.uuid=movie_file.uuid and file_type=3 and (upload_status=1 or move_status=1)"))
+                            .and(v -> v.or(vv -> vv.exists("select id from resource_backup where resource_backup.uuid=movie_file.uuid and file_type=3 and (backup_status!=2 or(operate_status =1 or operate_status =0))"))
                                     .or(vv -> vv.notExists("select id from resource_backup where resource_backup.uuid=movie_file.uuid and file_type=3")))
                             .orderByAsc("create_time")
                     );

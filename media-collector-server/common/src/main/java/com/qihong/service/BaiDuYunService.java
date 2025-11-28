@@ -944,7 +944,7 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
         if (file.length() <= 0) {
             resourceBackup.setOperateStatus(BackupStatusEnum.BACKUP_FAILED.getType());
             resourceBackup.setOperateMsg("文件不能为空");
-            resourceBackup.setBackupStatus(3);
+            resourceBackup.setBackupStatus(BackupStatusEnum.BACKUP_FAILED.getType());
             this.updateBackupTask(resourceBackup);
         }
         try {
@@ -975,14 +975,12 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
                 this.upload(file, filePreUploadVO, sum, resourceBackup, progressHandler);
                 this.updateBackupTask(resourceBackup);
             }
-            resourceBackup.setOperateStatus(BackupStatusEnum.BACKUP_SUCCESS.getType());
             resourceBackup.setBackupStatus(BackupStatusEnum.BACKUP_SUCCESS.getType());
             backupTaskInfo.setBackupFileId(preUpload.stream().map(FilePreUploadVO::getFsId).map(Object::toString).collect(Collectors.joining(",")));
             this.updateBackupTask(resourceBackup);
 
         } catch (ServiceException e) {
             log.error("error is ", e);
-            resourceBackup.setOperateStatus(BackupStatusEnum.BACKUP_FAILED.getType());
             resourceBackup.setBackupStatus(BackupStatusEnum.BACKUP_FAILED.getType());
             resourceBackup.setOperateMsg(e.getMessage());
             this.updateBackupTask(resourceBackup);
@@ -1362,7 +1360,7 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
         }
         baiDuYunService.moveFile(fileUuid, fileType, backupTask.getBackupFilePath().replace("/apps/nas-tools", "/apps/nas-tools/fileRecycle"));
         backupTask = this.getBackupTask(fileUuid, fileType);
-        backupTask.setBackupStatus(0);
+        backupTask.setBackupStatus(BackupStatusEnum.NO.getType());
         backupTask.setOperate(3);
         backupTask.setOperateStatus(BackupStatusEnum.BACKUP_SUCCESS.getType());
         updateBackupTask(backupTask);

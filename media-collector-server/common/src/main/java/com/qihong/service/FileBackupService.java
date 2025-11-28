@@ -3,6 +3,7 @@ package com.qihong.service;
 import com.qihong.common.task.executor.BaseTask;
 import com.qihong.model.entity.ResourceBackup;
 import com.qihong.model.enums.BackupFileTypeEnum;
+import com.qihong.model.enums.BackupStatusEnum;
 import com.qihong.model.vo.BaseBackupTaskInfoVO;
 import com.qihong.utils.JsonUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -80,7 +81,7 @@ abstract class FileBackupService<T extends BaseBackupTaskInfoVO> {
 //            resourceBackup.setDeleteStatus(BackupStatusEnum.NO.getType());
 //            //备份
 //            resourceBackup.setUploadStatus(BackupStatusEnum.BACKUPING.getType());
-            resourceBackup.setBackupStatus(0);
+            resourceBackup.setBackupStatus(BackupStatusEnum.NO.getType());
             resourceBackup.setOperate(0);
             resourceBackup.setOperateStatus(0);
             this.getBackupTaskInfo(resourceBackup);
