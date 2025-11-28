@@ -977,7 +977,10 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
                 this.updateBackupTask(resourceBackup);
             }
             resourceBackup.setBackupStatus(BackupStatusEnum.BACKUP_SUCCESS.getType());
-            backupTaskInfo.setBackupFileId(preUpload.stream().map(FilePreUploadVO::getFsId).map(Object::toString).collect(Collectors.joining(",")));
+            log.info("preUpload is ,{}", JsonUtils.toJson(backupTaskInfo));
+            backupTaskInfo.setBackupFileId(preUpload.stream()
+                    .map(FilePreUploadVO::getFsId)
+                    .map(Object::toString).collect(Collectors.joining(",")));
             this.updateBackupTask(resourceBackup);
 
         } catch (ServiceException e) {
@@ -998,7 +1001,7 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
         if (isEmpty(filePreUploadVO.getBlockList())) {
             throw new RuntimeException("未知情况");
         }
-        if (filePreUploadVO.getUploaded()) {
+        if (filePreUploadVO.getUploaded() && filePreUploadVO.getFsId() != null) {
             return;
         }
 
@@ -1058,11 +1061,10 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
             throw new RuntimeException(e);
         }
         filePreUploadVO.setUploaded(true);
-        this.updateBackupTask(resourceBackup);
         CreateFileResponseVO createFileResponseVO = this.createFileApi(filePreUploadVO);
         log.info("上传成功:{}", JsonUtils.toJson(createFileResponseVO));
         addUploadLog(filePreUploadVO, createFileResponseVO);
-
+        this.updateBackupTask(resourceBackup);
         filePreUploadVO.setFsId(createFileResponseVO.getFsId());
 
 //TODO 更新任务进度        updateBackupTask(fileUuid,);
