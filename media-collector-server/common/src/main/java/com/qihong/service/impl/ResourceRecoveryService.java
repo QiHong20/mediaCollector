@@ -114,7 +114,7 @@ public class ResourceRecoveryService {
                 try {
 
                     BackupFileTypeEnum backupFileTypeEnum;
-                    if (movieFile.getMovieFileTypeEnum() == MovieFileTypeEnum.CARTOON_PAGE && movieFile.getSourceTypeEnum() == MovieFileSourceEnum.PART) {
+                    if (movieFile.getSourceTypeEnum() == MovieFileSourceEnum.PART) {
                         backupFileTypeEnum = BackupFileTypeEnum.CARTOON;
                     } else {
                         backupFileTypeEnum = BackupFileTypeEnum.MOVIE_FILE;

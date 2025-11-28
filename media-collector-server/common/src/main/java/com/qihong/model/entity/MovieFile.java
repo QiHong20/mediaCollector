@@ -306,7 +306,7 @@ public class MovieFile {
         } else if (FileUtils.isSubtitle(file)) {
             movieFile.setType(MovieFileTypeEnum.SUBTITLE.getType());
         } else if (FileUtils.isImage(file)) {
-            movieFile.setType(MovieFileTypeEnum.MOVIE_IMAGE.getType());
+            movieFile.setType(MovieFileTypeEnum.IMAGE.getType());
         } else if (FileUtils.isVideo(file)) {
             movieFile.setType(MovieFileTypeEnum.VIDEO.getType());
         } else {

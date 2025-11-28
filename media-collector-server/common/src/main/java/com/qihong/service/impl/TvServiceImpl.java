@@ -136,23 +136,6 @@ public class TvServiceImpl extends ServiceImpl<TvMapper, Tv>
     @Autowired
     private WebsocketService websocketService;
 
-    private Tv addTv(Integer libraryId, File tvDirectory) {
-        log.info("发现一部电视剧：{},正在录入", tvDirectory.getAbsolutePath());
-        //保存tv对象
-        Tv tv = new Tv();
-        //文件名
-        tv.setOriginalFileName(tvDirectory.getName());
-        tv.setOriginalFilePath(tvDirectory.getAbsolutePath());
-        tv.setFilePath(tvDirectory.getAbsolutePath());
-        tv.setFileName(tvDirectory.getName());
-        tv.setParentFilePath(tvDirectory.getParentFile().getAbsolutePath());
-        tv.setNewParentFilePath(tv.getParentFilePath());
-        //获取影片名
-        tv.setTitle(tvDirectory.getName());
-        tv.setLibraryId(libraryId);
-        tvService.save(tv);
-        return tv;
-    }
 
     @Override
     @Transactional
@@ -165,29 +148,6 @@ public class TvServiceImpl extends ServiceImpl<TvMapper, Tv>
         entitySimilarityFeatureService.removeByLibraryIdAndEntityId(tvDb.getLibraryId(), tvId);
     }
 
-    /**
-     * 新增一个电视剧，单个文件夹
-     * 单独事务
-     *
-     * @param libraryId 库id
-     * @param directory 文件夹
-     */
-    @Override
-    @Transactional(isolation = Isolation.READ_COMMITTED, propagation = Propagation.REQUIRES_NEW)
-    public Tv newTv(Integer libraryId, File directory) {
-        Tv tv = tvService.getByFilePath(directory.getAbsolutePath());
-
-        if (tv == null) {
-            log.info("文件系统发现新电视剧：{}", directory.getName());
-            //生成tv对象
-            tv = this.addTv(libraryId, directory);
-            tv.setIsNew(true);
-        }
-        //收集电视剧文件
-        tvService.collectTvFile(tv.getId());
-        return tv;
-
-    }
 
     @Override
     public void edit(TvUpdateRequestVO tvUpdateRequestVO) {

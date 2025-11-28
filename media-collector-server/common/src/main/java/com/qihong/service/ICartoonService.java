@@ -45,9 +45,7 @@ public interface ICartoonService extends IService<Cartoon>, IComputeSimilaritySe
 
 
 
-    void newCartoon(Integer libraryId, File file);
 
-    void newCartoonPage(Integer libraryId, File file);
 
     /**
      * 猜测漫画封面

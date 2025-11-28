@@ -20,11 +20,6 @@ public interface ITvService extends IService<Tv>, IComputeSimilarityService {
     @Transactional
     void markNeedAnalysisSimilarity(Integer tvId);
 
-    /**
-     * 新的电视剧
-     */
-    Tv newTv(Integer libraryId, File videoFile);
-
     MovieFile newTvFile(Integer libraryId, File file);
 
     void analysisMovieFile(Integer movieFileId);

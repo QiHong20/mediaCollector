@@ -253,7 +253,7 @@ public class TvSeasonServiceImpl extends ServiceImpl<TvSeasonMapper, TvSeason>
         }
 
         if (movieFile == null) {
-            movieFile = movieFileService.getByTvSeasonIdAndType(tvSeasonId, MovieFileTypeEnum.MOVIE_IMAGE);
+            movieFile = movieFileService.getByTvSeasonIdAndType(tvSeasonId, MovieFileTypeEnum.IMAGE);
         }
 
         if (movieFile != null) {

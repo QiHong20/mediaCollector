@@ -338,7 +338,7 @@ public class TvEpisodeServiceImpl extends ServiceImpl<TvEpisodeMapper, TvEpisode
     public ResponseEntity<byte[]> getPosterResponse(Integer tvEpisodeId, Integer width, Double quality) {
         MovieFile movieFile = movieFileService.getByTvEpisodeIdAndType(tvEpisodeId, MovieFileTypeEnum.POSTER);
         if (movieFile == null) {
-            movieFile = movieFileService.getByTvEpisodeIdAndType(tvEpisodeId, MovieFileTypeEnum.MOVIE_IMAGE);
+            movieFile = movieFileService.getByTvEpisodeIdAndType(tvEpisodeId, MovieFileTypeEnum.IMAGE);
         }
 
         if (movieFile != null) {
@@ -370,7 +370,7 @@ public class TvEpisodeServiceImpl extends ServiceImpl<TvEpisodeMapper, TvEpisode
             movieFile = movieFileService.getByTvEpisodeIdAndType(tvEpisodeId, MovieFileTypeEnum.JACKET_IMG);
         }
         if (movieFile == null) {
-            movieFile = movieFileService.getByTvEpisodeIdAndType(tvEpisodeId, MovieFileTypeEnum.MOVIE_IMAGE);
+            movieFile = movieFileService.getByTvEpisodeIdAndType(tvEpisodeId, MovieFileTypeEnum.IMAGE);
         }
         if (movieFile != null) {
             return resourceService.getImageByteData(movieFile.getUuid(), width, quality);

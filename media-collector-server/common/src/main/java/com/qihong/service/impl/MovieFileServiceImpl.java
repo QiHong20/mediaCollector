@@ -833,7 +833,7 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
         MovieFile movieFile = getMovieFile(movieFileId);
         switch (movieFile.getMovieFileTypeEnum()) {
             //图片文件
-            case LOGO, POSTER, MOVIE_IMAGE, JACKET_IMG, CLEAR_LOGO, DISC, KEYART, FANART, BANNER, THUMB -> {
+            case LOGO, POSTER, IMAGE, JACKET_IMG, CLEAR_LOGO, DISC, KEYART, FANART, BANNER, THUMB -> {
                 try {
                     ImageMetaInfo imageMetaInfo = ImageUtils.getImageMetaInfo(movieFile.getFilePath());
                     movieFile.setWidth(imageMetaInfo.getWidth());
@@ -1164,7 +1164,7 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
                         String eNumber = "S" + StringUtils.leftPad(tvSeason.getNumber() + "", 2, "0") + "E" + StringUtils.leftPad(tvEpisode.getNumber() + "", 2, "0");
 
                         switch (movieFile.getMovieFileTypeEnum()) {
-                            case VIDEO, MOVIE_IMAGE ->
+                            case VIDEO, IMAGE ->
                                     newFileName = StringUtils.trim(StringUtils.substring(tv.getTitle(), 0, 30)) + " - " + eNumber + " - " + StringUtils.trim(StringUtils.substring(tvEpisode.getTitle(), 0, 30));
                             case BACKGROUND ->
                                     newFileName = StringUtils.trim(StringUtils.substring(tv.getTitle(), 0, 30)) + " - " + eNumber + " - " + StringUtils.trim(StringUtils.substring(tvEpisode.getTitle(), 0, 30)) + " - background";
@@ -1228,7 +1228,7 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
             case THUMB -> tail = "-thumb";
             case CLEAR_LOGO -> tail = "-clearlogo";
             case LOGO -> tail = "-logo";
-            case MOVIE_IMAGE -> tail = "-image";
+            case IMAGE -> tail = "-image";
             case VIDEO_OTHER -> tail = "-other";
             case VIDEO_INTERVIEW -> tail = "-interview";
             case SUBTITLE -> {

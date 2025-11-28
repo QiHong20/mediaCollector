@@ -22,13 +22,11 @@ import com.qihong.utils.*;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.apache.commons.collections4.CollectionUtils;
-import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -377,136 +375,12 @@ public class CartoonServiceImpl extends ServiceImpl<CartoonMapper, Cartoon> impl
         cartoonService.setCartoonDownloaded(cartoonId, DownloadedEnum.DONE);
     }
 
-    @Override
-    @Transactional(isolation = Isolation.READ_COMMITTED)
-    public void newCartoon(Integer libraryId, File cartoonDirectory) {
-
-        if (FileUtils.isDirectory(cartoonDirectory)) {
-            //图片漫画
-            this.newDirectoryCartoon(libraryId, cartoonDirectory);
-        } else if (FileUtils.isPdf(cartoonDirectory)) {
-            //pdf漫画
-            this.newPdfCartoon(libraryId, cartoonDirectory);
-        }
 
 
-    }
-
-    private void newPdfCartoon(Integer libraryId, File cartoonDirectory) {
-        Cartoon cartoonDb = cartoonService.getByFilePath(cartoonDirectory.getAbsolutePath());
-        if (cartoonDb != null) {
-            return;
-        }
-        //漫画名称通过文件夹获取
-        Cartoon cartoon = new Cartoon();
-        cartoon.setSource(CartoonSourceEnum.LOCAL.getType());
-        cartoon.wrap(cartoonDirectory);
-        cartoon.setLibraryId(libraryId);
-
-        File[] files = cartoonDirectory.getParentFile().listFiles(FileUtils::isCartoonInfoFile);
-        //检测统计目录是否存在info文件
-        if (Objects.equals(ArrayUtils.getLength(files), 1)) {
-            assert files != null;
-            cartoon.setInfoFilePath(files[0].getAbsolutePath());
-        }
-        cartoon.setFileType(CartoonFileTypeEnum.PDF.type);
-        cartoonService.save(cartoon);
-
-        cartoonService.updateFromNfo(cartoon.getId(), false);
 
 
-        PdfUtils.PdfDataVO analysis = PdfUtils.analysis(cartoonDirectory);
-        for (int i = 1; i <= analysis.getList().size(); i++) {
-            PdfUtils.PdfDataVO.PdfImageInfoVO pdfImageInfoVO = analysis.getList().get(i - 1);
-
-            MovieFile movieFile = movieFileCreatorService.newPdfCartoonPageFile(cartoon.getId(), i, pdfImageInfoVO, analysis, libraryId);
-            asyncHandleService.waitTimeAsyncHandle((o) -> dataUpdateTaskManager.addTask(movieFileService.updateCartoonPageInfo(movieFile.getId())), 10000);
-        }
 
 
-        log.info("添加一个漫画：{}", cartoon.getTitle());
-
-        asyncHandleService.waitTimeAsyncHandle(o -> messageService.notifyAddEntity("cartoon", cartoon.getId()), 3000);
-
-    }
-
-    private void newDirectoryCartoon(Integer libraryId, File cartoonDirectory) {
-        Cartoon cartoonDb = cartoonService.getByFilePath(cartoonDirectory.getAbsolutePath());
-        if (cartoonDb != null) {
-            this.setMovieFileBelonged(cartoonDirectory, cartoonDb.getId());
-            return;
-        }
-        //漫画名称通过文件夹获取
-        Cartoon cartoon = new Cartoon();
-        cartoon.setFileType(CartoonFileTypeEnum.IMAGE.type);
-
-        cartoon.setSource(CartoonSourceEnum.LOCAL.getType());
-        cartoon.wrap(cartoonDirectory);
-        cartoon.setLibraryId(libraryId);
-
-        File[] files = cartoonDirectory.listFiles(FileUtils::isCartoonInfoFile);
-        //检测统计目录是否存在info文件
-        if (Objects.equals(ArrayUtils.getLength(files), 1)) {
-            assert files != null;
-            cartoon.setInfoFilePath(files[0].getAbsolutePath());
-        }
-        cartoonService.save(cartoon);
-
-        cartoonService.updateFromNfo(cartoon.getId(), false);
-
-
-        this.setMovieFileBelonged(cartoonDirectory, cartoon.getId());
-        log.info("添加一个漫画：{}", cartoon.getTitle());
-        asyncHandleService.waitTimeAsyncHandle(o -> messageService.notifyAddEntity("cartoon", cartoon.getId()), 3000);
-    }
-
-    @Override
-    @Transactional(isolation = Isolation.READ_COMMITTED)
-    public void newCartoonPage(Integer libraryId, File cartoonPageFile) {
-        MovieFile cartoonPageDb = movieFileService.getByFilePath(cartoonPageFile.getAbsolutePath());
-        if (cartoonPageDb != null && cartoonPageDb.getCartoonId() != null) {
-            //已存在
-            return;
-        }
-        Integer cartoonId = getCartoonId(cartoonPageFile);
-        if (cartoonPageDb == null) {
-            //保存漫画页
-
-            MovieFile movieFile = movieFileCreatorService.newLocalCartoonFile(cartoonId, cartoonPageFile, libraryId);
-            asyncHandleService.waitTimeAsyncHandle((o) -> dataUpdateTaskManager.addTask(movieFileService.updateCartoonPageInfo(movieFile.getId())), 10000);
-            log.info("保存成功 {}", cartoonPageFile.getName());
-        }
-        if (cartoonId != null) {
-            //设置漫画页归属
-            setMovieFileBelonged(cartoonPageFile.getParentFile(), cartoonId);
-        } else {
-            asyncHandleService.newPdfCartoon(libraryId, cartoonPageFile.getParentFile());
-        }
-
-
-    }
-
-    private Integer getCartoonId(File cartoonPageFile) {
-        Cartoon cartoon = cartoonService.getByFilePath(cartoonPageFile.getParentFile().getAbsolutePath());
-
-        if (cartoon == null) {
-            return null;
-        }
-        return cartoon.getId();
-
-
-    }
-
-    private void setMovieFileBelonged(File cartoonDirectory, Integer cartoonId) {
-        List<Integer> collect = movieFileService.list(new QueryWrapper<MovieFile>()
-                        .isNull("cartoon_id")
-                        .eq("parent_file_path", cartoonDirectory.getAbsolutePath()))
-                .stream().map(MovieFile::getId).collect(Collectors.toList());
-        if (CollectionUtils.isEmpty(collect)) {
-            return;
-        }
-        movieFileService.update(new LambdaUpdateWrapper<MovieFile>().in(MovieFile::getId, collect).set(MovieFile::getCartoonId, cartoonId));
-    }
 
 
     @Override

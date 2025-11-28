@@ -51,7 +51,6 @@ public class MovieFileCreatorService {
                 return null;
             }
             MovieFile movieFile = MovieFile.from(file);
-            movieFile.setType(MovieFileTypeEnum.CARTOON_PAGE.getType());
             movieFile.setCartoonId(cartoonId);
             movieFile.setLibraryId(libraryId);
             movieFileService.save(movieFile);
@@ -73,7 +72,6 @@ public class MovieFileCreatorService {
         movieFile.setIsCover(index == 1 ? 1 : 0);
         movieFile.setCartoonPdfPos(JsonUtils.toJson(pdfImageInfoVO));
         movieFile.setSort(index);
-        movieFile.setType(MovieFileTypeEnum.CARTOON_PAGE.getType());
         movieFile.setSource(MovieFileSourceEnum.PART.getType());
         movieFileService.save(movieFile);
         resourceService.newResource(ResourceSourceTypeEnum.MOVIE_FILE, movieFile.getUuid());

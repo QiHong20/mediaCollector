@@ -416,7 +416,7 @@ public abstract class TvScraperService {
                     for (BaseTvEpisodeDetailVo episode : episodes) {
                         TvEpisode tvEpisode = tvEpisodeService.getBySeasonIdAndNumber(tvSeason.getId(), episode.getEpisodeNumber());
                         log.info("获取保存集照片({}) 海报地址", tv.getTitle());
-                        movieFileCreatorService.newWaitDownloadTvFile(tvEpisode, MovieFileTypeEnum.MOVIE_IMAGE, episode.getPosterUrl());
+                        movieFileCreatorService.newWaitDownloadTvFile(tvEpisode, MovieFileTypeEnum.IMAGE, episode.getPosterUrl());
                     }
 
                 }

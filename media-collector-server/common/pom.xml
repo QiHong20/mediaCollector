@@ -24,7 +24,7 @@
         <dependency>
             <groupId>io.milton</groupId>
             <artifactId>milton-server-ce</artifactId>
-            <version>4.0.5.2400</version>
+            <version>4.0.5.2500</version>
         </dependency>
         <dependency>
             <groupId>org.apache.lucene</groupId>
