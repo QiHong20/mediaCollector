@@ -16,7 +16,7 @@ public class BaiDuYunServiceTests {
     private BaiDuYunService baiDuYunService;
 
     @Autowired
-    private ICartoonPageService cartoonPageService;
+    private IMovieFileService cartoonPageService;
 
     @Autowired
     private ICartoonService cartoonService;

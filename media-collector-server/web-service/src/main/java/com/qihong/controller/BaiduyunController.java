@@ -35,7 +35,7 @@ public class BaiduyunController extends BaseController {
     private ICartoonService cartoonService;
 
     @Autowired
-    private ICartoonPageService cartoonPageService;
+    private IMovieFileService cartoonPageService;
 
     @Autowired
     private IMovieFileService movieFileService;

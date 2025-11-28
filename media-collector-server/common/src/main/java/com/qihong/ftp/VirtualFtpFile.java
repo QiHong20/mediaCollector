@@ -1,31 +1,26 @@
 package com.qihong.ftp;
 
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.qihong.model.entity.*;
-import com.qihong.model.enums.BackupFileTypeEnum;
 import com.qihong.model.enums.CartoonFileTypeEnum;
 import com.qihong.model.enums.CartoonTypeEnum;
 import com.qihong.model.vo.ActorVO;
 import com.qihong.model.vo.CartoonVO;
 import com.qihong.model.vo.MovieVO;
 import com.qihong.service.*;
-import com.qihong.service.impl.ResourceServiceImpl;
-import com.qihong.utils.BeanUtils;
 import com.qihong.utils.SpringContextUtils;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.codec.binary.Base64;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.ftpserver.ftplet.FtpFile;
-import org.jetbrains.annotations.NotNull;
 
-import java.io.*;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Slf4j
 public class VirtualFtpFile implements FtpFile {
@@ -61,23 +56,10 @@ public class VirtualFtpFile implements FtpFile {
         return virtualFtpFile;
     }
 
-    public static VirtualFtpFile from(CartoonPage cartoonPage) {
-
-        VirtualFtpFile virtualFtpFile = new VirtualFtpFile();
-        virtualFtpFile.isCartoonPage = true;
-        virtualFtpFile.fileName = cartoonPage.getFileName();
-        if (cartoonPage.getFileSize() != null) {
-            virtualFtpFile.fileSize = cartoonPage.getFileSize();
-        } else {
-            virtualFtpFile.fileSize = 1L;
-        }
-        virtualFtpFile.uuid = cartoonPage.getUuid();
-        return virtualFtpFile;
-    }
 
     public static VirtualFtpFile from(MovieFile movieFile) {
         VirtualFtpFile virtualFtpFile = new VirtualFtpFile();
-        switch (movieFile.getMovieFileType()) {
+        switch (movieFile.getMovieFileTypeEnum()) {
             case POSTER -> {
                 virtualFtpFile.fileName = "poster.jpg";
             }
@@ -316,7 +298,7 @@ public class VirtualFtpFile implements FtpFile {
                     if (cartoon.getTypeEnum() == CartoonTypeEnum.EPISODE
                             || cartoon.getTypeEnum() == CartoonTypeEnum.NORMAL
                             || pathLength == 5) {
-                        ICartoonPageService cartoonPageService = SpringContextUtils.getBean(ICartoonPageService.class);
+                        IMovieFileService cartoonPageService = SpringContextUtils.getBean(IMovieFileService.class);
                         if (pathLength == 5) {
                             cartoon = cartoonService.getByLibraryIdAndTitle(library.getId(), pathArr[4]);
                         }
@@ -328,7 +310,7 @@ public class VirtualFtpFile implements FtpFile {
                             return List.of(VirtualFtpFile.from(cartoon));
                         } else {
                             //获取影片文件
-                            List<CartoonPage> cartoonPageList = cartoonPageService.selectByCartoonId(cartoon.getId());
+                            List<MovieFile> cartoonPageList = cartoonPageService.selectByCartoonId(cartoon.getId());
 
                             return cartoonPageList
                                     .stream()
@@ -475,15 +457,7 @@ public class VirtualFtpFile implements FtpFile {
 //
 //        // 动态inputstream
 
-        if (isCartoonPage) {
-            ICartoonPageService cartoonPageService = SpringContextUtils.getBean(ICartoonPageService.class);
-
-            byte[] byteByUuid = cartoonPageService.getByteByUuid(uuid);
-
-            ByteArrayInputStream byteArrayInputStream = new ByteArrayInputStream(byteByUuid);
-            byteArrayInputStream.skip(offset);
-            return byteArrayInputStream;
-        } else if (isPdfCartoon) {
+        if (isPdfCartoon) {
             ICartoonService cartoonService = SpringContextUtils.getBean(ICartoonService.class);
             InputStream is = cartoonService.getPdfInputStream(Integer.parseInt(this.uuid));
             is.skip(offset);

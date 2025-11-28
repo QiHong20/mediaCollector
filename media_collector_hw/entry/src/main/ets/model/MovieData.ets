@@ -369,6 +369,7 @@ export class MovieListRequestVO extends PageRequest {
   exclude?: number;
   genreIdList?: number[];
   tagIdList?: number[];
+  queryMode?:string;
   actorIdList?: number[];
   notActorIdList?: number[];
   actorList?: string[];

@@ -5,9 +5,9 @@ import com.qihong.common.task.executor.AbstractTaskManager;
 import com.qihong.common.task.executor.DownloadTaskManager;
 import com.qihong.model.entity.CartoonSpider;
 import com.qihong.model.mapper.CartoonSpiderMapper;
-import com.qihong.service.ICartoonPageService;
 import com.qihong.service.ICartoonService;
 import com.qihong.service.ICartoonSpiderService;
+import com.qihong.service.IMovieFileService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -20,7 +20,7 @@ import org.springframework.stereotype.Service;
 public class CartoonSpiderServiceImpl extends ServiceImpl<CartoonSpiderMapper, CartoonSpider> implements ICartoonSpiderService {
 
     @Autowired
-    private ICartoonPageService cartoonPageService;
+    private IMovieFileService cartoonPageService;
 
     @Autowired
     private ICartoonService cartoonService;

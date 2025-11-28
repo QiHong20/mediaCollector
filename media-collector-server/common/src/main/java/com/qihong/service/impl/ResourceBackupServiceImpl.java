@@ -1,15 +1,17 @@
 package com.qihong.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.qihong.exception.ServiceException;
 import com.qihong.model.entity.ResourceBackup;
 import com.qihong.model.enums.BackupStatusEnum;
 import com.qihong.model.mapper.ResourceBackupMapper;
 import com.qihong.service.IResourceBackupService;
+import org.apache.commons.collections.CollectionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -31,6 +33,13 @@ public class ResourceBackupServiceImpl extends ServiceImpl<ResourceBackupMapper,
     }
 
     @Override
+    public List<ResourceBackup> getByInUuidAndFileType(List<String> fileUuid, Integer fileType) {
+        fileUuid.add("-1");
+
+        return resourceBackupService.list(new QueryWrapper<ResourceBackup>().in("uuid", fileUuid).eq("file_type", fileType));
+    }
+
+    @Override
     public boolean isBackuped(String uuid, Integer type) {
         ResourceBackup byUuidAndFileType = resourceBackupService.getByUuidAndFileType(uuid, type);
 
@@ -47,11 +56,11 @@ public class ResourceBackupServiceImpl extends ServiceImpl<ResourceBackupMapper,
             return;
         }
         if (Objects.equals(resourceBackup.getBackupStatus(), 1)) {
-            throw new ServiceException("文件正在备份中");
+            return;
 
         }
         if (resourceBackup.isBackuped()) {
-            throw new ServiceException("文件已备份");
+            return;
         }
 
         ResourceBackup resourceBackupUpdate = new ResourceBackup();
@@ -85,6 +94,31 @@ public class ResourceBackupServiceImpl extends ServiceImpl<ResourceBackupMapper,
         resourceBackupUpdate.setOperateStatus(0);
         resourceBackupUpdate.setId(byUuidAndFileType.getId());
         resourceBackupService.updateById(resourceBackupUpdate);
+    }
+
+    @Override
+    public void setNeedDeleteBatch(List<String> uuids, Integer type) {
+//        List<ResourceBackup> byUuidAndFileType = resourceBackupService.getByInUuidAndFileType(uuids, type);
+//        for (String uuid : uuids) {
+//            Optional<ResourceBackup> any = byUuidAndFileType.stream().filter(resourceBackup -> resourceBackup.getUuid().equals(uuid)).findAny();
+//            if (any.isPresent()) {
+//                ResourceBackup resourceBackup = any.get();
+//                ResourceBackup resourceBackupUpdate = new ResourceBackup();
+//                resourceBackupUpdate.setDeleteStatus(BackupStatusEnum.BACKUPING.getType());
+//                resourceBackupUpdate.setId(resourceBackup.getId());
+//                resourceBackupService.updateById(resourceBackupUpdate);
+//            }
+//        }
+        if (CollectionUtils.isEmpty(uuids)) {
+            return;
+        }
+
+        resourceBackupService.update(new LambdaUpdateWrapper<ResourceBackup>()
+                .in(ResourceBackup::getUuid, uuids)
+                .eq(ResourceBackup::getFileType, type)
+                .set(ResourceBackup::getOperate, 3)
+                .set(ResourceBackup::getOperateStatus, 0));
+
     }
 }
 

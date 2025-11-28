@@ -3,10 +3,8 @@ package com.qihong.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.qihong.common.task.FfmpegTask;
 import com.qihong.common.task.executor.BaseTask;
 import com.qihong.exception.ServiceException;
-import com.qihong.interceptor.LogInterceptor;
 import com.qihong.model.entity.*;
 import com.qihong.model.enums.*;
 import com.qihong.model.mapper.MovieFileMapper;
@@ -16,26 +14,19 @@ import com.qihong.utils.*;
 import com.qihong.websocket.WebsocketService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.binary.Base64;
-import org.apache.commons.codec.digest.DigestUtils;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.CacheControl;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Objects;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.TimeUnit;
+import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
@@ -49,7 +40,14 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
     private IMovieFileService movieFileService;
 
     @Autowired
-    private CommonFileCacheService commonFileCacheService;
+    private MovieFileCreatorService movieFileCreatorService;
+
+    @Autowired
+    private ICartoonService cartoonService;
+
+
+    @Autowired
+    private CartoonPageFileCacheService cartoonPageFileCacheService;
 
     @Autowired
     private BaiDuYunService baiDuYunService;
@@ -242,7 +240,7 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
         movieFile.setTvEpisodeId(movieFileBindRequestVO.getTvEpisodeId());
         movieFileService.updateById(movieFile);
 
-        if (movieFile.getMovieFileType() == MovieFileTypeEnum.SUBTITLE) {
+        if (movieFile.getMovieFileTypeEnum() == MovieFileTypeEnum.SUBTITLE) {
             SubtitleInfo subtitleInfo = new SubtitleInfo();
             subtitleInfo.setFormat(".srt");
             subtitleInfo.setMovieId(movieFileBindRequestVO.getMovieId());
@@ -266,84 +264,21 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
         return movieFileService.list(new QueryWrapper<MovieFile>().in("md5", md5List));
     }
 
-    /**
-     * @param movieFileId 电影文件id
-     * @param width       -1 表示原始宽度
-     * @param quality     0-1 质量
-     */
-    @Override
-    public ResponseEntity<byte[]> getPosterResponse(Integer movieFileId, Integer width, Double quality) {
 
-        MoviePreview moviePreview = moviePreviewService.getByMovieFileIdAndRole(movieFileId, MoviePreviewRoleEnum.PART);
-        if (moviePreview != null) {
-            return resourceService.getImageByteData(moviePreview.getUuid(), width, quality);
-//            if (!response.hasBody()) {
-//                moviePreview = moviePreviewService.getByMovieFileIdAndRole(movieFileId, MoviePreviewRoleEnum.PART);
-//                if (moviePreview != null) {
-//                    response = resourceService.getImageByteData(moviePreview.getUuid(), width, quality);
-//                }
-//            }
-        }
-        return ResponseEntity.notFound().build();
-    }
 
-    @Override
-    public ResponseEntity<byte[]> getPreviewResponse(Integer movieFileId, Integer width, Double quality) {
-        MoviePreview moviePreview = moviePreviewService.getByMovieFileIdAndRole(movieFileId, MoviePreviewRoleEnum.PREVIEW);
-        if (moviePreview != null) {
-            return moviePreviewService.getVideoPreviewResponse(moviePreview.getId());
-        }
-        return ResponseEntity.notFound().build();
-    }
+
 
     @Override
     public MovieFile getByMovieIdAndFileName(Integer movieId, String fileName) {
         return movieFileService.getOne(new QueryWrapper<MovieFile>().eq("movie_id", movieId).eq("file_name", fileName));
     }
 
-    @Override
-    public ResponseEntity<byte[]> getPreviewSecondResponse(Integer movieFileId, Integer seconds, Integer width, Double quality) {
-
-        MovieFile movieFile = movieFileService.getById(movieFileId);
-        String cacheId = DigestUtils.md5Hex(LogInterceptor.getUrl() + "?" + LogInterceptor.getQuery());
-        byte[] result = commonFileCacheService.getBytes(cacheId, key -> {
-
-            String filePath = movieFile.getFilePath();
-            if (!FileUtils.isExist(movieFile.getFilePath())) {
-                filePath = "http://127.0.0.1:9099/api/movie/stream/play/" + movieFile.getId();
-            }
-            File tempFile = FileUtils.createTempFile(UuidUtils.getStringUuid(), ".webp");
-            tempFile.deleteOnExit();
-            CountDownLatch cdl = new CountDownLatch(1);
-
-            FfmpegTask ffmpegTask = ffmpegService.generateVideoImage(filePath, seconds, tempFile);
-            ffmpegTask.successHandle((o) -> {
-                cdl.countDown();
-            });
-            asyncHandleService.runFastFfmpegTask(ffmpegTask);
-            try {
-                cdl.await(20, TimeUnit.SECONDS);
-                return FileUtils.toBytes(tempFile);
-            } catch (InterruptedException e) {
-                throw new RuntimeException(e);
-            }
-
-        });
-
-
-        if (result == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok().contentType(MediaType.parseMediaType("image/webp")).cacheControl(CacheControl.maxAge(60, TimeUnit.DAYS)).body(result);
-
-
-    }
 
     @Override
     @Transactional
     public void unbind(Integer movieFileId) {
         MovieFile movieFile = movieFileService.getById(movieFileId);
-        if (movieFile.getMovieFileType() == MovieFileTypeEnum.SUBTITLE) {
+        if (movieFile.getMovieFileTypeEnum() == MovieFileTypeEnum.SUBTITLE) {
             List<SubtitleInfo> subtitleInfos = subtitleInfoService.selectByMovieFileId(movieFileId);
             subtitleInfos.forEach(subtitleInfoService::removeById);
 
@@ -368,7 +303,7 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
     public MovieFile addSubtitle(MovieFileAddSubtitleRequestVO movieFileAddSubtitleRequestVO) {
         MovieFile movieFile = movieFileService.getById(movieFileAddSubtitleRequestVO.getMovieFileId());
         ValidateUtils.notNull(movieFile, "未找到");
-        MovieFile subtitleFile = movieFileService.newUploadMovieFile(movieFile.getLibraryId(), movieFileAddSubtitleRequestVO.getFileName(), Base64.decodeBase64(movieFileAddSubtitleRequestVO.getFileData()));
+        MovieFile subtitleFile = movieFileCreatorService.newUploadMovieFile(movieFile.getLibraryId(), movieFileAddSubtitleRequestVO.getFileName(), Base64.decodeBase64(movieFileAddSubtitleRequestVO.getFileData()));
         MovieFileBindRequestVO movieFileBindRequestVO = new MovieFileBindRequestVO();
         movieFileBindRequestVO.setMovieId(movieFile.getMovieId());
         movieFileBindRequestVO.setMovieFileId(subtitleFile.getId());
@@ -439,6 +374,50 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
                 .in("type", collect)
                 .orderByAsc("sort"));
         return movieFiles;
+    }
+
+    @Override
+    public void removeByCartoonId(Integer cartoonId) {
+        List<MovieFile> cartoonPageList = movieFileService.selectByCartoonId(cartoonId);
+        resourceBackupService.setNeedDeleteBatch(cartoonPageList.stream().map(MovieFile::getUuid).collect(Collectors.toList()), BackupFileTypeEnum.MOVIE_FILE.getType());
+        movieFileService.remove(new QueryWrapper<MovieFile>().eq("cartoon_id", cartoonId));
+    }
+
+    @Override
+    public MovieFile getByCartoonIdAndFileName(Integer cartoonId, String fileName) {
+        return movieFileService.getOne(new QueryWrapper<MovieFile>().eq("cartoon_id", cartoonId).eq("file_name", fileName));
+    }
+
+
+    @Override
+    public BaseTask updateCartoonPageInfo(Integer id) {
+        return new BaseTask() {
+            @Override
+            public Object task() throws InterruptedException {
+                MovieFile cartoonPage = movieFileService.getById(id);
+
+                File imageFile = new File(cartoonPage.getFilePath());
+                if (!imageFile.exists()) {
+                    return null;
+                }
+                if (cartoonPage.getWidth() != null) {
+                    return cartoonPage;
+                }
+                ImageMetaInfo imageMetaInfoByFfmpeg = ImageUtils.getImageMetaInfoByFfmpeg(imageFile);
+                cartoonPage.setHeight(imageMetaInfoByFfmpeg.getHeight());
+                cartoonPage.setWidth(imageMetaInfoByFfmpeg.getWidth());
+                cartoonPage.setFileSize(imageMetaInfoByFfmpeg.getFileSize());
+                movieFileService.updateById(cartoonPage);
+                return cartoonPage;
+
+            }
+
+            @Override
+            public String getTaskName() {
+                return "更新漫画页数据";
+            }
+
+        };
     }
 
     @Override
@@ -550,119 +529,109 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
 
 
     @Override
-    @Transactional
-    public MovieFile newLocalMovieFile(Integer movieId, File file, Integer libraryId) {
-        try {
-            if (movieFileService.countByFilePath(file.getAbsolutePath()) > 0) {
+    public List<MovieFile> selectList(MovieFileVO movieFileVO) {
+        QueryWrapper<MovieFile> queryWrapper = new QueryWrapper<>();
+        queryWrapper.in(!CollectionUtils.isEmpty(movieFileVO.getIdList()), "`movie_file`.id", movieFileVO.getIdList());
+        queryWrapper.eq(movieFileVO.getLibraryId() != null, "`movie_file`.library_id", movieFileVO.getLibraryId());
+        queryWrapper.eq(movieFileVO.getCartoonId() != null, "`movie_file`.cartoon_id", movieFileVO.getCartoonId());
+//        if (SubjectUtils.getUser() != null) {
+//            wrapper.select("movie_file.*", "( SELECT count(1) FROM user_favorite WHERE user_favorite.entity_id = movie_file.id AND user_favorite.type=3 and user_favorite.user_id=" + SubjectUtils.getUser().getId() + ") as is_favorite");
+//        }
+
+        queryWrapper.orderByAsc("file_name");
+        List<MovieFile> list = this.getBaseMapper().selectMovieFileList(queryWrapper, movieFileVO);
+        int max = list.stream().map(MovieFile::getFileName).mapToInt(StringUtils::length).max().orElse(20);
+        //        list.sort(Comparator.comparingLong(a -> getInteger(a.getFileName())));
+        list.sort(Comparator.comparing(a -> StringUtils.leftPad(getNumber(a.getFileName()), max, "0")));
+        return list;
+    }
+
+    public static String getNumber(String text) {
+        String regex = "\\d+";
+        Pattern pattern = Pattern.compile(regex);
+        Matcher matcher = pattern.matcher(text);
+
+        String number = null;
+        while (matcher.find()) {
+            number = matcher.group();
+        }
+
+        if (StringUtils.isEmpty(number)) {
+            return "";
+        }
+
+        return number;
+
+    }
+
+    @Override
+    public List<MovieFile> selectByCartoonId(Integer cartoonId) {
+        return movieFileService.list(new QueryWrapper<MovieFile>().eq("cartoon_id", cartoonId));
+    }
+
+    @Override
+    public File getFileByUuid(String uuid) {
+        return cartoonPageFileCacheService.getFileWithTempFile(uuid, uuidKey -> {
+            MovieFile cartoonPage = movieFileService.getByUuid(uuid);
+            if (cartoonPage == null
+                    || (Objects.equals(cartoonPage.getSource(), CartoonPageSourceEnum.NETWORK.getType()) && !Objects.equals(cartoonPage.getDownloaded(), DownloadedEnum.DONE.getType()))) {
                 return null;
             }
-            MovieFile movieFile = MovieFile.from(file);
-            movieFile.setMovieId(movieId);
-            movieFile.setLibraryId(libraryId);
-            movieFileService.save(movieFile);
-            resourceService.newResource(ResourceSourceTypeEnum.MOVIE_FILE, movieFile.getUuid(), file);
 
-            return movieFile;
-        } catch (Exception e) {
-            log.error("error is ", e);
-            return null;
-        }
-    }
+            byte[] binaryData = null;
 
-    @Override
-    @Transactional
-    public MovieFile newLocalTvFile(Integer libraryId, File file) {
-        try {
-            if (movieFileService.countByFilePath(file.getAbsolutePath()) > 0) {
-                return null;
+            if (cartoonPage.getSourceTypeEnum() == MovieFileSourceEnum.PART) {
+                Cartoon cartoon = cartoonService.getById(cartoonPage.getCartoonId());
+                PdfUtils.PdfDataVO.PdfImageInfoVO pdfPos = cartoonPage.getPdfPosVO();
+
+                File file = new File(cartoon.getFilePath());
+                if (file.exists()) {
+
+                    binaryData = PdfUtils.getPdfImageDataOfPage(file, pdfPos.getPage(), pdfPos.getName());
+                } else {
+                    File cartoonFile = baiDuYunService.getFile(cartoon.getId().toString(), BackupFileTypeEnum.CARTOON.getType());
+                    binaryData = PdfUtils.getPdfImageDataOfPage(cartoonFile, pdfPos.getPage(), pdfPos.getName());
+                }
+            } else {
+                File file = new File(cartoonPage.getFilePath());
+                if (file.exists()) {
+                    binaryData = FileUtils.toBytes(file);
+
+                } else if (resourceBackupService.isBackuped(cartoonPage.getUuid(), BackupFileTypeEnum.MOVIE_FILE.getType())) {
+                    File fileWithBytes = baiDuYunService.getFile(cartoonPage.getUuid(), BackupFileTypeEnum.MOVIE_FILE.getType());
+                    File tempFile = FileUtils.createTempFile();
+                    try (FileInputStream fileInputStream = new FileInputStream(fileWithBytes); FileOutputStream outputStream = new FileOutputStream(tempFile)) {
+                        IOUtils.copy(fileInputStream, outputStream);
+                    } catch (Exception e) {
+                        throw new RuntimeException(e);
+                    }
+                    return tempFile;
+                } else {
+                    throw new RuntimeException("未找到该漫画页");
+                }
             }
-            MovieFile tvFile = MovieFile.from(file);
-            tvFile.setLibraryId(libraryId);
-            movieFileService.save(tvFile);
-            resourceService.newResource(ResourceSourceTypeEnum.MOVIE_FILE, tvFile.getUuid(), file);
 
-            return tvFile;
-        } catch (Exception e) {
-            log.error("error is ", e);
+            if (binaryData != null) {
+                File tempFile = FileUtils.createTempFile();
+                FileUtils.write(binaryData, tempFile);
+                return tempFile;
+
+            }
             return null;
-        }
+
+        });
+
     }
 
     @Override
-    @Transactional
-    public MovieFile newUploadMovieFile(Integer libraryId, String fileName, byte[] data) {
-        try {
-
-            MovieFile movieFile = MovieFile.from(fileName, data);
-            movieFile.setLibraryId(libraryId);
-            movieFileService.save(movieFile);
-            resourceService.newResource(ResourceSourceTypeEnum.MOVIE_FILE, movieFile.getUuid(), data, FileUtils.getSuffixName(fileName));
-
-            return movieFile;
-        } catch (Exception e) {
-            log.error("error is ", e);
-            return null;
-        }
+    public MovieFile getCover(Integer cartoonId) {
+        return movieFileService.getOne(new QueryWrapper<MovieFile>()
+                .eq("cartoon_id", cartoonId)
+                .orderByDesc("is_cover", "sort")
+                .last("limit 1")
+        );
     }
 
-    @Override
-    public void newWaitDownloadMovieFile(Movie movie, MovieFileTypeEnum movieFileTypeEnum, String url) {
-        if (StringUtils.isEmpty(url)) {
-            return;
-        }
-        MovieFile movieFile = new MovieFile();
-        movieFile.setSource(MovieFileSourceEnum.NETWORK.getType());
-        movieFile.setType(movieFileTypeEnum.getType());
-        movieFile.setUrl(url);
-        movieFile.setMovieId(movie.getId());
-        movieFile.setLibraryId(movie.getLibraryId());
-        movieFileService.save(movieFile);
-    }
-
-    @Override
-    public void newWaitDownloadTvFile(Tv tv, MovieFileTypeEnum movieFileTypeEnum, String url) {
-        if (StringUtils.isEmpty(url)) {
-            return;
-        }
-        MovieFile movieFile = new MovieFile();
-        movieFile.setSource(MovieFileSourceEnum.NETWORK.getType());
-        movieFile.setType(movieFileTypeEnum.getType());
-        movieFile.setUrl(url);
-        movieFile.setTvId(tv.getId());
-        movieFile.setLibraryId(tv.getLibraryId());
-        movieFileService.save(movieFile);
-    }
-
-    @Override
-    public void newWaitDownloadTvFile(TvSeason tvSeason, MovieFileTypeEnum movieFileTypeEnum, String url) {
-        if (StringUtils.isEmpty(url)) {
-            return;
-        }
-        MovieFile movieFile = new MovieFile();
-        movieFile.setSource(MovieFileSourceEnum.NETWORK.getType());
-        movieFile.setType(movieFileTypeEnum.getType());
-        movieFile.setUrl(url);
-        movieFile.setTvId(tvSeason.getTvId());
-        movieFile.setTvSeasonId(tvSeason.getId());
-        movieFile.setLibraryId(tvSeason.getLibraryId());
-        movieFileService.save(movieFile);
-    }
-
-    @Override
-    public void newWaitDownloadTvFile(TvEpisode tvEpisode, MovieFileTypeEnum movieFileTypeEnum, String url) {
-        if (StringUtils.isEmpty(url)) {
-            return;
-        }
-        MovieFile movieFile = new MovieFile();
-        movieFile.setSource(MovieFileSourceEnum.NETWORK.getType());
-        movieFile.setType(movieFileTypeEnum.getType());
-        movieFile.setUrl(url);
-        movieFile.setTvId(tvEpisode.getTvId());
-        movieFile.setTvSeasonId(tvEpisode.getSeasonId());
-        movieFile.setTvEpisodeId(tvEpisode.getId());
-        movieFile.setLibraryId(tvEpisode.getLibraryId());
-        movieFileService.save(movieFile);
-    }
 
     @Override
     public void uploadBd(Integer movieFileId) {
@@ -747,7 +716,7 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
                 //封面通过背景图二分之一的形式
                 case JAVMOO, DMM_DVD, DMM_ANIMATE, DMM_RENTAL, DMM, DMM_DIGITAL_ANIMATE, DMM_MonthlyAnimech,
                      DMM_MONO_DOUJIN, DMM_DIGITAL_VIDEO -> {
-                    switch (movieFile.getMovieFileType()) {
+                    switch (movieFile.getMovieFileTypeEnum()) {
                         case POSTER -> {
                             //通过截取jacketImg的右边获取
                             MovieFile movieFileFanart = movieFileService.getByMovieIdAndTypeAndSource(movieFile.getMovieId(), MovieFileTypeEnum.JACKET_IMG, MovieFileSourceEnum.NETWORK);
@@ -825,7 +794,7 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
                 }
             }
 
-            switch (movieFile.getMovieFileType()) {
+            switch (movieFile.getMovieFileTypeEnum()) {
                 case POSTER -> movieService.refreshPoster(movie.getId());
                 case JACKET_IMG, BACKGROUND -> movieService.refreshBackground(movie.getId());
             }
@@ -859,9 +828,9 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public void updateFileInfo(Integer movieFileId) {
         MovieFile movieFile = getMovieFile(movieFileId);
-        switch (movieFile.getMovieFileType()) {
+        switch (movieFile.getMovieFileTypeEnum()) {
             //图片文件
-            case LOGO, POSTER, MOVIE_IMAGE, JACKET_IMG, CLEAR_LOGO, DISC, KEYART, FANART, BANNER, THUMB -> {
+            case LOGO, POSTER, IMAGE, JACKET_IMG, CLEAR_LOGO, DISC, KEYART, FANART, BANNER, THUMB -> {
                 try {
                     ImageMetaInfo imageMetaInfo = ImageUtils.getImageMetaInfo(movieFile.getFilePath());
                     movieFile.setWidth(imageMetaInfo.getWidth());
@@ -943,28 +912,6 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
         return movieFileService.getOne(new QueryWrapper<MovieFile>().eq("uuid", uuid));
     }
 
-    @Override
-    public byte[] getBytesByUuid(String uuid) {
-        MovieFile movieFile = movieFileService.getByUuid(uuid);
-
-        if (movieFile == null) {
-            return null;
-        }
-        byte[] binaryData;
-
-        if (!StringUtils.isEmpty(movieFile.getFilePath())) {
-            binaryData = FileUtils.toBytes(movieFile.getFilePath());
-
-        } else {
-            Resource resource = resourceService.getByUuid(uuid);
-            if (resource == null) {
-                return null;
-            }
-            binaryData = Base64.decodeBase64(resource.getData());
-
-        }
-        return binaryData;
-    }
 
     @Override
     public List<LibraryBaiduUploadCondition> getLibraryBaiduUploadCondition() {
@@ -1009,7 +956,7 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
         }
 
         MovieFile movieFile = movieFileService.getById(movieFileId);
-        if (!(movieFile.getMovieFileType().isVideoType())) {
+        if (!(movieFile.getMovieFileTypeEnum().isVideoType())) {
             return;
         }
         if (resourceBackupService.isBackuped(movieFile.getId().toString(), BackupFileTypeEnum.PREVIEW_SET_ZIP.getType())) {
@@ -1089,7 +1036,7 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
         }
 
         MovieFile movieFile = movieFileService.getById(movieFileId);
-        if (!(movieFile.getMovieFileType().isVideoType())) {
+        if (!(movieFile.getMovieFileTypeEnum().isVideoType())) {
             progressHandler.error("文件不存在");
             return;
         }
@@ -1213,8 +1160,8 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
                     if (tvEpisode.getNumber() != null) {
                         String eNumber = "S" + StringUtils.leftPad(tvSeason.getNumber() + "", 2, "0") + "E" + StringUtils.leftPad(tvEpisode.getNumber() + "", 2, "0");
 
-                        switch (movieFile.getMovieFileType()) {
-                            case VIDEO, MOVIE_IMAGE ->
+                        switch (movieFile.getMovieFileTypeEnum()) {
+                            case VIDEO, IMAGE ->
                                     newFileName = StringUtils.trim(StringUtils.substring(tv.getTitle(), 0, 30)) + " - " + eNumber + " - " + StringUtils.trim(StringUtils.substring(tvEpisode.getTitle(), 0, 30));
                             case BACKGROUND ->
                                     newFileName = StringUtils.trim(StringUtils.substring(tv.getTitle(), 0, 30)) + " - " + eNumber + " - " + StringUtils.trim(StringUtils.substring(tvEpisode.getTitle(), 0, 30)) + " - background";
@@ -1227,7 +1174,7 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
 
                 } else {
                     //Tv season 的文件
-                    switch (movieFile.getMovieFileType()) {
+                    switch (movieFile.getMovieFileTypeEnum()) {
                         case POSTER -> newFileName = "poster";
                         case BACKGROUND -> newFileName = "background";
                         default -> newFileName = FileUtils.getPrefixName(movieFile.getFileName());
@@ -1236,7 +1183,7 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
                 }
             } else {
                 //TV 的文件
-                switch (movieFile.getMovieFileType()) {
+                switch (movieFile.getMovieFileTypeEnum()) {
                     case POSTER -> newFileName = "poster";
                     case BACKGROUND -> newFileName = "background";
                     default -> newFileName = FileUtils.getPrefixName(movieFile.getFileName());
@@ -1265,7 +1212,7 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
         //TODO 添加canSave
         String tail = "";
         String indexStr = index > 1 ? "-" + index : "";
-        switch (movieFile.getMovieFileType()) {
+        switch (movieFile.getMovieFileTypeEnum()) {
 //            case POSTER -> tail = "-poster";
 //            case JACKET_IMG -> tail = "-jacket";
             case JACKET_IMG -> tail = "-fanart";
@@ -1278,7 +1225,7 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
             case THUMB -> tail = "-thumb";
             case CLEAR_LOGO -> tail = "-clearlogo";
             case LOGO -> tail = "-logo";
-            case MOVIE_IMAGE -> tail = "-image";
+            case IMAGE -> tail = "-image";
             case VIDEO_OTHER -> tail = "-other";
             case VIDEO_INTERVIEW -> tail = "-interview";
             case SUBTITLE -> {

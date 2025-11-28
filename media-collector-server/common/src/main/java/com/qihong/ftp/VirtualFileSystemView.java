@@ -1,13 +1,18 @@
 package com.qihong.ftp;
 
 import com.alibaba.druid.util.StringUtils;
-import com.qihong.model.entity.*;
+import com.qihong.model.entity.Cartoon;
+import com.qihong.model.entity.Library;
+import com.qihong.model.entity.Movie;
+import com.qihong.model.entity.MovieFile;
 import com.qihong.model.enums.MovieFileTypeEnum;
-import com.qihong.service.*;
+import com.qihong.service.ICartoonService;
+import com.qihong.service.ILibraryService;
+import com.qihong.service.IMovieFileService;
+import com.qihong.service.IMovieService;
 import com.qihong.utils.SpringContextUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ftpserver.filesystem.nativefs.impl.NameEqualsFileFilter;
-import org.apache.ftpserver.filesystem.nativefs.impl.NativeFtpFile;
 import org.apache.ftpserver.ftplet.FileSystemView;
 import org.apache.ftpserver.ftplet.FtpException;
 import org.apache.ftpserver.ftplet.FtpFile;
@@ -19,7 +24,6 @@ import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
-import java.util.List;
 import java.util.StringTokenizer;
 
 /**
@@ -226,14 +230,14 @@ public class VirtualFileSystemView implements FileSystemView {
             case "全部" -> {
                 String cartoonFileName = pathArr[4];
                 ICartoonService cartoonService = SpringContextUtils.getBean(ICartoonService.class);
-                ICartoonPageService cartoonPageService = SpringContextUtils.getBean(ICartoonPageService.class);
+                IMovieFileService cartoonPageService = SpringContextUtils.getBean(IMovieFileService.class);
 
                 Cartoon cartoon = cartoonService.getByLibraryIdAndTitle(library.getId(), entityName);
                 if (cartoon == null) {
                     log.error("未找到文件:{}", entityName);
                     throw new RuntimeException("未找到文件");
                 }
-                CartoonPage cartoonPage = cartoonPageService.getByCartoonIdAndFileName(cartoon.getId(), cartoonFileName);
+                MovieFile cartoonPage = cartoonPageService.getByCartoonIdAndFileName(cartoon.getId(), cartoonFileName);
                 return VirtualFtpFile.from(cartoonPage);
             }
             default -> {

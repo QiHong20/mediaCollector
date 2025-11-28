@@ -9,6 +9,7 @@ import com.qihong.model.enums.MovieFileTypeEnum;
 import com.qihong.model.enums.UserEntityTypeEnum;
 import com.qihong.model.vo.*;
 import com.qihong.service.*;
+import com.qihong.service.impl.MovieFileCreatorService;
 import com.qihong.utils.FileUtils;
 import com.qihong.utils.SimilarityUtils;
 import com.qihong.utils.ValidateUtils;
@@ -36,6 +37,9 @@ public class MovieFileController extends BaseController {
 
     @Autowired
     private IMovieFileService movieFileService;
+
+    @Autowired
+    private MovieFileCreatorService movieFileCreatorService;
 
     @Autowired
     private IUserEntityService userEntityService;
@@ -116,7 +120,7 @@ public class MovieFileController extends BaseController {
             FileUtils.mkdirDirectory(destFile);
             try {
                 file.transferTo(destFile);
-                MovieFile movieFile = movieFileService.newLocalMovieFile(movieId, destFile, movie.getLibraryId());
+                MovieFile movieFile = movieFileCreatorService.newLocalMovieFile(movieId, destFile, movie.getLibraryId());
                 movieFile.setMovieId(movieId);
                 movieFileService.updateById(movieFile);
             } catch (Exception e) {
@@ -133,7 +137,7 @@ public class MovieFileController extends BaseController {
             FileUtils.mkdirDirectory(destFile);
             try {
                 file.transferTo(destFile);
-                MovieFile movieFile = movieFileService.newLocalTvFile(tv.getLibraryId(), destFile);
+                MovieFile movieFile = movieFileCreatorService.newLocalTvFile(tv.getLibraryId(), destFile);
                 movieFile.setTvId(tvId);
                 movieFileService.updateById(movieFile);
             } catch (Exception e) {
@@ -297,7 +301,7 @@ public class MovieFileController extends BaseController {
         List<MovieFile> movieFileList = movieFileService.selectByMovieId(movieId);
 
         for (MovieFile movieFile : movieFileList) {
-            switch (movieFile.getMovieFileType()) {
+            switch (movieFile.getMovieFileTypeEnum()) {
                 case VIDEO -> {
                     movieFile.setVideoInfo(videoInfoService.getByMovieFileId(movieFile.getId()));
                     movieFile.setAudioInfoList(audioInfoService.selectByMovieFileId(movieFile.getId()));
@@ -320,7 +324,7 @@ public class MovieFileController extends BaseController {
         List<MovieFile> movieFileList = movieFileService.selectByTvId(tvId);
 
         for (MovieFile movieFile : movieFileList) {
-            switch (movieFile.getMovieFileType()) {
+            switch (movieFile.getMovieFileTypeEnum()) {
                 case VIDEO -> {
                     movieFile.setVideoInfo(videoInfoService.getByMovieFileId(movieFile.getId()));
                     movieFile.setAudioInfoList(audioInfoService.selectByMovieFileId(movieFile.getId()));
@@ -343,7 +347,7 @@ public class MovieFileController extends BaseController {
         List<MovieFile> movieFileList = movieFileService.selectByTvSeasonId(tvSeasonId);
 
         for (MovieFile movieFile : movieFileList) {
-            switch (movieFile.getMovieFileType()) {
+            switch (movieFile.getMovieFileTypeEnum()) {
                 case VIDEO -> {
                     movieFile.setVideoInfo(videoInfoService.getByMovieFileId(movieFile.getId()));
                     movieFile.setAudioInfoList(audioInfoService.selectByMovieFileId(movieFile.getId()));

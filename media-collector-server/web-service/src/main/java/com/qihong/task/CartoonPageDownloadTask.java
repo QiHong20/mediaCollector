@@ -2,15 +2,15 @@ package com.qihong.task;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import com.qihong.model.entity.CartoonPage;
 import com.qihong.model.entity.Library;
+import com.qihong.model.entity.MovieFile;
 import com.qihong.model.enums.CartoonPageSourceEnum;
 import com.qihong.model.enums.DownloadedEnum;
 import com.qihong.model.enums.LibraryTypeEnum;
 import com.qihong.service.AsyncHandleService;
-import com.qihong.service.ICartoonPageService;
 import com.qihong.service.ICartoonService;
 import com.qihong.service.ILibraryService;
+import com.qihong.service.IMovieFileService;
 import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -30,7 +30,7 @@ public class CartoonPageDownloadTask {
     private ICartoonService cartoonService;
 
     @Autowired
-    private ICartoonPageService cartoonPageService;
+    private IMovieFileService movieFileService;
 
     @Autowired
     private ILibraryService libraryService;
@@ -65,13 +65,13 @@ public class CartoonPageDownloadTask {
             if (isNotExist) {
                 continue;
             }
-            LambdaUpdateWrapper<CartoonPage> wrapper = new LambdaUpdateWrapper<>();
+            LambdaUpdateWrapper<MovieFile> wrapper = new LambdaUpdateWrapper<>();
 
-            wrapper.eq(CartoonPage::getDownloaded, DownloadedEnum.DOWNLOADING.getType());
-            wrapper.eq(CartoonPage::getLibraryId, library.getId());
-            wrapper.set(CartoonPage::getDownloaded, DownloadedEnum.WAIT.getType());
+            wrapper.eq(MovieFile::getDownloaded, DownloadedEnum.DOWNLOADING.getType());
+            wrapper.eq(MovieFile::getLibraryId, library.getId());
+            wrapper.set(MovieFile::getDownloaded, DownloadedEnum.WAIT.getType());
 
-            cartoonPageService.update(wrapper);
+            movieFileService.update(wrapper);
         }
 
 
@@ -79,9 +79,9 @@ public class CartoonPageDownloadTask {
 
     @Scheduled(cron = "*/55 * * * * *")
     public void checkPageFileSize() {
-        List<CartoonPage> list = cartoonPageService.list(new QueryWrapper<CartoonPage>().eq("downloaded", 1).isNull("file_size"));
+        List<MovieFile> list = movieFileService.list(new QueryWrapper<MovieFile>().eq("downloaded", 1).isNull("file_size"));
 
-        for (CartoonPage cartoonPage : list) {
+        for (MovieFile cartoonPage : list) {
             try {
                 File file = new File(cartoonPage.getFilePath());
                 if (!file.exists()) {
@@ -89,41 +89,41 @@ public class CartoonPageDownloadTask {
                 }
 
                 cartoonPage.setFileSize(file.length());
-                cartoonPageService.updateById(cartoonPage);
+                movieFileService.updateById(cartoonPage);
             } catch (Exception e) {
 
             }
 
         }
     }
-
-    @Scheduled(cron = "*/55 * * * * *")
-    public void downloadPage() {
-        log.debug("downloadPage start");
-        List<Library> libraryList = libraryService.selectByType(LibraryTypeEnum.CARTOON);
-        for (Library library : libraryList) {
-            List<String> filePathList = library.getFilePathList();
-            boolean isNotExist = false;
-            for (String filePath : filePathList) {
-                if (!new File(filePath).exists()) {
-                    isNotExist = true;
-                    break;
-                }
-            }
-            if (isNotExist) {
-                continue;
-            }
-            List<CartoonPage> cartoonPageList = cartoonPageService.list(new QueryWrapper<CartoonPage>()
-                    .eq("source", CartoonPageSourceEnum.NETWORK.getType())
-                    .eq("library_id", library.getId())
-                    .eq("downloaded", DownloadedEnum.WAIT.getType()));
-
-            cartoonPageList.forEach(v -> cartoonPageService.download(v.getId()));
-        }
-
-
-        log.debug("downloadPage end");
-    }
+//
+//    @Scheduled(cron = "*/55 * * * * *")
+//    public void downloadPage() {
+//        log.debug("downloadPage start");
+//        List<Library> libraryList = libraryService.selectByType(LibraryTypeEnum.CARTOON);
+//        for (Library library : libraryList) {
+//            List<String> filePathList = library.getFilePathList();
+//            boolean isNotExist = false;
+//            for (String filePath : filePathList) {
+//                if (!new File(filePath).exists()) {
+//                    isNotExist = true;
+//                    break;
+//                }
+//            }
+//            if (isNotExist) {
+//                continue;
+//            }
+//            List<MovieFile> cartoonPageList = movieFileService.list(new QueryWrapper<MovieFile>()
+//                    .eq("source", CartoonPageSourceEnum.NETWORK.getType())
+//                    .eq("library_id", library.getId())
+//                    .eq("downloaded", DownloadedEnum.WAIT.getType()));
+//
+//            cartoonPageList.forEach(v -> movieFileService.download(v.getId()));
+//        }
+//
+//
+//        log.debug("downloadPage end");
+//    }
 
     /**
      * 检测是否有正在下载的漫画并通知前端
@@ -132,7 +132,7 @@ public class CartoonPageDownloadTask {
     public void checkDownloading() {
 
 
-        List<CartoonPage> cartoonPageList = cartoonPageService.list(new QueryWrapper<CartoonPage>()
+        List<MovieFile> cartoonPageList = movieFileService.list(new QueryWrapper<MovieFile>()
                 .eq("source", CartoonPageSourceEnum.NETWORK.getType())
                 .eq("downloaded", DownloadedEnum.DOWNLOADING.getType()));
 

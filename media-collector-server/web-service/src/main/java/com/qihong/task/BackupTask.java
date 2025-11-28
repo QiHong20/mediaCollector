@@ -3,7 +3,10 @@ package com.qihong.task;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.qihong.common.task.executor.BaseTask;
 import com.qihong.model.constant.SystemKeyEnum;
-import com.qihong.model.entity.*;
+import com.qihong.model.entity.Cartoon;
+import com.qihong.model.entity.Library;
+import com.qihong.model.entity.MovieFile;
+import com.qihong.model.entity.ResourceBackup;
 import com.qihong.model.enums.BackupStatusEnum;
 import com.qihong.model.enums.CartoonFileTypeEnum;
 import com.qihong.model.enums.CartoonTypeEnum;
@@ -41,7 +44,7 @@ public class BackupTask {
     private ICartoonService cartoonService;
 
     @Autowired
-    private ICartoonPageService cartoonPageService;
+    private IMovieFileService cartoonPageService;
 
     @Autowired
     private AsyncHandleService asyncHandleService;
@@ -324,14 +327,14 @@ public class BackupTask {
                                 defaultProgressHandler);
                     }
                     //上传图片漫画
-                    List<CartoonPage> cartoonPageList = cartoonPageService.list(new QueryWrapper<CartoonPage>()
+                    List<MovieFile> cartoonPageList = cartoonPageService.list(new QueryWrapper<MovieFile>()
                             .eq("library_id", library.getId())
-                            .and(v -> v.or(vv -> vv.exists("select id from resource_backup where resource_backup.uuid=cartoon_page.uuid and file_type=3 and (upload_status=1 or move_status=1)"))
-                                    .or(vv -> vv.notExists("select id from resource_backup where resource_backup.uuid=cartoon_page.uuid and file_type=3")))
+                            .and(v -> v.or(vv -> vv.exists("select id from resource_backup where resource_backup.uuid=movie_file.uuid and file_type=3 and (upload_status=1 or move_status=1)"))
+                                    .or(vv -> vv.notExists("select id from resource_backup where resource_backup.uuid=movie_file.uuid and file_type=3")))
                             .orderByAsc("create_time")
                     );
 
-                    for (CartoonPage cartoonPage : cartoonPageList) {
+                    for (MovieFile cartoonPage : cartoonPageList) {
                         if (!BaiDuYunService.backupData) {
                             break;
                         }

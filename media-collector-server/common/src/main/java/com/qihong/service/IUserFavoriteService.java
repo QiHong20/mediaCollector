@@ -2,7 +2,7 @@ package com.qihong.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.qihong.model.entity.CartoonPage;
+import com.qihong.model.entity.MovieFile;
 import com.qihong.model.entity.MoviePreview;
 import com.qihong.model.entity.UserFavorite;
 import com.qihong.model.enums.UserFavoriteTypeEnum;
@@ -17,7 +17,7 @@ public interface IUserFavoriteService extends IService<UserFavorite> {
 
     UserFavorite getByTypeAndUserIdAndEntityId(UserFavoriteTypeEnum typeEnum, Integer userId, Integer entityId);
 
-    UserFavorite newCartoonPage(CartoonPage cartoonPage, Integer userId);
+    UserFavorite newCartoonPage(MovieFile cartoonPage, Integer userId);
 
     List<UserFavorite> selectByUserIdAndLibraryIdAndType(Integer userId, Integer libraryId, UserFavoriteTypeEnum cartoonPage);
 

@@ -61,7 +61,7 @@ public class ThirdFileSystemService {
 
 
     @Autowired
-    private ICartoonPageService cartoonPageService;
+    private IMovieFileService movieFileService1;
 
 
     @Autowired
@@ -169,7 +169,7 @@ public class ThirdFileSystemService {
 
                 String subCartoonName = pathArr[cartoonNameBaseIndex + 1];
                 Cartoon childCartoon = cartoonService.getByParentIdAndEpisodeName(cartoon.getId(), StringUtils.remove(subCartoonName, FileUtils.getSuffixName(subCartoonName)));
-                CartoonPage cartoonPage = cartoonPageService.getByCartoonIdAndFileName(childCartoon.getId(), lastResourceName);
+                MovieFile cartoonPage = movieFileService1.getByCartoonIdAndFileName(childCartoon.getId(), lastResourceName);
 
                 return CartoonPageResource.from(cartoonPage);
             }
@@ -179,7 +179,7 @@ public class ThirdFileSystemService {
         } else {
             //漫画页面
             if (pathArr.length - 1 == cartoonNameBaseIndex + 1) {
-                CartoonPage cartoonPage = cartoonPageService.getByCartoonIdAndFileName(cartoon.getId(), lastResourceName);
+                MovieFile cartoonPage = movieFileService1.getByCartoonIdAndFileName(cartoon.getId(), lastResourceName);
                 if (cartoonPage == null) {
                     return null;
                 }

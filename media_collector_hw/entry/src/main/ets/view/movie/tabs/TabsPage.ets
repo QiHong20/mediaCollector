@@ -31,7 +31,7 @@ import { UserFavoriteService } from '../../../service/UserFavoriteService'
 import { PlayerParam } from '../../video/VideoPlayerPage'
 
 @Builder
-function MovieCardBuild(data: BaseEntityData) {
+export function MovieCardBuild(data: BaseEntityData) {
 
 
   if ((data as MovieListResponseVO).isCollections) {
@@ -177,29 +177,7 @@ function ActorCardBuild(data: BaseEntityData) {
 }
 
 
-@Component
-export struct MovieListDataPage {
-  @Prop listPageViewModel: MovieListViewModel = new MovieListViewModel()
-  @StorageProp('currentBreakpoint') currentBreakpoint: string = 'sm';
-  @Consume("currLibrary") library: LibraryListResponseVO;
 
-  build() {
-    Column() {
-      //头部
-      DrawerHeaderBar()
-
-      ListPage({
-        libraryId: this.library.id,
-        canMultiSelect: true,
-        entityCardBuilder: MovieCardBuild,
-        listPageViewModel: this.listPageViewModel,
-        gridItemHeight: CommonConstants.getBoxConfigType(this.currentBreakpoint).movie.grid.height,
-        gridColumnsTemplate: CommonConstants.getBoxConfigType(this.currentBreakpoint).movie.grid.columnsTemplate,
-
-      }).layoutWeight(1)
-    }
-  }
-}
 
 
 @Component

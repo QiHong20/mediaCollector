@@ -38,7 +38,6 @@ import org.springframework.http.CacheControl;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -70,6 +69,9 @@ public class MovieServiceImpl extends ServiceImpl<MovieMapper, Movie> implements
 
     @Autowired
     private IVideoInfoService videoInfoService;
+
+    @Autowired
+    private MovieFileCreatorService movieFileCreatorService;
 
     @Autowired
     private IAudioInfoService audioInfoService;
@@ -173,102 +175,6 @@ public class MovieServiceImpl extends ServiceImpl<MovieMapper, Movie> implements
     @Autowired
     private ImdbApi imdbApi;
 
-    /**
-     * 保存一个电影相关信息
-     */
-    @Override
-    @Transactional(isolation = Isolation.READ_COMMITTED)
-    public void newMovie(Integer libraryId, File videoFile) {
-        //检测是否已有该影片
-        if (this.checkNewMovie(videoFile)) {
-            return;
-        }
-
-        log.info("文件系统发现新影片：{}", videoFile.getName());
-
-        //TODO 检测是否已有该影片（多影片文件型影片 （xxx-A.mp4 xxx-b.mp4））
-        //生成电影对象
-        Movie movie = this.saveMovie(libraryId, videoFile);
-        log.info("初始化：{}", videoFile.getName());
-        movieService.init(movie.getId());
-        // 检查并更新影片文件
-        log.info("新增影片文件：{}", videoFile.getName());
-        MovieFile movieFile = movieFileService.newLocalMovieFile(movie.getId(), videoFile, libraryId);
-        log.info("获取影片文件：{}", videoFile.getName());
-        setMovieFileBelonged(videoFile, movie.getId());
-        log.info("通知前端：{}", videoFile.getName());
-        asyncHandleService.waitTimeAsyncHandle(o -> {
-
-            messageService.notifyAddEntity("movie", movie.getId());
-
-        }, 3000);
-        log.info("更新文件详情：{}", videoFile.getName());
-        movieFileService.updateFileInfo(movieFile.getId());
-        log.debug("新影片完成保存");
-    }
-
-    @Override
-    @Transactional(isolation = Isolation.READ_COMMITTED)
-    public void newMovieFile(Integer libraryId, File file) {
-//        videoFile.getDirectory().waitFileAddEnd();
-        //是否主文件模式（一个文件夹一部影片，此时该文件夹内的所有照片都是该影片的海报等影片）
-
-        //TODO 是否需要检测单文件夹模式
-        //查找该文件所属影片
-        MovieFile movieFileBelong = getMovieFileBelonged(file);
-        if (movieFileBelong != null) {
-            setMovieFileBelonged(file, movieFileBelong.getMovieId());
-        }
-        MovieFile movieFile = movieFileService.newLocalMovieFile(movieFileBelong != null ? movieFileBelong.getMovieId() : null, file, libraryId);
-        if (movieFile == null) {
-            log.error("异常的影片文件:{}", file.getAbsolutePath());
-            return;
-        }
-        switch (movieFile.getMovieFileType()) {
-            case NFO -> { //TODO 分析该nfo
-//                movieService.loadFromNfo(movie.getId(), movieFile.getId());
-            }
-            case SUBTITLE -> {
-//                subtitleInfoService.newExternalSubtitle(movie, movieFile);
-            }
-        }
-
-
-        log.info("保存成功 {}", file.getName());
-
-        if (movieFileBelong != null) {
-            asyncHandleService.waitTimeAsyncHandle(o -> messageService.notifyRefreshInfo("movie", movieFileBelong.getMovieId()), 2000);
-        }
-
-    }
-
-    private MovieFile getMovieFileBelonged(File file) {
-        String parentPath = file.getAbsoluteFile().getParentFile().getAbsolutePath();
-        String movieName = FileUtils.getMovieName(file);
-        return movieFileService.getOne(new QueryWrapper<MovieFile>()
-                .isNotNull("movie_id")
-                .likeRight("file_path", new File(parentPath, movieName).getAbsolutePath().replaceAll("\\\\", "\\\\\\\\"))
-                .last("limit 1 "));
-    }
-
-    private void setMovieFileBelonged(File file, Integer movieId) {
-        String parentPath = file.getAbsoluteFile().getParentFile().getAbsolutePath();
-        if (FileUtils.isSubtitle(file)) {
-            return;
-        }
-        String movieName = FileUtils.getMovieName(file);
-        List<Integer> collect = movieFileService.list(new QueryWrapper<MovieFile>()
-                .isNull("movie_id")
-                .likeRight("file_path", new File(parentPath, movieName).getAbsolutePath().replaceAll("\\\\", "\\\\\\\\"))
-        ).stream().map(MovieFile::getId).collect(Collectors.toList());
-        if (CollectionUtils.isEmpty(collect)) {
-            return;
-        }
-        movieFileService.update(new LambdaUpdateWrapper<MovieFile>()
-                .in(MovieFile::getId, collect)
-                .set(MovieFile::getMovieId, movieId)
-        );
-    }
 
     @Override
     public long countByFullPath(String filePath) {
@@ -507,12 +413,12 @@ public class MovieServiceImpl extends ServiceImpl<MovieMapper, Movie> implements
 
             //如果是网络下载的
             if (StringUtils.isNotEmpty(movieFile.getUrl())) {
-                MovieFile m = networkLeastFileMap.get(movieFile.getMovieFileType());
+                MovieFile m = networkLeastFileMap.get(movieFile.getMovieFileTypeEnum());
                 if (m == null) {
-                    networkLeastFileMap.put(movieFile.getMovieFileType(), movieFile);
+                    networkLeastFileMap.put(movieFile.getMovieFileTypeEnum(), movieFile);
                 } else {
                     if (m.getId() < movieFile.getId()) {
-                        networkLeastFileMap.put(movieFile.getMovieFileType(), movieFile);
+                        networkLeastFileMap.put(movieFile.getMovieFileTypeEnum(), movieFile);
                         m.setNeedDelete(true);
                     } else {
                         movieFile.setNeedDelete(true);
@@ -521,9 +427,9 @@ public class MovieServiceImpl extends ServiceImpl<MovieMapper, Movie> implements
             }
 
 
-            Integer index = movieFileTypeToAmount.computeIfAbsent(movieFile.getMovieFileType(), v -> 0);
+            Integer index = movieFileTypeToAmount.computeIfAbsent(movieFile.getMovieFileTypeEnum(), v -> 0);
             int sort = ++index;
-            movieFileTypeToAmount.put(movieFile.getMovieFileType(), sort);
+            movieFileTypeToAmount.put(movieFile.getMovieFileTypeEnum(), sort);
             movieFile.setSort(sort);
             String newFileName = movieFileService.getNewMovieFileName(movieFile, fileName, sort);
             //新位置
@@ -765,7 +671,7 @@ public class MovieServiceImpl extends ServiceImpl<MovieMapper, Movie> implements
 
 
 //        合集显示模式 1 资料库中隐藏合集 2 资料库中显示合集,但不显示合集中的项 3 资料库中合集和项都显示
-        if (Objects.equals(movieVo.getCollectionMode(), 2)) {
+        if (Objects.equals(movieVo.getQueryMode(), 2)) {
             List<EntityCollection> entityCollectionList = entityCollectionService.selectByLibraryId(movieVo.getLibraryId());
             List<Integer> list = entityCollectionList.stream().map(EntityCollection::getEntityId).toList();
             movieVo.setNotIdList(list);
@@ -1071,7 +977,7 @@ public class MovieServiceImpl extends ServiceImpl<MovieMapper, Movie> implements
             for (int i = 0; i < movie.getMovieFiles().size(); i++) {
                 MovieFile file = movie.getMovieFiles().get(i);
                 file.setMovie(movie);
-                if (file.getMovieFileType() == MovieFileTypeEnum.POSTER) {
+                if (file.getMovieFileTypeEnum() == MovieFileTypeEnum.POSTER) {
                     if (isWebdav) {
                         ThumbXmlVO thumbXmlPoster = new ThumbXmlVO();
                         thumbXmlPoster.setAspect("poster");
@@ -1099,12 +1005,11 @@ public class MovieServiceImpl extends ServiceImpl<MovieMapper, Movie> implements
                     MovieFile file = movie.getMovieFiles().get(i);
                     file.setMovie(movie);
 
-                    if (file.getMovieFileType() == MovieFileTypeEnum.BACKGROUND) {
+                    if (file.getMovieFileTypeEnum() == MovieFileTypeEnum.BACKGROUND) {
                         String thirdFileName = file.getThirdFileName(backgroundIndex++);
                         String preview = getHead(request) + "/" + thirdFileName;
                         fanartList.add(preview);
-                    }
-                    else if (file.getMovieFileType() == MovieFileTypeEnum.JACKET_IMG) {
+                    } else if (file.getMovieFileTypeEnum() == MovieFileTypeEnum.JACKET_IMG) {
                         String thirdFileName = file.getThirdFileName(jacketImageIndex++);
                         String preview = getHead(request) + "/" + thirdFileName;
                         fanartList.add(preview);
@@ -1408,31 +1313,6 @@ public class MovieServiceImpl extends ServiceImpl<MovieMapper, Movie> implements
         }
     }
 
-    private Movie saveMovie(Integer libraryId, File videoFile) {
-        Movie movie = new Movie();
-        log.info("发现一部影片：{},正在录入", videoFile.getName());
-        //文件名
-        movie.setOriginalFileName(videoFile.getName());
-        movie.setOriginalFilePath(videoFile.getAbsolutePath());
-        movie.setParentFilePath(videoFile.getParentFile().getAbsolutePath());
-        movie.setNewParentFilePath(movie.getParentFilePath());
-        //获取影片名
-        movie.setTitle(FileUtils.getPrefixName(videoFile));
-//        movie.setType(movieTypeEnum.getType());
-        movie.setLibraryId(libraryId);
-        movieService.save(movie);
-        return movie;
-    }
-
-    private boolean checkNewMovie(File videoFile) {
-        String filePath = videoFile.getAbsolutePath();
-        if (!videoFile.exists()) {
-            return true;
-        }
-        long count = movieFileService.countByFilePath(filePath);
-        //已扫描过则退出
-        return count > 0;
-    }
 
     /**
      * 获取特征值
@@ -1546,7 +1426,7 @@ public class MovieServiceImpl extends ServiceImpl<MovieMapper, Movie> implements
         } catch (Exception e) {
             log.error("error is ", e);
         }
-        movieFileService.newLocalMovieFile(movie.getId(), movieNfoFile, movie.getLibraryId());
+        movieFileCreatorService.newLocalMovieFile(movie.getId(), movieNfoFile, movie.getLibraryId());
     }
 
     /**

@@ -116,7 +116,6 @@ public class WebsocketMessageController {
                 Integer.parseInt(split[2]),
                 split[3],
                 Integer.parseInt(stringStringMap.getOrDefault("width", "-1")),
-                Boolean.parseBoolean(stringStringMap.getOrDefault("original", "false")),
                 Double.parseDouble(stringStringMap.getOrDefault("quality", "0.8")), null
 
 

@@ -55,7 +55,7 @@
         CASE
         user_entity.type
         WHEN 7 THEN
-        ( SELECT count( 1 ) FROM cartoon_page WHERE cartoon_page.cartoon_id = cartoon.id )
+        ( SELECT count( 1 ) FROM movie_file WHERE movie_file.cartoon_id = cartoon.id )
         END AS page_amount,
         user_entity.*
         FROM

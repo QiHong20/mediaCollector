@@ -2,7 +2,7 @@ package com.qihong.controller;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.qihong.model.entity.CartoonPage;
+import com.qihong.model.entity.MovieFile;
 import com.qihong.model.entity.MoviePreview;
 import com.qihong.model.entity.UserFavorite;
 import com.qihong.model.enums.MoviePreviewRoleEnum;
@@ -44,7 +44,7 @@ public class UserFavoriteController extends BaseController {
     private IMoviePreviewService moviePreviewService;
 
     @Autowired
-    private ICartoonPageService cartoonPageService;
+    private IMovieFileService movieFileService;
 
     @Data
     public static class UserFavoriteListResponseVO {
@@ -154,7 +154,7 @@ public class UserFavoriteController extends BaseController {
                     return success();
                 }
 
-                CartoonPage cartoonPage = cartoonPageService.getById(id);
+                MovieFile cartoonPage = movieFileService.getById(id);
                 userFavoriteService.newCartoonPage(cartoonPage, this.getUserId());
 
             }

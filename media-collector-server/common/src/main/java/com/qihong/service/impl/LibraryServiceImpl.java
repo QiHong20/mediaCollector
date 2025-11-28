@@ -3,7 +3,8 @@ package com.qihong.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.qihong.model.constant.SystemKeyEnum;
-import com.qihong.model.entity.*;
+import com.qihong.model.entity.Library;
+import com.qihong.model.entity.MusicFile;
 import com.qihong.model.enums.LibraryTypeEnum;
 import com.qihong.model.mapper.LibraryMapper;
 import com.qihong.model.vo.ConfigVo;
@@ -13,13 +14,10 @@ import com.qihong.utils.FileUtils;
 import com.qihong.utils.JsonUtils;
 import com.qihong.utils.ValidateUtils;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.io.File;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
@@ -34,9 +32,10 @@ public class LibraryServiceImpl extends ServiceImpl<LibraryMapper, Library> impl
     private ILibraryService libraryService;
 
     @Autowired
-    private IConfigService configService;
+    private MovieScanService movieScanService;
+
     @Autowired
-    private ICartoonPageService cartoonPageService;
+    private IConfigService configService;
 
     @Autowired
     private ICartoonService cartoonService;
@@ -53,6 +52,12 @@ public class LibraryServiceImpl extends ServiceImpl<LibraryMapper, Library> impl
     @Autowired
     private IMusicFileService musicFileService;
 
+    @Autowired
+    private CartoonScanService cartoonScanService;
+
+    @Autowired
+    private TvScanService tvScanService;
+
 
     @Autowired
     private ITvSeasonService tvSeasonService;
@@ -63,6 +68,7 @@ public class LibraryServiceImpl extends ServiceImpl<LibraryMapper, Library> impl
     @Autowired
     private ITvService tvService;
 
+
     @Autowired
     private MessageService messageService;
 
@@ -71,107 +77,19 @@ public class LibraryServiceImpl extends ServiceImpl<LibraryMapper, Library> impl
     public void scan(Integer id) {
         Library library = libraryService.getById(id);
         if (Objects.equals(library.getType(), LibraryTypeEnum.MOVIE.getType())) {
-            this.scanMovie(id, library);
+            movieScanService.scanMovie(id, library);
         } else if (Objects.equals(library.getType(), LibraryTypeEnum.TV.getType())) {
-            this.scanTv(id, library);
+            tvScanService.scanTv(id, library);
         } else if (Objects.equals(library.getType(), LibraryTypeEnum.CARTOON.getType())) {
-            this.scanCartoon(id, library);
+            cartoonScanService.scanCartoon(id, library);
         } else if (Objects.equals(library.getType(), LibraryTypeEnum.MUSIC.getType())) {
             this.scanMusic(id, library);
         }
     }
 
-    /**
-     * 检测是否是电视剧
-     */
-    private boolean checkIsTv(File file) {
-        if (!file.isDirectory()) {
-            return false;
-        }
-        File[] files = file.listFiles(File::isDirectory);
-        if (ArrayUtils.isEmpty(files)) {
-            return false;
-        }
-        log.info("正在检测【{}】是否为电视剧，子文件夹为：{}", file.getAbsolutePath(), JsonUtils.toJson(Arrays.stream(files).map(File::getAbsolutePath).toList()));
-        for (File subDir : files) {
-            if (StringUtils.containsIgnoreCase(subDir.getName(), "season")) {
-                return true;
-            }
-        }
-        return false;
-    }
 
-    private void scanTv(Integer id, Library library) {
-        //库文件夹列表
-        String[] libraryFilePathList = StringUtils.split(library.getFilePath(), ",");
-        for (String libraryFilePath : libraryFilePathList) {
-            //先生成电视剧
-            File root = new File(libraryFilePath);
-            if (!root.exists()) {
-                log.info("未找到该文件夹【{}】", libraryFilePath);
-                continue;
-            }
-            File[] files = root.listFiles(File::isDirectory);
-            if (ArrayUtils.isEmpty(files)) {
-                continue;
-            }
-            log.info("正在检测电视剧【{}】，子文件夹为：{}", libraryFilePath, JsonUtils.toJson(Arrays.stream(files).map(File::getAbsolutePath).toList()));
-            for (File file : files) {
-                if (StringUtils.contains(file.getAbsolutePath(), "#recycle")) {
-                    continue;
-                }
-                if (StringUtils.containsIgnoreCase(file.getAbsolutePath(), "@eaDir")) {
-                    continue;
-                }
-                if (!this.checkIsTv(file)) {
-                    continue;
-                }
-                asyncHandleService.runSqlTask((o) -> {
-                    log.info("检测电视剧文件夹{}", file.getName());
-                    //添加电视剧
-                    Tv tv = tvService.newTv(library.getId(), file);
-                    //TODO 收集EXTRA 文件
-                    //分析文件
-                    List<MovieFile> movieFileList = movieFileService.selectNewFileByTvId(tv.getId());
-                    for (MovieFile movieFile : movieFileList) {
-                        asyncHandleService.runDataUpdateFfmpegTask(oo -> tvService.analysisMovieFile(movieFile.getId()));
-                    }
-                    if (tv.getIsNew()) {
-                        asyncHandleService.waitTimeAsyncHandle(oo -> messageService.notifyAddEntity("tv", tv.getId()), 1000);
-                    }
 
-                });
-            }
-        }
 
-    }
-
-    private void scanCartoon(Integer id, Library library) {
-        //预热所有的漫画图片
-        List<String> pageFilePathList = cartoonPageService.list(new QueryWrapper<CartoonPage>().select("file_path").eq("library_id", id)).stream().filter(Objects::nonNull).map(CartoonPage::getFilePath).filter(Objects::nonNull).toList();
-        List<String> cartoonPdfPathList = cartoonService.list(new QueryWrapper<Cartoon>().select("file_path").eq("file_type", 2).eq("library_id", id)).stream().map(Cartoon::getFilePath).toList();
-
-        for (String filePath : StringUtils.split(library.getFilePath(), ",")) {
-            asyncHandleService.scan(filePath, (file) -> {
-                if (StringUtils.containsIgnoreCase(file.getAbsolutePath(), "@eaDir")) {
-                    return;
-                }
-
-                if (FileUtils.isImage(file.getFile())) {
-                    //收录漫画文件
-                    if (pageFilePathList.contains(file.getFile().getAbsolutePath())) {
-                        return;
-                    }
-                    asyncHandleService.newCartoonPage(library.getId(), file.getFile());
-                } else if (FileUtils.isPdf(file.getFile())) {
-                    if (cartoonPdfPathList.contains(file.getFile().getAbsolutePath())) {
-                        return;
-                    }
-                    asyncHandleService.newCartoon(library.getId(), file.getFile());
-                }
-            });
-        }
-    }
 
     private void scanMusic(Integer id, Library library) {
         for (String filePath : StringUtils.split(library.getFilePath(), ",")) {
@@ -201,36 +119,6 @@ public class LibraryServiceImpl extends ServiceImpl<LibraryMapper, Library> impl
         }
     }
 
-    private void scanMovie(Integer id, Library library) {
-        for (String filePath : StringUtils.split(library.getFilePath(), ",")) {
-            List<String> movieFileList = movieFileService.list(new QueryWrapper<MovieFile>().select("file_path").eq("library_id", id)).stream().filter(Objects::nonNull).map(MovieFile::getFilePath).toList();
-            asyncHandleService.scan(filePath, (file) -> {
-                if (movieFileList.contains(file.getFile().getAbsolutePath())) {
-                    return;
-                }
-                if (file.getAbsolutePath().contains("Plex Versions")) {
-                    return;
-                }
-                if (StringUtils.containsIgnoreCase(file.getAbsolutePath(), "@eaDir")) {
-                    return;
-                }
-                if (StringUtils.containsIgnoreCase(file.getAbsolutePath(), "#recycle")) {
-                    return;
-                }
-                if (FileUtils.isSkip(file.getFile())) {
-                    return;
-                }
-
-                if (!FileUtils.isVideo(file.getFile())) {
-                    //收录影片文件
-                    asyncHandleService.newMovieFile(library.getId(), file.getFile());
-                } else {
-                    //收录影片
-                    asyncHandleService.newMovie(library.getId(), file.getFile());
-                }
-            });
-        }
-    }
 
     @Override
     public List<Library> selectByType(LibraryTypeEnum libraryTypeEnum) {

@@ -4,7 +4,6 @@ import com.qihong.common.task.DownloadTask;
 import com.qihong.model.entity.*;
 import com.qihong.model.enums.CartoonScraperTypeEnum;
 import com.qihong.model.enums.CartoonSourceEnum;
-import com.qihong.model.enums.CartoonTypeEnum;
 import com.qihong.model.enums.DownloadedEnum;
 import com.qihong.model.vo.CartoonPageDownloadItem;
 import com.qihong.model.vo.CartoonScraperMeta;
@@ -21,8 +20,6 @@ import java.io.File;
 import java.io.OutputStream;
 import java.net.URI;
 import java.util.List;
-import java.util.Objects;
-import java.util.stream.Collectors;
 
 /**
  * 漫画爬虫抽象类
@@ -52,7 +49,7 @@ public abstract class CartoonScraperService {
     protected ILibraryService libraryService;
 
     @Autowired
-    protected ICartoonPageService cartoonPageService;
+    protected IMovieFileService movieFileService;
 
     @Autowired
     protected AsyncHandleService asyncHandleService;
@@ -114,53 +111,54 @@ public abstract class CartoonScraperService {
      */
     @Transactional
     public Cartoon scraper(CartoonScraperMeta cartoonScraperMeta, Boolean needDownload) {
-        //新增漫画对象
-        Cartoon cartoon = this.checkCartoon(cartoonScraperMeta.getLibraryId(), cartoonScraperMeta);
-        this.scraperStart(cartoon, cartoonScraperMeta, needDownload);
-        CartoonSearchVO spiderCartoonDetailVO = this.getCartoonDetail();
-        cartoon.setDesc(spiderCartoonDetailVO.getDesc());
-        cartoon.setTitle(spiderCartoonDetailVO.getTitle());
-        cartoon.setEpisodeName(cartoonScraperMeta.getEpisodeName());
-        cartoon.setEpisode(cartoonScraperMeta.getEpisodeIndex());
-
-        List<Tag> tagList = this.getTagList().stream().peek(tagService::checkDb).collect(Collectors.toList());
-        cartoonTagService.bind(cartoon.getId(), tagList, getScraperType());
-        List<Author> authorList = this.getAuthor().stream().peek(authorService::checkDb).collect(Collectors.toList());
-        cartoonAuthorService.bind(cartoon.getId(), authorList, getScraperType());
-
-
-        if (needDownload) {
-            //保存页
-            CartoonPageDownloadItem cartoonCoverPageDownloadItem = this.getCoverPage();
-            //获取漫画页列表
-            List<CartoonPageDownloadItem> cartoonPageList = this.getCartoonPageList();
-
-            List<CartoonPage> pageList = cartoonPageList.stream()
-                    .map(v -> CartoonPage.from(v, cartoon))
-                    .peek(v -> v.setSourceType(this.getScraperType().getType()))
-                    .collect(Collectors.toList());
-            CartoonPage cover = CartoonPage.from(cartoonCoverPageDownloadItem, cartoon);
-            cover.setSourceType(this.getScraperType().getType());
-            pageList.add(cover);
-
-            cartoonPageService.checkAndSave(cartoon.getId(), pageList);
-        }
-        this.scraperFinish(cartoonScraperMeta, needDownload);
-        cartoon.setMatched(1);
-//        cartoon.setNeedAnalysisSimilarity(1);
-        cartoonService.updateOneAndClearCache(cartoon);
-
-        if (Objects.equals(cartoon.getType(), CartoonTypeEnum.MAIN.getType())) {
-            List<Cartoon> cartoonList = cartoonService.selectByParentId(cartoon.getId());
-
-            for (Cartoon episodeCartoon : cartoonList) {
-                cartoonService.copyCartoonProperty(cartoon, episodeCartoon);
-            }
-
-        }
-
-
-        return cartoon;
+        throw new RuntimeException("暂未支持");
+//        //新增漫画对象
+//        Cartoon cartoon = this.checkCartoon(cartoonScraperMeta.getLibraryId(), cartoonScraperMeta);
+//        this.scraperStart(cartoon, cartoonScraperMeta, needDownload);
+//        CartoonSearchVO spiderCartoonDetailVO = this.getCartoonDetail();
+//        cartoon.setDesc(spiderCartoonDetailVO.getDesc());
+//        cartoon.setTitle(spiderCartoonDetailVO.getTitle());
+//        cartoon.setEpisodeName(cartoonScraperMeta.getEpisodeName());
+//        cartoon.setEpisode(cartoonScraperMeta.getEpisodeIndex());
+//
+//        List<Tag> tagList = this.getTagList().stream().peek(tagService::checkDb).collect(Collectors.toList());
+//        cartoonTagService.bind(cartoon.getId(), tagList, getScraperType());
+//        List<Author> authorList = this.getAuthor().stream().peek(authorService::checkDb).collect(Collectors.toList());
+//        cartoonAuthorService.bind(cartoon.getId(), authorList, getScraperType());
+//
+//
+//        if (needDownload) {
+//            //保存页
+//            CartoonPageDownloadItem cartoonCoverPageDownloadItem = this.getCoverPage();
+//            //获取漫画页列表
+//            List<CartoonPageDownloadItem> cartoonPageList = this.getCartoonPageList();
+//
+//            List<MovieFile> pageList = cartoonPageList.stream()
+//                    .map(v -> MovieFile.from(v, cartoon))
+//                    .peek(v -> v.setSourceType(this.getScraperType().getType()))
+//                    .collect(Collectors.toList());
+//            CartoonPage cover = CartoonPage.from(cartoonCoverPageDownloadItem, cartoon);
+//            cover.setSourceType(this.getScraperType().getType());
+//            pageList.add(cover);
+//
+//            cartoonPageService.checkAndSave(cartoon.getId(), pageList);
+//        }
+//        this.scraperFinish(cartoonScraperMeta, needDownload);
+//        cartoon.setMatched(1);
+////        cartoon.setNeedAnalysisSimilarity(1);
+//        cartoonService.updateOneAndClearCache(cartoon);
+//
+//        if (Objects.equals(cartoon.getType(), CartoonTypeEnum.MAIN.getType())) {
+//            List<Cartoon> cartoonList = cartoonService.selectByParentId(cartoon.getId());
+//
+//            for (Cartoon episodeCartoon : cartoonList) {
+//                cartoonService.copyCartoonProperty(cartoon, episodeCartoon);
+//            }
+//
+//        }
+//
+//
+//        return cartoon;
     }
 
     abstract List<Author> getAuthor();
@@ -179,9 +177,7 @@ public abstract class CartoonScraperService {
     abstract void scraperFinish(CartoonScraperMeta cartoonScraperMeta, Boolean needDownload);
 
 
-
-
-    public abstract byte[] handleImageData(CartoonPage cartoonPage, Cartoon cartoon, byte[] imageData);
+    public abstract byte[] handleImageData(MovieFile cartoonPage, Cartoon cartoon, byte[] imageData);
 
     abstract CartoonSearchVO getCartoonDetail();
 

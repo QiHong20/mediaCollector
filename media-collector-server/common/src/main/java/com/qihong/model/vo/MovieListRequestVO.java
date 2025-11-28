@@ -63,6 +63,11 @@ public class MovieListRequestVO extends PageRequestVO {
     private Boolean asc;
 
     /**
+     * 合集显示模式 1 资料库中隐藏合集 2 资料库中显示合集,但不显示合集中的项 3 资料库中合集和项都显示
+     */
+    private Integer queryMode;
+
+    /**
      * 是否是该目录下（间接直接）
      */
     private String childOfPath;
@@ -97,6 +102,7 @@ public class MovieListRequestVO extends PageRequestVO {
      * 集合id
      */
     private Integer collectionId;
+
 
     /**
      * 属性2组合
