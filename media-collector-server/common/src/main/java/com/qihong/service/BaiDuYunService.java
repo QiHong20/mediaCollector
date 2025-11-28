@@ -240,6 +240,7 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
         MoveFileOperateRequestVO moveFileRequestVO = new MoveFileOperateRequestVO();
         if (StringUtils.equalsIgnoreCase(backupTask.getBackupFilePath(), newPath)) {
             log.error("无需移动:{}", newPath);
+            return;
         }
         BaiDuYunUploadTaskInfo backupTaskInfo = this.getBackupTaskInfo(backupTask);
         List<FilePreUploadVO> preUpload = backupTaskInfo.getPreUpload();
@@ -929,7 +930,6 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
         //重新获取
         ResourceBackup resourceBackup = this.initTask(fileUuid, fileType, file, dataPwd);
 
-        DataEncrypt dataEncrypt = this.getDataEncrypt(dataPwd);
 
         if (resourceBackup.isBackuped()) {
             return resourceBackup;
@@ -937,6 +937,7 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
         if (resourceBackup.isBackuping()) {
             return resourceBackup;
         }
+        DataEncrypt dataEncrypt = this.getDataEncrypt(dataPwd);
 
 
 
