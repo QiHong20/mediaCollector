@@ -5,20 +5,19 @@ import com.qihong.webdav.VirtualFileSystemResourceFactory;
 import io.milton.config.HttpManagerBuilder;
 import io.milton.http.HttpManager;
 import io.milton.http.ResourceFactory;
-import io.milton.http.fs.FileSystemResourceFactory;
 import io.milton.servlet.MiltonServlet;
 import io.milton.servlet.SpringMiltonFilter;
 import jakarta.servlet.Filter;
-import org.springframework.beans.factory.annotation.Configurable;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.boot.web.servlet.ServletRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import java.io.File;
 import java.util.HashMap;
 
 @Configuration
+@Slf4j
 public class WebDavConfig {
     //本地
 //    @Bean
@@ -54,12 +53,14 @@ public class WebDavConfig {
     public MiltonServlet webDavServlet(HttpManager httpManager) {
         MiltonServlet servlet = new MiltonServlet();
 //        servlet.setHttpManager(httpManager);
+
         return servlet;
     }
 
     @Bean
     public ServletRegistrationBean<MiltonServlet> webDavServletRegistration(MiltonServlet webDavServlet) {
         // 将 WebDAV Servlet 注册到 Spring Boot 中，并映射到 /webdav/*
+        log.info("启动webdav,路径：{}", "/webdav");
         return new ServletRegistrationBean<>(webDavServlet, "/webdav/*");
     }
 
