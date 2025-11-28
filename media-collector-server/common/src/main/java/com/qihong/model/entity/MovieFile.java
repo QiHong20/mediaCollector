@@ -82,7 +82,7 @@ public class MovieFile {
     @JsonProperty("isVideo")
     public Boolean isVideo() {
         MovieFileTypeEnum movieFileType = getMovieFileTypeEnum();
-        return movieFileType == MovieFileTypeEnum.VIDEO;
+        return movieFileType == MovieFileTypeEnum.VIDEO || movieFileType == MovieFileTypeEnum.VIDEO_INTERVIEW;
     }
 
     @JsonIgnore

@@ -435,6 +435,12 @@ public class MovieFileController extends BaseController {
         LastPlayInfoResponseVO lastPlayInfoResponseVO = new LastPlayInfoResponseVO();
         lastPlayInfoResponseVO.setMovieFileId(movieFile.getId());
         VideoInfo videoInfo = videoInfoService.getByMovieFileId(movieFile.getId());
+        if (videoInfo == null) {
+            movieFileService.updateFileInfo(movieFileId);
+            videoInfo = videoInfoService.getByMovieFileId(movieFile.getId());
+        }
+
+
         lastPlayInfoResponseVO.setWidth(videoInfo.getWidth());
         lastPlayInfoResponseVO.setHeight(videoInfo.getHeight());
         lastPlayInfoResponseVO.setDuration(videoInfo.getDurationInSeconds());

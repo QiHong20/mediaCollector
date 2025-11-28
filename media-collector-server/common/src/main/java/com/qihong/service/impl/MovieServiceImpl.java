@@ -34,6 +34,7 @@ import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.CacheControl;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -72,6 +73,8 @@ public class MovieServiceImpl extends ServiceImpl<MovieMapper, Movie> implements
 
     @Autowired
     private MovieFileCreatorService movieFileCreatorService;
+    @Value("${server.port}")
+    private Integer serverPort;
 
     @Autowired
     private IAudioInfoService audioInfoService;
@@ -1482,7 +1485,7 @@ public class MovieServiceImpl extends ServiceImpl<MovieMapper, Movie> implements
 
             String filePath = movieFile.getFilePath();
             if (!FileUtils.isExist(movieFile.getFilePath())) {
-                filePath = "http://127.0.0.1:9099/api/movie/stream/play/" + movieFile.getId();
+                filePath = "http://127.0.0.1:" + this.serverPort + "/api/movie/stream/play/" + movieFile.getId();
             }
             File tempFile = FileUtils.createTempFile(UuidUtils.getStringUuid(), ".webp");
             tempFile.deleteOnExit();

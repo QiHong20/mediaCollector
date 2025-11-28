@@ -137,8 +137,10 @@ public class VideoUtils {
     public static FfprobeResult getVideoInfoProbeResult(String filePath, String ffprobePath) {
         try {
 
-            if (!new File(filePath).exists()) {
-                throw new RuntimeException("未找到该影片");
+            if (!StringUtils.startsWith(filePath, "http")) {
+                if (!new File(filePath).exists()) {
+                    throw new RuntimeException("未找到该影片");
+                }
             }
             log.debug("获取ffprobe");
             log.debug("获取ffprobe2");

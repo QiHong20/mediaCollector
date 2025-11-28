@@ -46,6 +46,8 @@ public class MoviePreviewServiceImpl extends ServiceImpl<MoviePreviewMapper, Mov
 
     @Autowired
     private IAudioInfoService audioInfoService;
+    @Value("${server.port}")
+    private Integer serverPort;
 
     @Autowired
     private IMovieService movieService;
@@ -385,7 +387,7 @@ public class MoviePreviewServiceImpl extends ServiceImpl<MoviePreviewMapper, Mov
         String filePath = movieFile.getFilePath();
 
         if (!FileUtils.isExist(filePath)) {
-            filePath = "http://127.0.0.1:9099/api/movie/stream/play/" + movieFile.getId();
+            filePath = "http://127.0.0.1:" + this.serverPort + "/api/movie/stream/play/" + movieFile.getId();
         }
         switch (moviePreviewRoleEnum) {
             case PREVIEW -> {

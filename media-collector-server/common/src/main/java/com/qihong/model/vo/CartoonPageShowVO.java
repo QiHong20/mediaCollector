@@ -80,6 +80,7 @@ public class CartoonPageShowVO {
     private String filePath;
 
     private Integer isFavorite;
+    private Boolean isVideo = false;
 
     public static CartoonPageShowVO from(MovieFile cartoonPage) {
         CartoonPageShowVO copy = BeanUtils.copy(cartoonPage, CartoonPageShowVO.class);
@@ -96,6 +97,7 @@ public class CartoonPageShowVO {
             }
 
         }
+        copy.setIsVideo(cartoonPage.isVideo());
 
         return copy;
     }

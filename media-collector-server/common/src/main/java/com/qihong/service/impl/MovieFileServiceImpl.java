@@ -18,6 +18,7 @@ import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,6 +39,9 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
 
     @Autowired
     private IMovieFileService movieFileService;
+
+    @Value("${server.port}")
+    private Integer serverPort;
 
     @Autowired
     private MovieFileCreatorService movieFileCreatorService;
@@ -827,7 +831,11 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
             return;
         }
         log.info("正在获取视频VAS信息：{}", movieFile.getFilePath());
-        FfprobeResult videoInfoProbeResult = VideoUtils.getVideoInfoProbeResult(movieFile.getFilePath(), ffmpegService.getFfprobePath());
+        String filePath = movieFile.getFilePath();
+        if (!FileUtils.isExist(filePath)) {
+            filePath = "http://127.0.0.1:" + this.serverPort + "/api/movie/stream/play/" + movieFile.getId();
+        }
+        FfprobeResult videoInfoProbeResult = VideoUtils.getVideoInfoProbeResult(filePath, ffmpegService.getFfprobePath());
         videoInfoService.clearByMovieFileId(movieFileId);
         //生成电影视频channel对象
         VideoInfo videoInfo = VideoInfo.create(videoInfoProbeResult, movieFile);

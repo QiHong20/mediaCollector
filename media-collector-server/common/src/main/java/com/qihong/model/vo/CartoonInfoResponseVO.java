@@ -1,7 +1,11 @@
 package com.qihong.model.vo;
 
-import com.qihong.model.entity.*;
-import com.qihong.model.enums.*;
+import com.qihong.model.entity.Cartoon;
+import com.qihong.model.entity.CartoonAuthor;
+import com.qihong.model.entity.CartoonTag;
+import com.qihong.model.entity.EntityCollection;
+import com.qihong.model.enums.CartoonTypeEnum;
+import com.qihong.model.enums.MovieFileTypeEnum;
 import com.qihong.utils.BeanUtils;
 import lombok.Data;
 import org.apache.commons.collections4.CollectionUtils;
@@ -129,12 +133,22 @@ public class CartoonInfoResponseVO {
 
         copy.setParentFilePath(new File(cartoon.getFilePath()).getParentFile().getAbsolutePath());
         if (!CollectionUtils.isEmpty(cartoon.getCartoonPageList())) {
+            List<CartoonPageShowVO> pageList = cartoon.getCartoonPageList()
+                    .stream()
+                    .filter(cartoonPage -> cartoonPage.getMovieFileTypeEnum() != MovieFileTypeEnum.VIDEO)
+                    .peek(v -> v.setCartoon(cartoon))
+                    .map(CartoonPageShowVO::from)
+                    .toList();
+
+            List<CartoonPageShowVO> videoList = cartoon.getCartoonPageList()
+                    .stream()
+                    .filter(cartoonPage -> cartoonPage.getMovieFileTypeEnum() == MovieFileTypeEnum.VIDEO)
+                    .peek(v -> v.setCartoon(cartoon))
+                    .map(CartoonPageShowVO::from)
+                    .collect(Collectors.toList());
+            videoList.addAll(pageList);
             copy.setPageList(
-                    cartoon.getCartoonPageList()
-                            .stream()
-                            .peek(v -> v.setCartoon(cartoon))
-                            .map(CartoonPageShowVO::from)
-                            .collect(Collectors.toList())
+                    videoList
             );
         }
         if (!CollectionUtils.isEmpty(cartoon.getEpisodeList())) {

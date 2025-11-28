@@ -11,6 +11,7 @@ import com.qihong.utils.UuidUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.CacheControl;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -31,6 +32,8 @@ public class MovieFileDataService {
     private IMoviePreviewService moviePreviewService;
     @Autowired
     private AsyncHandleService asyncHandleService;
+    @Value("${server.port}")
+    private Integer serverPort;
     @Autowired
     private CommonFileCacheService commonFileCacheService;
 
@@ -65,7 +68,7 @@ public class MovieFileDataService {
 
             String filePath = movieFile.getFilePath();
             if (!FileUtils.isExist(movieFile.getFilePath())) {
-                filePath = "http://127.0.0.1:9099/api/movie/stream/play/" + movieFile.getId();
+                filePath = "http://127.0.0.1:" + this.serverPort + "/api/movie/stream/play/" + movieFile.getId();
             }
             File tempFile = FileUtils.createTempFile(UuidUtils.getStringUuid(), ".webp");
             tempFile.deleteOnExit();
