@@ -7,7 +7,6 @@ import com.qihong.model.entity.Cartoon;
 import com.qihong.model.entity.Library;
 import com.qihong.model.entity.MovieFile;
 import com.qihong.model.entity.ResourceBackup;
-import com.qihong.model.enums.BackupStatusEnum;
 import com.qihong.model.enums.CartoonFileTypeEnum;
 import com.qihong.model.enums.CartoonTypeEnum;
 import com.qihong.model.enums.MovieFileTypeEnum;
@@ -109,7 +108,9 @@ public class BackupTask {
      * 自动删除任务
      */
     public void delete() {
-        List<ResourceBackup> resourceBackups = resourceBackupService.list(new QueryWrapper<ResourceBackup>().eq("delete_status", BackupStatusEnum.BACKUPING.getType()));
+        List<ResourceBackup> resourceBackups = resourceBackupService.list(new QueryWrapper<ResourceBackup>()
+                .eq("operate_status", 0)
+                .eq("operate", 3));
         for (ResourceBackup baiduDeleteFileTask : resourceBackups) {
             if (!BaiDuYunService.backupData) {
                 throw new RuntimeException("终止任务");
