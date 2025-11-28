@@ -545,6 +545,7 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
         ResourceBackup backupTask = this.getBackupTask(uuid, fileType);
         DataDecrypt dataDecrypt = this.getDataDecrypt(backupTask);
         if (!backupTask.isBackuped()) {
+            log.error("未备份，无法从其他端获取");
             throw new RuntimeException("未备份");
         }
         BaiDuYunUploadTaskInfo backupTaskInfo = this.getBackupTaskInfo(backupTask);

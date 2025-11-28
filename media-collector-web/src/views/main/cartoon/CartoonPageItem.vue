@@ -6,7 +6,7 @@
     <div style="display: block;background: rgba(0,0,0,0.38);"
          :style="{width:'100%',height:0,paddingBottom:heightRate+'%'}" v-if="!active"></div>
     <cover-image
-        :src="`/resource/cartoon/${cartoonPageData.cartoonId}/${cartoonPageData.uuid}/byte?width=${imgWidth}`"
+        :src="cartoonPageData.isVideo?`/resource/movieFile/${cartoonPageData.id}/poster/byte?width=${imgWidth}`:`/resource/cartoon/${cartoonPageData.cartoonId}/${cartoonPageData.uuid}/byte?width=${imgWidth}`"
         class="poster"
         ref="imageBox"
         v-if="active&&cartoonPageData.id"

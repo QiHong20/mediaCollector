@@ -254,7 +254,6 @@ public class ResourceServiceImpl extends ServiceImpl<ResourceMapper, Resource>
     @Override
     public ResponseEntity<byte[]> getImageByteData(String uuid, Integer width, Double quality) {
         if (StringUtils.isEmpty(uuid)) {
-
             return ResponseEntity.notFound().build();
         }
         //添加本地缓存
