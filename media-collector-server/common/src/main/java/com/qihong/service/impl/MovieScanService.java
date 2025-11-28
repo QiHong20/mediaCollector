@@ -2,14 +2,17 @@ package com.qihong.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.qihong.model.entity.Library;
 import com.qihong.model.entity.Movie;
 import com.qihong.model.entity.MovieFile;
-import com.qihong.service.*;
-import com.qihong.service.api.DmmApi;
-import com.qihong.service.api.Fc2ContentsMarketApi;
+import com.qihong.service.AsyncHandleService;
+import com.qihong.service.IMovieFileService;
+import com.qihong.service.IMovieService;
+import com.qihong.service.MessageService;
 import com.qihong.utils.FileUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
@@ -17,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.io.File;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
@@ -26,124 +30,95 @@ import java.util.stream.Collectors;
 @Slf4j
 public class MovieScanService {
 
-    @Autowired
-    private IMovieActorService movieActorService;
 
-    @Autowired
-    private IEntityCollectionService entityCollectionService;
-
-    @Autowired
-    private IMovieProducerService movieProducerService;
-
-
-    @Autowired
-    private IVideoInfoService videoInfoService;
 
     @Autowired
     private MovieFileCreatorService movieFileCreatorService;
 
-    @Autowired
-    private IAudioInfoService audioInfoService;
 
-    @Autowired
-    private ISubtitleInfoService subtitleInfoService;
 
     @Autowired
     private IMovieFileService movieFileService;
 
-    @Autowired
-    private IResourceBackupService resourceBackupService;
 
-
-    @Autowired
-    private CommonFileCacheService commonFileCacheService;
-
-
-    @Autowired
-    private IUserEntityService userEntityService;
-
-    @Autowired
-    private IUserFavoriteService userFavoriteService;
-
-    @Autowired
-    private IViewLogService viewLogService;
-
-    @Autowired
-    private IBaiduDeleteFileTaskService baiduDeleteFileTaskService;
-
-    @Autowired
-    private IResourceService resourceService;
-
-    @Autowired
-    private IMovieTagService movieTagService;
-
-    @Autowired
-    private IMovieStudioService movieStudioService;
-
-    @Autowired
-    private IMovieGenreService movieGenreService;
-
-
-    @Autowired
-    private IEntitySimilarityService entitySimilarityService;
-
-    @Autowired
-    private ILibraryService libraryService;
-
-    @Autowired
-    private BaiduyunLogService baiduyunLogService;
-
-    @Autowired
-    private IEntityAllCacheService entityAllCacheService;
 
     @Autowired
     private IMovieService movieService;
 
-    @Autowired
-    private EntitySimilarityFeatureService entitySimilarityFeatureService;
 
-    @Autowired
-    private ITagService tagService;
-
-    @Autowired
-    private ICollectionsService collectionsService;
-
-    @Autowired
-    private IStudioService studioService;
-
-
-    @Autowired
-    private IGenreService genreService;
-
-    @Autowired
-    private IMoviePreviewService moviePreviewService;
 
     @Autowired
     private AsyncHandleService asyncHandleService;
 
-    @Autowired
-    private FfmpegService ffmpegService;
+
 
     @Autowired
     private MessageService messageService;
 
-    @Autowired
-    private TmdbBaseApi tmdbBaseApi;
 
-    @Autowired
-    private DoubanApi doubanApi;
+    public void scanMovie(Integer id, Library library) {
+        for (String filePath : StringUtils.split(library.getFilePath(), ",")) {
+            List<String> movieFileList = movieFileService.list(new QueryWrapper<MovieFile>().select("file_path").eq("library_id", id)).stream().filter(Objects::nonNull).map(MovieFile::getFilePath).toList();
+            asyncHandleService.scan(filePath, (file) -> {
+                if (movieFileList.contains(file.getFile().getAbsolutePath())) {
+                    return;
+                }
+                if (file.getAbsolutePath().contains("Plex Versions")) {
+                    return;
+                }
+                if (StringUtils.containsIgnoreCase(file.getAbsolutePath(), "@eaDir")) {
+                    return;
+                }
+                if (StringUtils.containsIgnoreCase(file.getAbsolutePath(), "#recycle")) {
+                    return;
+                }
+                if (FileUtils.isSkip(file.getFile())) {
+                    return;
+                }
 
+                if (!FileUtils.isVideo(file.getFile())) {
+                    //收录影片文件
+                    asyncHandleService.newMovieFile(library.getId(), file.getFile());
+                } else {
+                    //收录影片
+                    asyncHandleService.newMovie(library.getId(), file.getFile());
+                }
+            });
+        }
+    }
 
-    @Autowired
-    private List<DmmApi> dmmApiList;
+    /**
+     * 保存一个电影相关信息
+     */
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public void newMovie(Integer libraryId, File videoFile) {
+        //检测是否已有该影片
+        if (this.checkNewMovie(videoFile)) {
+            return;
+        }
 
+        log.info("文件系统发现新影片：{}", videoFile.getName());
 
-    @Autowired
-    private Fc2ContentsMarketApi fc2ContentsMarketApi;
+        //TODO 检测是否已有该影片（多影片文件型影片 （xxx-A.mp4 xxx-b.mp4））
+        //生成电影对象
+        Movie movie = this.saveMovie(libraryId, videoFile);
+        log.info("初始化：{}", videoFile.getName());
+        movieService.init(movie.getId());
+        // 检查并更新影片文件
+        log.info("新增影片文件：{}", videoFile.getName());
+        MovieFile movieFile = movieFileCreatorService.newLocalMovieFile(movie.getId(), videoFile, libraryId);
+        log.info("获取影片文件：{}", videoFile.getName());
+        setMovieFileBelonged(videoFile, movie.getId());
+        log.info("通知前端：{}", videoFile.getName());
+        asyncHandleService.waitTimeAsyncHandle(o -> {
 
-    @Autowired
-    private ImdbApi imdbApi;
+            messageService.notifyAddEntity("movie", movie.getId());
 
+        }, 3000);
+        log.info("更新文件详情及VAS：{}", videoFile.getName());
+        movieFileService.updateFileInfo(movieFile.getId());
+        log.debug("新影片完成保存");
+    }
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public void newMovieFile(Integer libraryId, File file) {
 //        videoFile.getDirectory().waitFileAddEnd();
@@ -204,38 +179,7 @@ public class MovieScanService {
         return movie;
     }
 
-    /**
-     * 保存一个电影相关信息
-     */
-    @Transactional(isolation = Isolation.READ_COMMITTED)
-    public void newMovie(Integer libraryId, File videoFile) {
-        //检测是否已有该影片
-        if (this.checkNewMovie(videoFile)) {
-            return;
-        }
 
-        log.info("文件系统发现新影片：{}", videoFile.getName());
-
-        //TODO 检测是否已有该影片（多影片文件型影片 （xxx-A.mp4 xxx-b.mp4））
-        //生成电影对象
-        Movie movie = this.saveMovie(libraryId, videoFile);
-        log.info("初始化：{}", videoFile.getName());
-        movieService.init(movie.getId());
-        // 检查并更新影片文件
-        log.info("新增影片文件：{}", videoFile.getName());
-        MovieFile movieFile = movieFileCreatorService.newLocalMovieFile(movie.getId(), videoFile, libraryId);
-        log.info("获取影片文件：{}", videoFile.getName());
-        setMovieFileBelonged(videoFile, movie.getId());
-        log.info("通知前端：{}", videoFile.getName());
-        asyncHandleService.waitTimeAsyncHandle(o -> {
-
-            messageService.notifyAddEntity("movie", movie.getId());
-
-        }, 3000);
-        log.info("更新文件详情及VAS：{}", videoFile.getName());
-        movieFileService.updateFileInfo(movieFile.getId());
-        log.debug("新影片完成保存");
-    }
 
 
     private MovieFile getMovieFileBelonged(File file) {

@@ -7,6 +7,7 @@ import com.qihong.model.entity.ResourceBackup;
 import com.qihong.model.enums.BackupStatusEnum;
 import com.qihong.model.mapper.ResourceBackupMapper;
 import com.qihong.service.IResourceBackupService;
+import org.apache.commons.collections.CollectionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -83,6 +84,9 @@ public class ResourceBackupServiceImpl extends ServiceImpl<ResourceBackupMapper,
 //                resourceBackupService.updateById(resourceBackupUpdate);
 //            }
 //        }
+        if (CollectionUtils.isEmpty(uuids)) {
+            return;
+        }
 
         resourceBackupService.update(new LambdaUpdateWrapper<ResourceBackup>()
                 .in(ResourceBackup::getUuid, uuids)

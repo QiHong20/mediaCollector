@@ -8,7 +8,10 @@ import com.qihong.model.entity.Library;
 import com.qihong.model.entity.MovieFile;
 import com.qihong.model.enums.CartoonFileTypeEnum;
 import com.qihong.model.enums.CartoonSourceEnum;
-import com.qihong.service.*;
+import com.qihong.service.AsyncHandleService;
+import com.qihong.service.ICartoonService;
+import com.qihong.service.IMovieFileService;
+import com.qihong.service.MessageService;
 import com.qihong.utils.FileUtils;
 import com.qihong.utils.PdfUtils;
 import lombok.extern.slf4j.Slf4j;
@@ -23,6 +26,10 @@ import org.springframework.transaction.annotation.Transactional;
 import java.io.File;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.Lock;
+import java.util.concurrent.locks.ReentrantLock;
 import java.util.stream.Collectors;
 
 /**
@@ -32,17 +39,16 @@ import java.util.stream.Collectors;
 @Slf4j
 public class CartoonScanService {
 
+    // 用于存储文件夹级别的锁对象
+    private final ConcurrentHashMap<String, Lock> folderLocks = new ConcurrentHashMap<>();
+    private final ReentrantLock globalLock = new ReentrantLock();
+
     @Autowired
     private IMovieFileService movieFileService;
 
-    @Autowired
-    private MovieFileDataService movieFileDataService;
 
     @Autowired
     private MovieFileCreatorService movieFileCreatorService;
-
-    @Autowired
-    private JmttCartoonScraperService jmttCartoonScraperService;
 
 
     @Autowired
@@ -50,65 +56,14 @@ public class CartoonScanService {
 
     @Autowired
     private AsyncHandleService asyncHandleService;
+
     @Autowired
-    private ICartoonPreviewTempService cartoonPreviewTempService;
+    private CartoonScanService cartoonScanService;
 
 
     @Autowired
     private ICartoonService cartoonService;
 
-    @Autowired
-    private IEntityAllCacheService entityAllCacheService;
-
-
-    @Autowired
-    private CommonFileCacheService commonFileCacheService;
-
-    @Autowired
-    private CartoonPageFileCacheService cartoonPageFileCacheService;
-
-    @Autowired
-    private IBaiduDeleteFileTaskService baiduDeleteFileTaskService;
-
-
-    @Autowired
-    private BaiDuYunService baiDuYunService;
-
-    @Autowired
-    private IResourceBackupService resourceBackupService;
-
-    @Autowired
-    private EntitySimilarityFeatureService entitySimilarityFeatureService;
-
-
-    @Autowired
-    private ICartoonPageHashService cartoonPageHashService;
-
-
-    @Autowired
-    private IEntitySimilarityService entitySimilarityService;
-
-
-    @Autowired
-    private IAuthorService authorService;
-
-    @Autowired
-    private ITagService tagService;
-
-    @Autowired
-    private ICartoonTagService cartoonTagService;
-
-    @Autowired
-    private ILibraryService libraryService;
-
-    @Autowired
-    private ICartoonAuthorService cartoonAuthorService;
-
-    @Autowired
-    private ICollectionsService collectionsService;
-
-    @Autowired
-    private IEntityCollectionService entityCollectionService;
 
     @Autowired
     private DataUpdateTaskManager dataUpdateTaskManager;
@@ -206,26 +161,57 @@ public class CartoonScanService {
 
     }
 
-    @Transactional(isolation = Isolation.READ_COMMITTED)
     public void newCartoonPage(Integer libraryId, File cartoonPageFile) {
         MovieFile cartoonPageDb = movieFileService.getByFilePath(cartoonPageFile.getAbsolutePath());
         if (cartoonPageDb != null && cartoonPageDb.getCartoonId() != null) {
-            //已存在
+            //已存在 则退出
             return;
         }
         Integer cartoonId = this.getCartoonId(cartoonPageFile);
+        if (cartoonId == null) {
+            Lock folderLock = getFolderLock(cartoonPageFile.getParentFile().getAbsolutePath());
+            boolean isGetLock = false;
+            try {
+                isGetLock = folderLock.tryLock(1, TimeUnit.MINUTES);
+                cartoonId = this.getCartoonId(cartoonPageFile);
+                if (cartoonId == null) {
+                    cartoonScanService.newCartoon(libraryId, cartoonPageFile.getParentFile());
+                    cartoonId = this.getCartoonId(cartoonPageFile);
+                }
+            } catch (Exception e) {
+                log.error("error is ", e);
+            } finally {
+                if (isGetLock) {
+                    folderLock.unlock();
+                    folderLocks.remove(cartoonPageFile.getParentFile().getAbsolutePath());
+                }
+            }
+        }
+
+
         if (cartoonPageDb == null) {
             //保存漫画页
             MovieFile movieFile = movieFileCreatorService.newLocalCartoonFile(cartoonId, cartoonPageFile, libraryId);
             asyncHandleService.waitTimeAsyncHandle((o) -> dataUpdateTaskManager.addTask(movieFileService.updateCartoonPageInfo(movieFile.getId())), 10000);
             log.info("保存成功 {}", cartoonPageFile.getName());
-        }
-        if (cartoonId != null) {
-            //设置漫画页归属
-            setMovieFileBelonged(cartoonPageFile.getParentFile(), cartoonId);
         } else {
-            //一个单线程线程池，新建漫画
-            asyncHandleService.newCartoon(libraryId, cartoonPageFile.getParentFile());
+            this.setMovieFileBelonged(cartoonPageFile.getParentFile(), cartoonId);
+        }
+    }
+
+    private Lock getFolderLock(String folderPath) {
+        return folderLocks.computeIfAbsent(folderPath, k -> new ReentrantLock());
+    }
+
+    private void cleanupFolderLock(String folderPath) {
+        globalLock.lock();
+        try {
+            Lock lock = folderLocks.get(folderPath);
+            if (lock != null && !((ReentrantLock) lock).hasQueuedThreads()) {
+                folderLocks.remove(folderPath);
+            }
+        } finally {
+            globalLock.unlock();
         }
     }
 
@@ -279,7 +265,7 @@ public class CartoonScanService {
                     if (cartoonPdfPathList.contains(file.getFile().getAbsolutePath())) {
                         return;
                     }
-                    asyncHandleService.newCartoon(library.getId(), file.getFile());
+                    cartoonScanService.newCartoon(library.getId(), file.getFile());
                 }
             });
         }

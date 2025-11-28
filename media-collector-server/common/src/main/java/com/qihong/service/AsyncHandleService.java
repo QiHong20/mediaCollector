@@ -128,33 +128,7 @@ public class AsyncHandleService {
         this.runDataUpdateFfmpegTask(o -> cartoonScanService.newCartoonPage(libraryId, file));
     }
 
-    public void newCartoon(Integer libraryId, File cartoonDirectoryOrFile) {
 
-        String absolutePath = cartoonDirectoryOrFile.getAbsolutePath();
-        // 去除重复的任务
-        if (this.cartoonSingleTaskManager.isExistKey(absolutePath)) {
-            return;
-        }
-        this.runCartoonSingleQueueTask(new BaseTask<Void>() {
-            @Override
-            public Void task() {
-                cartoonScanService.newCartoon(libraryId, cartoonDirectoryOrFile);
-                return null;
-            }
-
-            @Override
-            public String getTaskName() {
-                return "添加漫画";
-            }
-
-            @Override
-            public void taskFinish() {
-                super.taskFinish();
-                cartoonSingleTaskManager.deleteTaskKey(absolutePath);
-            }
-        });
-
-    }
 
     public void guessAndSetCartoonCover(Integer cartoonId) {
         this.runCartoonSingleQueueTask(o -> cartoonService.guessAndSetCartoonCover(cartoonId));

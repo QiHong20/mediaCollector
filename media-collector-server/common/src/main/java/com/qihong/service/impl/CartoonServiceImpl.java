@@ -387,6 +387,9 @@ public class CartoonServiceImpl extends ServiceImpl<CartoonMapper, Cartoon> impl
     public void guessAndSetCartoonCover(Integer cartoonId) {
         // 找出封面
         List<MovieFile> cartoonPages = movieFileService.selectByCartoonId(cartoonId);
+        if (cartoonPages.size() < 1) {
+            return;
+        }
         cartoonPages = cartoonPages.stream().filter(v -> {
             String name = new File(v.getFilePath()).getName();
             boolean flag = name.contains("招募");
