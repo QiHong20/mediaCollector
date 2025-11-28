@@ -379,7 +379,7 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
     @Override
     public void removeByCartoonId(Integer cartoonId) {
         List<MovieFile> cartoonPageList = movieFileService.selectByCartoonId(cartoonId);
-        resourceBackupService.setNeedDeleteBatch(cartoonPageList.stream().map(MovieFile::getUuid).collect(Collectors.toList()), BackupFileTypeEnum.CARTOON_PAGE.getType());
+        resourceBackupService.setNeedDeleteBatch(cartoonPageList.stream().map(MovieFile::getUuid).collect(Collectors.toList()), BackupFileTypeEnum.MOVIE_FILE.getType());
         movieFileService.remove(new QueryWrapper<MovieFile>().eq("cartoon_id", cartoonId));
     }
 
@@ -600,8 +600,8 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
                 if (file.exists()) {
                     binaryData = FileUtils.toBytes(file);
 
-                } else if (resourceBackupService.isBackup(cartoonPage.getUuid(), BackupFileTypeEnum.CARTOON_PAGE.getType())) {
-                    File fileWithBytes = baiDuYunService.getFile(cartoonPage.getUuid(), BackupFileTypeEnum.CARTOON_PAGE.getType());
+                } else if (resourceBackupService.isBackup(cartoonPage.getUuid(), BackupFileTypeEnum.MOVIE_FILE.getType())) {
+                    File fileWithBytes = baiDuYunService.getFile(cartoonPage.getUuid(), BackupFileTypeEnum.MOVIE_FILE.getType());
                     File tempFile = FileUtils.createTempFile();
                     try (FileInputStream fileInputStream = new FileInputStream(fileWithBytes); FileOutputStream outputStream = new FileOutputStream(tempFile)) {
                         IOUtils.copy(fileInputStream, outputStream);

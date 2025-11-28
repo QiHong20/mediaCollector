@@ -1178,7 +1178,7 @@ public class CartoonServiceImpl extends ServiceImpl<CartoonMapper, Cartoon> impl
                 throw new RuntimeException("移动异常情况：源文件缺失");
             }
             movieFileService.updateById(cartoonPage);
-            resourceBackupService.setNeedMove(cartoonPage.getUuid(), BackupFileTypeEnum.CARTOON_PAGE.getType());
+            resourceBackupService.setNeedMove(cartoonPage.getUuid(), BackupFileTypeEnum.MOVIE_FILE.getType());
         }
 
         //移动

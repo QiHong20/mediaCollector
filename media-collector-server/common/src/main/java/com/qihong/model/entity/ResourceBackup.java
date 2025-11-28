@@ -1,6 +1,7 @@
 package com.qihong.model.entity;
 
 import com.baomidou.mybatisplus.annotation.*;
+import com.qihong.model.enums.BackupFileTypeEnum;
 import com.qihong.model.vo.BaseBackupTaskInfoVO;
 import lombok.Data;
 
@@ -27,6 +28,7 @@ public class ResourceBackup {
 
     /**
      * 文件类型
+     * @see BackupFileTypeEnum#getType()
      */
     private Integer fileType;
 

@@ -116,54 +116,13 @@ public class ResourceRecoveryService {
                     BackupFileTypeEnum backupFileTypeEnum;
                     if (movieFile.getMovieFileTypeEnum() == MovieFileTypeEnum.CARTOON_PAGE && movieFile.getSourceTypeEnum() == MovieFileSourceEnum.PART) {
                         backupFileTypeEnum = BackupFileTypeEnum.CARTOON;
-                    } else if (movieFile.getMovieFileTypeEnum() == MovieFileTypeEnum.CARTOON_PAGE) {
-                        backupFileTypeEnum = BackupFileTypeEnum.CARTOON_PAGE;
-                    } else if (movieFile.getMovieFileTypeEnum() == MovieFileTypeEnum.NFO) {
-                        backupFileTypeEnum = BackupFileTypeEnum.MOVIE_FILE;
                     } else {
-                        log.error("未知的恢复类型：{}", movieFile.getMovieFileTypeEnum());
-                        return null;
+                        backupFileTypeEnum = BackupFileTypeEnum.MOVIE_FILE;
                     }
                     return baiDuYunService.getFileBytes(movieFile.getUuid(), backupFileTypeEnum.getType());
                 } catch (Exception e) {
                     return null;
                 }
-
-//                List<MovieFile> movieFileList = new ArrayList<>();
-//                if (movieFile.getMovieId() != null) {
-//                    movieFileList = movieFileService.selectByMovieIdAndType(movieFile.getMovieId(), movieFile.getMovieFileType());
-//                } else if (movieFile.getTvEpisodeId() != null) {
-//                    movieFileList = movieFileService.selectByTvEpisodeIdAndType(movieFile.getTvEpisodeId(), movieFile.getMovieFileType());
-//                } else if (movieFile.getTvSeasonId() != null) {
-//                    movieFileList = movieFileService.selectTvSeasonFileByTvSeasonIdAndType(movieFile.getTvSeasonId(), movieFile.getMovieFileType());
-//                } else if (movieFile.getTvId() != null) {
-//                    movieFileList = movieFileService.selectTvFileByTvIdAndType(movieFile.getTvId(), movieFile.getMovieFileType());
-//                }
-//
-//                for (MovieFile movieFileItem : movieFileList) {
-//                    //尝试文件读取
-//                    if (!StringUtils.isEmpty(movieFileItem.getFilePath())) {
-//                        File fileItem = new File(movieFileItem.getFilePath());
-//                        if (fileItem.exists()) {
-//                            return FileUtils.toBytes(movieFile.getFilePath());
-//                        }
-//                    }
-//
-//                    //尝试数据库读取
-////                            if (Objects.equals(movieFileItem.getDownloaded(), 1)) {
-////                                Resource byUuid = resourceService.getOne(new QueryWrapper<Resource>().eq("uuid",movieFileItem.getUuid()));
-////
-////                                if (byUuid != null && StringUtils.isNotEmpty(byUuid.getData())) {
-////                                    return FileUtils.toBytesFromBase64(byUuid.getData());
-////                                }
-////                            }
-//                    //尝试百度云读取
-//                    try {
-//                        return baiDuYunService.getFileBytes(movieFileItem.getUuid(), BackupFileTypeEnum.MOVIE_FILE.getType());
-//                    } catch (Exception e) {
-//                        return null;
-//                    }
-//                }
             }
 
         }

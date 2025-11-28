@@ -69,10 +69,6 @@ public class VirtualFtpFile implements FtpFile {
             case JACKET_IMG -> {
                 virtualFtpFile.fileName = "jacketImg.jpg";
             }
-            case CARTOON_PAGE -> {
-                virtualFtpFile.isCartoonPage = true;
-
-            }
             default -> {
                 virtualFtpFile.fileName = movieFile.getFileName();
             }

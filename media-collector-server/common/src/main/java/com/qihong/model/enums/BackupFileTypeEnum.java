@@ -16,10 +16,6 @@ public enum BackupFileTypeEnum {
      * 漫画
      */
     CARTOON(2, "漫画"),
-    /**
-     * 海报
-     */
-    CARTOON_PAGE(3, "漫画页面"),
 
     PREVIEW_SET_ZIP(91, "预览图集合zip"),
     PREVIEW_VIDEO_SET_ZIP(90, "预览视频集合zip");
