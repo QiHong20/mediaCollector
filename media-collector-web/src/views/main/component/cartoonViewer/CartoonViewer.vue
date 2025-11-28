@@ -494,7 +494,9 @@ export default {
         }
       }
 
-      let pageList = tempCartoon.pageList.map(v => Object.assign({edit: false}, v));
+      let pageList = tempCartoon.pageList
+          .filter(v => !v.isVideo)
+          .map(v => Object.assign({edit: false}, v));
 
 
       console.debug("pageList is ", pageList);
