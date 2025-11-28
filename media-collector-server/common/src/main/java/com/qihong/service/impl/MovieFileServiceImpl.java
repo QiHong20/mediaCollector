@@ -265,9 +265,6 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
     }
 
 
-
-
-
     @Override
     public MovieFile getByMovieIdAndFileName(Integer movieId, String fileName) {
         return movieFileService.getOne(new QueryWrapper<MovieFile>().eq("movie_id", movieId).eq("file_name", fileName));
@@ -389,36 +386,6 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
     }
 
 
-    @Override
-    public BaseTask updateCartoonPageInfo(Integer id) {
-        return new BaseTask() {
-            @Override
-            public Object task() throws InterruptedException {
-                MovieFile cartoonPage = movieFileService.getById(id);
-
-                File imageFile = new File(cartoonPage.getFilePath());
-                if (!imageFile.exists()) {
-                    return null;
-                }
-                if (cartoonPage.getWidth() != null) {
-                    return cartoonPage;
-                }
-                ImageMetaInfo imageMetaInfoByFfmpeg = ImageUtils.getImageMetaInfoByFfmpeg(imageFile);
-                cartoonPage.setHeight(imageMetaInfoByFfmpeg.getHeight());
-                cartoonPage.setWidth(imageMetaInfoByFfmpeg.getWidth());
-                cartoonPage.setFileSize(imageMetaInfoByFfmpeg.getFileSize());
-                movieFileService.updateById(cartoonPage);
-                return cartoonPage;
-
-            }
-
-            @Override
-            public String getTaskName() {
-                return "更新漫画页数据";
-            }
-
-        };
-    }
 
     @Override
     public List<MovieFile> selectByOnlyTvId(Integer tvId) {
@@ -627,6 +594,7 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
     public MovieFile getCover(Integer cartoonId) {
         return movieFileService.getOne(new QueryWrapper<MovieFile>()
                 .eq("cartoon_id", cartoonId)
+                .ne("type", MovieFileTypeEnum.VIDEO)
                 .orderByDesc("is_cover", "sort")
                 .last("limit 1")
         );
@@ -832,7 +800,7 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
             //图片文件
             case LOGO, POSTER, IMAGE, JACKET_IMG, CLEAR_LOGO, DISC, KEYART, FANART, BANNER, THUMB -> {
                 try {
-                    ImageMetaInfo imageMetaInfo = ImageUtils.getImageMetaInfo(movieFile.getFilePath());
+                    ImageMetaInfo imageMetaInfo = ImageUtils.getImageMetaInfoByFfmpeg(new File(movieFile.getFilePath()));
                     movieFile.setWidth(imageMetaInfo.getWidth());
                     movieFile.setHeight(imageMetaInfo.getHeight());
                     movieFile.setResolution((long) imageMetaInfo.getHeight() * imageMetaInfo.getWidth());

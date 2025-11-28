@@ -199,7 +199,6 @@ public interface IMovieFileService extends IService<MovieFile> {
     MovieFile getByMovieIdAndFileName(Integer movieId, String fileName);
 
 
-    BaseTask updateCartoonPageInfo(Integer id);
 
     List<MovieFile> selectByOnlyTvId(Integer tvId);
 

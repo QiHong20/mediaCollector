@@ -194,7 +194,7 @@ public class ActorImagesResourceServiceImpl extends ServiceImpl<ActorImagesResou
             this.getElseFillData(actorImagesResourceServiceById);
             byte[] bytes = Base64.decodeBase64(actorImagesResourceServiceById.getData());
             taskHandleRef.setData(bytes);
-            asyncHandleService.runFastFfmpegTask(new BaseTask<byte[]>() {
+            asyncHandleService.runFastFfmpegTask((BaseTask<byte[]>) new BaseTask<byte[]>() {
                 @Override
                 public byte[] task() throws InterruptedException {
                     //图片处理

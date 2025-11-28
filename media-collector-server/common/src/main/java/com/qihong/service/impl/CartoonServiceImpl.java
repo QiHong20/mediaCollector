@@ -226,7 +226,7 @@ public class CartoonServiceImpl extends ServiceImpl<CartoonMapper, Cartoon> impl
 //
 //                    }
                     TaskHandleRef<File> taskHandleRef = new TaskHandleRef<>(1, cartoonPageFile);
-                    asyncHandleService.runFastFfmpegTask(new BaseTask<File>() {
+                    asyncHandleService.runFastFfmpegTask((BaseTask<File>) new BaseTask<File>() {
                         @Override
                         public File task() throws InterruptedException {
                             //图片处理

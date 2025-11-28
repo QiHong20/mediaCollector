@@ -98,10 +98,10 @@ public class CartoonOperateController extends BaseController {
     @ModifyData
     public Result<Void> refreshPageInfo(@PathVariable Integer id) {
 
-        List<MovieFile> cartoonPages = movieFileService.selectByCartoonId(id);
+        List<MovieFile> movieFiles = movieFileService.selectByCartoonId(id);
 
-        for (MovieFile cartoonPage : cartoonPages) {
-            asyncHandleService.runFastFfmpegTask(movieFileService.updateCartoonPageInfo(cartoonPage.getId()));
+        for (MovieFile movieFile : movieFiles) {
+            asyncHandleService.runFastFfmpegTask((o) -> movieFileService.updateFileInfo(movieFile.getId()));
         }
 
         return success();

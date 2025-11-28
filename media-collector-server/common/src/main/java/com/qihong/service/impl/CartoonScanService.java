@@ -96,7 +96,7 @@ public class CartoonScanService {
             PdfUtils.PdfDataVO.PdfImageInfoVO pdfImageInfoVO = analysis.getList().get(i - 1);
 
             MovieFile movieFile = movieFileCreatorService.newPdfCartoonPageFile(cartoon.getId(), i, pdfImageInfoVO, analysis, libraryId);
-            asyncHandleService.waitTimeAsyncHandle((o) -> dataUpdateTaskManager.addTask(movieFileService.updateCartoonPageInfo(movieFile.getId())), 10000);
+            movieFileService.updateFileInfo(movieFile.getId());
         }
 
 
@@ -192,7 +192,7 @@ public class CartoonScanService {
         if (cartoonPageDb == null) {
             //保存漫画页
             MovieFile movieFile = movieFileCreatorService.newLocalCartoonFile(cartoonId, cartoonPageFile, libraryId);
-            asyncHandleService.waitTimeAsyncHandle((o) -> dataUpdateTaskManager.addTask(movieFileService.updateCartoonPageInfo(movieFile.getId())), 10000);
+            movieFileService.updateFileInfo(movieFile.getId());
             log.info("保存成功 {}", cartoonPageFile.getName());
         } else {
             this.setMovieFileBelonged(cartoonPageFile.getParentFile(), cartoonId);

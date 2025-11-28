@@ -243,6 +243,10 @@ public class AsyncHandleService {
         fastFfmpegTaskManager.addTask(ffmpegTask);
     }
 
+    public void runFastFfmpegTask(Handler<Void> handler) {
+        dataUpdateTaskManager.addTask(LambdaAdapterTask.run(handler));
+    }
+
     public <T> void runSlowFfmpegTask(BaseTask<T> ffmpegTask) {
         slowFfmpegTaskManager.addTask(ffmpegTask);
     }
