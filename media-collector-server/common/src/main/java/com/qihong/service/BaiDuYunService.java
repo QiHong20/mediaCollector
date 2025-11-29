@@ -941,7 +941,6 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
         DataEncrypt dataEncrypt = this.getDataEncrypt(dataPwd);
 
 
-
         if (file.length() <= 0) {
             resourceBackup.setOperateStatus(BackupStatusEnum.BACKUP_FAILED.getType());
             resourceBackup.setOperateMsg("文件不能为空");
@@ -1173,7 +1172,7 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
         String formatted = "https://pan.baidu.com/rest/2.0/xpan/file?method=create&access_token=%s".formatted(getAccessToken());
         CreateFileResponseVO createFileResponseVO = HttpClientUtil.postForm(formatted, preUploadResponseVO.toCreateFileApi(), null, CreateFileResponseVO.class);
         log.info("{}", JsonUtils.toJson(createFileResponseVO));
-        ValidateUtils.assertTrue(Objects.equals(createFileResponseVO.getErrno(), 0), "创建失败");
+        ValidateUtils.assertTrue(Objects.equals(createFileResponseVO.getErrno(), 0), "创建失败：" + JsonUtils.toJson(createFileResponseVO));
         return createFileResponseVO;
 
     }
