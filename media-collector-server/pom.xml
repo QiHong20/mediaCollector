@@ -54,8 +54,14 @@
         <aliyun-java-sdk-core.version>4.6.4</aliyun-java-sdk-core.version>
         <aliyun-java-sdk-alidns.version>3.0.7</aliyun-java-sdk-alidns.version>
         <lucene-analyzers-common.version>8.11.3</lucene-analyzers-common.version>
+        <jlibtorrent.version>2.0.12.7</jlibtorrent.version>
+
     </properties>
     <repositories>
+        <repository>
+            <id>frostwire-maven</id>
+            <url>https://dl.frostwire.com/maven</url>
+        </repository>
         <repository>
             <id>central</id>
             <name>aliyun maven</name>
@@ -109,7 +115,16 @@
     </dependencies>
     <dependencyManagement>
         <dependencies>
-
+            <dependency>
+                <groupId>com.frostwire</groupId>
+                <artifactId>jlibtorrent</artifactId>
+                <version>${jlibtorrent.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.frostwire</groupId>
+                <artifactId>jlibtorrent-windows</artifactId>
+                <version>${jlibtorrent.version}</version>
+            </dependency>
         <!-- https://mvnrepository.com/artifact/org.apache.lucene/lucene-analyzers-common -->
             <dependency>
                 <groupId>org.apache.lucene</groupId>

@@ -1,10 +1,10 @@
 package com.qihong.model.entity;
 
 import com.baomidou.mybatisplus.annotation.*;
+import com.frostwire.jlibtorrent.TorrentInfo;
 import com.qihong.model.enums.MagnetDownloadTaskStatusEnum;
 import com.qihong.model.vo.DownloadFileInfo;
 import lombok.Data;
-import org.libtorrent4j.TorrentInfo;
 
 import java.util.Date;
 import java.util.List;

@@ -3,7 +3,6 @@ package com.qihong.model.vo;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.qihong.model.entity.DownloadTasks;
 import lombok.Data;
-import org.libtorrent4j.TorrentStatus;
 
 import java.io.File;
 
@@ -80,7 +79,7 @@ public class DownloadTaskStatusVO extends DownloadTasks {
     private Double checkFileProgress;
 
     /**
-     * @see TorrentStatus.State
+     //     * @see TorrentStatus.State
      */
     private String torrentState;
 

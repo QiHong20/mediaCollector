@@ -12,29 +12,52 @@
     </parent>
     <artifactId>torrent</artifactId>
     <version>1.0.0</version>
-    <name>img-handler</name>
+    <name>torrent</name>
 
+    <repositories>
+        <repository>
+            <id>frostwire-maven</id>
+            <url>https://dl.frostwire.com/maven</url>
+        </repository>
+    </repositories>
     <properties>
         <maven.compiler.source>17</maven.compiler.source>
         <maven.compiler.target>17</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+
     </properties>
     <dependencies>
         <dependency>
-            <groupId>org.libtorrent4j</groupId>
-            <artifactId>libtorrent4j</artifactId>
-            <version>2.1.0-38</version>
+            <groupId>com.frostwire</groupId>
+            <artifactId>jlibtorrent</artifactId>
         </dependency>
-                <dependency>
-                    <groupId>org.libtorrent4j</groupId>
-                    <artifactId>libtorrent4j-windows</artifactId>
-                    <version>2.1.0-38</version>
-                </dependency>
+        <!--        <dependency>-->
+        <!--            <groupId>com.frostwire</groupId>-->
+        <!--            <artifactId>jlibtorrent-windows</artifactId>-->
+        <!--        </dependency>-->
+
 
         <dependency>
-            <groupId>org.libtorrent4j</groupId>
-            <artifactId>libtorrent4j-linux</artifactId>
-            <version>2.1.0-38</version>
+            <groupId>com.frostwire</groupId>
+            <artifactId>jlibtorrent-linux-x86_64</artifactId>
+            <version>${jlibtorrent.version}</version>
         </dependency>
+
+        <!--        <dependency>-->
+        <!--            <groupId>org.libtorrent4j</groupId>-->
+        <!--            <artifactId>libtorrent4j</artifactId>-->
+        <!--            <version>2.1.0-38</version>-->
+        <!--        </dependency>-->
+        <!--                <dependency>-->
+        <!--                    <groupId>org.libtorrent4j</groupId>-->
+        <!--                    <artifactId>libtorrent4j-windows</artifactId>-->
+        <!--                    <version>2.1.0-38</version>-->
+        <!--                </dependency>-->
+
+        <!--        <dependency>-->
+        <!--            <groupId>org.libtorrent4j</groupId>-->
+        <!--            <artifactId>libtorrent4j-linux</artifactId>-->
+        <!--            <version>2.1.0-38</version>-->
+        <!--        </dependency>-->
     </dependencies>
 </project>

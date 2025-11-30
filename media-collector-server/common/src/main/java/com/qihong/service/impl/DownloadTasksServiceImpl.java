@@ -3,6 +3,7 @@ package com.qihong.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.frostwire.jlibtorrent.swig.torrent_flags_t;
 import com.qihong.exception.ServiceException;
 import com.qihong.model.constant.SystemKeyEnum;
 import com.qihong.model.entity.DownloadTasks;
@@ -19,8 +20,6 @@ import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.libtorrent4j.*;
-import org.libtorrent4j.swig.torrent_flags_t;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
@@ -98,15 +97,15 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
 
     @Override
     public void run(ApplicationArguments args) throws Exception {
-        log.info("正在初始化torrent");
-        log.info("torrent4jDll is {}", dllPath);
-        if (StringUtils.isEmpty(dllPath)) {
-            return;
-        }
-        if (!FileUtils.isExist(dllPath)) {
-            return;
-        }
-        System.setProperty("libtorrent4j.jni.path", dllPath);
+//        log.info("正在初始化torrent");
+//        log.info("torrent4jDll is {}", dllPath);
+//        if (StringUtils.isEmpty(dllPath)) {
+//            return;
+//        }
+//        if (!FileUtils.isExist(dllPath)) {
+//            return;
+//        }
+//        System.setProperty("libtorrent4j.jni.path", dllPath);
         try {
             log.info("Using libtorrent version: {}", LibTorrent.version());
         } catch (Exception e) {
@@ -267,7 +266,7 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
         TorrentInfo torrentInfo = new TorrentInfo(data);
         downloadTasks.setTotalSize(torrentInfo.totalSize());
         downloadTasks.setName(torrentInfo.name());
-        downloadTasks.setInfoHash(torrentInfo.infoHash().toHex());
+        downloadTasks.setInfoHash(torrentInfo.infoHashV1().toHex());
         downloadTasks.setFileCount(torrentInfo.numFiles());
         downloadTasks.setStatus(MagnetDownloadTaskStatusEnum.WAITING.getType());
         downloadTasks.setPieceAmount(torrentInfo.numPieces());
@@ -335,7 +334,7 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
         TorrentInfo torrentInfo = new TorrentInfo(data);
         downloadTasks.setTotalSize(torrentInfo.totalSize());
         downloadTasks.setName(torrentInfo.name());
-        downloadTasks.setInfoHash(torrentInfo.infoHash().toHex());
+        downloadTasks.setInfoHash(torrentInfo.infoHashV1().toHex());
         downloadTasks.setFileCount(torrentInfo.numFiles());
         downloadTasks.setPieceAmount(torrentInfo.numPieces());
         //TODO 优化存储位置
@@ -384,7 +383,7 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
                     || Objects.equals(downloadTasksFile.getStatus(), MagnetDownloadTaskStatusEnum.FINISHED.getType())) {
                 priorities[downloadTasksFile.getIndex()] = Priority.IGNORE;
             } else {
-                priorities[downloadTasksFile.getIndex()] = Priority.DEFAULT;
+                priorities[downloadTasksFile.getIndex()] = Priority.NORMAL;
             }
 
 
@@ -419,7 +418,7 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
 
     public TorrentHandle getHandleByMagnet(String magent) {
         DownloadTasks downloadTasks = magnetInfo(magent);
-        return sessionManager.find(downloadTasks.getTorrentInfo().infoHash());
+        return sessionManager.find(downloadTasks.getTorrentInfo().infoHashV1());
 
 
     }
@@ -509,7 +508,7 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
                 throw new ServiceException("失效的句柄");
             } else if (!handle.havePiece(index)) {
                 log.info("正在设置 piece：{}优先级最高", index);
-                handle.piecePriority(index, Priority.TOP_PRIORITY);
+                handle.piecePriority(index, Priority.SEVEN);
 
 
                 isOrder = false;
@@ -575,7 +574,7 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
                 throw new ServiceException("失效的句柄");
             }
             if (!handle.havePiece(nextPiece)) {
-                handle.piecePriority(nextPiece, Priority.TOP_PRIORITY);
+                handle.piecePriority(nextPiece, Priority.SEVEN);
             }
         }
         return currStart;
