@@ -3,6 +3,7 @@ package com.qihong.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.frostwire.jlibtorrent.*;
 import com.frostwire.jlibtorrent.swig.torrent_flags_t;
 import com.qihong.exception.ServiceException;
 import com.qihong.model.constant.SystemKeyEnum;
