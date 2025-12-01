@@ -38,13 +38,12 @@ import java.util.Objects;
 /**
  *
  */
-@Service
+//@Service
 @Slf4j
 public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, DownloadTasks>
         implements DownloadTasksService, ApplicationRunner {
 
-    @Value("${libtorrent4j.path:}")
-    private String dllPath;
+
 
     private Boolean enabled = false;
 
@@ -98,15 +97,6 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
 
     @Override
     public void run(ApplicationArguments args) throws Exception {
-//        log.info("正在初始化torrent");
-//        log.info("torrent4jDll is {}", dllPath);
-//        if (StringUtils.isEmpty(dllPath)) {
-//            return;
-//        }
-//        if (!FileUtils.isExist(dllPath)) {
-//            return;
-//        }
-//        System.setProperty("libtorrent4j.jni.path", dllPath);
         try {
             log.info("Using libtorrent version: {}", LibTorrent.version());
         } catch (Exception e) {
