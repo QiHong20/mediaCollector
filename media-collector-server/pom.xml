@@ -46,7 +46,6 @@
         <springboot-javafx-support.version>2.1.6</springboot-javafx-support.version>
         <animated-gif-lib.version>1.4</animated-gif-lib.version>
         <p6spy.version>3.9.1</p6spy.version>
-        <netty-socketio.version>2.0.6</netty-socketio.version>
         <java-jwt.version>4.4.0</java-jwt.version>
         <oshi-core.version>6.5.0</oshi-core.version>
         <itext7-core.version>7.2.3</itext7-core.version>
@@ -58,10 +57,7 @@
 
     </properties>
     <repositories>
-        <repository>
-            <id>frostwire-maven</id>
-            <url>https://dl.frostwire.com/maven</url>
-        </repository>
+
         <repository>
             <id>central</id>
             <name>aliyun maven</name>
@@ -75,6 +71,10 @@
             <snapshots>
                 <enabled>false</enabled>
             </snapshots>
+        </repository>
+        <repository>
+            <id>frostwire-maven</id>
+            <url>https://dl.frostwire.com/maven</url>
         </repository>
         <!--        <repository>-->
         <!--            <id>central</id>-->
@@ -98,10 +98,11 @@
         <module>common</module>
         <module>web-service</module>
         <module>analysis</module>
-        <module>torrent</module>
+        <module>torrentModule</module>
     </modules>
 
     <dependencies>
+
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
@@ -130,7 +131,7 @@
                 <artifactId>jlibtorrent-linux-x86_64</artifactId>
                 <version>${jlibtorrent.version}</version>
             </dependency>
-        <!-- https://mvnrepository.com/artifact/org.apache.lucene/lucene-analyzers-common -->
+            <!-- https://mvnrepository.com/artifact/org.apache.lucene/lucene-analyzers-common -->
             <dependency>
                 <groupId>org.apache.lucene</groupId>
                 <artifactId>lucene-analyzers-common</artifactId>
@@ -278,10 +279,16 @@
                 <version>${twelvemonkeys.version}</version>
             </dependency>
 
+            <!--            <dependency>-->
+            <!--                <groupId>com.corundumstudio.socketio</groupId>-->
+            <!--                <artifactId>netty-socketio</artifactId>-->
+            <!--                <version>${netty-socketio.version}</version>-->
+            <!--            </dependency>-->
+            <!-- https://mvnrepository.com/artifact/io.netty/netty-all -->
             <dependency>
-                <groupId>com.corundumstudio.socketio</groupId>
-                <artifactId>netty-socketio</artifactId>
-                <version>${netty-socketio.version}</version>
+                <groupId>io.netty</groupId>
+                <artifactId>netty-all</artifactId>
+                <version>4.2.6.Final</version>
             </dependency>
             <dependency>
                 <groupId>p6spy</groupId>
@@ -486,7 +493,6 @@
                 <artifactId>joda-time</artifactId>
                 <version>${joda-time.version}</version>
             </dependency>
-
 
 
             <dependency>

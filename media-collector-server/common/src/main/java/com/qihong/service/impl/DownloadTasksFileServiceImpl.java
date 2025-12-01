@@ -7,6 +7,7 @@ import com.qihong.model.mapper.DownloadTasksFileMapper;
 import com.qihong.service.DownloadTasksFileService;
 import com.qihong.service.DownloadTasksService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
@@ -22,7 +23,7 @@ public class DownloadTasksFileServiceImpl extends ServiceImpl<DownloadTasksFileM
 
     @Autowired
     private DownloadTasksFileService downloadTasksFileService;
-
+    @Lazy
     @Autowired
     private DownloadTasksService downloadTasksService;
 

@@ -3,23 +3,17 @@
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
-
     <parent>
         <groupId>com.qihong.mediacollector</groupId>
         <artifactId>media-collector-server</artifactId>
         <version>1.0.0</version>
         <relativePath>..</relativePath>
     </parent>
-    <artifactId>torrent</artifactId>
+    <artifactId>torrentModule</artifactId>
     <version>1.0.0</version>
-    <name>torrent</name>
+    <name>torrentModule</name>
 
-    <repositories>
-        <repository>
-            <id>frostwire-maven</id>
-            <url>https://dl.frostwire.com/maven</url>
-        </repository>
-    </repositories>
+
     <properties>
         <maven.compiler.source>17</maven.compiler.source>
         <maven.compiler.target>17</maven.compiler.target>
@@ -27,6 +21,10 @@
 
     </properties>
     <dependencies>
+        <dependency>
+            <groupId>io.netty</groupId>
+            <artifactId>netty-all</artifactId>
+        </dependency>
         <dependency>
             <groupId>com.frostwire</groupId>
             <artifactId>jlibtorrent</artifactId>
@@ -36,11 +34,11 @@
             <artifactId>jlibtorrent-windows</artifactId>
         </dependency>
 
-
         <dependency>
             <groupId>com.frostwire</groupId>
             <artifactId>jlibtorrent-linux-x86_64</artifactId>
         </dependency>
 
     </dependencies>
+
 </project>
