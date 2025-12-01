@@ -158,7 +158,7 @@ public class ResourceServiceImpl extends ServiceImpl<ResourceMapper, Resource>
                     } else {
                         //通过备份动态获取
                         ResourceBackup resourceBackup = resourceBackupService.getByUuidAndFileType(uuid, BackupFileTypeEnum.MOVIE_FILE.getType());
-                        if (!Objects.equals(resourceBackup.getUploadStatus(), 2)) {
+                        if (!resourceBackup.isBackuped()) {
                             throw new RuntimeException("未备份的文件");
                         }
                         return this.baiDuYunService.getFileInputStream(uuid, BackupFileTypeEnum.MOVIE_FILE.getType());
@@ -254,7 +254,6 @@ public class ResourceServiceImpl extends ServiceImpl<ResourceMapper, Resource>
     @Override
     public ResponseEntity<byte[]> getImageByteData(String uuid, Integer width, Double quality) {
         if (StringUtils.isEmpty(uuid)) {
-
             return ResponseEntity.notFound().build();
         }
         //添加本地缓存
@@ -267,7 +266,7 @@ public class ResourceServiceImpl extends ServiceImpl<ResourceMapper, Resource>
             }
             byte[] bytes = Base64.decodeBase64(resource.getData());
             taskHandleRef.setData(bytes);
-            asyncHandleService.runFastFfmpegTask(new BaseTask<byte[]>() {
+            asyncHandleService.runFastFfmpegTask((BaseTask<byte[]>) new BaseTask<byte[]>() {
                 @Override
                 public byte[] task() throws InterruptedException {
                     //图片处理

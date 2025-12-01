@@ -217,7 +217,10 @@ export abstract class ListPageViewModel {
     this.queryModeOptions = res.propertyQuery.queryMode
     this.property2Options = res.propertyQuery.property2
     this.selectedProperty1 = this.property1Options[0]
-    this.selectedQueryMode = this.queryModeOptions[0]
+    if (this.queryModeOptions && this.queryModeOptions.length > 0) {
+      this.selectedQueryMode = this.queryModeOptions[0]
+    }
+
     if (this.sortOptions.length > 0) {
       //通过本地获取
       let sortV = PreferencesUtil.getStringSync(this.getSortKey())

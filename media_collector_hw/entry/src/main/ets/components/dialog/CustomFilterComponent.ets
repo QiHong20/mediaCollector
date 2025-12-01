@@ -41,7 +41,7 @@ export struct ListFilterSelect {
           }) {
             Text(item.name)
               .fontColor(this.listPageViewModel.selectedProperty1.property === item.property ?
-              $r("app.color.point_color") : "#fff")
+                $r("app.color.point_color") : "#fff")
           }
           .onClick(() => {
             this.listPageViewModel.selectedProperty1 = item
@@ -54,12 +54,13 @@ export struct ListFilterSelect {
 
       }
 
-      Divider()
-        .vertical(false)
-        .strokeWidth(2)
-        .color($r("app.color.point_color"))
-        .margin({ left: 8, right: 8 })
-
+      if (this.listPageViewModel.queryModeOptions.length > 0) {
+        Divider()
+          .vertical(false)
+          .strokeWidth(2)
+          .color($r("app.color.point_color"))
+          .margin({ left: 8, right: 8 })
+      }
       //queryMode
       GridRow({
         columns: 6,
@@ -124,7 +125,7 @@ export struct ListFilterSelect {
           }) {
             Text(item.name)
               .fontColor(this.listPageViewModel.selectedProperty2.map(v => v.property).indexOf(item.property) >= 0 ?
-              $r("app.color.point_color") : "#fff")
+                $r("app.color.point_color") : "#fff")
           }
           .onClick(() => {
 

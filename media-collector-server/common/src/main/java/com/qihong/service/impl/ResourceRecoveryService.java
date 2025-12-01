@@ -4,10 +4,7 @@ import com.qihong.common.task.FfmpegTask;
 import com.qihong.model.entity.MovieFile;
 import com.qihong.model.entity.MoviePreview;
 import com.qihong.model.entity.Resource;
-import com.qihong.model.enums.BackupFileTypeEnum;
-import com.qihong.model.enums.MoviePreviewRoleEnum;
-import com.qihong.model.enums.MoviePreviewSourceEnum;
-import com.qihong.model.enums.MoviePreviewTypeEnum;
+import com.qihong.model.enums.*;
 import com.qihong.service.*;
 import com.qihong.utils.FileUtils;
 import lombok.extern.slf4j.Slf4j;
@@ -18,8 +15,6 @@ import org.springframework.stereotype.Service;
 
 import java.io.File;
 import java.io.FileInputStream;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.zip.ZipEntry;
@@ -99,27 +94,15 @@ public class ResourceRecoveryService {
                 resourceService.updateById(resource);
                 return FileUtils.toBytes(movieFile.getFilePath());
             } else {
-                List<MovieFile> movieFileList = new ArrayList<>();
-                if (movieFile.getMovieId() != null) {
-                    movieFileList = movieFileService.selectByMovieIdAndType(movieFile.getMovieId(), movieFile.getMovieFileType());
-                } else if (movieFile.getTvEpisodeId() != null) {
-                    movieFileList = movieFileService.selectByTvEpisodeIdAndType(movieFile.getTvEpisodeId(), movieFile.getMovieFileType());
-                } else if (movieFile.getTvSeasonId() != null) {
-                    movieFileList = movieFileService.selectTvSeasonFileByTvSeasonIdAndType(movieFile.getTvSeasonId(), movieFile.getMovieFileType());
-                } else if (movieFile.getTvId() != null) {
-                    movieFileList = movieFileService.selectTvFileByTvIdAndType(movieFile.getTvId(), movieFile.getMovieFileType());
+                //尝试文件读取
+                if (!StringUtils.isEmpty(movieFile.getFilePath())) {
+                    File fileItem = new File(movieFile.getFilePath());
+                    if (fileItem.exists()) {
+                        return FileUtils.toBytes(movieFile.getFilePath());
+                    }
                 }
 
-                for (MovieFile movieFileItem : movieFileList) {
-                    //尝试文件读取
-                    if (!StringUtils.isEmpty(movieFileItem.getFilePath())) {
-                        File fileItem = new File(movieFileItem.getFilePath());
-                        if (fileItem.exists()) {
-                            return FileUtils.toBytes(movieFile.getFilePath());
-                        }
-                    }
-
-                    //尝试数据库读取
+                //尝试数据库读取
 //                            if (Objects.equals(movieFileItem.getDownloaded(), 1)) {
 //                                Resource byUuid = resourceService.getOne(new QueryWrapper<Resource>().eq("uuid",movieFileItem.getUuid()));
 //
@@ -127,12 +110,18 @@ public class ResourceRecoveryService {
 //                                    return FileUtils.toBytesFromBase64(byUuid.getData());
 //                                }
 //                            }
-                    //尝试百度云读取
-                    try {
-                        return baiDuYunService.getFileBytes(movieFileItem.getUuid(), BackupFileTypeEnum.MOVIE_FILE.getType());
-                    } catch (Exception e) {
-                        return null;
+                //尝试百度云读取
+                try {
+
+                    BackupFileTypeEnum backupFileTypeEnum;
+                    if (movieFile.getSourceTypeEnum() == MovieFileSourceEnum.PART) {
+                        backupFileTypeEnum = BackupFileTypeEnum.CARTOON;
+                    } else {
+                        backupFileTypeEnum = BackupFileTypeEnum.MOVIE_FILE;
                     }
+                    return baiDuYunService.getFileBytes(movieFile.getUuid(), backupFileTypeEnum.getType());
+                } catch (Exception e) {
+                    return null;
                 }
             }
 
@@ -156,7 +145,7 @@ public class ResourceRecoveryService {
             MovieFile movieFile = movieFileService.getById(movieFileId);
             //默认生成图片且已上传
             if (moviePreviewType == MoviePreviewTypeEnum.IMAGE
-                    && resourceBackupService.isBackup(movieFile.getId().toString(), BackupFileTypeEnum.PREVIEW_SET_ZIP.getType())
+                    && resourceBackupService.isBackuped(movieFile.getId().toString(), BackupFileTypeEnum.PREVIEW_SET_ZIP.getType())
 //                    && movieFile.getBaiduyunPreviewFsId() != null
                     && sourceEnum == MoviePreviewSourceEnum.SYSTEM
             ) {
@@ -185,7 +174,7 @@ public class ResourceRecoveryService {
             //默认生成视频且已上传
             else if (moviePreviewType == MoviePreviewTypeEnum.VIDEO
 //                    && movieFile.getBaiduyunPreviewVideoFsId() != null
-                    && resourceBackupService.isBackup(movieFile.getId().toString(), BackupFileTypeEnum.PREVIEW_VIDEO_SET_ZIP.getType())
+                    && resourceBackupService.isBackuped(movieFile.getId().toString(), BackupFileTypeEnum.PREVIEW_VIDEO_SET_ZIP.getType())
                     && sourceEnum == MoviePreviewSourceEnum.SYSTEM
             ) {
                 //尝试从百度云获取
@@ -210,7 +199,7 @@ public class ResourceRecoveryService {
                 }
             }
             //源文件存在或已备份
-            else if (new File(movieFile.getFilePath()).exists() || resourceBackupService.isBackup(movieFile.getUuid(), BackupFileTypeEnum.MOVIE_FILE.getType())) {
+            else if (new File(movieFile.getFilePath()).exists() || resourceBackupService.isBackuped(movieFile.getUuid(), BackupFileTypeEnum.MOVIE_FILE.getType())) {
 
                 File destFile = resourceService.getTempFile(movieFile.getLibraryId(), moviePreview.getUuid(), roleType == MoviePreviewRoleEnum.PREVIEW ? MoviePreviewTypeEnum.VIDEO.getSuffix() : moviePreviewType.getSuffix());
                 try {

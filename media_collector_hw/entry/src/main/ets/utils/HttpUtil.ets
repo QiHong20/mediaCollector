@@ -25,7 +25,7 @@ import { logError, logInfo } from './LogUtils';
 import { deviceInfo } from '@kit.BasicServicesKit';
 
 export function getHost(): string {
-  logInfo(LogConstants.util, `default baseUrl is ${BuildProfile.baseUrl}`)
+  logInfo(LogConstants.http, `default baseUrl is ${BuildProfile.baseUrl}`)
   //获取用户新配置,如果有则使用用户配置的
   let address = getUserHost()
   if (address) {
@@ -41,7 +41,7 @@ export function getHost(): string {
 }
 
 export function getWsHost(): string {
-  logInfo(LogConstants.util, `defaultbaseUrl is ${BuildProfile.baseUrl}`)
+  logInfo(LogConstants.websocket, `defaultbaseUrl is ${BuildProfile.baseUrl}`)
   //获取用户新配置,如果有则使用用户配置的
   let address = getUserHost()
   if (address) {
@@ -83,7 +83,7 @@ export class HttpCancel {
     this.isCancel = true;
 
     this.httpRequests.forEach(v => {
-      logInfo(LogConstants.util, "终止请求")
+      logInfo(LogConstants.http, "终止请求")
       v.destroy()
     })
     this.httpRequests.splice(0, 99999)
@@ -91,7 +91,7 @@ export class HttpCancel {
 
   add(httpRequest: http.HttpRequest): boolean {
     if (this.isCancel) {
-      logError(LogConstants.util, "已终止")
+      logError(LogConstants.http, "已终止")
       throw new Error("已终止")
     }
     this.httpRequests.push(httpRequest)
@@ -113,7 +113,7 @@ export function get(url: string, httpRequestConfig: HttpRequestConfig): Promise<
   let serverData: ResponseResult = new ResponseResult();
   // Processes the data and returns.
   return responseResult.then((value: http.HttpResponse) => {
-    logInfo(LogConstants.util, "http get" + JSON.stringify(value))
+    logInfo(LogConstants.http, "http get" + JSON.stringify(value))
     tokenIntercept(value)
     if (value.responseCode === 200) {
       // Obtains the returned data.
@@ -140,7 +140,7 @@ export function get(url: string, httpRequestConfig: HttpRequestConfig): Promise<
   }).catch((error: Object) => {
     // serverData.msg = $r('app.string.http_error_message');
     // return serverData;
-    logError(LogConstants.util, JSON.stringify(error) + ((getHost() + url)))
+    logError(LogConstants.http, `error  is ${JSON.stringify(error)} url is ${(getHost() + url)}`)
     return Promise.reject(error)
   })
 }
@@ -188,12 +188,12 @@ export function post(url: string, data: Object = Object(),
         serverData.msg = `${$r('app.string.http_error_message')}&${value.responseCode}`;
         return Promise.reject( serverData.msg )
       }
-      logInfo(LogConstants.http, JSON.stringify(serverData));
+      logInfo(LogConstants.http, `serverData is ${JSON.stringify(serverData)}`);
       return serverData;
     }).catch((error: Object) => {
       // serverData.msg = $r('app.string.http_error_message');
       // return serverData;
-      logError(LogConstants.util, JSON.stringify(error) + ((getHost() + url)))
+      logError(LogConstants.http, ` error  is ${JSON.stringify(error)} url is ${(getHost() + url)}`)
       return Promise.reject(error)
     })
 }
@@ -225,8 +225,8 @@ export function getData(url: string, httpRequestConfig?: HttpRequestConfig): Pro
     if (value.responseCode === 200) {
       return value.result;
     } else {
-      logError(LogConstants.util, `${((getHost() +
-        url))} getData1 result is ${(value.result as ArrayBuffer).byteLength} all is  ${JSON.stringify(value)}`)
+      logError(LogConstants.http, `response error ${(getHost() +
+        url)} getData1 result is ${(value.result as ArrayBuffer).byteLength} all is  ${JSON.stringify(value)}`)
       return Promise.reject(value)
     }
 
@@ -234,14 +234,14 @@ export function getData(url: string, httpRequestConfig?: HttpRequestConfig): Pro
   }).catch((error: Object) => {
     // serverData.msg = $r('app.string.http_error_message');
     // return serverData;
-    logError(LogConstants.util, "getData" + JSON.stringify(error) + ((getHost() + url)))
+    logError(LogConstants.http, "getData" + JSON.stringify(error) + ((getHost() + url)))
     return Promise.reject(error)
   })
 }
 
 function tokenIntercept(value: http.HttpResponse) {
   if (value.header['authorization']) {
-    logInfo(LogConstants.util, "刷新token")
+    logInfo(LogConstants.http, "刷新token")
     AppStorage.setOrCreate("token", value.header['authorization'])
   }
 }

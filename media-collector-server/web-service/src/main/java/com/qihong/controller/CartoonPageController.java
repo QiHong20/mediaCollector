@@ -3,12 +3,12 @@ package com.qihong.controller;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.qihong.annotations.ModifyData;
 import com.qihong.model.entity.Cartoon;
-import com.qihong.model.entity.CartoonPage;
+import com.qihong.model.entity.MovieFile;
 import com.qihong.model.entity.UserFavorite;
 import com.qihong.model.enums.UserFavoriteTypeEnum;
 import com.qihong.model.vo.*;
-import com.qihong.service.ICartoonPageService;
 import com.qihong.service.ICartoonService;
+import com.qihong.service.IMovieFileService;
 import com.qihong.service.IUserFavoriteService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
@@ -30,7 +30,7 @@ public class CartoonPageController extends BaseController {
     private ICartoonService cartoonService;
 
     @Autowired
-    private ICartoonPageService cartoonPageService;
+    private IMovieFileService movieFileService;
 
     @Autowired
     private IUserFavoriteService userFavoriteService;
@@ -41,7 +41,7 @@ public class CartoonPageController extends BaseController {
      */
     @GetMapping("info/{id}")
     public Result<CartoonPageShowVO> bytePoster(@PathVariable Integer id) {
-        CartoonPage cartoonPage = cartoonPageService.getById(id);
+        MovieFile cartoonPage = movieFileService.getById(id);
         return success(CartoonPageShowVO.from(cartoonPage));
     }
 
@@ -49,10 +49,10 @@ public class CartoonPageController extends BaseController {
     @PostMapping("updateFileName")
     @ModifyData
     public Result<Void> updateFileName(@RequestBody @Validated UpdateCartoonPageFileNameRequestVO updateCartoonPageFileNameRequestVO) {
-        LambdaUpdateWrapper<CartoonPage> updateWrapper = new LambdaUpdateWrapper<>();
-        updateWrapper.set(CartoonPage::getFileName, updateCartoonPageFileNameRequestVO.getFileName());
-        updateWrapper.eq(CartoonPage::getId, updateCartoonPageFileNameRequestVO.getId());
-        cartoonPageService.update(updateWrapper);
+        LambdaUpdateWrapper<MovieFile> updateWrapper = new LambdaUpdateWrapper<>();
+        updateWrapper.set(MovieFile::getFileName, updateCartoonPageFileNameRequestVO.getFileName());
+        updateWrapper.eq(MovieFile::getId, updateCartoonPageFileNameRequestVO.getId());
+        movieFileService.update(updateWrapper);
 
         return success();
     }
@@ -63,20 +63,20 @@ public class CartoonPageController extends BaseController {
     @PostMapping("updateWH")
     @ModifyData
     public Result<Void> updateWH(@RequestBody @Validated UpdateCartoonPageWidthHeightRequestVO updateCartoonPageFileNameRequestVO) {
-        LambdaUpdateWrapper<CartoonPage> updateWrapper = new LambdaUpdateWrapper<>();
-        updateWrapper.set(CartoonPage::getWidth, updateCartoonPageFileNameRequestVO.getWidth());
-        updateWrapper.set(CartoonPage::getHeight, updateCartoonPageFileNameRequestVO.getHeight());
-        updateWrapper.eq(CartoonPage::getId, updateCartoonPageFileNameRequestVO.getId());
-        cartoonPageService.update(updateWrapper);
+        LambdaUpdateWrapper<MovieFile> updateWrapper = new LambdaUpdateWrapper<>();
+        updateWrapper.set(MovieFile::getWidth, updateCartoonPageFileNameRequestVO.getWidth());
+        updateWrapper.set(MovieFile::getHeight, updateCartoonPageFileNameRequestVO.getHeight());
+        updateWrapper.eq(MovieFile::getId, updateCartoonPageFileNameRequestVO.getId());
+        movieFileService.update(updateWrapper);
         return success();
     }
 
-    @PostMapping("download/{id}")
-    @ModifyData
-    public Result<Void> download(@PathVariable Integer id) {
-        cartoonPageService.download(id);
-        return success();
-    }
+//    @PostMapping("download/{id}")
+//    @ModifyData
+//    public Result<Void> download(@PathVariable Integer id) {
+//        movieFileService.download(id);
+//        return success();
+//    }
 
     /**
      * 设置为封面
@@ -84,7 +84,7 @@ public class CartoonPageController extends BaseController {
     @PostMapping("cover/{id}")
     @ModifyData
     public Result<Void> covert(@PathVariable Integer id) {
-        CartoonPage cartoonPage = cartoonPageService.getById(id);
+        MovieFile cartoonPage = movieFileService.getById(id);
         cartoonService.setCoverId(cartoonPage.getCartoonId(), cartoonPage.getId());
 
         asyncHandleService.waitTimeAsyncHandle((o) -> messageService.notifyRefreshInfo("cartoon", cartoonPage.getCartoonId()), 1000);
@@ -100,12 +100,12 @@ public class CartoonPageController extends BaseController {
         List<UserFavorite> userFavoriteList = userFavoriteService.selectByUserIdAndLibraryIdAndType(this.getUserId(),
                 favoritePageRequestVO.getLibraryId(),
                 UserFavoriteTypeEnum.CARTOON_PAGE);
-        CartoonPageVO cartoonPageVO = new CartoonPageVO();
+        MovieFileVO cartoonPageVO = new MovieFileVO();
         List<Integer> idList = userFavoriteList.stream().map(UserFavorite::getEntityId).toList();
         cartoonPageVO.setIdList(idList);
         cartoonPageVO.setLibraryId(favoritePageRequestVO.getLibraryId());
 
-        List<CartoonPage> cartoonPageList = CollectionUtils.isEmpty(idList) ? new ArrayList<>() : cartoonPageService.selectList(cartoonPageVO);
+        List<MovieFile> cartoonPageList = CollectionUtils.isEmpty(idList) ? new ArrayList<>() : movieFileService.selectList(cartoonPageVO);
         Map<Integer, Cartoon> map = new HashMap<>();
 
         List<CartoonPageShowVO> collect = cartoonPageList.stream()

@@ -6,7 +6,7 @@
     <div style="display: block;background: rgba(0,0,0,0.38);"
          :style="{width:'100%',height:0,paddingBottom:heightRate+'%'}" v-if="!active"></div>
     <cover-image
-        :src="`/resource/cartoon/${cartoonPageData.cartoonId}/${cartoonPageData.uuid}/byte?width=${imgWidth}`"
+        :src="cartoonPageData.isVideo?`/resource/movieFile/${cartoonPageData.id}/poster/byte?width=${imgWidth}`:`/resource/cartoon/${cartoonPageData.cartoonId}/${cartoonPageData.uuid}/byte?width=${imgWidth}`"
         class="poster"
         ref="imageBox"
         v-if="active&&cartoonPageData.id"
@@ -117,6 +117,7 @@ export default {
         title: null,
         id: null,
         edit: false,
+        isVideo: false,
         viewed: null,
         lastViewTime: null,
         episodeName: null
@@ -175,11 +176,20 @@ export default {
       if (this.preventClickEvent) {
         return;
       }
+
+
       if (!this.isSelectMode) {
-        this.$viewerEvent.$emit("play", {
-          cartoonId: this.cartoonPage.cartoonId,
-          viewerUuid: this.cartoonPage.uuid,
-        })
+        if (this.cartoonPageData.isVideo) {
+          this.$playerEvent.$emit("play", {
+            movieFileId: this.cartoonPage.id,
+            // playList: this.playList
+          });
+        } else {
+          this.$viewerEvent.$emit("play", {
+            cartoonId: this.cartoonPage.cartoonId,
+            viewerUuid: this.cartoonPage.uuid,
+          })
+        }
       } else {
         this.selectItem();
       }

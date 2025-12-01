@@ -9,26 +9,9 @@ import com.qihong.model.vo.*;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.io.File;
 import java.util.List;
 
 public interface IMovieService extends IService<Movie>, IComputeSimilarityService {
-
-    /**
-     * 新增一部电影 ，同时保存movieFile
-     *
-     * @param libraryId 库
-     * @param file      文件
-     */
-    void newMovie(Integer libraryId, File file);
-
-    /**
-     * 保存影片文件 library库中的所有文件（除了视频类型）
-     *
-     * @param libraryId 库
-     * @param file    文件
-     */
-    void newMovieFile(Integer libraryId, File file);
 
 
     long countByFullPath(String filePath);

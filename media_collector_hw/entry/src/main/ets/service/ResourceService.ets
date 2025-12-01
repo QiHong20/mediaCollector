@@ -107,8 +107,7 @@ export class ResourceService {
       return imagePixelMap
 
     } catch (e) {
-      logError(LogConstants.http,
-        ` getImage error  ${JSON.stringify(e)} url is ${imageUrl}`)
+      logError(LogConstants.http, ` getImage error  ${JSON.stringify(e)} url is ${imageUrl}`)
       return undefined
     }
   }

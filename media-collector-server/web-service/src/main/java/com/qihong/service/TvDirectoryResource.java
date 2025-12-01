@@ -61,13 +61,13 @@ public class TvDirectoryResource extends ThirdFileResource {
             movieFile.setTv(tv);
             if (movieFile.getTvSeasonId() == null) {
                 //电视剧文件
-                if (movieFile.getMovieFileType() == MovieFileTypeEnum.POSTER) {
+                if (movieFile.getMovieFileTypeEnum() == MovieFileTypeEnum.POSTER) {
                     tvPosterFileList.add(movieFile);
                 }
-                if (movieFile.getMovieFileType() == MovieFileTypeEnum.BACKGROUND) {
+                if (movieFile.getMovieFileTypeEnum() == MovieFileTypeEnum.BACKGROUND) {
                     tvFanartFileList.add(movieFile);
                 }
-                if (movieFile.getMovieFileType() == MovieFileTypeEnum.JACKET_IMG) {
+                if (movieFile.getMovieFileTypeEnum() == MovieFileTypeEnum.JACKET_IMG) {
                     tvFanartFileList.add(movieFile);
                 }
             } else if (movieFile.getTvEpisodeId() != null) {
@@ -80,13 +80,11 @@ public class TvDirectoryResource extends ThirdFileResource {
                     }
                     movieFile.setTvSeason(tvSeason);
 
-                    if (movieFile.getMovieFileType() == MovieFileTypeEnum.POSTER) {
+                    if (movieFile.getMovieFileTypeEnum() == MovieFileTypeEnum.POSTER) {
                         seasonNumber2PosterMovieFile.computeIfAbsent(tvSeason.getNumber(),v->new ArrayList<>()).add(movieFile);
-                    }
-                   else if (movieFile.getMovieFileType() == MovieFileTypeEnum.BACKGROUND) {
+                    } else if (movieFile.getMovieFileTypeEnum() == MovieFileTypeEnum.BACKGROUND) {
                         seasonNumber2FanartMovieFile.computeIfAbsent(tvSeason.getNumber(),v->new ArrayList<>()).add(movieFile);
-                    }
-                    else    if (movieFile.getMovieFileType() == MovieFileTypeEnum.JACKET_IMG) {
+                    } else if (movieFile.getMovieFileTypeEnum() == MovieFileTypeEnum.JACKET_IMG) {
                         seasonNumber2FanartMovieFile.computeIfAbsent(tvSeason.getNumber(),v->new ArrayList<>()).add(movieFile);
                     }
                 }

@@ -8,6 +8,7 @@ import { CardTitleModifier } from '../../style/CardStyle';
 import { HttpCancel } from '../../utils/HttpUtil';
 import { logInfo } from '../../utils/LogUtils';
 import { CartoonViewVO } from '../../view/cartoonViewer/CartoonViewerPage';
+import { PlayerParam } from '../../view/video/VideoPlayerPage';
 import { CoverImage } from '../CoverImage';
 
 
@@ -22,12 +23,41 @@ export struct CartoonPageCard {
 
   private httpCancel: HttpCancel = new HttpCancel()
   onClickHandle: Function = () => {
-    let param: CartoonViewVO = {
-      cartoonId: this.data.cartoonId,
-      pageId: this.data.id,
-      title: this.cartoonTitle
+    if(!this.data.isVideo){
+      let param: CartoonViewVO = {
+        cartoonId: this.data.cartoonId,
+        pageId: this.data.id,
+        title: this.cartoonTitle
+      }
+      HMRouterMgr.push({ pageUrl: PageConstant.CartoonViewerPage, param })
+    }else{
+      let param: PlayerParam = {
+        movieFileId: this.data.id,
+        title: this.data.fileName,
+        posterUrl:ResourceService.getInstance()
+          .getCartoonPageUrl({
+            id: this.data.id, width: 320, uuid: this.data.uuid
+          }),
+        // playList: this.datasource.data.map(v => {
+        //   let playItem: PlayListItem = {
+        //     title: (v as MovieListResponseVO).title,
+        //     movieFileId: (v as MovieListResponseVO).videoFileId,
+        //     posterUrl:ResourceService.getInstance()
+        //       .getMoviePosterUrl({
+        //         id: (v as MovieListResponseVO).id,
+        //         width: 320,
+        //         version:(v as MovieListResponseVO).posterVersion
+        //       }),
+        //   }
+        //   return playItem;
+        // })
+      }
+      HMRouterMgr.push({
+        pageUrl: PageConstant.VideoPlayerPage,
+        param
+      })
     }
-    HMRouterMgr.push({ pageUrl: PageConstant.CartoonViewerPage, param })
+
   }
   onLongPressHandle?: (data: CartoonPageShowVO) => void;
 
@@ -48,7 +78,12 @@ export struct CartoonPageCard {
     Column({ space: 5 }) {
       Stack() {
         CoverImage({
-          imageUrl: ResourceService.getInstance()
+          imageUrl: this.data.isVideo?
+            ResourceService.getInstance()
+              .getMovieFilePosterUrl({
+                id: this.data.id, width: 320
+              })
+            :ResourceService.getInstance()
             .getCartoonPageUrl({
               id: this.data.cartoonId, width: 320, uuid: this.data.uuid
             }),

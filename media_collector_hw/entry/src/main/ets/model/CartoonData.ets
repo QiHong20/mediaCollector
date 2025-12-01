@@ -162,6 +162,7 @@ export class CartoonPageShowVO implements BaseEntityData {
   width: number = 0;
   height: number = 0;
   downloaded: number = 0;
+  isVideo:boolean=false;
   source: number = 0;
   jmttParts: number = 0;
   filePath: string = '';

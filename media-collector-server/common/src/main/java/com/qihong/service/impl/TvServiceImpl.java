@@ -10,8 +10,8 @@ import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 import com.fasterxml.jackson.dataformat.xml.ser.ToXmlGenerator;
 import com.google.common.collect.Lists;
 import com.qihong.exception.ServiceException;
-import com.qihong.model.entity.Collections;
 import com.qihong.model.entity.*;
+import com.qihong.model.entity.Collections;
 import com.qihong.model.enums.*;
 import com.qihong.model.enums.orderType.TvOrderTypeEnum;
 import com.qihong.model.mapper.TvMapper;
@@ -97,8 +97,6 @@ public class TvServiceImpl extends ServiceImpl<TvMapper, Tv>
     @Autowired
     private ITvStudioService tvStudioService;
 
-    @Autowired
-    private IBaiduDeleteFileTaskService baiduDeleteFileTaskService;
 
     @Autowired
     private ITvSeasonService tvSeasonService;
@@ -111,6 +109,9 @@ public class TvServiceImpl extends ServiceImpl<TvMapper, Tv>
 
     @Autowired
     private IMovieFileService movieFileService;
+
+    @Autowired
+    private MovieFileCreatorService movieFileCreatorService;
 
     @Autowired
     private IResourceBackupService resourceBackupService;
@@ -133,23 +134,6 @@ public class TvServiceImpl extends ServiceImpl<TvMapper, Tv>
     @Autowired
     private WebsocketService websocketService;
 
-    private Tv addTv(Integer libraryId, File tvDirectory) {
-        log.info("发现一部电视剧：{},正在录入", tvDirectory.getAbsolutePath());
-        //保存tv对象
-        Tv tv = new Tv();
-        //文件名
-        tv.setOriginalFileName(tvDirectory.getName());
-        tv.setOriginalFilePath(tvDirectory.getAbsolutePath());
-        tv.setFilePath(tvDirectory.getAbsolutePath());
-        tv.setFileName(tvDirectory.getName());
-        tv.setParentFilePath(tvDirectory.getParentFile().getAbsolutePath());
-        tv.setNewParentFilePath(tv.getParentFilePath());
-        //获取影片名
-        tv.setTitle(tvDirectory.getName());
-        tv.setLibraryId(libraryId);
-        tvService.save(tv);
-        return tv;
-    }
 
     @Override
     @Transactional
@@ -162,29 +146,6 @@ public class TvServiceImpl extends ServiceImpl<TvMapper, Tv>
         entitySimilarityFeatureService.removeByLibraryIdAndEntityId(tvDb.getLibraryId(), tvId);
     }
 
-    /**
-     * 新增一个电视剧，单个文件夹
-     * 单独事务
-     *
-     * @param libraryId 库id
-     * @param directory 文件夹
-     */
-    @Override
-    @Transactional(isolation = Isolation.READ_COMMITTED, propagation = Propagation.REQUIRES_NEW)
-    public Tv newTv(Integer libraryId, File directory) {
-        Tv tv = tvService.getByFilePath(directory.getAbsolutePath());
-
-        if (tv == null) {
-            log.info("文件系统发现新电视剧：{}", directory.getName());
-            //生成tv对象
-            tv = this.addTv(libraryId, directory);
-            tv.setIsNew(true);
-        }
-        //收集电视剧文件
-        tvService.collectTvFile(tv.getId());
-        return tv;
-
-    }
 
     @Override
     public void edit(TvUpdateRequestVO tvUpdateRequestVO) {
@@ -619,7 +580,7 @@ public class TvServiceImpl extends ServiceImpl<TvMapper, Tv>
                 for (int i = 0; i < tv.getMovieFiles().size(); i++) {
                     MovieFile file = tv.getMovieFiles().get(i);
                     file.setTv(tv);
-                    if (file.getMovieFileType() == MovieFileTypeEnum.POSTER) {
+                    if (file.getMovieFileTypeEnum() == MovieFileTypeEnum.POSTER) {
 
                         ThumbXmlVO thumbXmlPoster = new ThumbXmlVO();
                         thumbXmlPoster.setAspect("poster");
@@ -653,7 +614,7 @@ public class TvServiceImpl extends ServiceImpl<TvMapper, Tv>
                         file.setTv(tv);
                         file.setTvSeason(tvSeason);
 
-                        if (file.getMovieFileType() == MovieFileTypeEnum.POSTER) {
+                        if (file.getMovieFileTypeEnum() == MovieFileTypeEnum.POSTER) {
 
                             ThumbXmlVO thumbXmlPoster = new ThumbXmlVO();
                             thumbXmlPoster.setAspect("poster");
@@ -678,11 +639,11 @@ public class TvServiceImpl extends ServiceImpl<TvMapper, Tv>
             if (isWebdav) {
                 for (int i = 0; i < tv.getMovieFiles().size(); i++) {
                     MovieFile file = tv.getMovieFiles().get(i);
-                    if (file.getMovieFileType() == MovieFileTypeEnum.BACKGROUND) {
+                    if (file.getMovieFileTypeEnum() == MovieFileTypeEnum.BACKGROUND) {
                         String thirdFileName = file.getThirdFileName(backgroundIndex++);
                         String preview = getHead(request) + "/" + thirdFileName;
                         fanartList.add(preview);
-                    } else if (file.getMovieFileType() == MovieFileTypeEnum.JACKET_IMG) {
+                    } else if (file.getMovieFileTypeEnum() == MovieFileTypeEnum.JACKET_IMG) {
                         String thirdFileName = file.getThirdFileName(jacketImageIndex++);
                         String preview = getHead(request) + "/" + thirdFileName;
                         fanartList.add(preview);
@@ -744,7 +705,7 @@ public class TvServiceImpl extends ServiceImpl<TvMapper, Tv>
         if (file.isDirectory()) {
             return null;
         }
-        MovieFile movieFile = movieFileService.newLocalTvFile(libraryId, file);
+        MovieFile movieFile = movieFileCreatorService.newLocalTvFile(libraryId, file);
         log.info("保存成功 {}", file.getName());
         return movieFile;
     }
@@ -763,7 +724,7 @@ public class TvServiceImpl extends ServiceImpl<TvMapper, Tv>
             return;
         }
 
-        switch (movieFile.getMovieFileType()) {
+        switch (movieFile.getMovieFileTypeEnum()) {
             case NFO -> { //TODO 分析该nfo
 //                tvService.loadFromNfo(tv.getId(), movieFile.getId());
             }
@@ -863,7 +824,7 @@ public class TvServiceImpl extends ServiceImpl<TvMapper, Tv>
         if (movieFile.getTvEpisodeId() != null) {
             index += movieFile.getTvEpisodeId();
         }
-        return index + "." + movieFile.getMovieFileType().getType();
+        return index + "." + movieFile.getMovieFileTypeEnum().getType();
     }
 
     private void checkPath(File parentFile, List<MovieFile> movieFiles) {
@@ -894,7 +855,7 @@ public class TvServiceImpl extends ServiceImpl<TvMapper, Tv>
         //检测
         for (MovieFile movieFile : movieFiles) {
             //已上传百度云则跳过检测
-            if (resourceBackupService.isBackup(movieFile.getUuid(), BackupFileTypeEnum.MOVIE_FILE.getType())) {
+            if (resourceBackupService.isBackuped(movieFile.getUuid(), BackupFileTypeEnum.MOVIE_FILE.getType())) {
                 continue;
             }
             if (Objects.equals(movieFile.getSource(), MovieFileSourceEnum.NETWORK.getType())) {

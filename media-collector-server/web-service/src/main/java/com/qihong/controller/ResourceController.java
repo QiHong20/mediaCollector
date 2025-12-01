@@ -2,12 +2,12 @@ package com.qihong.controller;
 
 import com.qihong.config.JwtIgnore;
 import com.qihong.interceptor.LogInterceptor;
-import com.qihong.model.entity.CartoonPage;
 import com.qihong.model.entity.MovieFile;
 import com.qihong.model.entity.User;
 import com.qihong.model.enums.MovieFileTypeEnum;
 import com.qihong.model.vo.Result;
 import com.qihong.service.*;
+import com.qihong.service.impl.MovieFileDataService;
 import com.qihong.utils.JWTUtils;
 import com.qihong.utils.ValidateUtils;
 import jakarta.servlet.http.HttpServletRequest;
@@ -41,6 +41,10 @@ public class ResourceController extends BaseController {
     private IMovieService movieService;
 
     @Autowired
+    private MovieFileDataService movieFileDataService;
+
+
+    @Autowired
     private IActorService actorService;
 
     @Autowired
@@ -67,8 +71,6 @@ public class ResourceController extends BaseController {
 
     @Autowired
     private ICartoonService cartoonService;
-    @Autowired
-    private ICartoonPageService cartoonPageService;
 
 
     @PostMapping("download/{type}/{subType}/{id}")
@@ -106,7 +108,7 @@ public class ResourceController extends BaseController {
             case "cartoon" -> {
                 switch (subType) {
                     case "page" -> {
-                        CartoonPage cartoonPage = cartoonPageService.getById(id);
+                        MovieFile cartoonPage = movieFileService.getById(id);
                         return this.getCartoonPageStream(cartoonPage, request);
                     }
 
@@ -139,7 +141,7 @@ public class ResourceController extends BaseController {
         return ResponseEntity.notFound().build();
     }
 
-    private ResponseEntity<StreamingResponseBody> getCartoonPageStream(CartoonPage cartoonPage, HttpServletRequest request) {
+    private ResponseEntity<StreamingResponseBody> getCartoonPageStream(MovieFile cartoonPage, HttpServletRequest request) {
         String rangeHeader = request.getHeader("Range");
         if (StringUtils.isNotEmpty(rangeHeader)) {
             long start;
@@ -169,7 +171,7 @@ public class ResourceController extends BaseController {
             headers.setContentLength(rangeLength);
             StreamingResponseBody stream = outputStream -> {
                 //返回完整的
-                cartoonPageService.readByteRange(outputStream, cartoonPage, start, end);
+                movieFileService.readByteRange(outputStream, cartoonPage, start, end);
             };
             headers.setContentDisposition(ContentDisposition.attachment().filename(URLEncoder.encode(cartoonPage.getFileName(), StandardCharsets.UTF_8)).build());
 
@@ -183,7 +185,7 @@ public class ResourceController extends BaseController {
         } else {
             StreamingResponseBody stream = outputStream -> {
                 //返回完整的
-                cartoonPageService.readByteRange(outputStream, cartoonPage, 0, cartoonPage.getFileSize() - 1);
+                movieFileService.readByteRange(outputStream, cartoonPage, 0, cartoonPage.getFileSize() - 1);
             };
             HttpHeaders headers = new HttpHeaders();
             headers.setContentDisposition(ContentDisposition.attachment().filename(URLEncoder.encode(cartoonPage.getFileName(), StandardCharsets.UTF_8)).build());
@@ -269,17 +271,22 @@ public class ResourceController extends BaseController {
     }
 
 
-
-
-
-
+    /**
+     *
+     * @param type
+     * @param id
+     * @param imgType
+     * @param width   -1 表示不修改
+     * @param quality -1 表示原画质
+     * @param headers
+     * @return
+     */
     @GetMapping("{type}/{id}/{imgType}/byte")
     @LogInterceptor.NoNeedLog
     public ResponseEntity<byte[]> bytePreview(@PathVariable("type") String type,
                                               @PathVariable("id") Integer id,
                                               @PathVariable("imgType") String imgType,
                                               @RequestParam(required = false, defaultValue = "-1") Integer width,
-                                              @RequestParam(required = false, defaultValue = "false") Boolean original,
                                               @RequestParam(required = false, defaultValue = "0.8") Double quality,
                                               @RequestHeader HttpHeaders headers
     ) {
@@ -295,8 +302,8 @@ public class ResourceController extends BaseController {
             }
             case "movieFile" -> {
                 switch (imgType) {
-                    case "poster" -> response = movieFileService.getPosterResponse(id, width, quality);
-                    case "preview" -> response = movieFileService.getPreviewResponse(id, width, quality);
+                    case "poster" -> response = movieFileDataService.getPosterResponse(id, width, quality);
+                    case "preview" -> response = movieFileDataService.getPreviewResponse(id, width, quality);
                 }
             }
             //秒级预览
@@ -306,13 +313,13 @@ public class ResourceController extends BaseController {
             }
             case "movieFilePreviewSecond" -> {
                 Integer seconds = Integer.parseInt(imgType);
-                response = movieFileService.getPreviewSecondResponse(id, seconds, width, quality);
+                response = movieFileDataService.getPreviewSecondResponse(id, seconds, width, quality);
             }
             case "cartoon" -> {
                 switch (imgType) {
-                    case "cover" -> response = cartoonService.getPosterResponse(id, width, quality);
+                    case "cover" -> response = cartoonService.getCoverResponse(id, width, quality);
                     //page的uuid
-                    default -> response = cartoonService.getPageByte(imgType, width, quality, original, false);
+                    default -> response = movieFileDataService.getImageResponse(imgType, width, quality);
                 }
             }
             case "tv" -> {

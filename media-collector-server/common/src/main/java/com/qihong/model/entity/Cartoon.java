@@ -177,7 +177,7 @@ public class Cartoon {
      */
     private Integer sharedResourceId;
     @TableField(exist = false)
-    private List<CartoonPage> cartoonPageList;
+    private List<MovieFile> cartoonPageList;
 
     @TableField(exist = false)
     private List<Cartoon> episodeList;

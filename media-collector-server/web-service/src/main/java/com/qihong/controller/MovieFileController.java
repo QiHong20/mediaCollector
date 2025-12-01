@@ -5,11 +5,11 @@ import com.qihong.annotations.ModifyData;
 import com.qihong.exception.ServiceException;
 import com.qihong.model.entity.*;
 import com.qihong.model.enums.BackupFileTypeEnum;
-import com.qihong.model.enums.BackupStatusEnum;
 import com.qihong.model.enums.MovieFileTypeEnum;
 import com.qihong.model.enums.UserEntityTypeEnum;
 import com.qihong.model.vo.*;
 import com.qihong.service.*;
+import com.qihong.service.impl.MovieFileCreatorService;
 import com.qihong.utils.FileUtils;
 import com.qihong.utils.SimilarityUtils;
 import com.qihong.utils.ValidateUtils;
@@ -37,6 +37,9 @@ public class MovieFileController extends BaseController {
 
     @Autowired
     private IMovieFileService movieFileService;
+
+    @Autowired
+    private MovieFileCreatorService movieFileCreatorService;
 
     @Autowired
     private IUserEntityService userEntityService;
@@ -67,6 +70,9 @@ public class MovieFileController extends BaseController {
 
     @Autowired
     private TvEpisodeController tvEpisodeController;
+
+    @Autowired
+    private CartoonController cartoonController;
 
     /**
      * 绑定
@@ -117,7 +123,7 @@ public class MovieFileController extends BaseController {
             FileUtils.mkdirDirectory(destFile);
             try {
                 file.transferTo(destFile);
-                MovieFile movieFile = movieFileService.newLocalMovieFile(movieId, destFile, movie.getLibraryId());
+                MovieFile movieFile = movieFileCreatorService.newLocalMovieFile(movieId, destFile, movie.getLibraryId());
                 movieFile.setMovieId(movieId);
                 movieFileService.updateById(movieFile);
             } catch (Exception e) {
@@ -134,7 +140,7 @@ public class MovieFileController extends BaseController {
             FileUtils.mkdirDirectory(destFile);
             try {
                 file.transferTo(destFile);
-                MovieFile movieFile = movieFileService.newLocalTvFile(tv.getLibraryId(), destFile);
+                MovieFile movieFile = movieFileCreatorService.newLocalTvFile(tv.getLibraryId(), destFile);
                 movieFile.setTvId(tvId);
                 movieFileService.updateById(movieFile);
             } catch (Exception e) {
@@ -192,7 +198,8 @@ public class MovieFileController extends BaseController {
                         .peek(v -> {
                             v.setIsBackup(false);
                             list.stream().filter(vv -> StringUtils.equalsIgnoreCase(vv.getUuid(), v.getUuid())).findFirst().ifPresent(vv -> {
-                                if (Objects.equals(vv.getUploadStatus(), BackupStatusEnum.BACKUP_SUCCESS.getType())) {
+//                                if (Objects.equals(vv.getUploadStatus(), BackupStatusEnum.BACKUP_SUCCESS.getType())) {
+                                if (vv.isBackuped()) {
                                     v.setIsBackup(true);
                                 }
                             });
@@ -233,7 +240,7 @@ public class MovieFileController extends BaseController {
                 return success(movieFileList.stream().map(MovieFileShowVO::from).peek(v -> {
                     v.setIsBackup(false);
                     list.stream().filter(vv -> StringUtils.equalsIgnoreCase(vv.getUuid(), v.getUuid())).findFirst().ifPresent(vv -> {
-                        if (Objects.equals(vv.getUploadStatus(), BackupStatusEnum.BACKUP_SUCCESS.getType())) {
+                        if (vv.isBackuped()) {
                             v.setIsBackup(true);
                         }
                     });
@@ -283,6 +290,11 @@ public class MovieFileController extends BaseController {
             tvEpisodeInfoRequestVO.setNeedInfo(true);
             tvEpisodeInfoRequestVO.setNeedPreview(true);
             return tvEpisodeController.info(movieFile.getTvEpisodeId(), tvEpisodeInfoRequestVO);
+        } else if (movieFile.getCartoonId() != null) {
+            CartoonInfoRequestVO cartoonInfoRequestVO = new CartoonInfoRequestVO();
+            cartoonInfoRequestVO.setNeedInfo(true);
+            cartoonInfoRequestVO.setNeedPreview(true);
+            return cartoonController.info(movieFile.getCartoonId(), cartoonInfoRequestVO);
         }
         throw new ServiceException("未知的文件");
     }
@@ -297,7 +309,7 @@ public class MovieFileController extends BaseController {
         List<MovieFile> movieFileList = movieFileService.selectByMovieId(movieId);
 
         for (MovieFile movieFile : movieFileList) {
-            switch (movieFile.getMovieFileType()) {
+            switch (movieFile.getMovieFileTypeEnum()) {
                 case VIDEO -> {
                     movieFile.setVideoInfo(videoInfoService.getByMovieFileId(movieFile.getId()));
                     movieFile.setAudioInfoList(audioInfoService.selectByMovieFileId(movieFile.getId()));
@@ -320,7 +332,7 @@ public class MovieFileController extends BaseController {
         List<MovieFile> movieFileList = movieFileService.selectByTvId(tvId);
 
         for (MovieFile movieFile : movieFileList) {
-            switch (movieFile.getMovieFileType()) {
+            switch (movieFile.getMovieFileTypeEnum()) {
                 case VIDEO -> {
                     movieFile.setVideoInfo(videoInfoService.getByMovieFileId(movieFile.getId()));
                     movieFile.setAudioInfoList(audioInfoService.selectByMovieFileId(movieFile.getId()));
@@ -343,7 +355,7 @@ public class MovieFileController extends BaseController {
         List<MovieFile> movieFileList = movieFileService.selectByTvSeasonId(tvSeasonId);
 
         for (MovieFile movieFile : movieFileList) {
-            switch (movieFile.getMovieFileType()) {
+            switch (movieFile.getMovieFileTypeEnum()) {
                 case VIDEO -> {
                     movieFile.setVideoInfo(videoInfoService.getByMovieFileId(movieFile.getId()));
                     movieFile.setAudioInfoList(audioInfoService.selectByMovieFileId(movieFile.getId()));
@@ -431,6 +443,12 @@ public class MovieFileController extends BaseController {
         LastPlayInfoResponseVO lastPlayInfoResponseVO = new LastPlayInfoResponseVO();
         lastPlayInfoResponseVO.setMovieFileId(movieFile.getId());
         VideoInfo videoInfo = videoInfoService.getByMovieFileId(movieFile.getId());
+        if (videoInfo == null) {
+            movieFileService.updateFileInfo(movieFileId);
+            videoInfo = videoInfoService.getByMovieFileId(movieFile.getId());
+        }
+
+
         lastPlayInfoResponseVO.setWidth(videoInfo.getWidth());
         lastPlayInfoResponseVO.setHeight(videoInfo.getHeight());
         lastPlayInfoResponseVO.setDuration(videoInfo.getDurationInSeconds());

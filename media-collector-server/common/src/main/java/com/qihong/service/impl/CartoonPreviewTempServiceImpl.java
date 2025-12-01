@@ -5,9 +5,9 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.qihong.model.entity.CartoonPreviewTemp;
 import com.qihong.model.enums.DownloadedEnum;
 import com.qihong.model.mapper.CartoonPreviewTempMapper;
-import com.qihong.service.ICartoonPageService;
 import com.qihong.service.ICartoonPreviewTempService;
 import com.qihong.service.IConfigService;
+import com.qihong.service.IMovieFileService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -22,7 +22,7 @@ import java.util.List;
 public class CartoonPreviewTempServiceImpl extends ServiceImpl<CartoonPreviewTempMapper, CartoonPreviewTemp> implements ICartoonPreviewTempService {
 
     @Autowired
-    private ICartoonPageService cartoonPageService;
+    private IMovieFileService cartoonPageService;
 
     @Autowired
     private ICartoonPreviewTempService cartoonPreviewTempService;

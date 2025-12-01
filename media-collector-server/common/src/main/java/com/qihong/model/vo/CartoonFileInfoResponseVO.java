@@ -1,7 +1,7 @@
 package com.qihong.model.vo;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.qihong.model.entity.CartoonPage;
+import com.qihong.model.entity.MovieFile;
 import com.qihong.utils.BeanUtils;
 import com.qihong.utils.FileUtils;
 import lombok.Data;
@@ -26,10 +26,10 @@ public class CartoonFileInfoResponseVO {
         return FileUtils.toPrettyFileSize(fileSize);
     }
 
-    private List<CartoonPageFileInfoResponseVO> pageList;
+    private List<MovieFileInfoResponseVO> pageList;
 
     @Data
-    public static class CartoonPageFileInfoResponseVO {
+    public static class MovieFileInfoResponseVO {
         private Integer id;
         /**
          * 漫画id
@@ -71,8 +71,8 @@ public class CartoonFileInfoResponseVO {
         }
 
 
-        public static CartoonPageFileInfoResponseVO from(CartoonPage cartoonPage) {
-            return BeanUtils.copy(cartoonPage, CartoonPageFileInfoResponseVO.class);
+        public static MovieFileInfoResponseVO from(MovieFile cartoonPage) {
+            return BeanUtils.copy(cartoonPage, MovieFileInfoResponseVO.class);
         }
     }
 

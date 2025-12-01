@@ -7,6 +7,7 @@ import com.qihong.model.entity.ResourceBackup;
 import com.qihong.model.enums.BackupStatusEnum;
 import com.qihong.model.mapper.ResourceBackupMapper;
 import com.qihong.service.IResourceBackupService;
+import org.apache.commons.collections.CollectionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -26,7 +27,9 @@ public class ResourceBackupServiceImpl extends ServiceImpl<ResourceBackupMapper,
 
     @Override
     public ResourceBackup getByUuidAndFileType(String fileUuid, Integer fileType) {
-        return resourceBackupService.getOne(new QueryWrapper<ResourceBackup>().eq("uuid", fileUuid).eq("file_type", fileType));
+        return resourceBackupService.getOne(new QueryWrapper<ResourceBackup>()
+                .eq("uuid", fileUuid)
+                .eq("file_type", fileType));
     }
 
     @Override
@@ -37,13 +40,34 @@ public class ResourceBackupServiceImpl extends ServiceImpl<ResourceBackupMapper,
     }
 
     @Override
-    public boolean isBackup(String uuid, Integer type) {
+    public boolean isBackuped(String uuid, Integer type) {
         ResourceBackup byUuidAndFileType = resourceBackupService.getByUuidAndFileType(uuid, type);
 
         if (byUuidAndFileType == null) {
             return false;
         }
-        return Objects.equals(byUuidAndFileType.getUploadStatus(), BackupStatusEnum.BACKUP_SUCCESS.getType());
+        return Objects.equals(byUuidAndFileType.getBackupStatus(), BackupStatusEnum.BACKUP_SUCCESS.getType());
+    }
+
+    @Override
+    public void setNeedBackup(String uuid, Integer type) {
+        ResourceBackup resourceBackup = resourceBackupService.getByUuidAndFileType(uuid, type);
+        if (resourceBackup == null) {
+            return;
+        }
+        if (Objects.equals(resourceBackup.getBackupStatus(), 1)) {
+            return;
+
+        }
+        if (resourceBackup.isBackuped()) {
+            return;
+        }
+
+        ResourceBackup resourceBackupUpdate = new ResourceBackup();
+        resourceBackupUpdate.setOperate(1);
+        resourceBackupUpdate.setOperateStatus(0);
+        resourceBackupUpdate.setId(resourceBackup.getId());
+        resourceBackupService.updateById(resourceBackupUpdate);
     }
 
     @Override
@@ -53,7 +77,8 @@ public class ResourceBackupServiceImpl extends ServiceImpl<ResourceBackupMapper,
             return;
         }
         ResourceBackup resourceBackupUpdate = new ResourceBackup();
-        resourceBackupUpdate.setMoveStatus(BackupStatusEnum.BACKUPING.getType());
+        resourceBackupUpdate.setOperate(2);
+        resourceBackupUpdate.setOperateStatus(0);
         resourceBackupUpdate.setId(byUuidAndFileType.getId());
         resourceBackupService.updateById(resourceBackupUpdate);
     }
@@ -65,7 +90,8 @@ public class ResourceBackupServiceImpl extends ServiceImpl<ResourceBackupMapper,
             return;
         }
         ResourceBackup resourceBackupUpdate = new ResourceBackup();
-        resourceBackupUpdate.setDeleteStatus(BackupStatusEnum.BACKUPING.getType());
+        resourceBackupUpdate.setOperate(3);
+        resourceBackupUpdate.setOperateStatus(0);
         resourceBackupUpdate.setId(byUuidAndFileType.getId());
         resourceBackupService.updateById(resourceBackupUpdate);
     }
@@ -83,11 +109,15 @@ public class ResourceBackupServiceImpl extends ServiceImpl<ResourceBackupMapper,
 //                resourceBackupService.updateById(resourceBackupUpdate);
 //            }
 //        }
+        if (CollectionUtils.isEmpty(uuids)) {
+            return;
+        }
 
         resourceBackupService.update(new LambdaUpdateWrapper<ResourceBackup>()
                 .in(ResourceBackup::getUuid, uuids)
                 .eq(ResourceBackup::getFileType, type)
-                .set(ResourceBackup::getDeleteStatus, BackupStatusEnum.BACKUPING.getType()));
+                .set(ResourceBackup::getOperate, 3)
+                .set(ResourceBackup::getOperateStatus, 0));
 
     }
 }

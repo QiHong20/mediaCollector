@@ -1,0 +1,46 @@
+INSERT INTO movie_file (uuid,
+                        cartoon_id,
+                        library_id,
+                        cartoon_pdf_pos,
+                        is_cover,
+                        source,
+                        url,
+                        downloaded,
+                        type,
+                        parent_file_path,
+                        file_path,
+                        file_size,
+                        file_name,
+                        old_file_path,
+                        height,
+                        width,
+                        sort)
+SELECT uuid,
+       cartoon_id,
+       library_id,
+       pdf_pos,
+       is_cover,
+       source,
+       url,
+       downloaded,
+       13,
+       parent_file_path,
+       file_path,
+       file_size,
+       file_name,
+       old_file_path,
+       height,
+       width,
+       sort
+FROM cartoon_page;
+
+INSERT INTO resource (uuid, type, source_type, file_path, file_size, create_time, update_time)
+SELECT uuid,
+       2,
+       1,
+       file_path,
+
+       file_size,
+       create_time,
+       update_time
+FROM cartoon_page;

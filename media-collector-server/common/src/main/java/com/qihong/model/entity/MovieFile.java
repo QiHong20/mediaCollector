@@ -7,10 +7,15 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.qihong.exception.ServiceException;
+import com.qihong.model.enums.CartoonPageSourceEnum;
 import com.qihong.model.enums.MovieFileSourceEnum;
 import com.qihong.model.enums.MovieFileTypeEnum;
-import com.qihong.model.vo.FileEntityType;
 import com.qihong.utils.FileUtils;
+import com.qihong.model.vo.FileEntityType;
+import com.qihong.model.vo.CartoonPageDownloadItem;
+
+import com.qihong.utils.JsonUtils;
+import com.qihong.utils.PdfUtils;
 import com.qihong.utils.UuidUtils;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -47,6 +52,12 @@ public class MovieFile  implements FileEntityType {
 
     private Integer tvEpisodeId;
 
+    private Integer cartoonId;
+
+    private String cartoonPdfPos;
+
+    private Integer isCover;
+
     /**
      * 库id
      */
@@ -65,19 +76,19 @@ public class MovieFile  implements FileEntityType {
 
     @JsonProperty("isImage")
     public Boolean isImage() {
-        MovieFileTypeEnum movieFileType = getMovieFileType();
+        MovieFileTypeEnum movieFileType = getMovieFileTypeEnum();
 
         return MovieFileTypeEnum.getImageTypes().contains(movieFileType);
     }
 
     @JsonProperty("isVideo")
     public Boolean isVideo() {
-        MovieFileTypeEnum movieFileType = getMovieFileType();
-        return movieFileType == MovieFileTypeEnum.VIDEO;
+        MovieFileTypeEnum movieFileType = getMovieFileTypeEnum();
+        return movieFileType == MovieFileTypeEnum.VIDEO || movieFileType == MovieFileTypeEnum.VIDEO_INTERVIEW;
     }
 
     @JsonIgnore
-    public MovieFileTypeEnum getMovieFileType() {
+    public MovieFileTypeEnum getMovieFileTypeEnum() {
         return MovieFileTypeEnum.parse(type);
     }
 
@@ -222,12 +233,19 @@ public class MovieFile  implements FileEntityType {
 
     @TableField(exist = false)
     private Tv tv;
+    @TableField(exist = false)
+    private Cartoon cartoon;
 
     @TableField(exist = false)
     private TvEpisode tvEpisode;
 
     @TableField(exist = false)
     private TvSeason tvSeason;
+
+    @JsonIgnore
+    public PdfUtils.PdfDataVO.PdfImageInfoVO getPdfPosVO() {
+        return JsonUtils.parse(this.getCartoonPdfPos(), PdfUtils.PdfDataVO.PdfImageInfoVO.class);
+    }
 
 
     public static MovieFile from(File file) {
@@ -290,7 +308,7 @@ public class MovieFile  implements FileEntityType {
         } else if (FileUtils.isSubtitle(file)) {
             movieFile.setType(MovieFileTypeEnum.SUBTITLE.getType());
         } else if (FileUtils.isImage(file)) {
-            movieFile.setType(MovieFileTypeEnum.MOVIE_IMAGE.getType());
+            movieFile.setType(MovieFileTypeEnum.IMAGE.getType());
         } else if (FileUtils.isVideo(file)) {
             movieFile.setType(MovieFileTypeEnum.VIDEO.getType());
         } else {
@@ -302,7 +320,7 @@ public class MovieFile  implements FileEntityType {
     @JsonIgnore
     public String getThirdFileName(int index) {
         if (movie != null || (tvSeason == null && tv != null)) {
-            switch (getMovieFileType()) {
+            switch (getMovieFileTypeEnum()) {
                 case VIDEO -> {
                     if (index <= 0) {
                         return movie.getTitle() + FileUtils.getSuffixName(fileName);
@@ -353,7 +371,7 @@ public class MovieFile  implements FileEntityType {
                 }
             }
         } else if ((tvSeason != null && tv != null && tvEpisode == null)) {
-            switch (getMovieFileType()) {
+            switch (getMovieFileTypeEnum()) {
                 case POSTER -> {
                     if (index <= 0) {
                         return "season%02d-poster.webp".formatted(tvSeason.getNumber());
@@ -380,7 +398,7 @@ public class MovieFile  implements FileEntityType {
             }
         } else if ((tvSeason != null && tv != null && tvEpisode != null)) {
             String tvMovieFileHead = FileUtils.getTvMovieFileHead(tv, tvSeason, tvEpisode);
-            switch (getMovieFileType()) {
+            switch (getMovieFileTypeEnum()) {
                 case POSTER -> {
 
                     if (index <= 0) {
@@ -426,5 +444,27 @@ public class MovieFile  implements FileEntityType {
         }
 
         return this.getFileName();
+    }
+
+    public static MovieFile from(CartoonPageDownloadItem cartoonPageDownloadItem, Cartoon cartoon) {
+
+        MovieFile cartoonPage = new MovieFile();
+        cartoonPage.setUrl(cartoonPageDownloadItem.getUrl());
+        cartoonPage.setCartoonId(cartoon.getId());
+        cartoonPage.setSort(cartoonPageDownloadItem.getSort());
+        File directoryFile = new File(cartoon.getFilePath());
+        File file = new File(directoryFile, FileUtils.getCanSaveFileName(cartoonPageDownloadItem.getFileName()));
+        cartoonPage.setFilePath(file.getAbsolutePath());
+        cartoonPage.setFileName(file.getName());
+        cartoonPage.setDownloaded(0);
+//        cartoonPage.setNeedUploadBd(1);
+        cartoonPage.setParentFilePath(directoryFile.getAbsolutePath());
+        cartoonPage.setSource(CartoonPageSourceEnum.NETWORK.getType());
+        cartoonPage.setLibraryId(cartoon.getLibraryId());
+//TODO        cartoonPage.setIsCover(cartoonPageDownloadItem.getIsCover());
+
+
+        return cartoonPage;
+
     }
 }

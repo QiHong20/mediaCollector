@@ -3,8 +3,10 @@ package com.qihong.task;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.qihong.common.task.executor.BaseTask;
 import com.qihong.model.constant.SystemKeyEnum;
-import com.qihong.model.entity.*;
-import com.qihong.model.enums.BackupStatusEnum;
+import com.qihong.model.entity.Cartoon;
+import com.qihong.model.entity.Library;
+import com.qihong.model.entity.MovieFile;
+import com.qihong.model.entity.ResourceBackup;
 import com.qihong.model.enums.CartoonFileTypeEnum;
 import com.qihong.model.enums.CartoonTypeEnum;
 import com.qihong.model.enums.MovieFileTypeEnum;
@@ -41,7 +43,7 @@ public class BackupTask {
     private ICartoonService cartoonService;
 
     @Autowired
-    private ICartoonPageService cartoonPageService;
+    private IMovieFileService cartoonPageService;
 
     @Autowired
     private AsyncHandleService asyncHandleService;
@@ -58,7 +60,9 @@ public class BackupTask {
     @Value("${task.run:true}")
     private Boolean taskRun;
 
-
+    /**
+     * 自动刷新用户信息任务
+     */
     @Scheduled(cron = "0 0 1 * * *")
     public void refreshUserInfo() {
         if (!taskRun) {
@@ -68,7 +72,9 @@ public class BackupTask {
         baiDuYunService.refreshNetdiskInfo();
     }
 
-
+    /**
+     * 备份任务检查
+     */
     @Scheduled(cron = "*/5 * * * * *")
     public void checkBackupData() {
         if (!taskRun) {
@@ -83,13 +89,13 @@ public class BackupTask {
         BaiduyunConfigVO baiduyunConfigVO = JsonUtils.parse(config.getValue(), BaiduyunConfigVO.class);
         if (!BaiDuYunService.backupData && baiduyunConfigVO.isNeedRunning()) {
             BaiDuYunService.backupData = true;
-            //上传
+            //上传任务
             this.upload();
-            //删除
+            //删除任务
             this.delete();
-            //上传略缩图
+            //上传略缩图任务
             this.uploadPreview();
-            //上传预览视频
+            //上传预览视频任务
             this.uploadPreviewVideo();
         } else if (BaiDuYunService.backupData && !baiduyunConfigVO.isNeedRunning()) {
             BaiDuYunService.backupData = false;
@@ -98,8 +104,13 @@ public class BackupTask {
 
     }
 
+    /**
+     * 自动删除任务
+     */
     public void delete() {
-        List<ResourceBackup> resourceBackups = resourceBackupService.list(new QueryWrapper<ResourceBackup>().eq("delete_status", BackupStatusEnum.BACKUPING.getType()));
+        List<ResourceBackup> resourceBackups = resourceBackupService.list(new QueryWrapper<ResourceBackup>()
+                .eq("operate_status", 0)
+                .eq("operate", 3));
         for (ResourceBackup baiduDeleteFileTask : resourceBackups) {
             if (!BaiDuYunService.backupData) {
                 throw new RuntimeException("终止任务");
@@ -108,7 +119,16 @@ public class BackupTask {
         }
     }
 
+    /**
+     * 自动上传略缩图任务
+     */
     public void uploadPreview() {
+        _uploadPreview();
+
+
+    }
+
+    private void _uploadPreview() {
         if (!BaiDuYunService.backupData) {
             return;
         }
@@ -134,7 +154,7 @@ public class BackupTask {
                     List<MovieFile> movieFileList = movieFileService.list(new QueryWrapper<MovieFile>()
                             .eq("library_id", library.getId())
                             .in("type", MovieFileTypeEnum.VIDEO.getType(), MovieFileTypeEnum.VIDEO_OTHER.getType(), MovieFileTypeEnum.VIDEO_INTERVIEW.getType())
-                            .and(v -> v.or(vv -> vv.exists("select id from resource_backup where resource_backup.uuid=movie_file.uuid and file_type=91 and (upload_status=1 )"))
+                            .and(v -> v.or(vv -> vv.exists("select id from resource_backup where resource_backup.uuid=movie_file.uuid and file_type=91 and (backup_status!=2 )"))
                                     .or(vv -> vv.notExists("select id from resource_backup where resource_backup.uuid=movie_file.uuid and file_type=91")))
                             .orderByDesc("update_time")
                     );
@@ -162,8 +182,6 @@ public class BackupTask {
             }
 
         }
-
-
     }
 
     public void uploadPreviewVideo() {
@@ -193,7 +211,7 @@ public class BackupTask {
                             .eq("library_id", library.getId())
                             .isNotNull("bd_fs_id")
                             .in("type", MovieFileTypeEnum.VIDEO.getType(), MovieFileTypeEnum.VIDEO_OTHER.getType(), MovieFileTypeEnum.VIDEO_INTERVIEW.getType())
-                            .and(v -> v.or(vv -> vv.exists("select id from resource_backup where resource_backup.uuid=movie_file.uuid and file_type=90 and (upload_status=1 )"))
+                            .and(v -> v.or(vv -> vv.exists("select id from resource_backup where resource_backup.uuid=movie_file.uuid and file_type=90 and (backup_status!=2 )"))
                                     .or(vv -> vv.notExists("select id from resource_backup where resource_backup.uuid=movie_file.uuid and file_type=90")))
                             .orderByDesc("update_time")
                     );
@@ -255,7 +273,7 @@ public class BackupTask {
                 case MOVIE, TV -> {
                     List<MovieFile> movieFileList = movieFileService.list(new QueryWrapper<MovieFile>()
                             .eq("library_id", library.getId())
-                            .and(v -> v.or(vv -> vv.exists("select id from resource_backup where resource_backup.uuid=movie_file.uuid and file_type=1 and (upload_status=1 or move_status=1)"))
+                            .and(v -> v.or(vv -> vv.exists("select id from resource_backup where resource_backup.uuid=movie_file.uuid and file_type=1 and (backup_status!=2 or(operate_status =1 or operate_status =0))"))
                                     .or(vv -> vv.notExists("select id from resource_backup where resource_backup.uuid=movie_file.uuid and file_type=1")))
                             .orderByDesc("update_time")
                     );
@@ -287,7 +305,7 @@ public class BackupTask {
 
                             .ne("type", CartoonTypeEnum.MAIN.getType())
                             .eq("file_type", CartoonFileTypeEnum.PDF.type)
-                            .and(v -> v.or(vv -> vv.exists("select id from resource_backup where resource_backup.uuid=cartoon.id and file_type=2 and (upload_status=1 or move_status=1)"))
+                            .and(v -> v.or(vv -> vv.exists("select id from resource_backup where resource_backup.uuid=cartoon.id and file_type=2 and (backup_status!=2 or(operate_status =1 or operate_status =0))"))
                                     .or(vv -> vv.notExists("select id from resource_backup where resource_backup.uuid=cartoon.id and file_type=2")))
                             .orderByAsc("create_time")
                     );
@@ -310,14 +328,14 @@ public class BackupTask {
                                 defaultProgressHandler);
                     }
                     //上传图片漫画
-                    List<CartoonPage> cartoonPageList = cartoonPageService.list(new QueryWrapper<CartoonPage>()
+                    List<MovieFile> cartoonPageList = cartoonPageService.list(new QueryWrapper<MovieFile>()
                             .eq("library_id", library.getId())
-                            .and(v -> v.or(vv -> vv.exists("select id from resource_backup where resource_backup.uuid=cartoon_page.uuid and file_type=3 and (upload_status=1 or move_status=1)"))
-                                    .or(vv -> vv.notExists("select id from resource_backup where resource_backup.uuid=cartoon_page.uuid and file_type=3")))
+                            .and(v -> v.or(vv -> vv.exists("select id from resource_backup where resource_backup.uuid=movie_file.uuid and file_type=3 and (backup_status!=2 or(operate_status =1 or operate_status =0))"))
+                                    .or(vv -> vv.notExists("select id from resource_backup where resource_backup.uuid=movie_file.uuid and file_type=3")))
                             .orderByAsc("create_time")
                     );
 
-                    for (CartoonPage cartoonPage : cartoonPageList) {
+                    for (MovieFile cartoonPage : cartoonPageList) {
                         if (!BaiDuYunService.backupData) {
                             break;
                         }

@@ -8,6 +8,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.google.common.collect.Lists;
 import com.qihong.common.task.executor.BaseTask;
+import com.qihong.common.task.executor.DataUpdateTaskManager;
 import com.qihong.interceptor.LogInterceptor;
 import com.qihong.model.entity.*;
 import com.qihong.model.entity.Collections;
@@ -21,15 +22,11 @@ import com.qihong.utils.*;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.apache.commons.collections4.CollectionUtils;
-import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.CacheControl;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -49,7 +46,13 @@ import java.util.stream.Collectors;
 public class CartoonServiceImpl extends ServiceImpl<CartoonMapper, Cartoon> implements ICartoonService {
 
     @Autowired
-    private ICartoonPageService cartoonPageService;
+    private IMovieFileService movieFileService;
+
+    @Autowired
+    private MovieFileDataService movieFileDataService;
+
+    @Autowired
+    private MovieFileCreatorService movieFileCreatorService;
 
     @Autowired
     private JmttCartoonScraperService jmttCartoonScraperService;
@@ -120,6 +123,9 @@ public class CartoonServiceImpl extends ServiceImpl<CartoonMapper, Cartoon> impl
     @Autowired
     private IEntityCollectionService entityCollectionService;
 
+    @Autowired
+    private DataUpdateTaskManager dataUpdateTaskManager;
+
     @Override
     @Transactional
     public void removeByFilePath(String filePath) {
@@ -147,104 +153,44 @@ public class CartoonServiceImpl extends ServiceImpl<CartoonMapper, Cartoon> impl
     }
 
     @Override
-    public ResponseEntity<byte[]> getPosterResponse(Integer cartoonId, Integer width, Double quality) {
-        CartoonPage cartoonPageCover = cartoonPageService.getCover(cartoonId);
+    public ResponseEntity<byte[]> getCoverResponse(Integer cartoonId, Integer width, Double quality) {
+        MovieFile cartoonPageCover = movieFileService.getCover(cartoonId);
         if (cartoonPageCover != null) {
-            return this.getPageByte(cartoonPageCover.getUuid(), width, quality, false, true);
+            return movieFileDataService.getImageResponse(cartoonPageCover.getUuid(), width, quality);
         }
         Cartoon cartoon = cartoonService.getById(cartoonId);
         if (Objects.equals(cartoon.getType(), CartoonTypeEnum.NORMAL.getType())) {
-            CartoonPage cartoonPage = cartoonPageService.getCover(cartoon.getId());
+            MovieFile cartoonPage = movieFileService.getCover(cartoon.getId());
             if (cartoonPage == null || Objects.equals(cartoonPage.getIsCover(), 0)) {
                 // 系统猜测封面
                 asyncHandleService.guessAndSetCartoonCover(cartoon.getId());
+                return ResponseEntity.notFound().build();
             }
-            return this.getPageByte(cartoonPage.getUuid(), width, quality, false, true);
+            return movieFileDataService.getImageResponse(cartoonPage.getUuid(), width, quality);
 
         } else {
             //合并主漫画则使用
             List<Cartoon> cartoonList = cartoonService.selectByParentId(cartoon.getId());
             if (CollectionUtils.isEmpty(cartoonList)) {
                 log.error("子漫画为空{}", cartoon.getId());
-                return null;
+                return ResponseEntity.notFound().build();
             }
-            CartoonPage cartoonPage = cartoonPageService.getOne(new QueryWrapper<CartoonPage>()
+            MovieFile cartoonPage = movieFileService.getOne(new QueryWrapper<MovieFile>()
                     .eq("cartoon_id", cartoonList.get(0).getId())
                     .orderByDesc("is_cover", "sort")
                     .last("limit 1")
             );
             if (cartoonPage == null) {
-                return null;
+                return ResponseEntity.notFound().build();
             }
             if (Objects.equals(cartoonPage.getIsCover(), 0)) {
                 // 系统猜测封面
                 asyncHandleService.guessAndSetCartoonCover(cartoon.getId());
             }
-            return this.getPageByte(cartoonPage.getUuid(), width, quality, false, true);
+            return movieFileDataService.getImageResponse(cartoonPage.getUuid(), width, quality);
         }
     }
 
-
-    @Override
-    public ResponseEntity<byte[]> getPageByte(String uuid, Integer width, Double quality, Boolean original, Boolean isCover) {
-        if (StringUtils.isEmpty(uuid)) {
-            return ResponseEntity.notFound().build();
-        }
-
-        FileCacheService fileCacheService = isCover ? commonFileCacheService : cartoonPageFileCacheService;
-
-
-        byte[] data = fileCacheService.getBytes(DigestUtils.md5Hex(uuid + "?" + LogInterceptor.getQuery()), v -> {
-            CartoonPage cartoonPage = cartoonPageService.getByUuid(uuid);
-            if (cartoonPage == null
-                    || (Objects.equals(cartoonPage.getSource(), CartoonPageSourceEnum.NETWORK.getType()) && !Objects.equals(cartoonPage.getDownloaded(), DownloadedEnum.DONE.getType()))) {
-                return null;
-            }
-            byte[] binaryData = cartoonPageService.getByteByUuid(uuid);
-
-            if (original) {
-                return binaryData;
-            }
-
-            if (cartoonPage.getSourceType() != null
-                    && cartoonPage.getSourceTypeEnum() == CartoonScraperTypeEnum.JMTT
-                    && cartoonPage.getIsCover() != 1
-                    && width > 0) {
-                //TODO 是否要后台转换jmtt
-                Cartoon cartoon = cartoonService.getById(cartoonPage.getCartoonId());
-                binaryData = jmttCartoonScraperService.reComposeImage(cartoon, cartoonPage, binaryData);
-            }
-            TaskHandleRef<byte[]> taskHandleRef = new TaskHandleRef<>(1, binaryData);
-            asyncHandleService.runFastFfmpegTask(new BaseTask<byte[]>() {
-                @Override
-                public byte[] task() {
-                    //图片处理
-                    return ImageUtils.resizeImageByFfmpeg(taskHandleRef.getData(), width, quality);
-                }
-
-                @Override
-                public String getTaskName() {
-                    return "图片转换";
-                }
-            }.successHandle(o -> {
-                taskHandleRef.setData(o);
-                taskHandleRef.countDown();
-            }).errorHandle(o -> taskHandleRef.countDown()));
-            taskHandleRef.await(60, TimeUnit.SECONDS);
-            if (taskHandleRef.getData().length < binaryData.length) {
-                binaryData = taskHandleRef.getData();
-            }
-            return binaryData;
-        });
-        if (data == null) {
-            return ResponseEntity.notFound().build();
-        }
-
-        return ResponseEntity.ok()
-                .contentType(MediaType.IMAGE_JPEG)
-                .cacheControl(CacheControl.maxAge(60, TimeUnit.DAYS))
-                .body(data);
-    }
 
     @Override
     public File getPageFile(String uuid, Integer width, Double quality, Boolean isCover) {
@@ -259,28 +205,28 @@ public class CartoonServiceImpl extends ServiceImpl<CartoonMapper, Cartoon> impl
         return fileCacheService.getFileWithTempFile(
                 DigestUtils.md5Hex(uuid + "?" + LogInterceptor.getQuery()),
                 v -> {
-                    CartoonPage cartoonPage = cartoonPageService.getByUuid(uuid);
+                    MovieFile cartoonPage = movieFileService.getByUuid(uuid);
                     if (cartoonPage == null
-                            || (Objects.equals(cartoonPage.getSource(), CartoonPageSourceEnum.NETWORK.getType()) && !Objects.equals(cartoonPage.getDownloaded(), DownloadedEnum.DONE.getType()))) {
+                            || (Objects.equals(cartoonPage.getSource(), MovieFileSourceEnum.NETWORK.getType()) && !Objects.equals(cartoonPage.getDownloaded(), DownloadedEnum.DONE.getType()))) {
                         return null;
                     }
-                    File cartoonPageFile = cartoonPageService.getFileByUuid(uuid);
-                    if (cartoonPage.getSourceType() != null
-                            && cartoonPage.getSourceTypeEnum() == CartoonScraperTypeEnum.JMTT
-                            && cartoonPage.getIsCover() != 1
-                            && width > 0) {
-                        //TODO 是否要后台转换jmtt
-                        Cartoon cartoon = cartoonService.getById(cartoonPage.getCartoonId());
-                        byte[] binaryData = jmttCartoonScraperService.reComposeImage(cartoon, cartoonPage, cartoonPageFile);
-
-                        File tempFile = FileUtils.createTempFile();
-                        FileUtils.write(binaryData, tempFile);
-
-                        cartoonPageFile = tempFile;
-
-                    }
+                    File cartoonPageFile = movieFileService.getFileByUuid(uuid);
+//                 TODO   if (cartoonPage.getSourceType() != null
+//                            && cartoonPage.getSourceTypeEnum() == CartoonScraperTypeEnum.JMTT
+//                            && cartoonPage.getIsCover() != 1
+//                            && width > 0) {
+//                        //TODO 是否要后台转换jmtt
+//                        Cartoon cartoon = cartoonService.getById(cartoonPage.getCartoonId());
+//                        byte[] binaryData = jmttCartoonScraperService.reComposeImage(cartoon, cartoonPage, cartoonPageFile);
+//
+//                        File tempFile = FileUtils.createTempFile();
+//                        FileUtils.write(binaryData, tempFile);
+//
+//                        cartoonPageFile = tempFile;
+//
+//                    }
                     TaskHandleRef<File> taskHandleRef = new TaskHandleRef<>(1, cartoonPageFile);
-                    asyncHandleService.runFastFfmpegTask(new BaseTask<File>() {
+                    asyncHandleService.runFastFfmpegTask((BaseTask<File>) new BaseTask<File>() {
                         @Override
                         public File task() throws InterruptedException {
                             //图片处理
@@ -312,7 +258,7 @@ public class CartoonServiceImpl extends ServiceImpl<CartoonMapper, Cartoon> impl
         }
 
         cartoonService.removeById(cartoonId);
-        cartoonPageService.removeByCartoonId(cartoonId);
+        movieFileService.removeByCartoonId(cartoonId);
         cartoonPageHashService.removeByCartoonId(cartoonId);
         entitySimilarityService.removeByLibraryIdAndSimilarityTypeAndCompareAOrB(cartoon.getLibraryId(), EntitySimilarityTypeEnum.NAME, cartoonId);
         entitySimilarityService.removeByLibraryIdAndSimilarityTypeAndCompareAOrB(cartoon.getLibraryId(), EntitySimilarityTypeEnum.PROPERTY, cartoonId);
@@ -340,7 +286,7 @@ public class CartoonServiceImpl extends ServiceImpl<CartoonMapper, Cartoon> impl
         }
         List<Runnable> tasks = new ArrayList<>();
         tasks.addAll(Lists.newArrayList(
-//                () -> cartoon.setCartoonPageList(cartoonPageService.getByCartoonId(cartoonId)),
+//                () -> cartoon.setMovieFileList(cartoonPageService.getByCartoonId(cartoonId)),
                 () -> cartoon.setTagList(cartoonTagService.selectAllByCartoonId(cartoonId)),
                 () -> cartoon.setAuthorList(cartoonAuthorService.selectAllByCartoonId(cartoonId)),
                 () -> cartoon.setCollections(entityCollectionService.selectAllByLibraryIdAndEntityId(cartoon.getLibraryId(), cartoonId))
@@ -370,17 +316,17 @@ public class CartoonServiceImpl extends ServiceImpl<CartoonMapper, Cartoon> impl
             }
         }
         //未刮削imageUrls时。获取图片信息，并且重新调用该方法
-        if (CollectionUtils.isEmpty(cartoon.getCartoonPageList())) {
-            cartoonSpiderService.getCartoonPages(cartoonId);
+        if (CollectionUtils.isEmpty(cartoon.getMovieFileList())) {
+            cartoonSpiderService.getMovieFiles(cartoonId);
             cartoon = cartoonService.getAllById(cartoonId);
         }
         boolean hasNotDownloadFile = false;
-        for (CartoonPage cartoonPage : cartoon.getCartoonPageList()) {
+        for (MovieFile cartoonPage : cartoon.getMovieFileList()) {
             File cartoonPageFile = new File(cartoonPage.getFilePath());
             if (!cartoonPageFile.exists()) {
                 hasNotDownloadFile = true;
                 //检测是否已经下载了临时文件
-                CartoonPreviewTemp cartoonPreviewTemp = cartoonPreviewTempService.getByCartoonPageId(cartoonPage.getId());
+                CartoonPreviewTemp cartoonPreviewTemp = cartoonPreviewTempService.getByMovieFileId(cartoonPage.getId());
                 //检测临时文件是否已经下载完成File cartoonPreviewTempFile=null;
                 File cartoonPreviewTempFile;
                 if (cartoonPreviewTemp != null
@@ -392,15 +338,15 @@ public class CartoonServiceImpl extends ServiceImpl<CartoonMapper, Cartoon> impl
                         log.error("修改文件名失败,{} to {}", cartoonPreviewTempFile.getAbsolutePath(), cartoonPageFile.getAbsolutePath());
                         continue;
                     }
-                    cartoonPageService.setCartoonPageDownloaded(cartoonPage.getId());
-                    getDataUpdateTaskManager().addTask(new CartoonPageUpdateMetaInfoTask(cartoonPage.getId()));
+                    cartoonPageService.setMovieFileDownloaded(cartoonPage.getId());
+                    getDataUpdateTaskManager().addTask(new MovieFileUpdateMetaInfoTask(cartoonPage.getId()));
                     cartoonPreviewTempService.removeById(cartoonPreviewTemp.getId());
                 } else {
                     getDownloadTaskManager().addTask(new DownloadTask(cartoonPage.getUrl(), cartoonPageFile,
                             o -> {
                                 //更新图片元信息任务
-                                cartoonPageService.setCartoonPageDownloaded(cartoonPage.getId());
-                                CartoonPageUpdateMetaInfoTask cartoonPageUpdateMetaInfoTask = new CartoonPageUpdateMetaInfoTask(cartoonPage.getId());
+                                cartoonPageService.setMovieFileDownloaded(cartoonPage.getId());
+                                MovieFileUpdateMetaInfoTask cartoonPageUpdateMetaInfoTask = new MovieFileUpdateMetaInfoTask(cartoonPage.getId());
                                 getDataUpdateTaskManager().addTask(cartoonPageUpdateMetaInfoTask);
                             }
                     ));
@@ -427,156 +373,28 @@ public class CartoonServiceImpl extends ServiceImpl<CartoonMapper, Cartoon> impl
         cartoonService.setCartoonDownloaded(cartoonId, DownloadedEnum.DONE);
     }
 
-    @Override
-    @Transactional(isolation = Isolation.READ_COMMITTED)
-    public void newCartoon(Integer libraryId, File cartoonDirectory) {
-
-        if (FileUtils.isDirectory(cartoonDirectory)) {
-            //图片漫画
-            newDirectoryCartoon(libraryId, cartoonDirectory);
-        } else if (FileUtils.isPdf(cartoonDirectory)) {
-            //pdf漫画
-            newPdfCartoon(libraryId, cartoonDirectory);
-        }
 
 
-    }
-
-    private void newPdfCartoon(Integer libraryId, File cartoonDirectory) {
-        Cartoon cartoonDb = cartoonService.getByFilePath(cartoonDirectory.getAbsolutePath());
-        if (cartoonDb != null) {
-            return;
-        }
-        //漫画名称通过文件夹获取
-        Cartoon cartoon = new Cartoon();
-        cartoon.setSource(CartoonSourceEnum.LOCAL.getType());
-        cartoon.wrap(cartoonDirectory);
-        cartoon.setLibraryId(libraryId);
-
-        File[] files = cartoonDirectory.getParentFile().listFiles(FileUtils::isCartoonInfoFile);
-        //检测统计目录是否存在info文件
-        if (Objects.equals(ArrayUtils.getLength(files), 1)) {
-            assert files != null;
-            cartoon.setInfoFilePath(files[0].getAbsolutePath());
-        }
-        cartoon.setFileType(CartoonFileTypeEnum.PDF.type);
-        cartoonService.save(cartoon);
-
-        cartoonService.updateFromNfo(cartoon.getId(), false);
 
 
-        PdfUtils.PdfDataVO analysis = PdfUtils.analysis(cartoonDirectory);
-        List<CartoonPage> cartoonPageList = new ArrayList<>();
-        for (int i = 1; i <= analysis.getList().size(); i++) {
-            PdfUtils.PdfDataVO.PdfImageInfoVO pdfImageInfoVO = analysis.getList().get(i - 1);
-            CartoonPage cartoonPage = new CartoonPage();
-            cartoonPage.setCartoonId(cartoon.getId());
-            cartoonPage.setFileName(i + "");
-            cartoonPage.setLibraryId(libraryId);
-            cartoonPage.setWidth(analysis.getWidth().intValue());
-            cartoonPage.setHeight(analysis.getHeight().intValue());
-            cartoonPage.setIsCover(i == 1 ? 1 : 0);
-            cartoonPage.setPdfPos(JsonUtils.toJson(pdfImageInfoVO));
-            cartoonPage.setSort(i);
-            cartoonPage.setSource(CartoonPageSourceEnum.PDF_PART.getType());
-            cartoonPageList.add(cartoonPage);
-        }
-        cartoonPageService.saveBatch(cartoonPageList);
-
-        log.info("添加一个漫画：{}", cartoon.getTitle());
-
-        asyncHandleService.waitTimeAsyncHandle(o -> messageService.notifyAddEntity("cartoon", cartoon.getId()), 3000);
-
-    }
-
-    private void newDirectoryCartoon(Integer libraryId, File cartoonDirectory) {
-        Cartoon cartoonDb = cartoonService.getByFilePath(cartoonDirectory.getAbsolutePath());
-        if (cartoonDb != null) {
-            this.setCartoonPageBelonged(cartoonDirectory, cartoonDb.getId());
-            return;
-        }
-        //漫画名称通过文件夹获取
-        Cartoon cartoon = new Cartoon();
-        cartoon.setFileType(CartoonFileTypeEnum.IMAGE.type);
-
-        cartoon.setSource(CartoonSourceEnum.LOCAL.getType());
-        cartoon.wrap(cartoonDirectory);
-        cartoon.setLibraryId(libraryId);
-
-        File[] files = cartoonDirectory.listFiles(FileUtils::isCartoonInfoFile);
-        //检测统计目录是否存在info文件
-        if (Objects.equals(ArrayUtils.getLength(files), 1)) {
-            assert files != null;
-            cartoon.setInfoFilePath(files[0].getAbsolutePath());
-        }
-        cartoonService.save(cartoon);
-
-        cartoonService.updateFromNfo(cartoon.getId(), false);
 
 
-        this.setCartoonPageBelonged(cartoonDirectory, cartoon.getId());
-        log.info("添加一个漫画：{}", cartoon.getTitle());
-        asyncHandleService.waitTimeAsyncHandle(o -> messageService.notifyAddEntity("cartoon", cartoon.getId()), 3000);
-    }
-
-    @Override
-    @Transactional(isolation = Isolation.READ_COMMITTED)
-    public void newCartoonPage(Integer libraryId, File cartoonPageFile) {
-        CartoonPage cartoonPageDb = cartoonPageService.getByFilePath(cartoonPageFile.getAbsolutePath());
-        if (cartoonPageDb != null && cartoonPageDb.getCartoonId() != null) {
-            //已存在
-            return;
-        }
-        Integer cartoonId = getCartoonId(cartoonPageFile);
-        if (cartoonPageDb == null) {
-            //保存漫画页
-            cartoonPageService.saveLocalPage(cartoonId, cartoonPageFile, libraryId);
-            log.info("保存成功 {}", cartoonPageFile.getName());
-        }
-        if (cartoonId != null) {
-            //设置漫画页归属
-            setCartoonPageBelonged(cartoonPageFile.getParentFile(), cartoonId);
-        } else {
-            asyncHandleService.newCartoon(libraryId, cartoonPageFile.getParentFile());
-        }
-
-
-    }
-
-    private Integer getCartoonId(File cartoonPageFile) {
-        Cartoon cartoon = cartoonService.getByFilePath(cartoonPageFile.getParentFile().getAbsolutePath());
-
-        if (cartoon == null) {
-            return null;
-        }
-        return cartoon.getId();
-
-
-    }
-
-    private void setCartoonPageBelonged(File cartoonDirectory, Integer cartoonId) {
-        List<Integer> collect = cartoonPageService.list(new QueryWrapper<CartoonPage>()
-                        .isNull("cartoon_id")
-                        .eq("parent_file_path", cartoonDirectory.getAbsolutePath()))
-                .stream().map(CartoonPage::getId).collect(Collectors.toList());
-        if (CollectionUtils.isEmpty(collect)) {
-            return;
-        }
-        cartoonPageService.update(new LambdaUpdateWrapper<CartoonPage>().in(CartoonPage::getId, collect).set(CartoonPage::getCartoonId, cartoonId));
-    }
 
 
     @Override
     public void guessAndSetCartoonCover(Integer cartoonId) {
         // 找出封面
-        List<CartoonPage> cartoonPages = cartoonPageService.selectByCartoonId(cartoonId);
+        List<MovieFile> cartoonPages = movieFileService.selectByCartoonId(cartoonId);
+        if (cartoonPages.size() < 1) {
+            return;
+        }
         cartoonPages = cartoonPages.stream().filter(v -> {
             String name = new File(v.getFilePath()).getName();
             boolean flag = name.contains("招募");
             return !flag;
         }).collect(Collectors.toList());
 
-        cartoonPageService.sort(cartoonPages);
+        movieFileService.sort(cartoonPages);
         cartoonService.setCoverId(cartoonId, cartoonPages.get(0).getId());
         asyncHandleService.waitTimeAsyncHandle(o -> messageService.notifyRefreshInfo("cartoon", cartoonId), 1000);
     }
@@ -585,13 +403,13 @@ public class CartoonServiceImpl extends ServiceImpl<CartoonMapper, Cartoon> impl
     @Override
     @Transactional
     public void setCoverId(Integer cartoonId, Integer cartoonPageId) {
-        cartoonPageService.update(new LambdaUpdateWrapper<CartoonPage>()
-                .eq(CartoonPage::getCartoonId, cartoonId)
-                .set(CartoonPage::getIsCover, 0));
-        cartoonPageService.update(new LambdaUpdateWrapper<CartoonPage>()
-                .eq(CartoonPage::getCartoonId, cartoonId)
-                .eq(CartoonPage::getId, cartoonPageId)
-                .set(CartoonPage::getIsCover, 1));
+        movieFileService.update(new LambdaUpdateWrapper<MovieFile>()
+                .eq(MovieFile::getCartoonId, cartoonId)
+                .set(MovieFile::getIsCover, 0));
+        movieFileService.update(new LambdaUpdateWrapper<MovieFile>()
+                .eq(MovieFile::getCartoonId, cartoonId)
+                .eq(MovieFile::getId, cartoonPageId)
+                .set(MovieFile::getIsCover, 1));
 
         Cartoon cartoon = cartoonService.getById(cartoonId);
         cartoon.setCoverVersion(cartoon.getCoverVersion() + 1);
@@ -872,10 +690,10 @@ public class CartoonServiceImpl extends ServiceImpl<CartoonMapper, Cartoon> impl
     @Override
     public void batchRenamePage(List<BatchRenameRequestVO.RenameEntityVO> renameData) {
         for (BatchRenameRequestVO.RenameEntityVO item : renameData) {
-            CartoonPage cartoon = new CartoonPage();
+            MovieFile cartoon = new MovieFile();
             cartoon.setId(item.getId());
             cartoon.setFileName(item.getTitle());
-            cartoonPageService.updateById(cartoon);
+            movieFileService.updateById(cartoon);
         }
         for (BatchRenameRequestVO.RenameEntityVO item : renameData) {
             asyncHandleService.waitTimeAsyncHandle(o -> messageService.notifyRefreshInfo("cartoonPage", item.getId()), 1000);
@@ -917,7 +735,7 @@ public class CartoonServiceImpl extends ServiceImpl<CartoonMapper, Cartoon> impl
             } else {
                 //通过备份动态获取
                 ResourceBackup resourceBackup = resourceBackupService.getByUuidAndFileType(cartoon.getId().toString(), BackupFileTypeEnum.CARTOON.getType());
-                if (!Objects.equals(resourceBackup.getUploadStatus(), 2)) {
+                if (!Objects.equals(resourceBackup.getBackupStatus(), 2)) {
                     throw new RuntimeException("未备份的文件");
                 }
                 return this.baiDuYunService.getFileInputStream(cartoonId.toString(), BackupFileTypeEnum.CARTOON.getType());
@@ -947,10 +765,10 @@ public class CartoonServiceImpl extends ServiceImpl<CartoonMapper, Cartoon> impl
                 return;
             }
             if (cartoon.getFileTypeEnum() == CartoonFileTypeEnum.IMAGE) {
-                List<CartoonPage> cartoonPageList = cartoonPageService.selectByCartoonId(cartoonId);
+                List<MovieFile> cartoonPageList = movieFileService.selectByCartoonId(cartoonId);
                 cartoonPageList.forEach(cartoonPage -> {
                     BaseTask.ProgressHandler defaultProgressHandler = new BaseTask.ProgressHandler();
-                    asyncHandleService.runBaiduUploadSmallFileTask(o -> cartoonPageService.uploadBd(cartoonPage.getId(), progressHandler), cartoonPage.getFileName(), defaultProgressHandler);
+                    asyncHandleService.runBaiduUploadSmallFileTask(o -> movieFileService.uploadBd(cartoonPage.getId(), progressHandler), cartoonPage.getFileName(), defaultProgressHandler);
                 });
                 return;
             }
@@ -962,7 +780,7 @@ public class CartoonServiceImpl extends ServiceImpl<CartoonMapper, Cartoon> impl
                 }
                 return;
             }
-            if (resourceBackupService.isBackup(cartoon.getId().toString(), BackupFileTypeEnum.CARTOON.getType())) {
+            if (resourceBackupService.isBackuped(cartoon.getId().toString(), BackupFileTypeEnum.CARTOON.getType())) {
 
                 //移动流程
                 baiDuYunService.moveFile(cartoon.getId().toString(), BackupFileTypeEnum.CARTOON.getType(), file);
@@ -1122,7 +940,7 @@ public class CartoonServiceImpl extends ServiceImpl<CartoonMapper, Cartoon> impl
         if (Objects.equals(cartoon.getType(), CartoonTypeEnum.NORMAL.getType()) || Objects.equals(cartoon.getType(), CartoonTypeEnum.EPISODE.getType())) {
             //先数据库保存，然后确保没有重复的才批量移动
             this.organizeCarton(id, new File(newParentFilePath));
-            this.moveCartoonPage(cartoon.getId());
+            this.moveMovieFile(cartoon.getId());
 
         } else {
             cartoon.setOldFilePath(cartoon.getFilePath());
@@ -1134,18 +952,18 @@ public class CartoonServiceImpl extends ServiceImpl<CartoonMapper, Cartoon> impl
 
             List<Cartoon> episodeList = cartoonService.selectByParentId(id);
             episodeList.forEach(v -> this.organizeCarton(v.getId(), newParentFile));
-            episodeList.forEach(v -> this.moveCartoonPage(v.getId()));
+            episodeList.forEach(v -> this.moveMovieFile(v.getId()));
             FileUtils.tryDeleteEmptyDirectory(cartoon.getOldFilePath());
         }
     }
 
-    private void moveCartoonPage(Integer cartoonId) {
+    private void moveMovieFile(Integer cartoonId) {
         Cartoon cartoon = cartoonService.getById(cartoonId);
 
         if (cartoon.getFileTypeEnum() == CartoonFileTypeEnum.IMAGE) {
-            List<CartoonPage> cartoonPageList = cartoonPageService.selectByCartoonId(cartoonId);
+            List<MovieFile> cartoonPageList = movieFileService.selectByCartoonId(cartoonId);
             String oldFilePath = null;
-            for (CartoonPage cartoonPage : cartoonPageList) {
+            for (MovieFile cartoonPage : cartoonPageList) {
                 if (StringUtils.equalsIgnoreCase(cartoonPage.getFilePath(), cartoonPage.getOldFilePath())) {
                     continue;
                 }
@@ -1218,8 +1036,8 @@ public class CartoonServiceImpl extends ServiceImpl<CartoonMapper, Cartoon> impl
             return;
         }
 
-        List<CartoonPage> cartoonPageList = cartoonPageService.selectByCartoonId(cartoon.getId());
-        for (CartoonPage cartoonPage : cartoonPageList) {
+        List<MovieFile> cartoonPageList = movieFileService.selectByCartoonId(cartoon.getId());
+        for (MovieFile cartoonPage : cartoonPageList) {
             cartoonPage.setOldFilePath(cartoonPage.getFilePath());
             cartoonPage.setParentFilePath(newCartoonDirectory.getAbsolutePath());
             File newFile = new File(newCartoonDirectory, FileUtils.getCanSaveFileName(cartoonPage.getFileName()));
@@ -1234,8 +1052,8 @@ public class CartoonServiceImpl extends ServiceImpl<CartoonMapper, Cartoon> impl
                 log.error("移动异常情况：源文件缺失：{}", cartoonPage.getOldFilePath());
                 throw new RuntimeException("移动异常情况：源文件缺失");
             }
-            cartoonPageService.updateById(cartoonPage);
-            resourceBackupService.setNeedMove(cartoonPage.getUuid(), BackupFileTypeEnum.CARTOON_PAGE.getType());
+            movieFileService.updateById(cartoonPage);
+            resourceBackupService.setNeedMove(cartoonPage.getUuid(), BackupFileTypeEnum.MOVIE_FILE.getType());
         }
 
         //移动

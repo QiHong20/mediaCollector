@@ -7,8 +7,8 @@ import com.google.common.collect.Lists;
 import com.qihong.annotations.ModifyData;
 import com.qihong.model.entity.Cartoon;
 import com.qihong.model.entity.CartoonAuthor;
-import com.qihong.model.entity.CartoonPage;
 import com.qihong.model.entity.EntityCollection;
+import com.qihong.model.entity.MovieFile;
 import com.qihong.model.enums.CartoonTypeEnum;
 import com.qihong.model.enums.EntitySimilarityTypeEnum;
 import com.qihong.model.enums.orderType.CartoonOrderTypeEnum;
@@ -45,7 +45,7 @@ public class CartoonController extends BaseController {
     private AsyncHandleService asyncHandleService;
 
     @Autowired
-    private ICartoonPageService cartoonPageService;
+    private IMovieFileService movieFileService;
 
     @Autowired
     private MessageService messageService;
@@ -232,10 +232,10 @@ public class CartoonController extends BaseController {
         if (cartoonInfoRequestVO.getNeedPreview()) {
             tasks.addAll(Lists.newArrayList(() -> {
                 if (Objects.equals(cartoon.getType(), CartoonTypeEnum.NORMAL.getType()) || Objects.equals(cartoon.getType(), CartoonTypeEnum.EPISODE.getType())) {
-                    CartoonPageVO cartoonPageVO = new CartoonPageVO();
+                    MovieFileVO cartoonPageVO = new MovieFileVO();
                     cartoonPageVO.setCartoonId(cartoon.getId());
                     cartoonPageVO.setUserId(this.getUserId());
-                    cartoon.setCartoonPageList(cartoonPageService.selectList(cartoonPageVO));
+                    cartoon.setCartoonPageList(movieFileService.selectList(cartoonPageVO));
                 } else {
                     CartoonVO cartoonSearchEpisodeVO = new CartoonVO();
                     cartoonSearchEpisodeVO.setType(CartoonTypeEnum.EPISODE.getType());
@@ -275,12 +275,12 @@ public class CartoonController extends BaseController {
      */
     @PostMapping("file/info/{cartoonId}")
     public Result<CartoonFileInfoResponseVO> movieFileInfo(@PathVariable Integer cartoonId) {
-        List<CartoonPage> cartoonPages = cartoonPageService.selectByCartoonId(cartoonId);
+        List<MovieFile> cartoonPages = movieFileService.selectByCartoonId(cartoonId);
         Cartoon cartoon = cartoonService.getById(cartoonId);
         CartoonFileInfoResponseVO cartoonFileInfoResponseVO = new CartoonFileInfoResponseVO();
         cartoonFileInfoResponseVO.setTitle(cartoon.getTitle());
-        cartoonFileInfoResponseVO.setPageList(cartoonPages.stream().map(CartoonFileInfoResponseVO.CartoonPageFileInfoResponseVO::from).toList());
-        cartoonFileInfoResponseVO.setFileSize(cartoonPages.stream().mapToLong(CartoonPage::getFileSize).sum());
+        cartoonFileInfoResponseVO.setPageList(cartoonPages.stream().map(CartoonFileInfoResponseVO.MovieFileInfoResponseVO::from).toList());
+        cartoonFileInfoResponseVO.setFileSize(cartoonPages.stream().mapToLong(MovieFile::getFileSize).sum());
         return Result.success(cartoonFileInfoResponseVO);
     }
 

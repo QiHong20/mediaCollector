@@ -5,7 +5,10 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.qihong.model.entity.Library;
 import com.qihong.model.entity.LibraryReport;
 import com.qihong.model.mapper.LibraryReportMapper;
-import com.qihong.service.*;
+import com.qihong.service.ILibraryReportService;
+import com.qihong.service.ILibraryService;
+import com.qihong.service.IMovieFileService;
+import com.qihong.service.ITvService;
 import com.qihong.utils.DateUtils;
 import org.apache.commons.io.FileUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,7 +35,7 @@ public class LibraryReportServiceImpl extends ServiceImpl<LibraryReportMapper, L
     private IMovieFileService movieFileService;
 
     @Autowired
-    private ICartoonPageService cartoonPageService;
+    private IMovieFileService cartoonPageService;
 
     @Autowired
     private ITvService tvService;

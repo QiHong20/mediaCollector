@@ -1,6 +1,8 @@
 package com.qihong.service;
 
-import com.qihong.model.entity.*;
+import com.qihong.model.entity.Library;
+import com.qihong.model.entity.Movie;
+import com.qihong.model.entity.MovieFile;
 import com.qihong.model.enums.MovieFileTypeEnum;
 import com.qihong.utils.SpringContextUtils;
 import lombok.Data;
@@ -8,8 +10,6 @@ import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
-import java.util.stream.Collectors;
 
 @Data
 public class MovieDirectoryResource extends ThirdFileResource {
@@ -58,19 +58,19 @@ public class MovieDirectoryResource extends ThirdFileResource {
 
         for (MovieFile movieFile : movieFiles) {
             movieFile.setMovie(movie);
-            if (movieFile.getMovieFileType() == MovieFileTypeEnum.VIDEO && videoFile == null) {
+            if (movieFile.getMovieFileTypeEnum() == MovieFileTypeEnum.VIDEO && videoFile == null) {
                 videoFile = movieFile;
             }
-            if (movieFile.getMovieFileType() == MovieFileTypeEnum.POSTER ) {
+            if (movieFile.getMovieFileTypeEnum() == MovieFileTypeEnum.POSTER) {
                 posterFileList.add(movieFile);
             }
-            if (movieFile.getMovieFileType() == MovieFileTypeEnum.BACKGROUND ) {
+            if (movieFile.getMovieFileTypeEnum() == MovieFileTypeEnum.BACKGROUND) {
                 fanartFileList.add(movieFile);
             }
-            if (movieFile.getMovieFileType() == MovieFileTypeEnum.JACKET_IMG ) {
+            if (movieFile.getMovieFileTypeEnum() == MovieFileTypeEnum.JACKET_IMG) {
                 fanartFileList.add(movieFile);
             }
-            if (movieFile.getMovieFileType() == MovieFileTypeEnum.SUBTITLE) {
+            if (movieFile.getMovieFileTypeEnum() == MovieFileTypeEnum.SUBTITLE) {
                 subtitleFileList.add(movieFile);
             }
         }

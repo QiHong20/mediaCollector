@@ -13,6 +13,8 @@
       "property": "notMatched"
     }
   ],
+  "queryMode": [
+  ],
   "property2": [
     {
       "name": "流派",

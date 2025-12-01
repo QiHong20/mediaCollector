@@ -232,23 +232,15 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
     @Override
     public void moveFile(String uuid, Integer fileType, String newPath) {
         ResourceBackup backupTask = this.getBackupTask(uuid, fileType);
-        if (!Objects.equals(backupTask.getUploadStatus(), BackupStatusEnum.BACKUP_SUCCESS.getType())) {
-            throw new RuntimeException("待备份成功");
+        if (!backupTask.isBackuped()) {
+            throw new RuntimeException("等待备份成功");
         }
 
-        if (Objects.equals(backupTask.getMoveStatus(), BackupStatusEnum.BACKUP_FAILED.getType())
-                || Objects.equals(backupTask.getMoveStatus(), BackupStatusEnum.NO.getType())
-                || Objects.equals(backupTask.getMoveStatus(), BackupStatusEnum.BACKUP_SUCCESS.getType())) {
-            return;
-        }
-
-        if (!Objects.equals(backupTask.getMoveStatus(), BackupStatusEnum.BACKUPING.getType())) {
-            throw new RuntimeException("未知的情况");
-        }
 
         MoveFileOperateRequestVO moveFileRequestVO = new MoveFileOperateRequestVO();
         if (StringUtils.equalsIgnoreCase(backupTask.getBackupFilePath(), newPath)) {
             log.error("无需移动:{}", newPath);
+            return;
         }
         BaiDuYunUploadTaskInfo backupTaskInfo = this.getBackupTaskInfo(backupTask);
         List<FilePreUploadVO> preUpload = backupTaskInfo.getPreUpload();
@@ -277,11 +269,13 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
 //                log.error("error is ", e);
 //            }
             if (fileOperateResponseVO.isSuccess()) {
-                backupTask.setMoveStatus(BackupStatusEnum.BACKUP_SUCCESS.getType());
+                backupTask.setOperate(2);
+                backupTask.setOperateStatus(2);
                 backupTask.setBackupFilePath(newPath);
                 updateBackupTask(backupTask);
             } else {
-                backupTask.setMoveStatus(BackupStatusEnum.BACKUP_FAILED.getType());
+                backupTask.setOperate(2);
+                backupTask.setOperateStatus(BackupStatusEnum.BACKUP_FAILED.getType());
                 updateBackupTask(backupTask);
                 log.error("移动失败:{}", JsonUtils.toJson(fileOperateResponseVO));
             }
@@ -308,11 +302,13 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
 //                    log.error("error is ", e);
 //                }
                 if (fileOperateResponseVO.isSuccess()) {
-                    backupTask.setMoveStatus(BackupStatusEnum.BACKUP_SUCCESS.getType());
+                    backupTask.setOperate(2);
+                    backupTask.setOperateStatus(2);
                     backupTask.setBackupFilePath(newPath);
                     updateBackupTask(backupTask);
                 } else {
-                    backupTask.setMoveStatus(BackupStatusEnum.BACKUP_FAILED.getType());
+                    backupTask.setOperate(2);
+                    backupTask.setOperateStatus(3);
                     updateBackupTask(backupTask);
                     log.error("移动失败:{}", JsonUtils.toJson(fileOperateResponseVO));
                     return;
@@ -371,7 +367,7 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
     public File getFile(String uuid, Integer fileType) {
         ResourceBackup backupTask = this.getBackupTask(uuid, fileType);
         DataDecrypt dataDecrypt = getDataDecrypt(backupTask);
-        if (!Objects.equals(backupTask.getUploadStatus(), BackupStatusEnum.BACKUP_SUCCESS.getType())) {
+        if (!backupTask.isBackuped()) {
             throw new RuntimeException("未备份");
         }
         BaiDuYunUploadTaskInfo backupTaskInfo = this.getBackupTaskInfo(backupTask);
@@ -548,7 +544,8 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
     public byte[] getFileBytes(String uuid, Integer fileType) {
         ResourceBackup backupTask = this.getBackupTask(uuid, fileType);
         DataDecrypt dataDecrypt = this.getDataDecrypt(backupTask);
-        if (!Objects.equals(backupTask.getUploadStatus(), BackupStatusEnum.BACKUP_SUCCESS.getType())) {
+        if (!backupTask.isBackuped()) {
+            log.error("未备份，无法从其他端获取");
             throw new RuntimeException("未备份");
         }
         BaiDuYunUploadTaskInfo backupTaskInfo = this.getBackupTaskInfo(backupTask);
@@ -661,7 +658,7 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
     @Override
     public byte[] getFileBytes(ResourceBackup backupTask, long start, long end) {
         DataDecrypt dataDecrypt = this.getDataDecrypt(backupTask);
-        if (!Objects.equals(backupTask.getUploadStatus(), BackupStatusEnum.BACKUP_SUCCESS.getType())) {
+        if (!backupTask.isBackuped()) {
             throw new RuntimeException("未备份");
         }
         BaiDuYunUploadTaskInfo backupTaskInfo = this.getBackupTaskInfo(backupTask);
@@ -775,7 +772,7 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
         try {
             ResourceBackup backupTask = this.getBackupTask(uuid, fileType);
             DataDecrypt dataDecrypt = this.getDataDecrypt(backupTask);
-            if (!Objects.equals(backupTask.getUploadStatus(), BackupStatusEnum.BACKUP_SUCCESS.getType())) {
+            if (!backupTask.isBackuped()) {
                 os.close();
                 return;
             }
@@ -928,30 +925,29 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
     @Retryable(retryFor = BaiduTokenExpiredException.class)
     @Override
     public ResourceBackup upload(File file, String fileUuid, Integer fileType, String dataPwd, BaseTask.ProgressHandler progressHandler) {
+        this.initTask(fileUuid, fileType, file, dataPwd);
+        //设置需要备份
+        resourceBackupService.setNeedBackup(fileUuid, fileType);
+        //重新获取
+        ResourceBackup resourceBackup = this.initTask(fileUuid, fileType, file, dataPwd);
 
 
-        ResourceBackup resourceBackup = this.getBackupTask(fileUuid, fileType, file, dataPwd);
-        DataEncrypt dataEncrypt = this.getDataEncrypt(dataPwd);
-
-//        if (Objects.equals(resourceBackup.getUploadStatus(), BackupStatusEnum.BACKUP_SUCCESS.getType())
-//                || Objects.equals(resourceBackup.getUploadStatus(), BackupStatusEnum.BACKUP_FAILED.getType())
-//                || Objects.equals(resourceBackup.getUploadStatus(), BackupStatusEnum.NO.getType())
-//        ) {
-//            return resourceBackup;
-//        }
-
-
-        if (!Objects.equals(resourceBackup.getUploadStatus(), BackupStatusEnum.BACKUPING.getType())) {
+        if (resourceBackup.isBackuped()) {
             return resourceBackup;
         }
+        if (resourceBackup.isBackuping()) {
+            return resourceBackup;
+        }
+        DataEncrypt dataEncrypt = this.getDataEncrypt(dataPwd);
+
 
         if (file.length() <= 0) {
-            resourceBackup.setUploadStatus(BackupStatusEnum.BACKUP_FAILED.getType());
-            resourceBackup.setUploadMsg("文件不能为空");
+            resourceBackup.setOperateStatus(BackupStatusEnum.BACKUP_FAILED.getType());
+            resourceBackup.setOperateMsg("文件不能为空");
+            resourceBackup.setBackupStatus(BackupStatusEnum.BACKUP_FAILED.getType());
             this.updateBackupTask(resourceBackup);
         }
         try {
-
             //任务状态
             BaiDuYunUploadTaskInfo backupTaskInfo = this.getBackupTaskInfo(resourceBackup);
 
@@ -979,14 +975,17 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
                 this.upload(file, filePreUploadVO, sum, resourceBackup, progressHandler);
                 this.updateBackupTask(resourceBackup);
             }
-            resourceBackup.setUploadStatus(BackupStatusEnum.BACKUP_SUCCESS.getType());
-            backupTaskInfo.setBackupFileId(preUpload.stream().map(FilePreUploadVO::getFsId).map(Object::toString).collect(Collectors.joining(",")));
+            resourceBackup.setBackupStatus(BackupStatusEnum.BACKUP_SUCCESS.getType());
+            log.info("preUpload is ,{}", JsonUtils.toJson(backupTaskInfo));
+            backupTaskInfo.setBackupFileId(preUpload.stream()
+                    .map(FilePreUploadVO::getFsId)
+                    .map(Object::toString).collect(Collectors.joining(",")));
             this.updateBackupTask(resourceBackup);
 
         } catch (ServiceException e) {
             log.error("error is ", e);
-            resourceBackup.setUploadStatus(BackupStatusEnum.BACKUP_FAILED.getType());
-            resourceBackup.setUploadMsg(e.getMessage());
+            resourceBackup.setBackupStatus(BackupStatusEnum.BACKUP_FAILED.getType());
+            resourceBackup.setOperateMsg(e.getMessage());
             this.updateBackupTask(resourceBackup);
 
         }
@@ -1001,7 +1000,7 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
         if (isEmpty(filePreUploadVO.getBlockList())) {
             throw new RuntimeException("未知情况");
         }
-        if (filePreUploadVO.getUploaded()) {
+        if (filePreUploadVO.getUploaded() && filePreUploadVO.getFsId() != null) {
             return;
         }
 
@@ -1061,11 +1060,10 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
             throw new RuntimeException(e);
         }
         filePreUploadVO.setUploaded(true);
-        this.updateBackupTask(resourceBackup);
         CreateFileResponseVO createFileResponseVO = this.createFileApi(filePreUploadVO);
         log.info("上传成功:{}", JsonUtils.toJson(createFileResponseVO));
         addUploadLog(filePreUploadVO, createFileResponseVO);
-
+        this.updateBackupTask(resourceBackup);
         filePreUploadVO.setFsId(createFileResponseVO.getFsId());
 
 //TODO 更新任务进度        updateBackupTask(fileUuid,);
@@ -1174,7 +1172,7 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
         String formatted = "https://pan.baidu.com/rest/2.0/xpan/file?method=create&access_token=%s".formatted(getAccessToken());
         CreateFileResponseVO createFileResponseVO = HttpClientUtil.postForm(formatted, preUploadResponseVO.toCreateFileApi(), null, CreateFileResponseVO.class);
         log.info("{}", JsonUtils.toJson(createFileResponseVO));
-        ValidateUtils.assertTrue(Objects.equals(createFileResponseVO.getErrno(), 0), "创建失败");
+        ValidateUtils.assertTrue(Objects.equals(createFileResponseVO.getErrno(), 0), "创建失败：" + JsonUtils.toJson(createFileResponseVO));
         return createFileResponseVO;
 
     }
@@ -1209,8 +1207,6 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
         }
         return dest;
     }
-
-
 
 
     public BaiduUserInfoVO getUserInfo() {
@@ -1344,7 +1340,6 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
             baiDuYunUploadTaskInfo.setProgress(0.0D);
             resourceBackup.setBackupData(JsonUtils.toJson(baiDuYunUploadTaskInfo));
             return baiDuYunUploadTaskInfo;
-
         }
         BaiDuYunUploadTaskInfo parse = JsonUtils.parse(backupData, BaiDuYunUploadTaskInfo.class);
         resourceBackup.setTaskInfo(parse);
@@ -1362,16 +1357,14 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
     @Override
     public void deleteFile(String fileUuid, Integer fileType) {
         ResourceBackup backupTask = this.getBackupTask(fileUuid, fileType);
-        if (!Objects.equals(backupTask.getUploadStatus(), BackupStatusEnum.BACKUP_SUCCESS.getType())) {
+        if (!backupTask.isBackuped()) {
             return;
         }
-
-        if (!Objects.equals(backupTask.getDeleteStatus(), BackupStatusEnum.BACKUPING.getType())) {
-            return;
-        }
-
         baiDuYunService.moveFile(fileUuid, fileType, backupTask.getBackupFilePath().replace("/apps/nas-tools", "/apps/nas-tools/fileRecycle"));
-        backupTask.setDeleteStatus(BackupStatusEnum.BACKUP_SUCCESS.getType());
+        backupTask = this.getBackupTask(fileUuid, fileType);
+        backupTask.setBackupStatus(BackupStatusEnum.NO.getType());
+        backupTask.setOperate(3);
+        backupTask.setOperateStatus(BackupStatusEnum.BACKUP_SUCCESS.getType());
         updateBackupTask(backupTask);
     }
 
@@ -1689,7 +1682,7 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
             }
 
             long fsId = result.fsId;
-            long startByteIndex = ((long) index * partSize)% userInfo.getMaxSize();
+            long startByteIndex = ((long) index * partSize) % userInfo.getMaxSize();
             String fileName = "bdpart-%s-%s".formatted(fsId, index);
             File file = this.baiDuYunService.bigFileCacheService.getFileWithOutStream(fileName, os -> {
 

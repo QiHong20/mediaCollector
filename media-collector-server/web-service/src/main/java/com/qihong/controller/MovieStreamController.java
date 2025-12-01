@@ -101,7 +101,7 @@ public class MovieStreamController extends BaseController {
                 } catch (Exception e) {
                     throw new RuntimeException(e);
                 }
-            } else if (resourceBackupService.isBackup(movieFile.getUuid(), BackupFileTypeEnum.MOVIE_FILE.getType())) {
+            } else if (resourceBackupService.isBackuped(movieFile.getUuid(), BackupFileTypeEnum.MOVIE_FILE.getType())) {
                 File file = baiDuYunService.getFile(movieFile.getUuid(), BackupFileTypeEnum.MOVIE_FILE.getType());
                 try {
                     text = ffmpegService.convertSubtitleType(file, subtitleTypeEnum);

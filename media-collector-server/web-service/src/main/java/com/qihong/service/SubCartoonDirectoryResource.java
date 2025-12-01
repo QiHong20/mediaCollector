@@ -1,10 +1,8 @@
 package com.qihong.service;
 
 import com.qihong.model.entity.Cartoon;
-import com.qihong.model.entity.CartoonPage;
 import com.qihong.model.entity.Library;
-import com.qihong.model.enums.CartoonFileTypeEnum;
-import com.qihong.model.enums.CartoonTypeEnum;
+import com.qihong.model.entity.MovieFile;
 import com.qihong.utils.SpringContextUtils;
 import lombok.Data;
 import org.apache.commons.lang3.StringUtils;
@@ -37,7 +35,7 @@ public class SubCartoonDirectoryResource extends ThirdFileResource {
     @Override
     public List<? extends ThirdFileResource> getChildList() {
         ICartoonService cartoonService = SpringContextUtils.getBean(ICartoonService.class);
-        ICartoonPageService cartoonPageService = SpringContextUtils.getBean(ICartoonPageService.class);
+        IMovieFileService cartoonPageService = SpringContextUtils.getBean(IMovieFileService.class);
 
         Cartoon parentCartoon= cartoonService.getByLibraryIdAndTitle(library.getId(), parentCartoonName);
         if (parentCartoon == null) {
@@ -46,7 +44,7 @@ public class SubCartoonDirectoryResource extends ThirdFileResource {
 
         Cartoon subCartoon = cartoonService.getByParentIdAndEpisodeName(parentCartoon.getId(), cartoonName);
 
-        List<CartoonPage> cartoonPageList = cartoonPageService.selectByCartoonId(subCartoon.getId());
+        List<MovieFile> cartoonPageList = cartoonPageService.selectByCartoonId(subCartoon.getId());
         return cartoonPageList.stream().map(v -> CartoonPageResource.from(v)).toList();
 
     }

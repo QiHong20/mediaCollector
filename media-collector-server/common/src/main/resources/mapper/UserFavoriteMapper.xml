@@ -24,13 +24,13 @@
         select
         `user_favorite`.*
         <if test="param.type==3">
-            ,cartoon_page.cartoon_id
-            ,cartoon_page.file_name
-            ,cartoon_page.uuid
-            ,cartoon_page.sort
-            ,cartoon_page.width
-            ,cartoon_page.height
-            ,cartoon_page.file_path
+            ,movie_file.cartoon_id
+            ,movie_file.file_name
+            ,movie_file.uuid
+            ,movie_file.sort
+            ,movie_file.width
+            ,movie_file.height
+            ,movie_file.file_path
         </if>
         <if test="param.type==4">
             ,movie_preview.movie_file_id
@@ -44,7 +44,7 @@
         </if>
         from user_favorite
         <if test="param.type==3">
-            left join cartoon_page on user_favorite.entity_id=cartoon_page.id
+            left join movie_file on user_favorite.entity_id=movie_file.id
         </if>
         <if test="param.type==4">
             left join movie_preview on user_favorite.entity_id=movie_preview.id

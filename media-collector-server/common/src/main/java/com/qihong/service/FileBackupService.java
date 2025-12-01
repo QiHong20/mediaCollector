@@ -2,6 +2,7 @@ package com.qihong.service;
 
 import com.qihong.common.task.executor.BaseTask;
 import com.qihong.model.entity.ResourceBackup;
+import com.qihong.model.enums.BackupFileTypeEnum;
 import com.qihong.model.enums.BackupStatusEnum;
 import com.qihong.model.vo.BaseBackupTaskInfoVO;
 import com.qihong.utils.JsonUtils;
@@ -21,7 +22,7 @@ import java.io.OutputStream;
 abstract class FileBackupService<T extends BaseBackupTaskInfoVO> {
 
     @Autowired
-    private IResourceBackupService resourceBackupService;
+    protected IResourceBackupService resourceBackupService;
 
     protected abstract T getBackupTaskInfo(ResourceBackup resourceBackup);
 
@@ -50,8 +51,18 @@ abstract class FileBackupService<T extends BaseBackupTaskInfoVO> {
     protected abstract String getSource();
 
 
-    ResourceBackup getBackupTask(String fileUuid, Integer fileType, File file,String dataPwd) {
-        //TODO获取备份任务
+    /**
+     * 获取任务，没有则初始化
+     *
+     * @param fileUuid
+     * @param fileType
+     * @param file
+     * @param dataPwd
+     * @return
+     * @see BackupFileTypeEnum#getType()
+     */
+    ResourceBackup initTask(String fileUuid, Integer fileType, File file, String dataPwd) {
+        //获取备份任务
         ResourceBackup resourceBackup = resourceBackupService.getByUuidAndFileType(fileUuid, fileType);
 
         if (resourceBackup == null) {
@@ -64,16 +75,18 @@ abstract class FileBackupService<T extends BaseBackupTaskInfoVO> {
             String baiduPath = this.getBackupFilePath(file);
             resourceBackup.setBackupFilePath(baiduPath);
             resourceBackup.setBackupSource(getSource());
-            //移动
-            resourceBackup.setMoveStatus(BackupStatusEnum.NO.getType());
-            //删除
-            resourceBackup.setDeleteStatus(BackupStatusEnum.NO.getType());
-            //备份
-            resourceBackup.setUploadStatus(BackupStatusEnum.BACKUPING.getType());
+//            //移动
+//            resourceBackup.setMoveStatus(BackupStatusEnum.NO.getType());
+//            //删除
+//            resourceBackup.setDeleteStatus(BackupStatusEnum.NO.getType());
+//            //备份
+//            resourceBackup.setUploadStatus(BackupStatusEnum.BACKUPING.getType());
+            resourceBackup.setBackupStatus(BackupStatusEnum.NO.getType());
+            resourceBackup.setOperate(0);
+            resourceBackup.setOperateStatus(0);
             this.getBackupTaskInfo(resourceBackup);
             resourceBackupService.save(resourceBackup);
         }
-
         return resourceBackup;
     }
 
@@ -87,7 +100,7 @@ abstract class FileBackupService<T extends BaseBackupTaskInfoVO> {
     }
 
     void updateBackupTask(ResourceBackup backup) {
-        //TODO 更新备份任务进度（用于断点续传）
+        // 更新备份任务进度（用于断点续传）
         if (backup.getTaskInfo() != null) {
 
             backup.setBackupData(JsonUtils.toJson(backup.getTaskInfo()));

@@ -60,10 +60,9 @@ public enum MovieFileTypeEnum {
      */
     JACKET_IMG(12, "护套封面"),
     /**
-     * 电影图片
-     * 与poster的区别在于poster文件为xxx-poster.jpg 而电影图片为[movieName].jpg
+     * 图片
      */
-    MOVIE_IMAGE(13, "电影图片"),
+    IMAGE(13, "电影图片"),
     /**
      * 背景图片
      */
@@ -94,7 +93,7 @@ public enum MovieFileTypeEnum {
             DICT.put(item.type, item);
             VALUES_MAP.put(item.message, item);
         }
-        imageTypes.add(MOVIE_IMAGE);
+        imageTypes.add(IMAGE);
         imageTypes.add(JACKET_IMG);
         imageTypes.add(CLEAR_LOGO);
         imageTypes.add(THUMB);

@@ -6,6 +6,8 @@ import com.qihong.common.task.FfmpegTask;
 import com.qihong.common.task.executor.*;
 import com.qihong.model.vo.Directory;
 import com.qihong.model.vo.UserAuthenticationVO;
+import com.qihong.service.impl.CartoonScanService;
+import com.qihong.service.impl.MovieScanService;
 import com.qihong.utils.FileUtils;
 import com.qihong.utils.SubjectUtils;
 import com.qihong.utils.UuidUtils;
@@ -30,6 +32,10 @@ public class AsyncHandleService {
     @Lazy
     private IMovieService movieService;
 
+    @Autowired
+    @Lazy
+    private MovieScanService movieScanService;
+
 
     @Autowired
     @Lazy
@@ -38,6 +44,10 @@ public class AsyncHandleService {
     @Autowired
     @Lazy
     private ICartoonService cartoonService;
+
+    @Autowired
+    @Lazy
+    private CartoonScanService cartoonScanService;
 
 
     @Autowired
@@ -96,11 +106,11 @@ public class AsyncHandleService {
 
 
     public void newMovie(Integer libraryId, File videoFile) {
-        this.runDataUpdateFfmpegTask(o -> movieService.newMovie(libraryId, videoFile));
+        this.runDataUpdateFfmpegTask(o -> movieScanService.newMovie(libraryId, videoFile));
     }
 
     public void newMovieFile(Integer libraryId, File file) {
-        this.runDataUpdateFfmpegTask(o -> movieService.newMovieFile(libraryId, file));
+        this.runDataUpdateFfmpegTask(o -> movieScanService.newMovieFile(libraryId, file));
     }
 
     public void newMusicFile(Integer libraryId, File file) {
@@ -115,36 +125,10 @@ public class AsyncHandleService {
 
 
     public void newCartoonPage(Integer libraryId, File file) {
-        this.runDataUpdateFfmpegTask(o -> cartoonService.newCartoonPage(libraryId, file));
+        this.runDataUpdateFfmpegTask(o -> cartoonScanService.newCartoonPage(libraryId, file));
     }
 
-    public void newCartoon(Integer libraryId, File cartoonDirectoryOrFile) {
 
-        String absolutePath = cartoonDirectoryOrFile.getAbsolutePath();
-        // 去除重复的任务
-        if (this.cartoonSingleTaskManager.isExistKey(absolutePath)) {
-            return;
-        }
-        this.runCartoonSingleQueueTask(new BaseTask<Void>() {
-            @Override
-            public Void task() {
-                cartoonService.newCartoon(libraryId, cartoonDirectoryOrFile);
-                return null;
-            }
-
-            @Override
-            public String getTaskName() {
-                return "添加漫画";
-            }
-
-            @Override
-            public void taskFinish() {
-                super.taskFinish();
-                cartoonSingleTaskManager.deleteTaskKey(absolutePath);
-            }
-        });
-
-    }
 
     public void guessAndSetCartoonCover(Integer cartoonId) {
         this.runCartoonSingleQueueTask(o -> cartoonService.guessAndSetCartoonCover(cartoonId));
@@ -257,6 +241,10 @@ public class AsyncHandleService {
 
     public <T> void runFastFfmpegTask(BaseTask<T> ffmpegTask) {
         fastFfmpegTaskManager.addTask(ffmpegTask);
+    }
+
+    public void runFastFfmpegTask(Handler<Void> handler) {
+        dataUpdateTaskManager.addTask(LambdaAdapterTask.run(handler));
     }
 
     public <T> void runSlowFfmpegTask(BaseTask<T> ffmpegTask) {

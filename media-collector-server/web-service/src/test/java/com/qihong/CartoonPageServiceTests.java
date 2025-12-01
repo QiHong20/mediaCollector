@@ -1,8 +1,7 @@
 package com.qihong;
 
-import com.qihong.service.ICartoonPageService;
+import com.qihong.service.IMovieFileService;
 import lombok.extern.slf4j.Slf4j;
-import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
@@ -11,11 +10,11 @@ import org.springframework.boot.test.context.SpringBootTest;
 public class CartoonPageServiceTests {
 
     @Autowired
-    private ICartoonPageService cartoonPageService;
+    private IMovieFileService cartoonPageService;
 
-    @Test
-    public void download() throws InterruptedException {
-        cartoonPageService.download(107999);
-        Thread.sleep(100000);
-    }
+//    @Test
+//    public void download() throws InterruptedException {
+//        cartoonPageService.download(107999);
+//        Thread.sleep(100000);
+//    }
 }

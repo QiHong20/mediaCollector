@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.qihong.model.entity.*;
 import com.qihong.model.enums.CartoonTypeEnum;
 import com.qihong.model.enums.LibraryTypeEnum;
+import com.qihong.model.enums.MovieFileTypeEnum;
 import com.qihong.model.enums.UserEntityTypeEnum;
 import com.qihong.model.mapper.UserEntityMapper;
 import com.qihong.model.vo.UserEntitySettingUploadRequestVO;
@@ -45,8 +46,6 @@ public class UserEntityServiceImpl extends ServiceImpl<UserEntityMapper, UserEnt
     @Autowired
     private IMovieFileService movieFileService;
 
-    @Autowired
-    private ICartoonPageService cartoonPageService;
 
     @Autowired
     private ILibraryService libraryService;
@@ -270,6 +269,14 @@ public class UserEntityServiceImpl extends ServiceImpl<UserEntityMapper, UserEnt
     }
 
     private void viewingCartoon(UserEntityViewingRequestVO userEntityViewingRequestVO) {
+        MovieFile byId = movieFileService.getById(userEntityViewingRequestVO.getEntityId());
+        if (byId == null) {
+            return;
+        }
+        if (byId.getMovieFileTypeEnum() == MovieFileTypeEnum.VIDEO) {
+            return;
+        }
+
         UserEntity userEntity = userEntityService.getByLibraryIdAndTypeAndEntityIdAndUserId(userEntityViewingRequestVO.getLibraryId(),
                 UserEntityTypeEnum.CARTOON,
                 userEntityViewingRequestVO.getEntityId(),
@@ -474,12 +481,12 @@ public class UserEntityServiceImpl extends ServiceImpl<UserEntityMapper, UserEnt
     @Override
     public Double getCartoonViewedPercent(Integer cartoonId, String viewPoint) {
         try {
-            List<CartoonPage> cartoonPageList = cartoonPageService.selectByCartoonId(cartoonId);
+            List<MovieFile> cartoonPageList = movieFileService.selectByCartoonId(cartoonId);
 
             Integer pageId = Integer.parseInt(viewPoint);
 
             int now = 1;
-            for (CartoonPage cartoonPage : cartoonPageList) {
+            for (MovieFile cartoonPage : cartoonPageList) {
                 if (Objects.equals(cartoonPage.getId(), pageId)) {
                     break;
                 }

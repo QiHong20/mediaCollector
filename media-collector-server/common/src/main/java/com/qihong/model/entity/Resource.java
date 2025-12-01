@@ -44,6 +44,9 @@ public class Resource implements Serializable {
      */
     private Integer sourceType;
 
+    /**
+     * 添加一个本地资源
+     */
     public static Resource newResource(ResourceSourceTypeEnum resourceSourceTypeEnum, String uuid, File file) {
         if (StringUtils.isEmpty(uuid)) {
             throw new RuntimeException("未知的uuid");
