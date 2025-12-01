@@ -1,8 +1,10 @@
-package com.qihong;
+package com.qihong.torrent;
 
-import com.qihong.handler.PeerMessageHandler;
-import com.qihong.handler.TrackerHandler;
-import com.qihong.model.Metainfo;
+import com.qihong.torrent.handler.PeerHandshakeHandler;
+import com.qihong.torrent.handler.PeerMessageHandler;
+import com.qihong.torrent.handler.TrackerHandler;
+import com.qihong.torrent.manager.TorrentConfig;
+import com.qihong.torrent.model.Metainfo;
 import io.netty.bootstrap.Bootstrap;
 import io.netty.bootstrap.ServerBootstrap;
 import io.netty.channel.*;
@@ -10,6 +12,7 @@ import io.netty.channel.nio.NioEventLoopGroup;
 import io.netty.channel.socket.SocketChannel;
 import io.netty.channel.socket.nio.NioServerSocketChannel;
 import io.netty.channel.socket.nio.NioSocketChannel;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.File;
 import java.io.IOException;
@@ -18,6 +21,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+@Slf4j
 public class TorrentClient {
     private final EventLoopGroup bossGroup;
     private final EventLoopGroup workerGroup;
@@ -27,23 +31,23 @@ public class TorrentClient {
     public TorrentClient(File torrentFile) throws IOException {
         this.bossGroup = new NioEventLoopGroup(1);
         this.workerGroup = new NioEventLoopGroup();
-        this.metainfo = parseTorrentFile(torrentFile);
+        this.metainfo = new Metainfo(torrentFile);
         this.peerConnections = new ConcurrentHashMap<>();
     }
 
     public void start() throws InterruptedException {
         // 1. 启动服务器监听peer连接
-        startServer();
+        this.startServer();
 
         // 2. 连接Tracker获取peer列表
-        List<InetSocketAddress> peers = connectToTracker();
+        List<InetSocketAddress> peers = this.connectToTracker();
 
         // 3. 连接peers
-        connectToPeers(peers);
-
-        System.out.println("Torrent客户端启动成功！");
-        System.out.println("下载文件: " + metainfo.getName());
-        System.out.println("文件大小: " + metainfo.getTotalLength() + " bytes");
+        this.connectToPeers(peers);
+//
+//        System.out.println("Torrent客户端启动成功！");
+//        System.out.println("下载文件: " + metainfo.getName());
+//        System.out.println("文件大小: " + metainfo.getTotalLength() + " bytes");
     }
 
     private void startServer() throws InterruptedException {
@@ -54,8 +58,7 @@ public class TorrentClient {
                     @Override
                     protected void initChannel(SocketChannel ch) {
                         ch.pipeline().addLast(
-                                new PeerHandshakeHandler(metainfo),
-                                new PeerMessageHandler(metainfo)
+                                new PeerHandshakeHandler(metainfo)
                         );
                     }
                 })
@@ -63,8 +66,8 @@ public class TorrentClient {
                 .childOption(ChannelOption.SO_KEEPALIVE, true);
 
         // 监听6881端口（BT标准端口）
-        ChannelFuture future = bootstrap.bind(6881).sync();
-        System.out.println("Peer服务器监听端口: 6881");
+        ChannelFuture future = bootstrap.bind( TorrentConfig.getPort()).sync();
+        log.info("Peer服务器监听端口: "+ TorrentConfig.getPort());
     }
 
     private List<InetSocketAddress> connectToTracker() {
@@ -111,20 +114,14 @@ public class TorrentClient {
     }
 
     public static void main(String[] args) {
-        if (args.length != 1) {
-            System.out.println("用法: java TorrentClient <torrent文件>");
-            return;
-        }
 
         try {
-            TorrentClient client = new TorrentClient(new File(args[0]));
+            TorrentClient client = new TorrentClient(new File("D://test2.torrent"));
             client.start();
-
             // 添加关闭钩子
             Runtime.getRuntime().addShutdownHook(new Thread(client::stop));
-
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("error is ", e);
         }
     }
 }

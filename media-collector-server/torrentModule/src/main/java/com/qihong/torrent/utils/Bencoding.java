@@ -1,4 +1,4 @@
-package com.qihong.utils;
+package com.qihong.torrent.utils;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
@@ -16,6 +16,10 @@ public class Bencoding {
     public static Object decode(byte[] data) throws IOException {
         return decode(new ByteArrayInputStream(data));
     }
+    public static Object decode(String data) throws IOException {
+        return decode(data.getBytes(StandardCharsets.US_ASCII));
+    }
+
 
     public static Object decode(InputStream input) throws IOException {
         return decodeNext(input);
@@ -57,7 +61,7 @@ public class Bencoding {
             totalRead += read;
         }
 
-        return new String(bytes, StandardCharsets.ISO_8859_1);
+        return new String(bytes, StandardCharsets.US_ASCII);
     }
 
     private static Long decodeInteger(InputStream input) throws IOException {

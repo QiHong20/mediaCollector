@@ -1,8 +1,13 @@
-package com.qihong.handler;
+package com.qihong.torrent.handler;
 
-import com.qihong.manager.PieceManager;
-import com.qihong.model.Metainfo;
+import com.qihong.torrent.manager.PieceManager;
+import com.qihong.torrent.model.Metainfo;
+import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
+import io.netty.channel.SimpleChannelInboundHandler;
+
+import java.nio.ByteBuffer;
+import java.util.List;
 
 public class PeerMessageHandler extends SimpleChannelInboundHandler<ByteBuf> {
     private final Metainfo metainfo;
@@ -10,7 +15,7 @@ public class PeerMessageHandler extends SimpleChannelInboundHandler<ByteBuf> {
 
     public PeerMessageHandler(Metainfo metainfo) {
         this.metainfo = metainfo;
-        this.pieceManager = new PieceManager(metainfo);
+        this.pieceManager = new com.qihong.torrent.manager.PieceManager(metainfo);
     }
 
     @Override
@@ -88,6 +93,21 @@ public class PeerMessageHandler extends SimpleChannelInboundHandler<ByteBuf> {
                 System.out.println("未知消息类型: " + messageType);
         }
     }
+    /**
+     * 计算bitfield中可用的分片数量
+     * @param bitfield 分片可用性数组，true表示可用
+     * @return 可用分片数量
+     */
+    private int countAvailablePieces(boolean[] bitfield) {
+        if (bitfield == null) return 0;
+
+        int count = 0;
+        for (boolean available : bitfield) {
+            if (available) count++;
+        }
+        return count;
+    }
+
 
     private void requestPieces(ChannelHandlerContext ctx) {
         // 请求需要的分片
