@@ -1,6 +1,6 @@
 package com.qihong;
 
-import com.qihong.handler.PeerMessageHandler;
+import com.qihong.handler.PeerHandshakeHandler;
 import com.qihong.handler.TrackerHandler;
 import com.qihong.model.Metainfo;
 import io.netty.bootstrap.Bootstrap;
@@ -27,7 +27,7 @@ public class TorrentClient {
     public TorrentClient(File torrentFile) throws IOException {
         this.bossGroup = new NioEventLoopGroup(1);
         this.workerGroup = new NioEventLoopGroup();
-        this.metainfo = parseTorrentFile(torrentFile);
+        this.metainfo = new Metainfo(torrentFile);
         this.peerConnections = new ConcurrentHashMap<>();
     }
 
@@ -54,8 +54,7 @@ public class TorrentClient {
                     @Override
                     protected void initChannel(SocketChannel ch) {
                         ch.pipeline().addLast(
-                                new PeerHandshakeHandler(metainfo),
-                                new PeerMessageHandler(metainfo)
+                                new PeerHandshakeHandler(metainfo)
                         );
                     }
                 })
@@ -80,8 +79,7 @@ public class TorrentClient {
                     @Override
                     protected void initChannel(SocketChannel ch) {
                         ch.pipeline().addLast(
-                                new PeerHandshakeHandler(metainfo),
-                                new PeerMessageHandler(metainfo)
+                                new PeerHandshakeHandler(metainfo)
                         );
                     }
                 })

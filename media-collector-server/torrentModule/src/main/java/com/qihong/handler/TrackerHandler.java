@@ -1,15 +1,19 @@
 package com.qihong.handler;
 
-import io.netty.handler.codec.http.HttpRequest;
+import com.qihong.model.Metainfo;
+import com.qihong.utils.Bencoding;
 
 import java.io.IOException;
+import java.io.UnsupportedEncodingException;
 import java.net.InetSocketAddress;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;

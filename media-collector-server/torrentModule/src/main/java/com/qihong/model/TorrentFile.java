@@ -44,4 +44,5 @@ public class TorrentFile {
     public String toString() {
         return String.format("TorrentFile{path='%s', size=%d}", getFullPath(), length);
     }
+
 }
