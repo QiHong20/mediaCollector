@@ -118,6 +118,11 @@
         <dependencies>
             <dependency>
                 <groupId>com.frostwire</groupId>
+                <artifactId>jlibtorrent-linux-arm64</artifactId>
+                <version>${jlibtorrent.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.frostwire</groupId>
                 <artifactId>jlibtorrent</artifactId>
                 <version>${jlibtorrent.version}</version>
             </dependency>
