@@ -1,4 +1,4 @@
-package com.qihong.model;
+package com.qihong.torrent.model;
 
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -24,17 +24,6 @@ public class TorrentFile {
         this.name = path.isEmpty() ? "" : path.get(path.size() - 1);
     }
 
-    public List<String> getPath() {
-        return path;
-    }
-
-    public long getLength() {
-        return length;
-    }
-
-    public String getName() {
-        return name;
-    }
 
     public String getFullPath() {
         return String.join("/", path);

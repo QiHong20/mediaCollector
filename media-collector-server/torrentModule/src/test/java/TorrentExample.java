@@ -1,5 +1,5 @@
-import com.qihong.model.TorrentFile;
-import com.qihong.utils.TorrentFileParser;
+import com.qihong.torrent.model.TorrentFile;
+import com.qihong.torrent.utils.TorrentFileParser;
 
 import java.io.IOException;
 import java.nio.file.Files;

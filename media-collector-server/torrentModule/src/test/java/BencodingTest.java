@@ -1,4 +1,4 @@
-import com.qihong.utils.Bencoding;
+import com.qihong.torrent.utils.Bencoding;
 
 import java.io.IOException;
 import java.util.List;

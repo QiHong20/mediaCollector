@@ -1,8 +1,11 @@
-package com.qihong.manager;
+package com.qihong.torrent.manager;
 
-import com.qihong.model.Metainfo;
+import com.qihong.torrent.model.Metainfo;
+import com.qihong.torrent.model.Piece;
 
+import java.util.ArrayList;
 import java.util.BitSet;
+import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 

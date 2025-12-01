@@ -38,7 +38,11 @@
             <groupId>com.frostwire</groupId>
             <artifactId>jlibtorrent-linux-x86_64</artifactId>
         </dependency>
-
+        <!-- https://mvnrepository.com/artifact/ch.qos.logback/logback-classic -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-logging</artifactId>
+        </dependency>
     </dependencies>
 
 </project>

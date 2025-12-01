@@ -1,6 +1,7 @@
-package com.qihong.handler;
+package com.qihong.torrent.handler;
 
-import com.qihong.model.Metainfo;
+import com.qihong.torrent.manager.TorrentConfig;
+import com.qihong.torrent.model.Metainfo;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelInboundHandlerAdapter;
@@ -17,7 +18,7 @@ public class PeerHandshakeHandler extends ChannelInboundHandlerAdapter {
 
     public PeerHandshakeHandler(Metainfo metainfo) {
         this.metainfo = metainfo;
-        this.peerId = generatePeerId();
+        this.peerId = TorrentConfig.getPeerId();
     }
 
     @Override
@@ -169,20 +170,7 @@ public class PeerHandshakeHandler extends ChannelInboundHandlerAdapter {
         System.out.println("发送interested消息");
     }
 
-    private byte[] generatePeerId() {
-        // 生成符合BitTorrent规范的peer id
-        // 格式: -JT0001- + 随机字符 (总共20字节)
-        String clientId = "-JT0001-"; // 客户端标识
-        Random random = new Random();
-        byte[] randomBytes = new byte[12];
-        random.nextBytes(randomBytes);
 
-        byte[] peerId = new byte[20];
-        System.arraycopy(clientId.getBytes(StandardCharsets.US_ASCII), 0, peerId, 0, 8);
-        System.arraycopy(randomBytes, 0, peerId, 8, 12);
-
-        return peerId;
-    }
 
     private String bytesToHex(byte[] bytes) {
         StringBuilder sb = new StringBuilder();

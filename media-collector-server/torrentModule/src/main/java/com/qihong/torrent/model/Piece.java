@@ -1,4 +1,4 @@
-package com.qihong.manager;
+package com.qihong.torrent.model;
 
 import java.util.Arrays;
 import java.util.BitSet;

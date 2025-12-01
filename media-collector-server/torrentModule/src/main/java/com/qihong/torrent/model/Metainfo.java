@@ -1,6 +1,6 @@
-package com.qihong.model;
+package com.qihong.torrent.model;
 
-import com.qihong.utils.Bencoding;
+import com.qihong.torrent.utils.Bencoding;
 import lombok.Data;
 
 import java.io.File;
@@ -33,7 +33,7 @@ public class Metainfo {
         Map<String, Object> info = (Map<String, Object>) metadata.get("info");
         this.name = (String) info.get("name");
         this.pieceLength = (Long) info.get("piece length");
-        this.pieces = ((String) info.get("pieces")).getBytes(StandardCharsets.ISO_8859_1);
+        this.pieces = ((String) info.get("pieces")).getBytes(StandardCharsets.US_ASCII);
 
         // 判断是单文件还是多文件
         if (info.containsKey("length")) {

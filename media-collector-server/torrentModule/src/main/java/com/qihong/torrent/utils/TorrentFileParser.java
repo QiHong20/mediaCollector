@@ -1,6 +1,6 @@
-package com.qihong.utils;
+package com.qihong.torrent.utils;
 
-import com.qihong.model.TorrentFile;
+import com.qihong.torrent.model.TorrentFile;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -78,7 +78,7 @@ public class TorrentFileParser {
 
     private List<byte[]> parsePieceHashes(String pieces) {
         List<byte[]> hashes = new ArrayList<>();
-        byte[] piecesBytes = pieces.getBytes(StandardCharsets.ISO_8859_1);
+        byte[] piecesBytes = pieces.getBytes(StandardCharsets.US_ASCII);
 
         if (piecesBytes.length % 20 != 0) {
             throw new IllegalArgumentException("Pieces length must be multiple of 20");
