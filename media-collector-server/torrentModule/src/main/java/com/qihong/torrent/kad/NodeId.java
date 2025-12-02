@@ -27,7 +27,6 @@ public class NodeId {
      */
     public BigInteger xorDistance(NodeId other) {
         return new BigInteger(1, ByteUtils.xor(id, other.id));
-
     }
 
     /**
@@ -51,8 +50,7 @@ public class NodeId {
 
     @Override
     public String toString() {
-        String hex = id.toString();
-        return "0x" + "0".repeat(Math.max(0, 40 - hex.length())) + hex;
+        return "0x" + ByteUtils.bytesToHexString(id);
     }
 
     @Override
