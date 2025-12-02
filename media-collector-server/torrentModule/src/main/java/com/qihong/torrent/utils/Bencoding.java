@@ -16,6 +16,7 @@ public class Bencoding {
     public static Object decode(byte[] data) throws IOException {
         return decode(new ByteArrayInputStream(data));
     }
+
     public static Object decode(String data) throws IOException {
         return decode(data.getBytes(StandardCharsets.US_ASCII));
     }
@@ -47,9 +48,8 @@ public class Bencoding {
         }
     }
 
-    private static String decodeString(InputStream input) throws IOException {
+    private static byte[] decodeString(InputStream input) throws IOException {
         int length = readLength(input);
-//        expectChar(input, ':');
         byte[] bytes = new byte[length];
         int totalRead = 0;
 
@@ -61,7 +61,8 @@ public class Bencoding {
             totalRead += read;
         }
 
-        return new String(bytes, StandardCharsets.US_ASCII);
+//        return new String(bytes, StandardCharsets.US_ASCII);
+        return bytes;
     }
 
     private static Long decodeInteger(InputStream input) throws IOException {
@@ -116,6 +117,9 @@ public class Bencoding {
 
             // 键必须是字符串
             Object keyObj = decodeNext(input);
+            if (keyObj instanceof byte[]) {
+                keyObj = new String((byte[]) keyObj, StandardCharsets.US_ASCII);
+            }
             if (!(keyObj instanceof String)) {
                 throw new IOException("Dictionary keys must be strings");
             }
@@ -169,10 +173,15 @@ public class Bencoding {
     // 编码部分 (Encoding)
     //==============================
 
-    public static byte[] encode(Object obj) throws IOException {
-        ByteArrayOutputStream output = new ByteArrayOutputStream();
-        encode(obj, output);
-        return output.toByteArray();
+    public static byte[] encode(Object obj) {
+        try {
+            ByteArrayOutputStream output = new ByteArrayOutputStream();
+            encode(obj, output);
+            return output.toByteArray();
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
     }
 
     public static void encode(Object obj, OutputStream output) throws IOException {
@@ -194,7 +203,7 @@ public class Bencoding {
     }
 
     private static void encodeString(String str, OutputStream output) throws IOException {
-        byte[] bytes = str.getBytes(StandardCharsets.UTF_8);
+        byte[] bytes = str.getBytes(StandardCharsets.US_ASCII);
         encodeBytes(bytes, output);
     }
 
@@ -237,8 +246,8 @@ public class Bencoding {
         Map<String, Object> stringKeyMap = (Map<String, Object>) map;
         List<String> sortedKeys = new ArrayList<>(stringKeyMap.keySet());
         sortedKeys.sort((a, b) -> {
-            byte[] aBytes = a.getBytes(StandardCharsets.UTF_8);
-            byte[] bBytes = b.getBytes(StandardCharsets.UTF_8);
+            byte[] aBytes = a.getBytes(StandardCharsets.US_ASCII);
+            byte[] bBytes = b.getBytes(StandardCharsets.US_ASCII);
 
             for (int i = 0; i < Math.min(aBytes.length, bBytes.length); i++) {
                 int cmp = Byte.compare(aBytes[i], bBytes[i]);
