@@ -1,25 +1,24 @@
 package com.qihong.torrent.kad;
 
+import com.qihong.torrent.utils.ByteUtils;
+
 import java.math.BigInteger;
 import java.util.Random;
 
 public class NodeId {
-    private final BigInteger id;
+    public final byte[] id;
     public static final int BITS = 160;
     public static final int K = 20; // K桶大小
 
-    public NodeId(BigInteger id) {
-        if (id.bitLength() > BITS) {
-            throw new IllegalArgumentException("NodeId超过160位");
-        }
-        // 确保为正数
-        this.id = id.signum() >= 0 ? id : id.add(BigInteger.ONE.shiftLeft(BITS));
+
+    public NodeId(byte[] id) {
+        this.id = id;
     }
 
     public static NodeId random() {
         byte[] bytes = new byte[20]; // 160位 = 20字节
         new Random().nextBytes(bytes);
-        return new NodeId(new BigInteger(1, bytes));
+        return new NodeId(bytes);
     }
 
     /**
@@ -27,7 +26,8 @@ public class NodeId {
      * 距离越小表示越接近
      */
     public BigInteger xorDistance(NodeId other) {
-        return this.id.xor(other.id);
+        return new BigInteger(1, ByteUtils.xor(id, other.id));
+
     }
 
     /**
@@ -51,7 +51,7 @@ public class NodeId {
 
     @Override
     public String toString() {
-        String hex = id.toString(16);
+        String hex = id.toString();
         return "0x" + "0".repeat(Math.max(0, 40 - hex.length())) + hex;
     }
 
@@ -68,7 +68,7 @@ public class NodeId {
         return id.hashCode();
     }
 
-    public BigInteger getId() {
+    public byte[] getId() {
         return id;
     }
 }

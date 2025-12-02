@@ -1,6 +1,5 @@
 package com.qihong.torrent.kad;
 
-import java.math.BigInteger;
 import java.util.*;
 
 /**
@@ -131,7 +130,7 @@ public class RoutingTable {
         for (int i = 0; i < 5; i++) {
             byte[] bytes = new byte[20];
             random.nextBytes(bytes);
-            NodeId simulatedId = new NodeId(new BigInteger(1, bytes));
+            NodeId simulatedId = new NodeId(bytes);
 
             // 确保模拟的节点比当前节点更接近目标（有一定概率）
             if (simulatedId.xorDistance(target).compareTo(

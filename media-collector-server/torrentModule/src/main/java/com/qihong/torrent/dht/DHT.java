@@ -2,6 +2,7 @@ package com.qihong.torrent.dht;
 
 import com.qihong.torrent.dht.config.DHTConfig;
 import com.qihong.torrent.dht.inter.DHTInterface;
+import com.qihong.torrent.dht.model.DhtNode;
 import com.qihong.torrent.dht.model.Peer;
 import com.qihong.torrent.dht.utils.DhtMessage;
 import com.qihong.torrent.kad.KadNode;
@@ -21,6 +22,7 @@ import java.util.concurrent.Executors;
 
 @Slf4j
 public class DHT implements DHTInterface {
+    //本机nodeId
     NodeId localId = NodeId.random();
     RoutingTable routingTable = new RoutingTable(localId, NodeId.K);
     // 一些已知的DHT节点（我们只是用它们查询，不加入）
@@ -135,7 +137,7 @@ public class DHT implements DHTInterface {
     }
 
     public byte[] getNodeId() {
-        return localId.getId().toByteArray();
+        return localId.getId();
     }
 
 
@@ -233,18 +235,19 @@ public class DHT implements DHTInterface {
     }
 
     @Override
-    public void addNode(byte[] nodeId, InetSocketAddress address) {
-
+    public void addNode(DhtNode node) {
+        this.routingTable.addNode(node);
     }
 
     @Override
     public void refreshRoutingTable() {
 
+        //TODO
     }
 
     @Override
     public List<KadNode> getBucketNodes(int bucketIndex) {
-        return List.of();
+        return this.routingTable.getBucketNodes(bucketIndex);
     }
 
     @Override
@@ -272,17 +275,11 @@ public class DHT implements DHTInterface {
 
     }
 
-
     public static void main(String[] args) {
         try {
             DHT queryClient = new DHT(5000);
-
-
             // 查询Ubuntu的info_hash
-
-
             Set<Peer> peers = queryClient.queryPeers("DFC8C54717DD81921B4211A55F466DE9D273043C");
-
             System.out.println("\n找到的peer列表:");
             for (Peer peer : peers) {
                 System.out.println("  " + peer);

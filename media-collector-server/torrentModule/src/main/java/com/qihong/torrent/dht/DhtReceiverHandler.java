@@ -7,6 +7,7 @@ import lombok.extern.slf4j.Slf4j;
 import java.net.DatagramPacket;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Map;
 
@@ -38,6 +39,7 @@ public class DhtReceiverHandler {
                     this.handleResponse(message, sender);
                 } else if ("e".equals(type)) {
                     log.info("收到错误: {}", message);
+                    log.info("收到错误: {}", new String((byte[]) ((ArrayList) message.get("e")).get(1)));
                 }
             } else {
                 log.info("收到未知消息: {}", decode);
@@ -85,7 +87,7 @@ public class DhtReceiverHandler {
                     DhtNode node = DhtNode.parse(nodeData);
                     log.info("收到节点: {}", node);
                     //添加到路由表中
-                    dht.addNode(node.getNodeId(), node.getAddress());
+                    dht.addNode(node);
 
                 }
 
@@ -108,7 +110,7 @@ public class DhtReceiverHandler {
                     DhtNode node = DhtNode.parse(nodeData);
                     log.info("收到节点: {}", node);
                     //添加到路由表中
-                    dht.addNode(node.getNodeId(), node.getAddress());
+                    dht.addNode(node);
 
                 }
 

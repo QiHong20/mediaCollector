@@ -1,10 +1,10 @@
 package com.qihong.torrent.dht.inter;
 
 import com.qihong.torrent.dht.config.DHTConfig;
+import com.qihong.torrent.dht.model.DhtNode;
 import com.qihong.torrent.dht.model.Peer;
 import com.qihong.torrent.kad.KadNode;
 
-import java.net.InetSocketAddress;
 import java.util.List;
 import java.util.Set;
 
@@ -90,10 +90,8 @@ public interface DHTInterface {
     /**
      * 手动添加节点到路由表
      *
-     * @param nodeId  节点ID
-     * @param address 节点地址
      */
-    void addNode(byte[] nodeId, InetSocketAddress address);
+    void addNode(DhtNode node);
 
     /**
      * 刷新路由表

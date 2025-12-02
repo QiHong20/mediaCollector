@@ -1,5 +1,6 @@
 package com.qihong.torrent.dht.model;
 
+import com.qihong.torrent.kad.KadNode;
 import lombok.Data;
 
 import java.net.InetSocketAddress;
@@ -9,14 +10,13 @@ import java.util.Arrays;
  * dht 网络node
  */
 @Data
-public class DhtNode {
-    private byte[] nodeId;
+public class DhtNode extends KadNode {
     private String ip;
     private int port;
     private String type; // "IPv4" 或 "IPv6"
 
     public DhtNode(byte[] nodeId, String ip, int port, String type) {
-        this.nodeId = nodeId;
+        super(nodeId);
         this.ip = ip;
         this.port = port;
         this.type = type;

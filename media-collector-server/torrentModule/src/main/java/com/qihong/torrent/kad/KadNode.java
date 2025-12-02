@@ -7,14 +7,19 @@ public class KadNode {
     /**
      * 节点ID
      */
-    private final NodeId nodeId;
+    protected final NodeId nodeId;
     /**
      * 最后seen时间
      */
-    private long lastSeen;
+    protected long lastSeen;
 
     public KadNode(NodeId nodeId) {
         this.nodeId = nodeId;
+        this.lastSeen = System.currentTimeMillis();
+    }
+
+    public KadNode(byte[] nodeId) {
+        this.nodeId = new NodeId(nodeId);
         this.lastSeen = System.currentTimeMillis();
     }
 
