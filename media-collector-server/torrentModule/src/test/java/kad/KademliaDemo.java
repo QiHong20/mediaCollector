@@ -14,10 +14,10 @@ public class KademliaDemo {
 
         // 创建本地节点
         NodeId localId = NodeId.random();
-        RoutingTable routingTable = new RoutingTable(localId, NodeId.K);
+        RoutingTable routingTable = new RoutingTable(localId, 20);
 
         System.out.println("本地节点ID: " + localId);
-        System.out.println("K值: " + NodeId.K + "\n");
+        System.out.println("K值: " + 20 + "\n");
 
         // 生成并添加一些随机节点
         System.out.println("=== 生成100个随机节点加入路由表 ===");
@@ -36,9 +36,9 @@ public class KademliaDemo {
         NodeId target = NodeId.random();
         System.out.println("目标节点ID: " + target);
 
-        List<KadNode> closestNodes = routingTable.iterativeFindNode(target);
+        List<KadNode> closestNodes = routingTable.findClosestNodes(target, 5);
 
-        System.out.println("\n找到的最近" + NodeId.K + "个节点:");
+        System.out.println("\n找到的最近" + 20 + "个节点:");
         for (int i = 0; i < Math.min(5, closestNodes.size()); i++) {
             KadNode node = closestNodes.get(i);
             BigInteger distance = node.getNodeId().xorDistance(target);

@@ -36,6 +36,7 @@ public class DhtReceiverHandler {
                 if ("q".equals(type)) {
                     this.handleQuery(message, sender);
                 } else if ("r".equals(type)) {
+                    //收到响应
                     this.handleResponse(message, sender);
                 } else if ("e".equals(type)) {
                     log.info("收到错误: {}", message);
@@ -66,6 +67,7 @@ public class DhtReceiverHandler {
 //                this.handleFindNode(response, sender);
 //            }
             if (response.containsKey("values")) {
+                //收到get_peers
             }
 
             //find_node
@@ -88,7 +90,7 @@ public class DhtReceiverHandler {
                     log.info("收到节点: {}", node);
                     //添加到路由表中
                     dht.addNode(node);
-
+                    dht.asyncPing(node);
                 }
 
 
@@ -113,6 +115,13 @@ public class DhtReceiverHandler {
                     dht.addNode(node);
 
                 }
+
+
+            } else {
+                //ping response
+                log.info("收到pong: {}", response.get("id"));
+                DhtNode node = dht.getNode((byte[]) response.get("id"));
+                dht.addNode(node);
 
 
             }

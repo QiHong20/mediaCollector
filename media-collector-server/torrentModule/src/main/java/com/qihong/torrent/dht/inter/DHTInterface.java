@@ -3,7 +3,6 @@ package com.qihong.torrent.dht.inter;
 import com.qihong.torrent.dht.config.DHTConfig;
 import com.qihong.torrent.dht.model.DhtNode;
 import com.qihong.torrent.dht.model.Peer;
-import com.qihong.torrent.kad.KadNode;
 
 import java.util.List;
 import java.util.Set;
@@ -74,9 +73,9 @@ public interface DHTInterface {
     String findValue(String key);
 
     /**
-     * 查找最近的节点
+     * 开始查找最近的节点
      */
-    List<KadNode> findNode(byte[] targetId, int count);
+    void startFindNode(byte[] targetId);
 
     // ==================== 路由表管理 ====================
 //TODO
@@ -85,6 +84,7 @@ public interface DHTInterface {
 //     * @return 统计信息
 //     */
 //    RoutingTableStats getRoutingTableStats();
+
 
 
     /**
@@ -104,7 +104,7 @@ public interface DHTInterface {
      * @param bucketIndex 桶索引
      * @return 桶内节点列表
      */
-    List<KadNode> getBucketNodes(int bucketIndex);
+    List<DhtNode> getBucketNodes(int bucketIndex);
 
 
     // ==================== 数据管理 ====================

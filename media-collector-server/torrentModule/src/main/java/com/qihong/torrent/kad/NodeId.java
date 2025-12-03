@@ -3,12 +3,13 @@ package com.qihong.torrent.kad;
 import com.qihong.torrent.utils.ByteUtils;
 
 import java.math.BigInteger;
+import java.util.Arrays;
 import java.util.Random;
 
 public class NodeId {
     public final byte[] id;
     public static final int BITS = 160;
-    public static final int K = 20; // K桶大小
+//    public static final int K = 20; // K桶大小
 
 
     public NodeId(byte[] id) {
@@ -56,9 +57,8 @@ public class NodeId {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof NodeId)) return false;
-        NodeId nodeId = (NodeId) o;
-        return id.equals(nodeId.id);
+        if (!(o instanceof NodeId nodeId)) return false;
+        return Arrays.equals(id, nodeId.id);
     }
 
     @Override

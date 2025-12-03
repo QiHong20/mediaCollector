@@ -8,10 +8,10 @@ import java.util.List;
 /**
  * K-Bucket实现（算法核心）
  */
-public class KBucket {
+public class KBucket<T extends KadNode> {
     private final int index; // 桶索引 0-159
     private final int k;
-    private final LinkedList<KadNode> nodes;
+    private final LinkedList<T> nodes;
     private long lastChanged;
 
     public KBucket(int index, int k) {
@@ -27,11 +27,11 @@ public class KBucket {
      * 2. 如果桶未满，添加到尾部
      * 3. 如果桶已满，ping头部节点决定是否替换
      */
-    public synchronized boolean addNode(KadNode node) {
+    public synchronized boolean addNode(T node) {
         // 检查是否已存在
-        Iterator<KadNode> iterator = nodes.iterator();
+        Iterator<T> iterator = nodes.iterator();
         while (iterator.hasNext()) {
-            KadNode existing = iterator.next();
+            T existing = iterator.next();
             if (existing.getNodeId().equals(node.getNodeId())) {
                 // 存在：移到尾部（最近使用）
                 iterator.remove();
@@ -43,31 +43,36 @@ public class KBucket {
         }
 
         // 桶未满，直接添加
-        if (nodes.size() < k) {
+//        if (nodes.size() < k) {
             nodes.addLast(node);
             lastChanged = System.currentTimeMillis();
             return true;
-        }
+//        }
 
-        // 桶已满：需要ping最老的节点
-        KadNode oldest = nodes.getFirst();
-
-        // 模拟ping结果（实际实现中这里会发送网络请求）
-        boolean isAlive = pingNode(oldest);
-
-        if (isAlive) {
-            // 节点存活：移到尾部
-            nodes.removeFirst();
-            nodes.addLast(oldest);
-            oldest.updateSeen();
-            return false; // 新节点未加入
-        } else {
-            // 节点失效：移除并添加新节点
-            nodes.removeFirst();
-            nodes.addLast(node);
-            lastChanged = System.currentTimeMillis();
-            return true;
-        }
+        //TODO 实现桶分裂
+        // 大于桶则
+        // 桶分裂
+        // addNode(node)
+//
+//        // 桶已满：需要ping最老的节点
+//        KadNode oldest = nodes.getFirst();
+//
+//        // 模拟ping结果（实际实现中这里会发送网络请求）
+//        boolean isAlive = pingNode(oldest);
+//
+//        if (isAlive) {
+//            // 节点存活：移到尾部
+//            nodes.removeFirst();
+//            nodes.addLast(oldest);
+//            oldest.updateSeen();
+//            return false; // 新节点未加入
+//        } else {
+//            // 节点失效：移除并添加新节点
+//            nodes.removeFirst();
+//            nodes.addLast(node);
+//            lastChanged = System.currentTimeMillis();
+//            return true;
+//        }
     }
 
     /**
@@ -75,6 +80,7 @@ public class KBucket {
      * 实际实现中应发送网络请求并等待响应
      */
     private boolean pingNode(KadNode node) {
+        //TODO 网络请求
         // 简化：90%概率返回存活
         // 实际应根据网络响应判断
         long timeSinceLastSeen = System.currentTimeMillis() - node.getLastSeen();
@@ -84,7 +90,7 @@ public class KBucket {
     /**
      * 获取桶内所有节点（按最近使用排序）
      */
-    public synchronized List<KadNode> getNodes() {
+    public synchronized List<T> getNodes() {
         return new ArrayList<>(nodes);
     }
 
@@ -120,7 +126,7 @@ public class KBucket {
      * 刷新桶：ping所有节点，移除失效节点
      */
     public synchronized void refresh() {
-        Iterator<KadNode> iterator = nodes.iterator();
+        Iterator<T> iterator = nodes.iterator();
         while (iterator.hasNext()) {
             KadNode node = iterator.next();
             if (!pingNode(node)) {

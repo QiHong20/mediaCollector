@@ -1,6 +1,7 @@
 package com.qihong.torrent.dht.model;
 
 import com.qihong.torrent.kad.KadNode;
+import com.qihong.torrent.utils.ByteUtils;
 import lombok.Data;
 
 import java.net.InetSocketAddress;
@@ -62,9 +63,10 @@ public class DhtNode extends KadNode {
 
     public String toString() {
         return "DhtNode{" +
-
                 " ip='" + ip +
                 ", port=" + port +
-                ", type='" + type + "}";
+                ", type='" + type +
+                ", nodeId='0x" + ByteUtils.bytesToHexString(nodeId.getId())
+                + "}";
     }
 }
