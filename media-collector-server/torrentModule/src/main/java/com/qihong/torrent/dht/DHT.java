@@ -145,53 +145,6 @@ public class DHT implements DHTInterface {
     public Set<Peer> queryPeers(String infoHashHex) {
 
 
-//        byte[] infoHash = hexToBytes(infoHashHex);
-//        Set<String> foundPeers = new HashSet<>();
-//        // 对每个已知DHT节点发送查询
-//        for (String node : DHT_NODES) {
-//            try {
-//                System.out.println("查询节点: " + node);
-//
-//                String[] parts = node.split(":");
-//                InetAddress address = InetAddress.getByName(parts[0]);
-//                int port = Integer.parseInt(parts[1]);
-//
-//                // 发送get_peers查询
-//                byte[] query = this.buildGetPeersQuery(infoHash);
-//                DatagramPacket packet = new DatagramPacket(query, query.length, address, port);
-//                socket.send(packet);
-//
-//                // 等待响应（短时间）
-//                byte[] buffer = new byte[2048];
-//                DatagramPacket response = new DatagramPacket(buffer, buffer.length);
-//
-//                try {
-//                    socket.receive(response);
-//                    List<String> peers = parseResponse(response.getData(), response.getLength());
-//                    foundPeers.addAll(peers);
-//
-//                    log.info("从 {} 获得 {} 个peer:{}", node, peers.size(), peers);
-//
-//                    if (foundPeers.size() >= 20) {
-//                        // 已经找到足够多的peer，可以提前结束
-//                        break;
-//                    }
-//
-//                } catch (SocketTimeoutException e) {
-//                    System.out.println("节点 " + node + " 超时，继续下一个");
-//                    continue;
-//                }
-//
-//            } catch (Exception e) {
-//                System.out.println("查询节点 " + node + " 失败: " + e.getMessage());
-//            }
-//        }
-//
-//        System.out.println("查询完成，找到 " + foundPeers.size() + " 个peer");
-//        System.out.println("立即关闭连接，退出网络");
-//
-//        socket.close(); // 用完就关！
-//        return foundPeers;
         return null;
     }
 
