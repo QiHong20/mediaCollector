@@ -1,9 +1,9 @@
 package com.qihong.model.entity;
 
 import com.baomidou.mybatisplus.annotation.*;
-import com.frostwire.jlibtorrent.TorrentInfo;
 import com.qihong.model.enums.MagnetDownloadTaskStatusEnum;
 import com.qihong.model.vo.DownloadFileInfo;
+import com.torrent4j.model.MetadataInfo;
 import lombok.Data;
 
 import java.util.Date;
@@ -141,5 +141,5 @@ public class DownloadTasks {
     @TableField(exist = false)
     private List<DownloadFileInfo> fileList;
     @TableField(exist = false)
-    private TorrentInfo torrentInfo;
+    private MetadataInfo torrentInfo;
 }

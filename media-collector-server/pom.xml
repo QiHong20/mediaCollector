@@ -54,7 +54,7 @@
         <aliyun-java-sdk-alidns.version>3.0.7</aliyun-java-sdk-alidns.version>
         <lucene-analyzers-common.version>8.11.3</lucene-analyzers-common.version>
         <jlibtorrent.version>2.0.12.7</jlibtorrent.version>
-
+        <netty.version>4.2.7.Final</netty.version>
     </properties>
     <repositories>
 
@@ -71,10 +71,6 @@
             <snapshots>
                 <enabled>false</enabled>
             </snapshots>
-        </repository>
-        <repository>
-            <id>frostwire-maven</id>
-            <url>https://dl.frostwire.com/maven</url>
         </repository>
         <!--        <repository>-->
         <!--            <id>central</id>-->
@@ -98,7 +94,6 @@
         <module>common</module>
         <module>web-service</module>
         <module>analysis</module>
-        <module>torrentModule</module>
     </modules>
 
     <dependencies>
@@ -116,26 +111,6 @@
     </dependencies>
     <dependencyManagement>
         <dependencies>
-            <dependency>
-                <groupId>com.frostwire</groupId>
-                <artifactId>jlibtorrent-linux-arm64</artifactId>
-                <version>${jlibtorrent.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.frostwire</groupId>
-                <artifactId>jlibtorrent</artifactId>
-                <version>${jlibtorrent.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.frostwire</groupId>
-                <artifactId>jlibtorrent-windows</artifactId>
-                <version>${jlibtorrent.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.frostwire</groupId>
-                <artifactId>jlibtorrent-linux-x86_64</artifactId>
-                <version>${jlibtorrent.version}</version>
-            </dependency>
             <!-- https://mvnrepository.com/artifact/org.apache.lucene/lucene-analyzers-common -->
             <dependency>
                 <groupId>org.apache.lucene</groupId>
@@ -284,17 +259,7 @@
                 <version>${twelvemonkeys.version}</version>
             </dependency>
 
-            <!--            <dependency>-->
-            <!--                <groupId>com.corundumstudio.socketio</groupId>-->
-            <!--                <artifactId>netty-socketio</artifactId>-->
-            <!--                <version>${netty-socketio.version}</version>-->
-            <!--            </dependency>-->
-            <!-- https://mvnrepository.com/artifact/io.netty/netty-all -->
-            <dependency>
-                <groupId>io.netty</groupId>
-                <artifactId>netty-all</artifactId>
-                <version>4.2.6.Final</version>
-            </dependency>
+
             <dependency>
                 <groupId>p6spy</groupId>
                 <artifactId>p6spy</artifactId>

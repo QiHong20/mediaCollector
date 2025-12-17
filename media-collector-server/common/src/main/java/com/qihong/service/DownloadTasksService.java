@@ -1,13 +1,13 @@
 package com.qihong.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.frostwire.jlibtorrent.SessionManager;
 import com.qihong.model.entity.DownloadTasks;
 import com.qihong.model.vo.AddDownloadTaskRequestVO;
 import com.qihong.model.vo.CurrentTaskInfoVO;
 import com.qihong.model.vo.DeleteDownloadTaskRequestVO;
 import com.qihong.model.vo.DownloadTasksVO;
 import com.qihong.service.impl.DownloadTasksServiceImpl;
+import com.torrent4j.manager.TaskManager;
 
 import java.io.File;
 import java.io.IOException;
@@ -35,7 +35,7 @@ public interface DownloadTasksService extends IService<DownloadTasks> {
 
     void pause(Long taskId);
 
-    SessionManager getSessionManager();
+    TaskManager getSessionManager();
 
     File getResumeFile(DownloadTasks downloadTasksNew);
 
