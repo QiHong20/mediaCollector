@@ -88,17 +88,21 @@ public class BackupTask {
 
         BaiduyunConfigVO baiduyunConfigVO = JsonUtils.parse(config.getValue(), BaiduyunConfigVO.class);
         if (!BaiDuYunService.backupData && baiduyunConfigVO.isNeedRunning()) {
-            BaiDuYunService.backupData = true;
-            //上传任务
-            this.upload();
-            //删除任务
-            this.delete();
-            //上传略缩图任务
-            this.uploadPreview();
-            //上传预览视频任务
-            this.uploadPreviewVideo();
-        } else if (BaiDuYunService.backupData && !baiduyunConfigVO.isNeedRunning()) {
-            BaiDuYunService.backupData = false;
+            try {
+                BaiDuYunService.backupData = true;
+                //上传任务
+                this.upload();
+                //删除任务
+                this.delete();
+                //上传略缩图任务
+                this.uploadPreview();
+                //上传预览视频任务
+                this.uploadPreviewVideo();
+            } catch (Exception e) {
+                log.error("error is ", e);
+            } finally {
+                BaiDuYunService.backupData = false;
+            }
         }
 
 

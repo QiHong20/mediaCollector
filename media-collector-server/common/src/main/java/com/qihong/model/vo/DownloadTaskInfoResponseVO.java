@@ -100,12 +100,12 @@ public class DownloadTaskInfoResponseVO {
             copy.setIsExist(true);
         }
         List<DownloadFileInfo> fileList = downloadTasks.getFileList().stream().filter(v -> !StringUtils.contains(v.getPath(), "padding_file_")).collect(Collectors.toList());
-        copy.setFileTree(getFileTree(fileList));
+        copy.setFileTree(convertToFileTree(fileList));
         copy.setDownloadFileCount(fileList.size());
         return copy;
     }
 
-    public static List<TreeDownloadFileInfo> getFileTree(List<DownloadFileInfo> fileList) {
+    public static List<TreeDownloadFileInfo> convertToFileTree(List<DownloadFileInfo> fileList) {
         if (fileList == null || fileList.isEmpty()) {
             return Collections.emptyList();
         }
@@ -178,7 +178,7 @@ public class DownloadTaskInfoResponseVO {
                 treeDownloadFileInfo.setOriPath(downloadFileInfo.getPath());
                 treeDownloadFileInfo.setPath(downloadFileInfo.getPath());
                 treeDownloadFileInfo.setIsFile(true);
-                treeDownloadFileInfo.setFileSize(treeDownloadFileInfo.getFileSize());
+                treeDownloadFileInfo.setFileSize(downloadFileInfo.getFileSize());
                 treeDownloadFileInfo.setIndex(treeDownloadFileInfo.getIndex());
                 result.add(treeDownloadFileInfo);
             }
