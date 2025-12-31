@@ -76,9 +76,8 @@ public class DownloadEventService implements TaskManagerListener {
         } else if (event instanceof TorrentFileCompletedEvent torrentFileCompletedEvent) {
             this.onTorrentFileCompletedEvent(torrentFileCompletedEvent);
 
-        } else if (event instanceof MetadataReceivedEvent metadataReceivedEvent) {
-            this.
-                    onTorrentMetadataReceivedEvent(metadataReceivedEvent);
+        } else if (event instanceof TorrentMetadataReceivedEvent torrentMetadataReceivedEvent) {
+            this.onTorrentMetadataReceivedEvent(torrentMetadataReceivedEvent);
         }
 
 
@@ -559,12 +558,12 @@ public class DownloadEventService implements TaskManagerListener {
         if (downloadTaskStatusVO.getLastNoticeTime() + downloadTasksService.getProgressNoticeInterval() < currentTimeMillis) {
             Long lastProgressDownloaded = downloadTaskStatusVO.getLastProgressDownloaded();
             Long lastProgressUploaded = downloadTaskStatusVO.getLastProgressUploaded();
-            long totalUpload = handle.status().totalUpload();
-            long totalDownload = handle.status().totalDownload();
-            long allTimeDownload = handle.status().allTimeDownload();
-            long totalPayloadDownload = handle.status().totalPayloadDownload();
-            long downloadRate = handle.status().downloadRate();
-            long uploadRate = handle.status().uploadRate();
+            long totalUpload = handle.totalUpload();
+            long totalDownload = handle.totalDownload();
+//            long allTimeDownload = handle.status().allTimeDownload();
+//            long totalPayloadDownload = handle.status().totalPayloadDownload();
+            long downloadRate = handle.downloadSpeed();
+            long uploadRate = handle.uploadSpeed();
 //            long downloadSpeed = (totalDownload - lastProgressDownloaded) / (currentTimeMillis - downloadTaskStatusVO.getLastNoticeTime()) * 1000;
 //            long uploadSpeed = (totalUpload - lastProgressUploaded) / (currentTimeMillis - downloadTaskStatusVO.getLastNoticeTime()) * 1000;
             log.info("{}:当前进度{},下载速度:{},上传速度:{}", downloadTaskStatusVO.getName(), progress, downloadRate / 1024 + "KB/s", uploadRate / 1024 + "KB/s");
