@@ -78,9 +78,19 @@ public class DownloadEventService implements TaskManagerListener {
 
         } else if (event instanceof TorrentMetadataReceivedEvent torrentMetadataReceivedEvent) {
             this.onTorrentMetadataReceivedEvent(torrentMetadataReceivedEvent);
+        } else if (event instanceof BlockFinishedEvent blockFinishedEvent) {
+            log.debug("任务：{} BLOCK_FINISHED blockIndex:{} pieceIndex:{}", blockFinishedEvent.taskName(), blockFinishedEvent.getBlockIndex(), blockFinishedEvent.getPieceIndex());
+
+            //上报进度
+            this.progressUpdate(blockFinishedEvent.handle());
+        } else if (event instanceof PeerDisconnectedEvent peerDisconnectedEvent) {
+            this.onPeerDisconnectedEvent(peerDisconnectedEvent);
+        } else if (event instanceof PeerHandshakeSuccessEvent peerHandshakeSuccessEvent) {
+            this.onPeerHandshakeSuccessEvent(peerHandshakeSuccessEvent);
+
+        } else if (event instanceof PeerMetadataHandshakeSuccessEvent peerMetadataHandshakeSuccessEvent) {
+
         }
-
-
         switch (event.getEventType()) {
 //            case LISTEN_SUCCEEDED -> {
 //
@@ -209,14 +219,7 @@ public class DownloadEventService implements TaskManagerListener {
 //                //上报进度
 //                this.progressUpdate(handle);
 //            }
-//            case BLOCK_FINISHED -> {
-//                BlockFinishedAlert blockFinishedAlert = (BlockFinishedAlert) alert;
-//                log.debug("任务：{} BLOCK_FINISHED blockIndex:{} pieceIndex:{}", blockFinishedAlert.message(), blockFinishedAlert.blockIndex(), blockFinishedAlert.pieceIndex());
-//
-//                //上报进度
-//                this.progressUpdate(blockFinishedAlert.handle());
-//
-//            }
+
 //            case STATE_UPDATE -> {
 ////                StateUpdateAlert a = (StateUpdateAlert) alert;
 ////
@@ -289,36 +292,7 @@ public class DownloadEventService implements TaskManagerListener {
 //                log.info("任务：{} SAVE_RESUME_DATA_FAILED", saveResumeDataFailedAlert.message());
 //            }
 
-//            case PEER_CONNECT -> {
-//                PeerConnectAlert peerConnectAlert = (PeerConnectAlert) alert;
-//                TorrentHandle handle = peerConnectAlert.handle();
-//                if (!handle.isValid()) {
-//                    log.error("handle 已失效");
-//                    return;
-//                }
-//                log.debug("任务：{}  PEER_CONNECT:{}", peerConnectAlert.message(), peerConnectAlert.endpoint());
-//                String torrentName = peerConnectAlert.message();
-//                if (StringUtils.startsWith(torrentName, "fetch_magnet")) {
-//                    return;
-//                }
-//                this.refreshPeerNums(peerConnectAlert.handle());
-//                this.noticeDownloadTaskDownloadingStatus(peerConnectAlert.handle());
-//            }
-//            case PEER_DISCONNECTED -> {
-//                PeerDisconnectedAlert peerDisconnectedAlert = (PeerDisconnectedAlert) alert;
-//                TorrentHandle handle = peerDisconnectedAlert.handle();
-//                if (!handle.isValid()) {
-//                    log.error("handle 已失效");
-//                    return;
-//                }
-//                String torrentName = peerDisconnectedAlert.message();
-//                log.debug("任务：{}  PEER_DISCONNECTED :{}", torrentName, peerDisconnectedAlert.endpoint());
-//                if (StringUtils.startsWith(torrentName, "fetch_magnet")) {
-//                    return;
-//                }
-//                this.refreshPeerNums(peerDisconnectedAlert.handle());
-//                this.noticeDownloadTaskDownloadingStatus(peerDisconnectedAlert.handle());
-//            }
+
 //            case PEER_INFO -> {
 //                PeerInfoAlert peerInfoAlert = (PeerInfoAlert) alert;
 //                TorrentHandle handle = peerInfoAlert.handle();
@@ -361,6 +335,30 @@ public class DownloadEventService implements TaskManagerListener {
 //            }
 
         }
+    }
+
+    private void onPeerHandshakeSuccessEvent(PeerHandshakeSuccessEvent peerHandshakeSuccessEvent) {
+        TorrentHandle handle = peerHandshakeSuccessEvent.handle();
+        if (!handle.isValid()) {
+            log.error("handle 已失效");
+            return;
+        }
+        log.debug("任务：{}  PEER_CONNECT:{}", peerHandshakeSuccessEvent.taskName(), peerHandshakeSuccessEvent.endpoint());
+        this.refreshPeerNums(peerHandshakeSuccessEvent.handle());
+        this.noticeDownloadTaskDownloadingStatus(peerHandshakeSuccessEvent.handle());
+    }
+
+    private void onPeerDisconnectedEvent(PeerDisconnectedEvent peerDisconnectedEvent) {
+        TorrentHandle handle = peerDisconnectedEvent.handle();
+        if (!handle.isValid()) {
+            log.error("handle 已失效");
+            return;
+        }
+        String torrentName = peerDisconnectedEvent.taskName();
+        log.debug("任务：{}  PEER_DISCONNECTED :{}", torrentName, peerDisconnectedEvent.endpoint());
+        this.refreshPeerNums(peerDisconnectedEvent.handle());
+        this.noticeDownloadTaskDownloadingStatus(peerDisconnectedEvent.handle());
+
     }
 
     private void onTorrentMetadataReceivedEvent(TorrentMetadataReceivedEvent torrentMetadataReceivedEvent) {
