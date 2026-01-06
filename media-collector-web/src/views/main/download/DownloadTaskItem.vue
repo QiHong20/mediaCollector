@@ -6,9 +6,8 @@
       <div style="display: flex;flex-direction: row;width: 100%;height:100%;column-gap: 10px;box-sizing: border-box;align-content: center;">
 
         <span class="download-icon">BT</span>
-        <div style="display: flex;flex-direction: row;flex-grow: 1;">
+        <div style="display: flex;flex-direction: row;flex-grow: 1;" @click="showDetail">
           <div class='download-task-title' style="display: flex;flex-direction: column;flex-grow: 1;row-gap: 10px;">
-
             <span style="color: #ffffff;font-size: 18pt;flex-grow: 1;">{{ downloadTaskData.name }}</span>
             <template v-if="downloadTaskData.status===0">
               <template v-if="downloadTaskData.torrentState==='CHECKING_FILES'">
@@ -31,7 +30,7 @@
               <div v-if="downloadTaskData.status===1||downloadTaskData.seeding" style="color: #3498db">
                 <i class="el-icon-caret-bottom "></i>
                 <span style="font-size: 8pt">
-                {{ downloadTaskData.peers }}
+                {{ downloadTaskData.connections }}
               </span>
 
               </div>
@@ -42,11 +41,7 @@
                 </span>
               </div>
             </div>
-
-
           </div>
-
-
           <div class='download-task-item-right-box' style="display: flex;flex-direction: column;justify-content: space-around">
             <div class='btn-group' style="display: flex;flex-direction: row;justify-content: right">
               <i class="el-icon-video-play download-operate-icon" @click.stop="play"></i>
@@ -66,10 +61,7 @@
                 }}/s</span>
             </div>
           </div>
-
-
         </div>
-
       </div>
       <div style="position: relative">
         <div class="entity-progress-box">
@@ -136,6 +128,9 @@ export default {
     async play() {
       this.$store.dispatch("downloadTaskFileSelect/show", {downloadTaskId: this.downloadTaskData.id})
     },
+    async showDetail() {
+      this.$store.dispatch("downloadTaskDetail/show", {downloadTaskId: this.downloadTaskData.id})
+    },
     async pause() {
       console.log("pause", this.downloadTaskData)
       this.$http.post("/downloadTask/pause", {taskId: this.downloadTaskData.id});
@@ -145,32 +140,6 @@ export default {
       console.log("resume", this.downloadTaskData)
       this.$http.post("/downloadTask/resume", {taskId: this.downloadTaskData.id});
     },
-    movieClickHandle(movie) {
-      if (this.preventClickEvent) {
-        return;
-      }
-      if (!this.isSelectMode) {
-        if (this.routeMode === 'push') {
-          this.$router.push({
-            path: "/main/movieDetail",
-            query: {
-              movieId: movie.id
-            }
-          });
-        } else {
-          this.$router.replace({
-            path: "/main/movieDetail",
-            query: {
-              movieId: movie.id
-            }
-          });
-        }
-      } else {
-        this.selectItem();
-      }
-
-    },
-
     async contextMenu(event) {
       console.info("event is ", event);
       if (this.loading) {

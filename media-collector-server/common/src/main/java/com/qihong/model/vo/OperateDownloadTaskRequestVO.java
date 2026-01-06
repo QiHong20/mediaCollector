@@ -7,4 +7,6 @@ import lombok.Data;
 public class OperateDownloadTaskRequestVO {
     @NotNull
     private Long taskId;
+
+    private Boolean needPeers = false;
 }

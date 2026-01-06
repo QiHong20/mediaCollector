@@ -9,14 +9,16 @@ import com.qihong.service.DownloadTasksFileService;
 import com.qihong.service.DownloadTasksService;
 import com.qihong.service.MessageService;
 import com.qihong.utils.BeanUtils;
+import com.torrent4j.enums.TorrentStatus;
 import com.torrent4j.manager.event.*;
+import com.torrent4j.model.FileProgress;
 import com.torrent4j.model.TorrentHandle;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
@@ -52,6 +54,7 @@ public class DownloadEventService implements TaskManagerListener {
         return taskStatusMap.get(infoHash);
     }
 
+
     private DownloadTaskStatusVO getTaskStatus(TorrentHandle handle) {
         return taskStatusMap.get(handle.infoHashHex());
     }
@@ -64,32 +67,40 @@ public class DownloadEventService implements TaskManagerListener {
     @Override
     public void onEvent(Event event) {
 
-        if (event instanceof TorrentAddEvent torrentAddEvent) {
-            this.onTorrentAddEvent(torrentAddEvent);
-        } else if (event instanceof TorrentPausedEvent torrentPausedEvent) {
-            this.onTorrentPausedEvent(torrentPausedEvent);
+        try {
+            if (event instanceof TorrentAddEvent torrentAddEvent) {
+                this.onTorrentAddEvent(torrentAddEvent);
+            } else if (event instanceof TorrentStartEvent torrentStartEvent) {
+                this.onTorrentStartEvent(torrentStartEvent);
+            } else if (event instanceof TorrentPausedEvent torrentPausedEvent) {
+                this.onTorrentPausedEvent(torrentPausedEvent);
 
-        } else if (event instanceof TorrentResumedEvent torrentResumedEvent) {
+            } else if (event instanceof TorrentResumedEvent torrentResumedEvent) {
+                this.onTorrentResumedEvent(torrentResumedEvent);
+            } else if (event instanceof TorrentFileCompletedEvent torrentFileCompletedEvent) {
+                this.onTorrentFileCompletedEvent(torrentFileCompletedEvent);
 
-            this.onTorrentResumedEvent(torrentResumedEvent);
+            } else if (event instanceof TorrentMetadataReceivedEvent torrentMetadataReceivedEvent) {
+                this.onTorrentMetadataReceivedEvent(torrentMetadataReceivedEvent);
+            } else if (event instanceof BlockFinishedEvent blockFinishedEvent) {
+                log.debug("任务：{} BLOCK_FINISHED blockIndex:{} pieceIndex:{}", blockFinishedEvent.taskName(), blockFinishedEvent.getBlockIndex(), blockFinishedEvent.getPieceIndex());
 
-        } else if (event instanceof TorrentFileCompletedEvent torrentFileCompletedEvent) {
-            this.onTorrentFileCompletedEvent(torrentFileCompletedEvent);
+                //上报进度
+                this.progressUpdate(blockFinishedEvent.handle());
+            } else if (event instanceof PeerDisconnectedEvent peerDisconnectedEvent) {
+                this.onPeerDisconnectedEvent(peerDisconnectedEvent);
+            } else if (event instanceof PeerHandshakeSuccessEvent peerHandshakeSuccessEvent) {
+                this.onPeerHandshakeSuccessEvent(peerHandshakeSuccessEvent);
 
-        } else if (event instanceof TorrentMetadataReceivedEvent torrentMetadataReceivedEvent) {
-            this.onTorrentMetadataReceivedEvent(torrentMetadataReceivedEvent);
-        } else if (event instanceof BlockFinishedEvent blockFinishedEvent) {
-            log.debug("任务：{} BLOCK_FINISHED blockIndex:{} pieceIndex:{}", blockFinishedEvent.taskName(), blockFinishedEvent.getBlockIndex(), blockFinishedEvent.getPieceIndex());
+            } else if (event instanceof PeerMetadataHandshakeSuccessEvent peerMetadataHandshakeSuccessEvent) {
 
-            //上报进度
-            this.progressUpdate(blockFinishedEvent.handle());
-        } else if (event instanceof PeerDisconnectedEvent peerDisconnectedEvent) {
-            this.onPeerDisconnectedEvent(peerDisconnectedEvent);
-        } else if (event instanceof PeerHandshakeSuccessEvent peerHandshakeSuccessEvent) {
-            this.onPeerHandshakeSuccessEvent(peerHandshakeSuccessEvent);
+            } else if (event instanceof TorrentSaveResumeDataEvent torrentSaveResumeDataEvent) {
+                this.onTorrentSaveResumeDataEvent(torrentSaveResumeDataEvent);
 
-        } else if (event instanceof PeerMetadataHandshakeSuccessEvent peerMetadataHandshakeSuccessEvent) {
 
+            }
+        } catch (Exception e) {
+            log.error("任务：错误", e);
         }
         switch (event.getEventType()) {
 //            case LISTEN_SUCCEEDED -> {
@@ -116,71 +127,6 @@ public class DownloadEventService implements TaskManagerListener {
 //                }
 //            }
 
-
-            //保存恢复信息，并且入库当前进度
-//            case SAVE_RESUME_DATA -> {
-//
-//                SaveResumeDataAlert resumeAlert = (SaveResumeDataAlert) alert;
-//                log.info("任务：{} SAVE_RESUME_DATA", resumeAlert.message());
-//                TorrentHandle handle = resumeAlert.handle();
-//                if (!handle.isValid()) {
-//                    log.error("handle 已失效");
-//                    return;
-//                }
-//                String infoHash = handle.infoHash().toHex();
-//                DownloadTaskStatusVO downloadTaskStatusVO = this.getTaskStatus(infoHash);
-//                if (downloadTaskStatusVO != null) {
-//                    long now = System.currentTimeMillis();
-//                    if (downloadTaskStatusVO.getLastSaveResumeDataTime() + downloadTasksService.getResumeInterval() < now) {
-//                        log.debug("任务：{} ,SAVE_RESUME_DATA peers:{} seeds:{}", resumeAlert.message(), ((SaveResumeDataAlert) alert).handle().status().numPeers(), ((SaveResumeDataAlert) alert).handle().status().numSeeds());
-//                        // 以infohash为文件名保存
-//                        byte_vector data = add_torrent_params.write_resume_data(resumeAlert.params().swig()).bencode();
-//                        byte[] bytes = Vectors.byte_vector2bytes(data);
-//                        downloadTaskStatusVO.setLastSaveResumeDataTime(System.currentTimeMillis());
-//                        FileUtils.write(bytes, downloadTaskStatusVO.getResumePath());
-//                        long[] fileProgress = handle.fileProgress();
-//
-//
-//                        DownloadTaskStatusVO taskStatus = getTaskStatus(handle);
-//                        asyncHandleService.runSqlTask(o -> {
-//                            DownloadTasks downloadTasks = downloadTasksService.getByInfoHash(infoHash);
-//                            DownloadTasks downloadTasksUpdate = new DownloadTasks();
-//
-//                            downloadTasksUpdate.setId(downloadTasks.getId());
-//                            downloadTasksUpdate.setDownloaded(taskStatus.getDownloaded());
-//                            downloadTasksUpdate.setUploaded(taskStatus.getUploaded());
-//                            downloadTasksUpdate.setProgress(taskStatus.getProgress());
-//                            downloadTasksUpdate.setDownloadSpeed(taskStatus.getDownloadSpeed());
-//                            downloadTasksService.updateById(downloadTasksUpdate);
-//
-//
-//                            List<DownloadTasksFile> downloadTasksFiles = downloadTasksFileService.selectByTaskId(downloadTasks.getId());
-//
-//                            for (int i = 0; i < fileProgress.length; i++) {
-//                                long fileProgress1 = fileProgress[i];
-//
-//                                if (fileProgress1 <= 0) {
-//                                    continue;
-//                                }
-//
-//                                for (DownloadTasksFile downloadTasksFile : downloadTasksFiles) {
-//                                    if (downloadTasksFile.getIndex() == i) {
-//                                        DownloadTasksFile downloadTasksFileUpdate = new DownloadTasksFile();
-//                                        downloadTasksFileUpdate.setId(downloadTasksFile.getId());
-//                                        downloadTasksFileUpdate.setDownloaded(fileProgress1);
-//                                        downloadTasksFileUpdate.setProgress(fileProgress1 / (double) downloadTasksFile.getFileSize());
-//                                        downloadTasksFileService.updateById(downloadTasksFileUpdate);
-//                                    }
-//                                }
-//
-//                            }
-//                        });
-//
-//                    }
-//                }
-//
-//
-//            }
 
 //            case FILE_PROGRESS -> {
 //
@@ -337,6 +283,61 @@ public class DownloadEventService implements TaskManagerListener {
         }
     }
 
+    private void onTorrentSaveResumeDataEvent(TorrentSaveResumeDataEvent torrentSaveResumeDataEvent) {
+        //保存恢复信息，并且入库当前进度
+        log.info("任务：{} SAVE_RESUME_DATA", torrentSaveResumeDataEvent.taskName());
+        TorrentHandle handle = torrentSaveResumeDataEvent.handle();
+        if (!handle.isValid()) {
+            log.error("handle 已失效");
+            return;
+        }
+        String infoHash = handle.infoHashHex();
+        DownloadTaskStatusVO downloadTaskStatusVO = this.getTaskStatus(infoHash);
+        if (downloadTaskStatusVO != null) {
+            long now = System.currentTimeMillis();
+            if (downloadTaskStatusVO.getLastSaveResumeDataTime() + downloadTasksService.getResumeInterval() < now) {
+                log.debug("任务：{} ,SAVE_RESUME_DATA peers:{} seeds:{}", torrentSaveResumeDataEvent.taskName(), torrentSaveResumeDataEvent.handle().numPeers(), torrentSaveResumeDataEvent.handle().numSeeds());
+                List<FileProgress> fileProgresses = handle.fileProgress();
+
+
+                DownloadTaskStatusVO taskStatus = getTaskStatus(handle);
+                asyncHandleService.runSqlTask(o -> {
+                    DownloadTasks downloadTasks = downloadTasksService.getByInfoHash(infoHash);
+                    DownloadTasks downloadTasksUpdate = new DownloadTasks();
+
+                    downloadTasksUpdate.setId(downloadTasks.getId());
+                    downloadTasksUpdate.setDownloaded(taskStatus.getDownloaded());
+                    downloadTasksUpdate.setUploaded(taskStatus.getUploaded());
+                    downloadTasksUpdate.setProgress(taskStatus.getProgress());
+                    downloadTasksUpdate.setDownloadSpeed(taskStatus.getDownloadSpeed());
+                    downloadTasksService.updateById(downloadTasksUpdate);
+
+
+                    List<DownloadTasksFile> downloadTasksFiles = downloadTasksFileService.selectByTaskId(downloadTasks.getId());
+
+                    for (FileProgress fileProgress : fileProgresses) {
+                        if (fileProgress.getDownloaded() <= 0) {
+                            continue;
+                        }
+                        for (DownloadTasksFile downloadTasksFile : downloadTasksFiles) {
+                            if (Objects.equals(downloadTasksFile.getIndex(), fileProgress.getFileIndex())) {
+                                DownloadTasksFile downloadTasksFileUpdate = new DownloadTasksFile();
+                                downloadTasksFileUpdate.setId(downloadTasksFile.getId());
+                                downloadTasksFileUpdate.setDownloaded(fileProgress.getDownloaded());
+                                downloadTasksFileUpdate.setProgress(fileProgress.getDownloaded() / (double) downloadTasksFile.getFileSize());
+                                downloadTasksFileService.updateById(downloadTasksFileUpdate);
+                            }
+                        }
+
+                    }
+
+
+                });
+
+            }
+        }
+    }
+
     private void onPeerHandshakeSuccessEvent(PeerHandshakeSuccessEvent peerHandshakeSuccessEvent) {
         TorrentHandle handle = peerHandshakeSuccessEvent.handle();
         if (!handle.isValid()) {
@@ -386,7 +387,8 @@ public class DownloadEventService implements TaskManagerListener {
         downloadTaskStatusVO.setInfoHash(infoHash);
         downloadTaskStatusVO.setResumePath(downloadTasksService.getResumeFile(downloadTasks));
         this.initTask(infoHash, downloadTaskStatusVO);
-        handle.resume();
+
+
     }
 
     private void onTorrentPausedEvent(TorrentPausedEvent torrentPausedEvent) {
@@ -402,6 +404,9 @@ public class DownloadEventService implements TaskManagerListener {
         taskStatus.setStatus(MagnetDownloadTaskStatusEnum.PAUSE.getType());
         taskStatus.setDownloadSpeed(0L);
         this.noticeDownloadTaskStatus(handle);
+        DownloadTaskStatusVO downloadTaskStatusVO = this.getTaskStatus(handle);
+        downloadTaskStatusVO.setTorrentState(TorrentStatus.PAUSED);
+
         if (downloadTasks != null) {
             // 数据库暂停
             DownloadTasks downloadTasksUpdate = new DownloadTasks();
@@ -415,6 +420,28 @@ public class DownloadEventService implements TaskManagerListener {
         }
     }
 
+
+    private void onTorrentStartEvent(TorrentStartEvent torrentStartEvent) {
+        TorrentHandle handle = torrentStartEvent.handle();
+        if (!handle.isValid()) {
+            log.error("handle 已失效");
+            return;
+        }
+        log.info("任务：{} TORRENT_START", torrentStartEvent.taskName());
+        String hex = handle.infoHashHex();
+        DownloadTasks downloadTasks = downloadTasksService.getByInfoHash(hex);
+        DownloadTaskStatusVO downloadTaskStatusVO = this.getTaskStatus(handle);
+        downloadTaskStatusVO.setTorrentState(TorrentStatus.DOWNLOADING);
+        downloadTaskStatusVO.setStatus(1);
+        if (downloadTasks != null && !Objects.equals(downloadTasks.getStatus(), 2)) {
+            DownloadTasks downloadTasksUpdate = new DownloadTasks();
+            downloadTasksUpdate.setId(downloadTasks.getId());
+            downloadTasksUpdate.setStatus(MagnetDownloadTaskStatusEnum.WAITING.getType());
+            downloadTasksService.updateById(downloadTasksUpdate);
+            this.noticeDownloadTaskStatus(handle);
+        }
+    }
+
     private void onTorrentResumedEvent(TorrentResumedEvent torrentResumedEvent) {
         TorrentHandle handle = torrentResumedEvent.handle();
         if (!handle.isValid()) {
@@ -424,6 +451,8 @@ public class DownloadEventService implements TaskManagerListener {
         log.info("任务：{} TORRENT_RESUMED", torrentResumedEvent.taskName());
         String hex = handle.infoHashHex();
         DownloadTasks downloadTasks = downloadTasksService.getByInfoHash(hex);
+        DownloadTaskStatusVO downloadTaskStatusVO = this.getTaskStatus(handle);
+        downloadTaskStatusVO.setTorrentState(TorrentStatus.DOWNLOADING);
         if (downloadTasks != null && !Objects.equals(downloadTasks.getStatus(), 2)) {
             // 数据库暂停
             DownloadTasks downloadTasksUpdate = new DownloadTasks();
@@ -480,13 +509,12 @@ public class DownloadEventService implements TaskManagerListener {
     private void progressUpdate(TorrentHandle handle) {
 
         DownloadTaskStatusVO downloadTaskStatusVO = this.getTaskStatus(handle);
-        if (StringUtils.isEmpty(downloadTaskStatusVO.getTorrentState())) {
+        if (downloadTaskStatusVO.getTorrentState() == null) {
             return;
         }
         switch (downloadTaskStatusVO.getTorrentState()) {
-            case "DOWNLOADING" -> this.updateDownloadingProgress(handle);
-            //@see CHECKING_FILES
-            case "CHECKING_FILES" -> this.updateCheckFileProgress(handle);
+            case DOWNLOADING -> this.updateDownloadingProgress(handle);
+            case CHECKING_FILES -> this.updateCheckFileProgress(handle);
         }
 
 
@@ -568,17 +596,13 @@ public class DownloadEventService implements TaskManagerListener {
 
 //            log.debug("当前getAnnouncePort:{}", getSessionManager().settings().getAnnouncePort());
             switch (downloadTaskStatusVO.getTorrentState()) {
-                case "DOWNLOADING" -> {
+                case DOWNLOADING -> {
                     downloadTaskStatusVO.setProgress(progress);
                     downloadTaskStatusVO.setDownloaded((long) (progress * downloadTaskStatusVO.getNeedDownloadFileSize()));
 
                 }
-                case "CHECKING_FILES" -> {
-                    downloadTaskStatusVO.setCheckFileProgress(progress);
-
-                }
-                case "SEEDING" -> {
-
+                case CHECKING_FILES -> downloadTaskStatusVO.setCheckFileProgress(progress);
+                case SEEDING -> {
                 }
             }
 
@@ -591,6 +615,7 @@ public class DownloadEventService implements TaskManagerListener {
             messageService.noticeDownloadTaskStatus(downloadTaskStatusVO);
         }
     }
+
 }
 
 

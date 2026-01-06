@@ -7,6 +7,7 @@ import com.qihong.service.DownloadTasksFileService;
 import com.qihong.service.DownloadTasksService;
 import com.qihong.service.impl.DownloadEventService;
 import com.qihong.utils.BeanUtils;
+import com.torrent4j.model.TorrentHandle;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -77,6 +78,7 @@ public class DownloadTaskController extends BaseController {
     }
 
 
+
     @PostMapping("add")
     public Result<Void> addTask(@RequestBody @Validated AddDownloadTaskRequestVO addDownloadTaskRequestVO) {
         if (StringUtils.contains(addDownloadTaskRequestVO.getUrl(), "magnet")) {
@@ -94,8 +96,15 @@ public class DownloadTaskController extends BaseController {
         CurrentTaskInfoVO currentTaskInfoVO = downloadTasksService.taskInfo(operateDownloadTaskRequestVO.getTaskId());
         List<DownloadTasksFile> downloadTasksFiles = downloadTasksFileService.selectNeedDownloadByTaskId(operateDownloadTaskRequestVO.getTaskId());
         currentTaskInfoVO.setFileList(downloadTasksFiles.stream().map(CurrentTaskInfoVO.DownloadTaskFileInfoVO::from).toList());
+
+        if (operateDownloadTaskRequestVO.getNeedPeers()) {
+
+            TorrentHandle torrentHandle = downloadTasksService.getTorrentHandle(operateDownloadTaskRequestVO.getTaskId());
+            torrentHandle.
+        }
         return success(currentTaskInfoVO);
     }
+
 
     @PostMapping("pause")
     public Result<Void> pause(@RequestBody @Validated OperateDownloadTaskRequestVO operateDownloadTaskRequestVO) {

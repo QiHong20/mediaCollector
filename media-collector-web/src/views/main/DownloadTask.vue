@@ -30,6 +30,7 @@
     </div>
     <download-task-file-select/>
     <download-task-add/>
+    <download-task-detail/>
     <download-task-setting/>
   </div>
 </template>
@@ -41,6 +42,7 @@ import generateHandle from "@/utils/ImagePaint";
 import DownloadTaskItem from "@/views/main/download/DownloadTaskItem.vue";
 import DownloadTaskFileSelect from "@/views/main/download/DownloadTaskFileSelect.vue";
 import DownloadTaskAdd from "@/views/main/download/DownloadTaskAdd.vue";
+import DownloadTaskDetail from "@/views/main/download/DownloadTaskDetail.vue";
 import DownloadTaskSetting from "@/views/main/download/DownloadTaskSetting.vue";
 
 export default {
@@ -48,6 +50,7 @@ export default {
   components: {
     DownloadTaskSetting,
     DownloadTaskAdd,
+    DownloadTaskDetail,
     DownloadTaskFileSelect,
     DownloadTaskItem,
     CustomVirtualScroller,

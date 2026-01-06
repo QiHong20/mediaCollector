@@ -147,5 +147,5 @@
         </root>
     </springProfile>
 
-
+    <logger name="com.torrent4j" level="DEBUG"/>
 </configuration>

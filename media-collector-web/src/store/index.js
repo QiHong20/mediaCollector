@@ -27,6 +27,7 @@ import tvMatch from './modules/tvMatch';
 import style from './modules/style';
 import downloadTaskFileSelect from "@/store/modules/downloadTaskFileSelect";
 import downloadTaskAdd from "@/store/modules/downloadTaskAdd";
+import downloadTaskDetail from "@/store/modules/downloadTaskDetail";
 import downloadTaskSetting from "@/store/modules/downloadTaskSetting";
 
 
@@ -45,6 +46,7 @@ export default new Vuex.Store({
         tvEpisodeEdit,
         downloadTaskFileSelect,
         downloadTaskAdd,
+        downloadTaskDetail,
         downloadTaskSetting,
         tvMatch,
         actorEdit,

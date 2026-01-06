@@ -3,6 +3,7 @@ package com.qihong.model.vo;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.qihong.model.entity.DownloadTasksFile;
 import com.qihong.utils.BeanUtils;
+import com.torrent4j.model.PeerInfo;
 import lombok.Data;
 import org.apache.commons.lang3.StringUtils;
 
@@ -26,6 +27,8 @@ public class CurrentTaskInfoVO {
     private Double progress;
 
     private List<DownloadTaskFileInfoVO> fileList = new ArrayList<>();
+
+    private List<PeerInfo> peerList = new ArrayList<>();
 
     @Data
     public static class DownloadTaskFileInfoVO {

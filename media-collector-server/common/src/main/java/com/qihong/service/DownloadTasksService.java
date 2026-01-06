@@ -8,6 +8,8 @@ import com.qihong.model.vo.DeleteDownloadTaskRequestVO;
 import com.qihong.model.vo.DownloadTasksVO;
 import com.qihong.service.impl.DownloadTasksServiceImpl;
 import com.torrent4j.manager.TaskManager;
+import com.torrent4j.model.TorrentHandle;
+import jakarta.validation.constraints.NotNull;
 
 import java.io.File;
 import java.io.IOException;
@@ -47,7 +49,7 @@ public interface DownloadTasksService extends IService<DownloadTasks> {
      * @param end       结束下标（从0开始
      * @throws IOException
      */
-    void readByteRange(OutputStream os, Long taskId,Integer fileIndex, long start, long end) throws IOException;
+    void readByteRange(OutputStream os, Long taskId, Integer fileIndex, long start, long end) throws IOException;
 
 
     List<DownloadTasks> selectByStatus(Integer status);
@@ -70,4 +72,7 @@ public interface DownloadTasksService extends IService<DownloadTasks> {
      * 配置有修改
      */
     void config();
+
+    TorrentHandle getTorrentHandle(@NotNull Long taskId);
+
 }
