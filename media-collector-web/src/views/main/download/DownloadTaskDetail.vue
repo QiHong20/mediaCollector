@@ -54,13 +54,12 @@
           <template v-else>
             <div style="padding: 8px 0;">
               <!-- 空状态 -->
-              <el-empty v-if="!peersList.length" description="暂无Peers节点数据"/>
+              <el-empty v-if="peersList.length<=0" description="暂无Peers节点数据"/>
 
               <!-- 列表展示 -->
               <el-table
                   :data="peersList"
                   border
-                  stripe
                   :loading="peersLoading"
                   style="width: 100%;"
                   :max-height="isSmallScreen ? 300 : 400"
@@ -144,12 +143,6 @@ export default {
         this.init();
       }
     },
-    // 新增：切换到Peers标签时自动加载数据
-    activeTab(newVal) {
-      if (newVal === 'peers' && this.visible) {
-        this.getPeersList();
-      }
-    }
   },
   created() {
   },
@@ -160,37 +153,25 @@ export default {
       this.inited = false
 
       //获取下载任务文件信息
-      let res = (await this.$http.post("/downloadTask/taskInfo", {taskId: this.downloadTaskId})).data;
+      let res = (await this.$http.post("/downloadTask/taskInfo", {
+        taskId: this.downloadTaskId, needPeers: true
+      })).data;
       console.log("res is ", res)
       this.downloadTaskFileList = res.fileList
+      // 格式化数据（适配表格展示）
+      this.peersList = res.peerList.map(item => ({
+        ip: item.ip,
+        port: item.port,
+        status: item.connected ? 'connected' : 'connecting',
+        downloadSpeed: item.downloadSpeed || 0,
+        uploadSpeed: item.uploadSpeed || 0,
+        progress: Math.round((item.downloaded / item.total) * 100) || 0,
+        country: item.country || '未知'
+      }));
       this.inited = true
 
     },
     // 新增：获取Peers列表数据
-    async getPeersList() {
-      try {
-        this.peersLoading = true;
-        // 调用后端接口获取指定任务的Peers列表
-        const res = (await this.$http.post("/downloadTask/peersList", {
-          taskId: this.downloadTaskId
-        })).data;
-        // 格式化数据（适配表格展示）
-        this.peersList = res.list.map(item => ({
-          ip: item.ip,
-          port: item.port,
-          status: item.connected ? 'connected' : 'connecting',
-          downloadSpeed: item.downloadSpeed || 0,
-          uploadSpeed: item.uploadSpeed || 0,
-          progress: Math.round((item.downloaded / item.total) * 100) || 0,
-          country: item.country || '未知'
-        }));
-      } catch (e) {
-        console.error("获取Peers列表失败：", e);
-        this.$message.error("获取节点列表失败");
-      } finally {
-        this.peersLoading = false;
-      }
-    },
     byteAmountToPretty,
     updateVisible() {
       this.$store.dispatch("downloadTaskDetail/hide")

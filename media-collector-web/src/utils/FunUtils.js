@@ -57,6 +57,9 @@ export function minutesToTime(curr) {
 
 export function byteAmountToPretty(amount) {
     let tail = ["B", "KB", "MB", "GB", "TB"];
+    if (amount === 0) {
+        return "0KB"
+    }
     if (!amount) {
         return "未知";
     }

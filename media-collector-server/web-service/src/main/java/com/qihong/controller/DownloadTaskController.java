@@ -100,7 +100,7 @@ public class DownloadTaskController extends BaseController {
         if (operateDownloadTaskRequestVO.getNeedPeers()) {
 
             TorrentHandle torrentHandle = downloadTasksService.getTorrentHandle(operateDownloadTaskRequestVO.getTaskId());
-            torrentHandle.
+            currentTaskInfoVO.setPeerList(torrentHandle.getPeers());
         }
         return success(currentTaskInfoVO);
     }
