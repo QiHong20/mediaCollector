@@ -73,6 +73,16 @@
                     </el-tag>
                   </template>
                 </el-table-column>
+                <el-table-column prop="download" label="已下载" width="120">
+                  <template #default="scope">
+                    {{ byteAmountToPretty(scope.row.download) }}
+                  </template>
+                </el-table-column>
+                <el-table-column prop="upload" label="已上传" width="120">
+                  <template #default="scope">
+                    {{ byteAmountToPretty(scope.row.upload) }}
+                  </template>
+                </el-table-column>
                 <el-table-column prop="downloadSpeed" label="下载速度" width="120">
                   <template #default="scope">
                     {{ byteAmountToPretty(scope.row.downloadSpeed) + '/s' }}
@@ -85,7 +95,7 @@
                 </el-table-column>
                 <el-table-column prop="progress" label="进度" width="120">
                   <template #default="scope">
-                    <el-progress :percentage="scope.row.progress" :stroke-width="8"/>
+                    <el-progress :percentage="Math.floor(scope.row.progress*100)" :stroke-width="8"/>
                   </template>
                 </el-table-column>
                 <el-table-column prop="country" label="节点地区" width="100"/>
@@ -165,7 +175,9 @@ export default {
         status: item.connected ? 'connected' : 'connecting',
         downloadSpeed: item.downloadSpeed || 0,
         uploadSpeed: item.uploadSpeed || 0,
-        progress: Math.round((item.downloaded / item.total) * 100) || 0,
+        download: item.download || 0,
+        upload: item.upload || 0,
+        progress: item.progress || 0,
         country: item.country || '未知'
       }));
       this.inited = true

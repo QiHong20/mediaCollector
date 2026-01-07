@@ -202,7 +202,6 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
             List<DownloadTasks> completedTasks = downloadTasksService.selectFinished();
             for (DownloadTasks task : completedTasks) {
                 TorrentHandle handle = getHandleByMagnet(task.getMagnetUrl());
-//                TorrentHandle handle = sessionManager.find(task.getInfoHash());
                 if (handle == null) {
                     downloadTasksService.startSeed(task.getId());
                 }

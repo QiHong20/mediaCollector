@@ -12,6 +12,7 @@ import com.qihong.utils.BeanUtils;
 import com.torrent4j.enums.TorrentStatus;
 import com.torrent4j.manager.event.*;
 import com.torrent4j.model.FileProgress;
+import com.torrent4j.model.PeerInfo;
 import com.torrent4j.model.TorrentHandle;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -359,7 +360,12 @@ public class DownloadEventService implements TaskManagerListener {
         log.debug("任务：{}  PEER_DISCONNECTED :{}", torrentName, peerDisconnectedEvent.endpoint());
         this.refreshPeerNums(peerDisconnectedEvent.handle());
         this.noticeDownloadTaskDownloadingStatus(peerDisconnectedEvent.handle());
+        peerDisconnectedEvent.getPeer()
+        this.noticeDownloadTaskPeerChange(peerDisconnectedEvent.handle());
 
+    }
+
+    private void noticeDownloadTaskPeerChange(PeerInfo peerInfo) {
     }
 
     private void onTorrentMetadataReceivedEvent(TorrentMetadataReceivedEvent torrentMetadataReceivedEvent) {
@@ -578,7 +584,7 @@ public class DownloadEventService implements TaskManagerListener {
             return;
         }
 
-        Double progress = (double) handle.progress();
+        Double progress = handle.progress();
         log.debug("当前进度{}", progress);
         long currentTimeMillis = System.currentTimeMillis();
         if (downloadTaskStatusVO.getLastNoticeTime() + downloadTasksService.getProgressNoticeInterval() < currentTimeMillis) {
