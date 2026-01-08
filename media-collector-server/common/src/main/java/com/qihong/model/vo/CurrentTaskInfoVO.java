@@ -26,6 +26,8 @@ public class CurrentTaskInfoVO {
     private Integer connectionAmount;
     private Double progress;
 
+    private String infoHash;
+
     private List<DownloadTaskFileInfoVO> fileList = new ArrayList<>();
 
     private List<PeerInfo> peerList = new ArrayList<>();
@@ -84,8 +86,6 @@ public class CurrentTaskInfoVO {
         public static DownloadTaskFileInfoVO from(DownloadTasksFile downloadTasksFile) {
             DownloadTaskFileInfoVO copy = BeanUtils.copy(downloadTasksFile, DownloadTaskFileInfoVO.class);
             String[] split = StringUtils.split(downloadTasksFile.getFilePath(), "\\");
-
-
             copy.setFileName(split[split.length - 1]);
 
             return copy;

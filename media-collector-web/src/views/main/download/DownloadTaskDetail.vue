@@ -14,35 +14,33 @@
       <el-tabs v-model="activeTab" type="card" :stretch="isSmallScreen">
         <!-- 标签页1：任务基本信息（原有逻辑） -->
         <el-tab-pane label="基本信息" name="basic">
-          <template v-if="status===1">
-            <div style="display: flex;flex-direction: column;gap: 16px;padding: 8px 0;">
-              <!-- 任务名称 -->
-              <el-row :gutter="16">
-                <el-col :span="6" style="font-weight: 500;">任务名称：</el-col>
-                <el-col :span="18">{{ downloadTaskInfo.name || '未命名' }}</el-col>
-              </el-row>
-              <!-- 任务总大小 -->
-              <el-row :gutter="16">
-                <el-col :span="6" style="font-weight: 500;">总大小：</el-col>
-                <el-col :span="18">{{ byteAmountToPretty(downloadTaskInfo.totalSize) }}</el-col>
-              </el-row>
-              <!-- 文件列表（可选，保留原有文件列表逻辑） -->
-              <el-row v-if="downloadTaskFileList.length">
-                <el-col :span="24">
-                  <div style="font-weight: 500;margin-bottom: 8px;">文件列表：</div>
-                  <el-tree
-                      :data="fileData"
-                      :props="defaultProps"
-                      :show-checkbox="true"
-                      :default-checked-keys="defaultCheckedKeys"
-                      @check="checkChange"
-                      node-key="id"
-                      style="max-height: 300px;overflow-y: auto;"
-                  ></el-tree>
-                </el-col>
-              </el-row>
-            </div>
-          </template>
+          <div style="display: flex;flex-direction: column;gap: 16px;padding: 8px 0;">
+            <!-- 任务名称 -->
+            <el-row :gutter="16">
+              <el-col :span="6" style="font-weight: 500;">任务名称：</el-col>
+              <el-col :span="18">{{ downloadTaskInfo.name || '未命名' }}</el-col>
+            </el-row>
+            <!-- 任务总大小 -->
+            <el-row :gutter="16">
+              <el-col :span="6" style="font-weight: 500;">总大小：</el-col>
+              <el-col :span="18">{{ byteAmountToPretty(downloadTaskInfo.totalSize) }}</el-col>
+            </el-row>
+            <!--              &lt;!&ndash; 文件列表（可选，保留原有文件列表逻辑） &ndash;&gt;-->
+            <!--              <el-row v-if="downloadTaskFileList.length">-->
+            <!--                <el-col :span="24">-->
+            <!--                  <div style="font-weight: 500;margin-bottom: 8px;">文件列表：</div>-->
+            <!--                  <el-tree-->
+            <!--                      :data="fileData"-->
+            <!--                      :props="defaultProps"-->
+            <!--                      :show-checkbox="true"-->
+            <!--                      :default-checked-keys="defaultCheckedKeys"-->
+            <!--                      @check="checkChange"-->
+            <!--                      node-key="id"-->
+            <!--                      style="max-height: 300px;overflow-y: auto;"-->
+            <!--                  ></el-tree>-->
+            <!--                </el-col>-->
+            <!--              </el-row>-->
+          </div>
         </el-tab-pane>
 
         <!-- 标签页2：Peers 列表（新增核心逻辑） -->
@@ -66,11 +64,46 @@
               >
                 <el-table-column prop="ip" label="节点IP" min-width="120"/>
                 <el-table-column prop="port" label="端口" width="80"/>
-                <el-table-column prop="status" label="状态" width="100">
+                <el-table-column prop="state" label="状态" width="80">
                   <template #default="scope">
-                    <el-tag :type="scope.row.status === 'connected' ? 'success' : 'warning'">
-                      {{ scope.row.status === 'connected' ? '已连接' : '连接中' }}
-                    </el-tag>
+                    <el-tag v-if="scope.row.state==='CONNECTED'">已连接</el-tag>
+                    <el-tag v-else>断开连接</el-tag>
+                  </template>
+                </el-table-column>
+                <el-table-column prop="connectionMode" label="连接模式" width="80">
+                  <template #default="scope">
+                    <el-tag v-if="scope.row.connectionMode==='UTP'" type="success">UTP</el-tag>
+                    <el-tag v-if="scope.row.connectionMode==='TCP'" type="warn">TCP</el-tag>
+                  </template>
+                </el-table-column>
+                <el-table-column prop="connectionMode" label="E" width="40">
+                  <template #default="scope">
+                    <el-tag v-if="scope.row.encrypted" type="success">是</el-tag>
+                    <el-tag v-else type="warn">否</el-tag>
+                  </template>
+                </el-table-column>
+
+                <el-table-column prop="connectionMode" label="Peer状态" width="120">
+                  <template #default="scope">
+                    <template v-if="scope.row.peerSessionStatus">
+                      <el-tag v-if="scope.row.peerSessionStatus.isChoked" type="success">choked</el-tag>
+                      <el-tag v-else type="warn">unchoke</el-tag>
+                      <el-tag v-if="scope.row.peerSessionStatus.isInterested" type="success">interested</el-tag>
+                      <el-tag v-else type="warn">not interested</el-tag>
+                    </template>
+                  </template>
+                </el-table-column>
+
+                <el-table-column prop="connectionMode" label="本地状态" width="120">
+                  <template #default="scope">
+
+                    <template v-if="scope.row.mySessionStatus">
+                      <el-tag v-if="scope.row.mySessionStatus.isChoked" type="success">choked</el-tag>
+                      <el-tag v-else type="warn">unchoke</el-tag>
+                      <el-tag v-if="scope.row.mySessionStatus.isInterested" type="success">interested</el-tag>
+                      <el-tag v-else type="warn">not interested</el-tag>
+                    </template>
+
                   </template>
                 </el-table-column>
                 <el-table-column prop="download" label="已下载" width="120">
@@ -150,15 +183,38 @@ export default {
   watch: {
     visible() {
       if (this.visible) {
+        this.$pageEvent.$on("downloadTaskPeer", this.downloadTaskPeerUpdate)
         this.init();
+      } else {
+        console.debug("卸载监听")
+        this.$pageEvent.$off("downloadTaskPeer", this.downloadTaskPeerUpdate);
+
       }
     },
   },
   created() {
   },
+  beforeDestroy() {
+  },
   mounted() {
   },
+
   methods: {
+    downloadTaskPeerUpdate(item) {
+      // console.log("downloadTaskPeer is ", item)
+      if (item.infoHash !== this.infoHash) {
+        return;
+      }
+
+      let peer = this.peersList.find(v => v.ip === item.ip);
+
+      if (!peer) {
+        this.peersList.push(item)
+      } else {
+        Object.assign(peer, item);
+      }
+
+    },
     async init() {
       this.inited = false
 
@@ -168,18 +224,19 @@ export default {
       })).data;
       console.log("res is ", res)
       this.downloadTaskFileList = res.fileList
+      this.infoHash = res.infoHash;
       // 格式化数据（适配表格展示）
-      this.peersList = res.peerList.map(item => ({
+      this.peersList = res.peerList/*.map(item => ({
         ip: item.ip,
         port: item.port,
-        status: item.connected ? 'connected' : 'connecting',
+        // status: item.connected ? 'connected' : 'connecting',
         downloadSpeed: item.downloadSpeed || 0,
         uploadSpeed: item.uploadSpeed || 0,
         download: item.download || 0,
         upload: item.upload || 0,
         progress: item.progress || 0,
         country: item.country || '未知'
-      }));
+      }));*/
       this.inited = true
 
     },

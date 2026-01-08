@@ -8,6 +8,7 @@ import com.qihong.model.enums.MessageEventEnum;
 import com.qihong.model.enums.MovieScraperTypeEnum;
 import com.qihong.model.vo.*;
 import com.qihong.websocket.WebsocketService;
+import com.torrent4j.model.PeerInfo;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -102,6 +103,13 @@ public class MessageService {
         this.sendMessage(new MessageVO()
                 .setEvent(MessageEventEnum.DownloadTask)
                 .setPayload(downloadTasks));
+    }
+
+    public void noticeDownloadTaskPeerStatus(PeerInfo peerInfo) {
+        this.sendMessage(new MessageVO()
+                .setEvent(MessageEventEnum.DownloadTaskPeer)
+                .setPayload(peerInfo));
+
     }
 
     /**

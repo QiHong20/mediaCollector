@@ -631,6 +631,7 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
                 currentTaskInfoVO.setProgress(torrentHandle.progress());
             }
         }
+        currentTaskInfoVO.setInfoHash(downloadTasks.getInfoHash());
 
         return currentTaskInfoVO;
 

@@ -97,8 +97,8 @@ public class DownloadEventService implements TaskManagerListener {
 
             } else if (event instanceof TorrentSaveResumeDataEvent torrentSaveResumeDataEvent) {
                 this.onTorrentSaveResumeDataEvent(torrentSaveResumeDataEvent);
-
-
+            } else if (event instanceof PeerStatusEvent peerStatusEvent) {
+                this.noticeDownloadTaskPeerChange(peerStatusEvent.getPeer());
             }
         } catch (Exception e) {
             log.error("任务：错误", e);
@@ -348,6 +348,7 @@ public class DownloadEventService implements TaskManagerListener {
         log.debug("任务：{}  PEER_CONNECT:{}", peerHandshakeSuccessEvent.taskName(), peerHandshakeSuccessEvent.endpoint());
         this.refreshPeerNums(peerHandshakeSuccessEvent.handle());
         this.noticeDownloadTaskDownloadingStatus(peerHandshakeSuccessEvent.handle());
+        this.noticeDownloadTaskPeerChange(peerHandshakeSuccessEvent.getPeer());
     }
 
     private void onPeerDisconnectedEvent(PeerDisconnectedEvent peerDisconnectedEvent) {
@@ -360,12 +361,13 @@ public class DownloadEventService implements TaskManagerListener {
         log.debug("任务：{}  PEER_DISCONNECTED :{}", torrentName, peerDisconnectedEvent.endpoint());
         this.refreshPeerNums(peerDisconnectedEvent.handle());
         this.noticeDownloadTaskDownloadingStatus(peerDisconnectedEvent.handle());
-        peerDisconnectedEvent.getPeer()
-        this.noticeDownloadTaskPeerChange(peerDisconnectedEvent.handle());
+        this.noticeDownloadTaskPeerChange(peerDisconnectedEvent.getPeer());
 
     }
 
     private void noticeDownloadTaskPeerChange(PeerInfo peerInfo) {
+        messageService.noticeDownloadTaskPeerStatus(peerInfo);
+
     }
 
     private void onTorrentMetadataReceivedEvent(TorrentMetadataReceivedEvent torrentMetadataReceivedEvent) {
