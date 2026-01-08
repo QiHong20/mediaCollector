@@ -24,7 +24,6 @@
 
 <script>
 
-import LibraryMenuItem from './library/LibraryMenuItem'
 import LibraryEdit from './library/LibraryEdit'
 import Login from './Login'
 
@@ -34,7 +33,7 @@ import AppDrawer from "@/views/main/AppDrawer.vue";
 
 export default {
   name: 'landing-page',
-  components: {AppDrawer, LibraryEdit, AppHeader, LibraryMenuItem, Login},
+  components: {AppDrawer, LibraryEdit, AppHeader, Login},
   data() {
     return {
       isCollapse: false,
@@ -60,7 +59,7 @@ export default {
       this.$viewerEvent.$emit("keydown", e);
     };
     document.onwheel = (e) => {
-      console.debug("wheel", this.$playerEvent, e)
+      // console.debug("wheel", this.$playerEvent, e)
       this.$playerEvent.$emit("wheel", e);
       this.$viewerEvent.$emit("wheel", e);
     };
