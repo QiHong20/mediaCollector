@@ -35,26 +35,21 @@ import VueViewer from 'v-viewer'
 import {CartoonEventBus, PageEventBus, PlayerEventBus} from './utils/ComponentEventBus';
 
 import 'xe-utils'
-import VXETable from 'vxe-table'
 
+import VxeUIBase from 'vxe-pc-ui'
+import 'vxe-pc-ui/es/style.css'
+
+import VxeUITable from 'vxe-table'
+import 'vxe-table/es/style.css'
 import './assets/font/iconfont.css'
 
 import VueVirtualScroller from 'vue-virtual-scroller'
 
+Vue.use(VxeUIBase)
+Vue.use(VxeUITable)
+
 Vue.use(VueVirtualScroller)
-// import 'vxe-table/lib/style.css'
-VXETable.setup({
-    pager: {
-        size: null,
-        autoHidden: false,
-        perfect: true,
-        pageSize: 10,
-        pagerCount: 7,
-        pageSizes: [10, 15, 20, 50, 100],
-        layouts: ['PrevJump', 'PrevPage', 'Jump', 'PageCount', 'NextPage', 'NextJump', 'Sizes', 'Total']
-    },
-})
-Vue.use(VXETable)
+
 
 Vue.use(VueViewer, {
     defaultOptions: {

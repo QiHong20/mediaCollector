@@ -10,7 +10,7 @@
         <el-button type="primary" @click="search">查询</el-button>
       </el-form-item>
     </el-form>
-    <vxe-grid ref="table" v-bind="gridOptions"></vxe-grid>
+    <vxe-grid ref="table" v-bind="gridOptions" @page-change="pageChangeEvent"></vxe-grid>
   </div>
 </template>
 
@@ -24,38 +24,25 @@ export default {
       loading: false,
       where: {},
       libraryOptions: [],
+
       gridOptions: {
         border: true,
+        stripe: true,
+        loading: false,
         resizable: true,
         // height: 530,
         rowId: 'id',
         pagerConfig: {
           // 默认每页大小
-          pageSize: 10
+          pageSize: 10,
+          total: 0,
+          currentPage: 1,
         },
         checkboxConfig: {
           // 设置复选框支持分页勾选，需要设置 rowId 行数据主键
           reserve: true
         },
-        proxyConfig: {
-          seq: false, // 启用动态序号代理（分页之后索引自动计算为当前页的起始序号）
-          props: {
-            // 自定义响应结果读取的字段，例如返回结果为：{result: [], page: {total: 10}}
-            result: 'data.records',
-            total: 'data.total'
-          },
-          ajax: {
-            // 接收 Promise
-            query: ({page}) => {
-              return this.$http.post("/baiduyun/log/list", {
-                pageSize: page.pageSize,
-                page: page.currentPage, ...this.where
-              })
-            }
-          }
-        },
         columns: [
-
           {field: 'localPath', title: '本地路径', showOverflow: "tooltip"},
           {field: 'oldRemotePath', title: '原远程路径', showOverflow: "tooltip"},
           {field: 'remotePath', title: '远程路径', showOverflow: "tooltip"},
@@ -70,18 +57,33 @@ export default {
     // this.checkChartData()
     let res = await this.$http.get('/baiduyun/library/list');
     this.libraryOptions = res.data;
+    this.loadList();
   },
   async created() {
-    this.loading = true;
-    this.loading = false;
 
   },
-  destroyed() {
 
+  destroyed() {
   },
   methods: {
+    async loadList() {
+      this.gridOptions.loading = true;
+      let data = (await this.$http.post("/baiduyun/log/list", {
+        pageSize: this.gridOptions.pagerConfig.pageSize,
+        page: this.gridOptions.pagerConfig.currentPage, ...this.where
+      })).data
+      console.log("data", data);
+      this.gridOptions.data = data.records;
+      this.gridOptions.pagerConfig.total = data.total;
+      this.gridOptions.loading = false;
+    },
+    pageChangeEvent(page) {
+      console.log("page", page);
+      this.gridOptions.pagerConfig.currentPage = page.currentPage;
+      this.loadList()
+    },
     search() {
-      this.$refs.table.commitProxy("reload");
+      this.loadList()
     },
   },
   computed: {},

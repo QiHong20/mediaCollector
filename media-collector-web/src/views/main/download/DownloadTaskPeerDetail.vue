@@ -16,7 +16,7 @@
           <!-- 空状态 -->
           <el-empty v-if="interactionLogList.length<=0" description="暂无Peers节点交互数据"/>
 
-          <!-- 列表展示 -->
+          列表展示
           <el-table
               :data="interactionLogList"
               border
@@ -33,8 +33,11 @@
               </template>
             </el-table-column>
             <el-table-column prop="timestamp" label="时间" min-width="120"/>
+            <el-table-column prop="requestingPieceCount" label="请求中" min-width="120"/>
 
           </el-table>
+
+          <!--          <vxe-grid ref="table" v-bind="gridOptions"></vxe-grid>-->
         </div>
       </template>
     </div>
@@ -65,7 +68,36 @@ export default {
       activeTab: 'basic', // 默认选中基本信息标签
       // 新增：Peers 相关
       peersLoading: false,
-      peersList: [] // Peers 列表数据
+      peersList: [], // Peers 列表数据,
+      gridOptions: {
+        border: true,
+        resizable: true,
+        loading: false,
+        height: 530,
+        rowId: 'id',
+        checkboxConfig: {
+          // 设置复选框支持分页勾选，需要设置 rowId 行数据主键
+          reserve: true
+        },
+        pagerConfig: {
+          // 默认每页大小
+          pageSize: 99999999,
+          total: 0,
+          currentPage: 1,
+        },
+        columns: [
+          {field: 'messageType', title: '类型', showOverflow: "tooltip"},
+          {field: 'desc', title: '详情', showOverflow: "tooltip"},
+          {field: 'incoming', title: '方向', showOverflow: "tooltip"},
+          {field: 'timestamp', title: '时间', showOverflow: "tooltip"},
+          // {
+          //   field: 'viewedSeconds',
+          //   title: '观看时长',
+          //   showOverflow: "tooltip",
+          //   formatter: ({cellValue}) => secondToTimePretty(cellValue)
+          // },
+        ]
+      }
     };
   },
   computed: {
@@ -115,6 +147,7 @@ export default {
       })).data;
       console.log("showInteractionLog", res)
       this.interactionLogList = res;
+      this.gridOptions.data = res
       this.inited = true
 
     },

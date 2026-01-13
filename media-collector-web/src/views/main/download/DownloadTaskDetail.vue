@@ -64,8 +64,7 @@
               >
                 <el-table-column prop="ip" label="节点IP" min-width="120"/>
                 <el-table-column prop="port" label="端口" width="60"/>
-                <el-table-column prop="name" label="客户端" width="120"/>
-                <el-table-column prop="source" label="来源" width="60"/>
+
                 <el-table-column prop="state" label="状态" width="80">
                   <template #default="scope">
                     <el-tag v-if="scope.row.state==='CONNECTED'">已连接</el-tag>
@@ -108,6 +107,8 @@
 
                   </template>
                 </el-table-column>
+                <el-table-column prop="requestingPieceCount" label="请求中数量" width="60"/>
+
                 <el-table-column prop="download" label="已下载" width="100">
                   <template #default="scope">
                     {{ byteAmountToPretty(scope.row.download) }}
@@ -133,6 +134,108 @@
                     <el-progress :percentage="Math.floor(scope.row.progress*100)" :stroke-width="8"/>
                   </template>
                 </el-table-column>
+                <el-table-column prop="name" label="客户端" width="120"/>
+                <el-table-column prop="source" label="来源" width="60"/>
+                <el-table-column prop="country" label="节点地区" width="100"/>
+
+              </el-table>
+            </div>
+          </template>
+        </el-tab-pane>
+
+
+        <el-tab-pane label="所有Peers 节点" name="allPeers">
+          <!-- 加载状态 -->
+          <el-skeleton v-if="peersLoading" :rows="8" animated/>
+
+          <!-- Peers 列表 -->
+          <template v-else>
+            <div style="padding: 8px 0;">
+              <!-- 空状态 -->
+              <el-empty v-if="peersList.length<=0" description="暂无Peers节点数据"/>
+
+              <!-- 列表展示 -->
+              <el-table
+                  :data="peersList"
+                  border
+                  :loading="peersLoading"
+                  style="width: 100%;"
+                  :max-height="isSmallScreen ? 300 : 400"
+              >
+                <el-table-column prop="ip" label="节点IP" min-width="120"/>
+                <el-table-column prop="port" label="端口" width="60"/>
+
+                <el-table-column prop="state" label="状态" width="80">
+                  <template #default="scope">
+                    <el-tag v-if="scope.row.state==='CONNECTED'">已连接</el-tag>
+                    <el-tag v-else>断开连接</el-tag>
+                  </template>
+                </el-table-column>
+                <el-table-column prop="progress" label="进度" width="120">
+                  <template #default="scope">
+                    <el-button slot="reference" @click="showInteractionLog(scope.row)">交互记录</el-button>
+                  </template>
+                </el-table-column>
+                <el-table-column prop="connectionMode" label="连接模式" width="80">
+                  <template #default="scope">
+                    <el-tag v-if="scope.row.connectionMode==='UTP'" type="success">UTP</el-tag>
+                    <el-tag v-if="scope.row.connectionMode==='TCP'" type="warn">TCP</el-tag>
+                    <el-tag v-if="scope.row.encrypted" type="error">E</el-tag>
+                  </template>
+                </el-table-column>
+
+                <el-table-column prop="connectionMode" label="Peer状态" width="120">
+                  <template #default="scope">
+                    <template v-if="scope.row.peerSessionStatus">
+                      <el-tag v-if="scope.row.peerSessionStatus.isChoked" type="success">choked</el-tag>
+                      <el-tag v-else type="warn">unchoke</el-tag>
+                      <el-tag v-if="scope.row.peerSessionStatus.isInterested" type="success">interested</el-tag>
+                      <el-tag v-else type="warn">not interested</el-tag>
+                    </template>
+                  </template>
+                </el-table-column>
+
+                <el-table-column prop="connectionMode" label="本地状态" width="120">
+                  <template #default="scope">
+
+                    <template v-if="scope.row.mySessionStatus">
+                      <el-tag v-if="scope.row.mySessionStatus.isChoked" type="success">choked</el-tag>
+                      <el-tag v-else type="warn">unchoke</el-tag>
+                      <el-tag v-if="scope.row.mySessionStatus.isInterested" type="success">interested</el-tag>
+                      <el-tag v-else type="warn">not interested</el-tag>
+                    </template>
+
+                  </template>
+                </el-table-column>
+                <el-table-column prop="requestingPieceCount" label="请求中数量" width="60"/>
+
+                <el-table-column prop="download" label="已下载" width="100">
+                  <template #default="scope">
+                    {{ byteAmountToPretty(scope.row.download) }}
+                  </template>
+                </el-table-column>
+                <el-table-column prop="upload" label="已上传" width="100">
+                  <template #default="scope">
+                    {{ byteAmountToPretty(scope.row.upload) }}
+                  </template>
+                </el-table-column>
+                <el-table-column prop="downloadSpeed" label="下载速度" width="100">
+                  <template #default="scope">
+                    {{ byteAmountToPretty(scope.row.downloadSpeed) + '/s' }}
+                  </template>
+                </el-table-column>
+                <el-table-column prop="uploadSpeed" label="上传速度" width="100">
+                  <template #default="scope">
+                    {{ byteAmountToPretty(scope.row.uploadSpeed) + '/s' }}
+                  </template>
+                </el-table-column>
+                <el-table-column prop="progress" label="进度" width="100">
+                  <template #default="scope">
+                    <el-progress :percentage="Math.floor(scope.row.progress*100)" :stroke-width="8"/>
+                  </template>
+                </el-table-column>
+                <el-table-column prop="name" label="客户端" width="120"/>
+                <el-table-column prop="source" label="来源" width="60"/>
                 <el-table-column prop="country" label="节点地区" width="100"/>
 
               </el-table>
@@ -195,6 +298,35 @@ export default {
 
       }
     },
+    async activeTab(newVal, oldVal) {
+      if (newVal === 'peers') {
+        this.inited = false
+
+        //获取下载任务文件信息
+        let res = (await this.$http.post("/downloadTask/taskInfo", {
+          taskId: this.downloadTaskId, needPeers: true
+        })).data;
+        console.log("res is ", res)
+        this.downloadTaskFileList = res.fileList
+        this.infoHash = res.infoHash;
+        // 格式化数据（适配表格展示）
+        this.peersList = res.peerList
+        this.inited = true
+      } else if (newVal === 'allPeers') {
+        this.inited = false
+
+        //获取下载任务文件信息
+        let res = (await this.$http.post("/downloadTask/taskInfo", {
+          taskId: this.downloadTaskId, needAllPeers: true
+        })).data;
+        console.log("res is ", res)
+        this.downloadTaskFileList = res.fileList
+        this.infoHash = res.infoHash;
+        // 格式化数据（适配表格展示）
+        this.peersList = res.peerList
+        this.inited = true
+      }
+    },
   },
   created() {
   },
@@ -227,28 +359,7 @@ export default {
 
     },
     async init() {
-      this.inited = false
 
-      //获取下载任务文件信息
-      let res = (await this.$http.post("/downloadTask/taskInfo", {
-        taskId: this.downloadTaskId, needPeers: true
-      })).data;
-      console.log("res is ", res)
-      this.downloadTaskFileList = res.fileList
-      this.infoHash = res.infoHash;
-      // 格式化数据（适配表格展示）
-      this.peersList = res.peerList/*.map(item => ({
-        ip: item.ip,
-        port: item.port,
-        // status: item.connected ? 'connected' : 'connecting',
-        downloadSpeed: item.downloadSpeed || 0,
-        uploadSpeed: item.uploadSpeed || 0,
-        download: item.download || 0,
-        upload: item.upload || 0,
-        progress: item.progress || 0,
-        country: item.country || '未知'
-      }));*/
-      this.inited = true
 
     },
     // 新增：获取Peers列表数据

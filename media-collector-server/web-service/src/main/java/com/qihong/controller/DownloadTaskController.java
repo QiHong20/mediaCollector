@@ -100,7 +100,11 @@ public class DownloadTaskController extends BaseController {
         List<DownloadTasksFile> downloadTasksFiles = downloadTasksFileService.selectNeedDownloadByTaskId(operateDownloadTaskRequestVO.getTaskId());
         currentTaskInfoVO.setFileList(downloadTasksFiles.stream().map(CurrentTaskInfoVO.DownloadTaskFileInfoVO::from).toList());
 
-        if (operateDownloadTaskRequestVO.getNeedPeers()) {
+        if (operateDownloadTaskRequestVO.getNeedAllPeers()) {
+
+            TorrentHandle torrentHandle = downloadTasksService.getTorrentHandle(operateDownloadTaskRequestVO.getTaskId());
+            currentTaskInfoVO.setPeerList(torrentHandle.getPeers());
+        } else if (operateDownloadTaskRequestVO.getNeedPeers()) {
 
             TorrentHandle torrentHandle = downloadTasksService.getTorrentHandle(operateDownloadTaskRequestVO.getTaskId());
             currentTaskInfoVO.setPeerList(torrentHandle.getActivePeers());
@@ -126,12 +130,19 @@ public class DownloadTaskController extends BaseController {
         private String desc;
         private Date timestamp;
 
+        private String connectionMode;
+        private boolean isEncrypted;
+        private Integer requestingPieceCount;
+
         public static InteractionLogItemVO from(InteractionLogItem interactionLogItem) {
             InteractionLogItemVO interactionLogItemVO = new InteractionLogItemVO();
             interactionLogItemVO.setMessageType(interactionLogItem.getMessageType().name());
             interactionLogItemVO.setIncoming(interactionLogItem.isIncoming());
             interactionLogItemVO.setTimestamp(new Date(interactionLogItem.getTimestamp()));
             interactionLogItemVO.setDesc(interactionLogItem.getDesc());
+            interactionLogItemVO.setConnectionMode(interactionLogItem.getConnectionMode().name());
+            interactionLogItemVO.setEncrypted(interactionLogItem.isEncrypted());
+            interactionLogItemVO.setRequestingPieceCount(interactionLogItem.getRequestingPieceCount());
             return interactionLogItemVO;
         }
     }

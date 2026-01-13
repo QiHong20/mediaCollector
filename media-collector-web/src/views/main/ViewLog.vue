@@ -3,7 +3,7 @@
     <header-container>
     </header-container>
     <div style="flex-grow: 1;overflow:auto;padding: 20px">
-      <vxe-grid ref="table" v-bind="gridOptions"></vxe-grid>
+      <vxe-grid ref="table" v-bind="gridOptions" @page-change="pageChangeEvent"></vxe-grid>
     </div>
   </div>
 </template>
@@ -52,37 +52,18 @@ export default {
       gridOptions: {
         border: true,
         resizable: true,
+        loading: false,
         // height: 530,
         rowId: 'id',
-        pagerConfig: {
-          // 默认每页大小
-          pageSize: 99999999
-        },
         checkboxConfig: {
           // 设置复选框支持分页勾选，需要设置 rowId 行数据主键
           reserve: true
         },
-        proxyConfig: {
-          seq: false, // 启用动态序号代理（分页之后索引自动计算为当前页的起始序号）
-          props: {
-            // 自定义响应结果读取的字段，例如返回结果为：{result: [], page: {total: 10}}
-            result: 'data.data',
-            total: 'data.total'
-          },
-          ajax: {
-            // 接收 Promise
-            query: ({page}) => {
-              return this.$http.post("/viewLog/page", {
-                page: 1, pageSize: 99999999,
-                movieId: this.movieId,
-                tvId: this.tvId,
-                cartoonId: this.cartoonId,
-                tvSeasonId: this.tvSeasonId,
-                tvEpisodeId: this.tvEpisodeId,
-                movieFileId: this.movieFileId,
-              })
-            }
-          }
+        pagerConfig: {
+          // 默认每页大小
+          pageSize: 99999999,
+          total: 0,
+          currentPage: 1,
         },
         columns: [
           {field: 'username', title: '用户', showOverflow: "tooltip"},
@@ -97,10 +78,6 @@ export default {
             showOverflow: "tooltip",
             formatter: ({cellValue}) => secondToTimePretty(cellValue)
           },
-          // {field: 'remotePath', title: '远程路径', showOverflow: "tooltip"},
-          // {field: 'fileSize', title: '文件大小', formatter: ({cellValue}) => byteAmountToPretty(cellValue), width: 100},
-          // {field: 'type', title: '操作类型', formatter: ({cellValue}) => cellValue === 1 ? "新增" : "移动", width: 60},
-          // {field: 'createTime', title: '操作时间', width: 150}
         ]
       }
     }
@@ -115,8 +92,30 @@ export default {
     this.init()
   },
   methods: {
+    async loadList() {
+      this.gridOptions.loading = true;
+      let data = (await this.$http.post("/viewLog/page", {
+        page: 1, pageSize: 99999999,
+        movieId: this.movieId,
+        tvId: this.tvId,
+        cartoonId: this.cartoonId,
+        tvSeasonId: this.tvSeasonId,
+        tvEpisodeId: this.tvEpisodeId,
+        movieFileId: this.movieFileId,
+      })).data
+      console.log("======list", data);
+      this.gridOptions.data = data.data;
+      // this.gridOptions.data = [{username: "admin", startTime: "2023-08-01 00:00:00", endTime: "2023-08-01 00:01:00", platform: "PC", deviceName: "Windows", os: "Windows 10", viewedSeconds: 60}]
+      this.gridOptions.pagerConfig.total = data.total;
+      this.gridOptions.loading = false;
+    },
+    pageChangeEvent(page) {
+      console.log("page", page);
+      this.gridOptions.pagerConfig.currentPage = page.currentPage;
+      this.loadList()
+    },
     init() {
-
+      this.loadList();
     },
     search(type) {
       this.type = type;
