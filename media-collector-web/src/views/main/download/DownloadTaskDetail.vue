@@ -64,6 +64,8 @@
               >
                 <el-table-column prop="ip" label="节点IP" min-width="120"/>
                 <el-table-column prop="port" label="端口" width="60"/>
+                <el-table-column prop="name" label="客户端" width="120"/>
+                <el-table-column prop="source" label="来源" width="60"/>
                 <el-table-column prop="state" label="状态" width="80">
                   <template #default="scope">
                     <el-tag v-if="scope.row.state==='CONNECTED'">已连接</el-tag>
