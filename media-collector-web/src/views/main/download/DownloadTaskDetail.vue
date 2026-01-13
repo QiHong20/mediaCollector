@@ -71,6 +71,9 @@
                     <el-tag v-else>断开连接</el-tag>
                   </template>
                 </el-table-column>
+
+                <el-table-column prop="role" label="角色" width="80">
+                </el-table-column>
                 <el-table-column prop="progress" label="进度" width="120">
                   <template #default="scope">
                     <el-button slot="reference" @click="showInteractionLog(scope.row)">交互记录</el-button>
