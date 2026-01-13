@@ -63,23 +63,23 @@
                   :max-height="isSmallScreen ? 300 : 400"
               >
                 <el-table-column prop="ip" label="节点IP" min-width="120"/>
-                <el-table-column prop="port" label="端口" width="80"/>
+                <el-table-column prop="port" label="端口" width="60"/>
                 <el-table-column prop="state" label="状态" width="80">
                   <template #default="scope">
                     <el-tag v-if="scope.row.state==='CONNECTED'">已连接</el-tag>
                     <el-tag v-else>断开连接</el-tag>
                   </template>
                 </el-table-column>
+                <el-table-column prop="progress" label="进度" width="120">
+                  <template #default="scope">
+                    <el-button slot="reference" @click="showInteractionLog(scope.row)">交互记录</el-button>
+                  </template>
+                </el-table-column>
                 <el-table-column prop="connectionMode" label="连接模式" width="80">
                   <template #default="scope">
                     <el-tag v-if="scope.row.connectionMode==='UTP'" type="success">UTP</el-tag>
                     <el-tag v-if="scope.row.connectionMode==='TCP'" type="warn">TCP</el-tag>
-                  </template>
-                </el-table-column>
-                <el-table-column prop="connectionMode" label="E" width="40">
-                  <template #default="scope">
-                    <el-tag v-if="scope.row.encrypted" type="success">是</el-tag>
-                    <el-tag v-else type="warn">否</el-tag>
+                    <el-tag v-if="scope.row.encrypted" type="error">E</el-tag>
                   </template>
                 </el-table-column>
 
@@ -106,32 +106,33 @@
 
                   </template>
                 </el-table-column>
-                <el-table-column prop="download" label="已下载" width="120">
+                <el-table-column prop="download" label="已下载" width="100">
                   <template #default="scope">
                     {{ byteAmountToPretty(scope.row.download) }}
                   </template>
                 </el-table-column>
-                <el-table-column prop="upload" label="已上传" width="120">
+                <el-table-column prop="upload" label="已上传" width="100">
                   <template #default="scope">
                     {{ byteAmountToPretty(scope.row.upload) }}
                   </template>
                 </el-table-column>
-                <el-table-column prop="downloadSpeed" label="下载速度" width="120">
+                <el-table-column prop="downloadSpeed" label="下载速度" width="100">
                   <template #default="scope">
                     {{ byteAmountToPretty(scope.row.downloadSpeed) + '/s' }}
                   </template>
                 </el-table-column>
-                <el-table-column prop="uploadSpeed" label="上传速度" width="120">
+                <el-table-column prop="uploadSpeed" label="上传速度" width="100">
                   <template #default="scope">
                     {{ byteAmountToPretty(scope.row.uploadSpeed) + '/s' }}
                   </template>
                 </el-table-column>
-                <el-table-column prop="progress" label="进度" width="120">
+                <el-table-column prop="progress" label="进度" width="100">
                   <template #default="scope">
                     <el-progress :percentage="Math.floor(scope.row.progress*100)" :stroke-width="8"/>
                   </template>
                 </el-table-column>
                 <el-table-column prop="country" label="节点地区" width="100"/>
+
               </el-table>
             </div>
           </template>
@@ -156,6 +157,7 @@ export default {
       downloadLoading: false,
       saveLoading: false,
       downloadTaskFileList: [],
+      interactionLogList: [],
       defaultCheckedKeys: [],
       checkedFile: [],
 
@@ -200,13 +202,20 @@ export default {
   },
 
   methods: {
+    async showInteractionLog(item) {
+      console.log("showInteractionLog", item)
+      this.$store.dispatch("downloadTaskPeerDetail/show", {
+        downloadTaskId: this.downloadTaskId, ip: item.ip, port:
+        item.port
+      })
+    },
     downloadTaskPeerUpdate(item) {
       // console.log("downloadTaskPeer is ", item)
       if (item.infoHash !== this.infoHash) {
         return;
       }
 
-      let peer = this.peersList.find(v => v.ip === item.ip);
+      let peer = this.peersList.find(v => v.ip === item.ip && v.port === item.port);
 
       if (!peer) {
         this.peersList.push(item)

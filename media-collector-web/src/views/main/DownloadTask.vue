@@ -31,6 +31,7 @@
     <download-task-file-select/>
     <download-task-add/>
     <download-task-detail/>
+    <download-task-peer-detail/>
     <download-task-setting/>
   </div>
 </template>
@@ -43,6 +44,7 @@ import DownloadTaskItem from "@/views/main/download/DownloadTaskItem.vue";
 import DownloadTaskFileSelect from "@/views/main/download/DownloadTaskFileSelect.vue";
 import DownloadTaskAdd from "@/views/main/download/DownloadTaskAdd.vue";
 import DownloadTaskDetail from "@/views/main/download/DownloadTaskDetail.vue";
+import DownloadTaskPeerDetail from "@/views/main/download/DownloadTaskPeerDetail.vue";
 import DownloadTaskSetting from "@/views/main/download/DownloadTaskSetting.vue";
 
 export default {
@@ -54,6 +56,7 @@ export default {
     DownloadTaskFileSelect,
     DownloadTaskItem,
     CustomVirtualScroller,
+    DownloadTaskPeerDetail,
   },
   props: {},
   computed: {

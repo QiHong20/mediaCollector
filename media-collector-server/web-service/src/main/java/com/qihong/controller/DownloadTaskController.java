@@ -7,7 +7,10 @@ import com.qihong.service.DownloadTasksFileService;
 import com.qihong.service.DownloadTasksService;
 import com.qihong.service.impl.DownloadEventService;
 import com.qihong.utils.BeanUtils;
+import com.torrent4j.model.InteractionLogItem;
 import com.torrent4j.model.TorrentHandle;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -19,6 +22,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.Date;
 import java.util.List;
 
 @RestController
@@ -78,7 +82,6 @@ public class DownloadTaskController extends BaseController {
     }
 
 
-
     @PostMapping("add")
     public Result<Void> addTask(@RequestBody @Validated AddDownloadTaskRequestVO addDownloadTaskRequestVO) {
         if (StringUtils.contains(addDownloadTaskRequestVO.getUrl(), "magnet")) {
@@ -100,9 +103,44 @@ public class DownloadTaskController extends BaseController {
         if (operateDownloadTaskRequestVO.getNeedPeers()) {
 
             TorrentHandle torrentHandle = downloadTasksService.getTorrentHandle(operateDownloadTaskRequestVO.getTaskId());
-            currentTaskInfoVO.setPeerList(torrentHandle.getPeers());
+            currentTaskInfoVO.setPeerList(torrentHandle.getActivePeers());
         }
         return success(currentTaskInfoVO);
+    }
+
+    @Data
+    public static class PeerInteractionRequestVO {
+        @NotNull
+        private Long taskId;
+
+        @NotEmpty
+        private String ip;
+        @NotNull
+        private Integer port;
+    }
+
+    @Data
+    public static class InteractionLogItemVO {
+        private String messageType;
+        private boolean incoming;
+        private String desc;
+        private Date timestamp;
+
+        public static InteractionLogItemVO from(InteractionLogItem interactionLogItem) {
+            InteractionLogItemVO interactionLogItemVO = new InteractionLogItemVO();
+            interactionLogItemVO.setMessageType(interactionLogItem.getMessageType().name());
+            interactionLogItemVO.setIncoming(interactionLogItem.isIncoming());
+            interactionLogItemVO.setTimestamp(new Date(interactionLogItem.getTimestamp()));
+            interactionLogItemVO.setDesc(interactionLogItem.getDesc());
+            return interactionLogItemVO;
+        }
+    }
+
+    @PostMapping("peerInteraction")
+    public Result<List<InteractionLogItemVO>> peerInteraction(@RequestBody @Validated PeerInteractionRequestVO operateDownloadTaskRequestVO) {
+        TorrentHandle torrentHandle = downloadTasksService.getTorrentHandle(operateDownloadTaskRequestVO.getTaskId());
+        List<InteractionLogItem> interactionLog = torrentHandle.getInteractionLog(operateDownloadTaskRequestVO.getIp(), operateDownloadTaskRequestVO.getPort());
+        return success(interactionLog.stream().map(InteractionLogItemVO::from).toList());
     }
 
 

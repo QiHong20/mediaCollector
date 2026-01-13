@@ -12,6 +12,7 @@ const getters = {
     downloadTaskFileSelect: state => state.downloadTaskFileSelect,
     downloadTaskAdd: state => state.downloadTaskAdd,
     downloadTaskDetail: state => state.downloadTaskDetail,
+    downloadTaskPeerDetail: state => state.downloadTaskPeerDetail,
     downloadTaskSetting: state => state.downloadTaskSetting,
     actorEdit: state => state.actorEdit,
     tvEpisodeEdit: state => state.tvEpisodeEdit,

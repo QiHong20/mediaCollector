@@ -100,6 +100,7 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
     @Override
     public void run(ApplicationArguments args) throws Exception {
         taskManager = new TaskManager(13131);
+        taskManager.getTaskManagerConfig().setEnableSavePeerInteractionLog(true);
         taskManager.addListener(downloadEventService);
 //        taskManager.setConnectionMode(ConnectionMode.TCP);
         enabled = true;
