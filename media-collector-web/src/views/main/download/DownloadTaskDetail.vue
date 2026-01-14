@@ -74,9 +74,9 @@
 
                 <el-table-column prop="role" label="角色" width="80">
                 </el-table-column>
-                <el-table-column prop="progress" label="进度" width="120">
+                <el-table-column prop="progress" label="操作" width="105">
                   <template #default="scope">
-                    <el-button slot="reference" @click="showInteractionLog(scope.row)">交互记录</el-button>
+                    <el-button slot="reference" size="mini" @click="showInteractionLog(scope.row)">交互记录</el-button>
                   </template>
                 </el-table-column>
                 <el-table-column prop="connectionMode" label="连接模式" width="80">
@@ -112,6 +112,11 @@
                 </el-table-column>
                 <el-table-column prop="requestingPieceCount" label="请求中数量" width="60"/>
 
+                <el-table-column prop="peerShareRatio" label="分享率" width="100">
+                  <template #default="scope">
+                    {{ scope.row.peerShareRatio.toFixed(2) }}
+                  </template>
+                </el-table-column>
                 <el-table-column prop="download" label="已下载" width="100">
                   <template #default="scope">
                     {{ byteAmountToPretty(scope.row.download) }}
