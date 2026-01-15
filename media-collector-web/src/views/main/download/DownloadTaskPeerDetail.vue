@@ -25,6 +25,13 @@
               :max-height="isSmallScreen ? 300 : 400"
           >
             <el-table-column prop="messageType" label="类型" min-width="120"/>
+            <el-table-column prop="connectionMode" label="连接模式" width="100">
+              <template #default="scope">
+                <el-tag v-if="scope.row.connectionMode==='UTP'" type="success">UTP</el-tag>
+                <el-tag v-if="scope.row.connectionMode==='TCP'" type="warn">TCP</el-tag>
+                <el-tag v-if="scope.row.encrypted" type="error">E</el-tag>
+              </template>
+            </el-table-column>
             <el-table-column prop="desc" label="详情" min-width="120"/>
             <el-table-column prop="incoming" label="方向" width="100">
               <template #default="scope">
