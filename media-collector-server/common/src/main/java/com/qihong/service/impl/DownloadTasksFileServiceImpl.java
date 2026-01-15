@@ -2,7 +2,9 @@ package com.qihong.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.qihong.model.entity.DownloadTasks;
 import com.qihong.model.entity.DownloadTasksFile;
+import com.qihong.model.enums.MagnetDownloadTaskStatusEnum;
 import com.qihong.model.mapper.DownloadTasksFileMapper;
 import com.qihong.service.DownloadTasksFileService;
 import com.qihong.service.DownloadTasksService;
@@ -13,6 +15,7 @@ import org.springframework.stereotype.Service;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.util.List;
+import java.util.Objects;
 
 /**
  *
@@ -72,7 +75,23 @@ public class DownloadTasksFileServiceImpl extends ServiceImpl<DownloadTasksFileM
                 .eq("status", status));
     }
 
+    @Override
+    public void setFileFinish(String infoHash, int fileIndex) {
+        DownloadTasksFile downloadTasksFile = downloadTasksFileService.getByInfoHashAndIndex(infoHash, fileIndex);
+        if (!Objects.equals(downloadTasksFile.getNeedDownload(), 1)) {
+            return;
+        }
+        DownloadTasksFile downloadTasksFileUpdate = new DownloadTasksFile();
+        downloadTasksFileUpdate.setId(downloadTasksFile.getId());
+        downloadTasksFileUpdate.setStatus(MagnetDownloadTaskStatusEnum.FINISHED.getType());
+        downloadTasksFileService.updateById(downloadTasksFileUpdate);
 
+        DownloadTasks downloadTasksUpdate = new DownloadTasks();
+
+        downloadTasksUpdate.setId(downloadTasksFile.getTaskId());
+        downloadTasksUpdate.setCompleteFileCount(downloadTasksFileService.countByTaskIdAndStatus(downloadTasksFile.getTaskId(), 2));
+        downloadTasksService.updateById(downloadTasksUpdate);
+    }
 }
 
 

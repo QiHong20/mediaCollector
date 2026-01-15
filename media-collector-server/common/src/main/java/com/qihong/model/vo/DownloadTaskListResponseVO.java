@@ -23,6 +23,12 @@ public class DownloadTaskListResponseVO {
     private Integer finished;
 
 
+    /**
+     * 完成的文件数量
+     */
+    private Integer completeFileCount;
+
+
     private Long needDownloadFileSize;
 
     /**
@@ -111,11 +117,6 @@ public class DownloadTaskListResponseVO {
      * 完成时间
      */
     private Date completeTime;
-
-    /**
-     * 完成的文件数量
-     */
-    private Integer completeFileCount;
 
 
     @JsonIgnore

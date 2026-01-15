@@ -25,4 +25,6 @@ public interface DownloadTasksFileService extends IService<DownloadTasksFile> {
     int countByTaskIdAndStatus(Long taskId, Integer status);
 
     List<DownloadTasksFile> selectNeedDownloadByTaskId(Long taskId);
+
+    void setFileFinish(String infoHash, int fileIndex);
 }

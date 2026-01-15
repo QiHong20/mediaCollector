@@ -274,6 +274,7 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
         downloadTasks.setTorrentData(torrentData);
         downloadTasks.setType(1);
         downloadTasks.setTotalSize(metadataInfo.getTotalLength());
+        downloadTasks.setCompleteFileCount(0);
         downloadTasks.setName(metadataInfo.getName());
         downloadTasks.setInfoHash(metadataInfo.getInfoHashHex());
         downloadTasks.setFileCount(addDownloadTaskRequestVO.getFileList().size());
@@ -324,22 +325,22 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
         if (!isEnabled()) {
             throw new RuntimeException("下载服务不可用");
         }
-        DownloadTasks downloadTasks = new DownloadTasks();
-        downloadTasks.setTorrentData(torrentBase64);
-        downloadTasks.setType(1);
+        DownloadTasks downloadTasksPreview = new DownloadTasks();
+        downloadTasksPreview.setTorrentData(torrentBase64);
+        downloadTasksPreview.setType(1);
 
         MetadataInfo metadataInfo = new MetadataInfo(Base64.decodeBase64(torrentBase64));
         if (metadataInfo == null) {
             throw new RuntimeException("未找到该资源信息");
         }
-        downloadTasks.setTotalSize(metadataInfo.totalSize());
-        downloadTasks.setName(metadataInfo.name());
-        downloadTasks.setInfoHash(metadataInfo.getInfoHashHex());
-        downloadTasks.setFileCount(metadataInfo.numFiles());
-        downloadTasks.setPieceAmount(metadataInfo.numPieces());
+        downloadTasksPreview.setTotalSize(metadataInfo.totalSize());
+        downloadTasksPreview.setName(metadataInfo.name());
+        downloadTasksPreview.setInfoHash(metadataInfo.getInfoHashHex());
+        downloadTasksPreview.setFileCount(metadataInfo.numFiles());
+        downloadTasksPreview.setPieceAmount(metadataInfo.numPieces());
         //TODO 优化存储位置
-        downloadTasks.setDownloadPath(getConfig().getDownloadPath());
-        downloadTasks.setPieceLength(metadataInfo.pieceLength());
+        downloadTasksPreview.setDownloadPath(getConfig().getDownloadPath());
+        downloadTasksPreview.setPieceLength(metadataInfo.pieceLength());
         List<DownloadFileInfo> files = new ArrayList<>();
         for (int i = 0; i < metadataInfo.numFiles(); i++) {
             DownloadFileInfo downloadFileInfo = new DownloadFileInfo();
@@ -351,9 +352,9 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
             files.add(downloadFileInfo);
         }
 
-        downloadTasks.setFileList(files);
-        downloadTasks.setTorrentInfo(metadataInfo);
-        return downloadTasks;
+        downloadTasksPreview.setFileList(files);
+        downloadTasksPreview.setTorrentInfo(metadataInfo);
+        return downloadTasksPreview;
 
     }
 
@@ -362,28 +363,28 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
         if (!isEnabled()) {
             throw new RuntimeException("下载服务不可用");
         }
-        DownloadTasks downloadTasks = new DownloadTasks();
+        DownloadTasks downloadTasksPreview = new DownloadTasks();
         DownloadTasks downloadTasksDb = downloadTasksService.getByMagnetUrl(magnetUrl);
         if (downloadTasksDb != null) {
-            downloadTasks.setId(downloadTasksDb.getId());
+            downloadTasksPreview.setId(downloadTasksDb.getId());
         }
 
 
-        downloadTasks.setMagnetUrl(magnetUrl);
-        downloadTasks.setType(1);
+        downloadTasksPreview.setMagnetUrl(magnetUrl);
+        downloadTasksPreview.setType(1);
 
         MetadataInfo metadataInfo = taskManager.fetchMagnet(magnetUrl, 30);
         if (metadataInfo == null) {
             throw new RuntimeException("未找到该资源信息");
         }
-        downloadTasks.setTotalSize(metadataInfo.totalSize());
-        downloadTasks.setName(metadataInfo.name());
-        downloadTasks.setInfoHash(metadataInfo.getInfoHashHex());
-        downloadTasks.setFileCount(metadataInfo.numFiles());
-        downloadTasks.setPieceAmount(metadataInfo.numPieces());
+        downloadTasksPreview.setTotalSize(metadataInfo.totalSize());
+        downloadTasksPreview.setName(metadataInfo.name());
+        downloadTasksPreview.setInfoHash(metadataInfo.getInfoHashHex());
+        downloadTasksPreview.setFileCount(metadataInfo.numFiles());
+        downloadTasksPreview.setPieceAmount(metadataInfo.numPieces());
         //TODO 优化存储位置
-        downloadTasks.setDownloadPath(getConfig().getDownloadPath());
-        downloadTasks.setPieceLength(metadataInfo.pieceLength());
+        downloadTasksPreview.setDownloadPath(getConfig().getDownloadPath());
+        downloadTasksPreview.setPieceLength(metadataInfo.pieceLength());
         List<DownloadFileInfo> files = new ArrayList<>();
         for (int i = 0; i < metadataInfo.numFiles(); i++) {
             DownloadFileInfo downloadFileInfo = new DownloadFileInfo();
@@ -395,9 +396,9 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
             files.add(downloadFileInfo);
         }
 
-        downloadTasks.setFileList(files);
-        downloadTasks.setTorrentInfo(metadataInfo);
-        return downloadTasks;
+        downloadTasksPreview.setFileList(files);
+        downloadTasksPreview.setTorrentInfo(metadataInfo);
+        return downloadTasksPreview;
     }
 
     /**
