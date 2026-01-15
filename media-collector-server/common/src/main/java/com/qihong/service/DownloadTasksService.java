@@ -23,9 +23,13 @@ public interface DownloadTasksService extends IService<DownloadTasks> {
 
     DownloadTasksServiceImpl.DownloadTasksConfigVO getConfig();
 
+    DownloadTasks addTorrent(AddDownloadTaskRequestVO addDownloadTaskRequestVO);
+
     DownloadTasks addMagnet(AddDownloadTaskRequestVO addDownloadTaskRequestVO);
 
     DownloadTasks magnetInfo(String magnetUrl);
+
+    DownloadTasks torrentInfo(String torrentBase64);
 
     void startSeed(Long id);
 

@@ -20,6 +20,19 @@
             立即下载
           </el-button>
         </el-row>
+        <el-row>
+          <div style="flex-grow: 0;margin-bottom: 10px">
+            <el-upload
+                class="upload-file"
+                drag
+                multiple
+                action="''"
+                :http-request="downloadTorrent">
+              <i class="el-icon-upload"></i>
+              <div class="el-upload__text">将种子文件拖到此处，或<em>点击上传</em></div>
+            </el-upload>
+          </div>
+        </el-row>
       </div>
     </template>
     <template v-else>
@@ -56,6 +69,8 @@
             下载
           </el-button>
         </el-row>
+
+
       </div>
     </template>
 
@@ -78,6 +93,7 @@ export default {
       downloadLoading: false,
       url: "",
       saveLoading: false,
+      base64: null,
       downloadTaskFileList: [],
       defaultCheckedKeys: [],
       checkedFile: [],
@@ -131,6 +147,34 @@ export default {
         }
       }
     },
+    async downloadTorrent(option) {
+      // 用户上传torrent，转成base64,调用downloadTask/info
+
+      this.url = null;
+      let file = option.file
+      // file 转成base64
+      this.base64 = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          // 提取纯 base64 字符串（去掉 data:...;base64, 前缀）
+          const result = reader.result.split(',')[1];
+          resolve(result);
+        };
+        reader.onerror = () => reject(new Error('文件读取失败'));
+        reader.readAsDataURL(file);
+      });
+
+      let res = (await this.$http.post("/downloadTask/info", {url: this.base64})).data;
+      console.log("res is ", res)
+      this.defaultCheckedKeys = res.fileList.map(item => item.path)
+      this.checkedFile = res.fileList.map(item => item.path)
+      this.downloadTaskInfo = Object.assign(this.downloadTaskInfo, res)
+      this.status = 2
+      this.fileData = res.fileTree
+      this.checkLoading = false
+
+
+    },
     async download1() {
       this.checkLoading = true
       //获取种子信息
@@ -149,9 +193,13 @@ export default {
       this.downloadLoading = true;
       //具体下载
       console.log("准备下载", this.checkedFile);
-      await this.$http.post("/downloadTask/add", {url: this.url, fileList: this.checkedFile})
-      this.$store.dispatch("downloadTaskAdd/hide")
-      this.downloadLoading = false;
+      try {
+        await this.$http.post("/downloadTask/add", {url: this.url ? this.url : this.base64, fileList: this.checkedFile})
+        this.$store.dispatch("downloadTaskAdd/hide")
+      } finally {
+        this.downloadLoading = false;
+      }
+
 
     },
 

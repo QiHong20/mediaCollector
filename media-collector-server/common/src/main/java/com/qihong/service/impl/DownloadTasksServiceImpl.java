@@ -23,8 +23,10 @@ import com.torrent4j.model.TaskConfig;
 import com.torrent4j.model.TorrentHandle;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.codec.binary.Base64;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
@@ -202,7 +204,7 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
             // 启动已完成并且不在运行的
             List<DownloadTasks> completedTasks = downloadTasksService.selectFinished();
             for (DownloadTasks task : completedTasks) {
-                TorrentHandle handle = getHandleByMagnet(task.getMagnetUrl());
+                TorrentHandle handle = getTorrentHandle(task.getId());
                 if (handle == null) {
                     downloadTasksService.startSeed(task.getId());
                 }
@@ -211,7 +213,7 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
             // 关闭已完成的
             List<DownloadTasks> completedTasks = downloadTasksService.selectFinished();
             for (DownloadTasks task : completedTasks) {
-                TorrentHandle handle = getHandleByMagnet(task.getMagnetUrl());
+                TorrentHandle handle = getTorrentHandle(task.getId());
                 if (handle != null) {
                     downloadTasksService.pause(task.getId());
                 }
@@ -229,6 +231,25 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
         return config;
     }
 
+
+    @Override
+    public DownloadTasks addTorrent(AddDownloadTaskRequestVO addDownloadTaskRequestVO) {
+        if (!isEnabled()) {
+            throw new RuntimeException("下载服务不可用");
+        }
+        String base64 = addDownloadTaskRequestVO.getUrl();
+
+        MetadataInfo metadataInfo = new MetadataInfo(Base64.decodeBase64(base64));
+
+        DownloadTasks downloadTasksDb = downloadTasksService.getByInfoHash(metadataInfo.getInfoHashHex());
+        if (downloadTasksDb != null) {
+            downloadTasksService.start(downloadTasksDb.getId());
+            return downloadTasksDb;
+        }
+        return addTask(addDownloadTaskRequestVO, metadataInfo, addDownloadTaskRequestVO.getUrl(), addDownloadTaskRequestVO.getUrl());
+
+
+    }
     @Override
     public DownloadTasks addMagnet(AddDownloadTaskRequestVO addDownloadTaskRequestVO) {
         String magnetUrl = addDownloadTaskRequestVO.getUrl();
@@ -241,35 +262,39 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
             downloadTasksService.start(downloadTasksDb.getId());
             return downloadTasksDb;
         }
+        MetadataInfo metadataInfo = taskManager.fetchMagnet(magnetUrl, 30);
 
+        return addTask(addDownloadTaskRequestVO, metadataInfo, magnetUrl, addDownloadTaskRequestVO.getUrl());
+    }
 
+    @NotNull
+    private DownloadTasks addTask(AddDownloadTaskRequestVO addDownloadTaskRequestVO, MetadataInfo metadataInfo, String magnetUrl, String torrentData) {
         DownloadTasks downloadTasks = new DownloadTasks();
         downloadTasks.setMagnetUrl(magnetUrl);
+        downloadTasks.setTorrentData(torrentData);
         downloadTasks.setType(1);
-
-        MetadataInfo torrentInfo = taskManager.fetchMagnet(magnetUrl, 30);
-        downloadTasks.setTotalSize(torrentInfo.getTotalLength());
-        downloadTasks.setName(torrentInfo.getName());
-        downloadTasks.setInfoHash(torrentInfo.getInfoHashHex());
-        downloadTasks.setFileCount(torrentInfo.numFiles());
+        downloadTasks.setTotalSize(metadataInfo.getTotalLength());
+        downloadTasks.setName(metadataInfo.getName());
+        downloadTasks.setInfoHash(metadataInfo.getInfoHashHex());
+        downloadTasks.setFileCount(addDownloadTaskRequestVO.getFileList().size());
         downloadTasks.setStatus(MagnetDownloadTaskStatusEnum.WAITING.getType());
-        downloadTasks.setPieceAmount(torrentInfo.numPieces());
+        downloadTasks.setPieceAmount(metadataInfo.numPieces());
         //TODO 优化存储位置
         downloadTasks.setDownloadPath(getConfig().getDownloadPath());
 
-        downloadTasks.setPieceLength(torrentInfo.pieceLength());
+        downloadTasks.setPieceLength(metadataInfo.pieceLength());
         downloadTasksService.save(downloadTasks);
 
         long needDownloadFileSize = 0;
         int needDownloadFileCount = 0;
-        for (int i = 0; i < torrentInfo.numFiles(); i++) {
+        for (int i = 0; i < metadataInfo.numFiles(); i++) {
             DownloadTasksFile downloadTasksFile = new DownloadTasksFile();
             downloadTasksFile.setNeedDownload(0);
             downloadTasksFile.setInfoHash(downloadTasks.getInfoHash());
             downloadTasksFile.setTaskId(downloadTasks.getId());
             downloadTasksFile.setDownloadPath(downloadTasks.getDownloadPath());
-            downloadTasksFile.setFileSize(torrentInfo.getFileSize(i));
-            downloadTasksFile.setFilePath(torrentInfo.getFilePath(i));
+            downloadTasksFile.setFileSize(metadataInfo.getFileSize(i));
+            downloadTasksFile.setFilePath(metadataInfo.getFilePath(i));
             if (CollectionUtils.isEmpty(addDownloadTaskRequestVO.getFileList())) {
                 downloadTasksFile.setNeedDownload(1);
             } else {
@@ -292,6 +317,44 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
         downloadTasksService.updateById(downloadTasks);
 
         return downloadTasks;
+    }
+
+    @Override
+    public DownloadTasks torrentInfo(String torrentBase64) {
+        if (!isEnabled()) {
+            throw new RuntimeException("下载服务不可用");
+        }
+        DownloadTasks downloadTasks = new DownloadTasks();
+        downloadTasks.setTorrentData(torrentBase64);
+        downloadTasks.setType(1);
+
+        MetadataInfo metadataInfo = new MetadataInfo(Base64.decodeBase64(torrentBase64));
+        if (metadataInfo == null) {
+            throw new RuntimeException("未找到该资源信息");
+        }
+        downloadTasks.setTotalSize(metadataInfo.totalSize());
+        downloadTasks.setName(metadataInfo.name());
+        downloadTasks.setInfoHash(metadataInfo.getInfoHashHex());
+        downloadTasks.setFileCount(metadataInfo.numFiles());
+        downloadTasks.setPieceAmount(metadataInfo.numPieces());
+        //TODO 优化存储位置
+        downloadTasks.setDownloadPath(getConfig().getDownloadPath());
+        downloadTasks.setPieceLength(metadataInfo.pieceLength());
+        List<DownloadFileInfo> files = new ArrayList<>();
+        for (int i = 0; i < metadataInfo.numFiles(); i++) {
+            DownloadFileInfo downloadFileInfo = new DownloadFileInfo();
+            downloadFileInfo.setNeedDownload(true);
+            downloadFileInfo.setFileSize(metadataInfo.getFileSize(i));
+//            downloadFileInfo.setPath(metadataInfo.files().filePath(i));
+            downloadFileInfo.setPath(metadataInfo.getFilePath(i));
+            downloadFileInfo.setIndex(i);
+            files.add(downloadFileInfo);
+        }
+
+        downloadTasks.setFileList(files);
+        downloadTasks.setTorrentInfo(metadataInfo);
+        return downloadTasks;
+
     }
 
     @Override
@@ -353,10 +416,15 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
     public void start(Long id) {
         DownloadTasks downloadTasks = downloadTasksService.getById(id);
         log.info("正在启动任务:{}", downloadTasks.getName());
-//        taskManager.download(downloadTasks.getMagnetUrl(), new File(downloadTasks.getDownloadPath()), new torrent_flags_t());
-        DownloadTasks downloadTasksNew = downloadTasksService.magnetInfo(downloadTasks.getMagnetUrl());
 
-        List<DownloadTasksFile> downloadTasksFiles = downloadTasksFileService.selectByInfoHash(downloadTasksNew.getInfoHash());
+        MetadataInfo metadataInfo = null;
+        if (downloadTasks.getTorrentData() != null) {
+            metadataInfo = new MetadataInfo(Base64.decodeBase64(downloadTasks.getTorrentData()));
+        } else {
+            metadataInfo = taskManager.fetchMagnet(downloadTasks.getMagnetUrl(), 30);
+        }
+
+        List<DownloadTasksFile> downloadTasksFiles = downloadTasksFileService.selectByInfoHash(downloadTasks.getInfoHash());
         TaskConfig taskConfig = new TaskConfig();
 
         for (DownloadTasksFile downloadTasksFile : downloadTasksFiles) {
@@ -367,12 +435,12 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
             }
         }
 
-        File resumeFile = this.getResumeFile(downloadTasksNew);
+        File resumeFile = this.getResumeFile(downloadTasks);
         if (!resumeFile.exists()) {
             resumeFile = null;
         }
 
-        taskManager.download(downloadTasksNew.getTorrentInfo(),
+        taskManager.download(metadataInfo,
                 new File(downloadTasks.getDownloadPath()),
                 taskConfig
 //                ,resumeFile,
@@ -397,12 +465,6 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
     }
 
 
-    public TorrentHandle getHandleByMagnet(String magnet) {
-        DownloadTasks downloadTasks = magnetInfo(magnet);
-        return taskManager.getTorrentHandle(downloadTasks.getTorrentInfo().getInfoHashHex());
-
-
-    }
 
 
     @Override
@@ -437,10 +499,10 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
 
 
             int nowStartIndex = startPieceIndex;
-            TorrentHandle handle = this.getHandleByMagnet(downloadTasks.getMagnetUrl());
+            TorrentHandle handle = taskManager.getTorrentHandle(downloadTasks.getInfoHash());
             if (handle == null) {
                 downloadTasksService.start(taskId);
-                handle = this.getHandleByMagnet(downloadTasks.getMagnetUrl());
+                handle = taskManager.getTorrentHandle(downloadTasks.getInfoHash());
             }
 
             long thisStart = start;
@@ -564,8 +626,7 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
 
     @Override
     public void pause(Long taskId) {
-        DownloadTasks downloadTasks = downloadTasksService.getById(taskId);
-        TorrentHandle torrentHandle = getHandleByMagnet(downloadTasks.getMagnetUrl());
+        TorrentHandle torrentHandle = getTorrentHandle(taskId);
         if (torrentHandle != null) {
             torrentHandle.pause();
         }
@@ -621,7 +682,7 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
         DownloadTasks downloadTasks = downloadTasksService.getById(taskId);
         CurrentTaskInfoVO currentTaskInfoVO = new CurrentTaskInfoVO();
         if (Objects.equals(downloadTasks.getStatus(), 1)) {
-            TorrentHandle torrentHandle = getHandleByMagnet(downloadTasks.getMagnetUrl());
+            TorrentHandle torrentHandle = getTorrentHandle(downloadTasks.getId());
             if (torrentHandle != null) {
 // TODO               currentTaskInfoVO.setPeerAmount(torrentHandle.status().numPeers());
 // TODO               currentTaskInfoVO.setSeedAmount(torrentHandle.status().numSeeds());

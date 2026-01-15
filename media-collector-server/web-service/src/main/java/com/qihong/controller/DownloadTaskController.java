@@ -9,8 +9,6 @@ import com.qihong.service.impl.DownloadEventService;
 import com.qihong.utils.BeanUtils;
 import com.torrent4j.model.InteractionLogItem;
 import com.torrent4j.model.TorrentHandle;
-import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -22,7 +20,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.Date;
 import java.util.List;
 
 @RestController
@@ -77,8 +74,16 @@ public class DownloadTaskController extends BaseController {
 
             }
             return success(from);
+        } else {
+            DownloadTasks downloadTasks = downloadTasksService.torrentInfo(infoDownloadTaskRequestVO.getUrl());
+            DownloadTaskInfoResponseVO from = DownloadTaskInfoResponseVO.from(downloadTasks);
+            DownloadTaskStatusVO taskStatus = downloadEventService.getTaskStatus(downloadTasks.getInfoHash());
+            if (taskStatus != null) {
+                BeanUtils.copy(taskStatus, from);
+
+            }
+            return success(from);
         }
-        return success();
     }
 
 
@@ -89,13 +94,17 @@ public class DownloadTaskController extends BaseController {
             asyncHandleService.runSqlTask(o -> {
                 downloadTasksService.start(downloadTasks.getId());
             });
+        } else {
+            DownloadTasks downloadTasks = downloadTasksService.addTorrent(addDownloadTaskRequestVO);
+            asyncHandleService.runSqlTask(o -> {
+                downloadTasksService.start(downloadTasks.getId());
+            });
         }
         return success();
     }
 
-
     @PostMapping("taskInfo")
-    public Result<CurrentTaskInfoVO> info(@RequestBody @Validated OperateDownloadTaskRequestVO operateDownloadTaskRequestVO) {
+    public Result<CurrentTaskInfoVO> info(@RequestBody @Validated TaskInfoRequestVO operateDownloadTaskRequestVO) {
         CurrentTaskInfoVO currentTaskInfoVO = downloadTasksService.taskInfo(operateDownloadTaskRequestVO.getTaskId());
         List<DownloadTasksFile> downloadTasksFiles = downloadTasksFileService.selectNeedDownloadByTaskId(operateDownloadTaskRequestVO.getTaskId());
         currentTaskInfoVO.setFileList(downloadTasksFiles.stream().map(CurrentTaskInfoVO.DownloadTaskFileInfoVO::from).toList());
@@ -112,41 +121,6 @@ public class DownloadTaskController extends BaseController {
         return success(currentTaskInfoVO);
     }
 
-    @Data
-    public static class PeerInteractionRequestVO {
-        @NotNull
-        private Long taskId;
-
-        @NotEmpty
-        private String ip;
-        @NotNull
-        private Integer port;
-    }
-
-    @Data
-    public static class InteractionLogItemVO {
-        private String messageType;
-        private boolean incoming;
-        private String desc;
-        private Date timestamp;
-
-        private String connectionMode;
-        private boolean isEncrypted;
-        private Integer requestingPieceCount;
-
-        public static InteractionLogItemVO from(InteractionLogItem interactionLogItem) {
-            InteractionLogItemVO interactionLogItemVO = new InteractionLogItemVO();
-            interactionLogItemVO.setMessageType(interactionLogItem.getMessageType().name());
-            interactionLogItemVO.setIncoming(interactionLogItem.isIncoming());
-            interactionLogItemVO.setTimestamp(new Date(interactionLogItem.getTimestamp()));
-            interactionLogItemVO.setDesc(interactionLogItem.getDesc());
-            interactionLogItemVO.setConnectionMode(interactionLogItem.getConnectionMode().name());
-            interactionLogItemVO.setEncrypted(interactionLogItem.isEncrypted());
-            interactionLogItemVO.setRequestingPieceCount(interactionLogItem.getRequestingPieceCount());
-            return interactionLogItemVO;
-        }
-    }
-
     @PostMapping("peerInteraction")
     public Result<List<InteractionLogItemVO>> peerInteraction(@RequestBody @Validated PeerInteractionRequestVO operateDownloadTaskRequestVO) {
         TorrentHandle torrentHandle = downloadTasksService.getTorrentHandle(operateDownloadTaskRequestVO.getTaskId());
@@ -154,6 +128,12 @@ public class DownloadTaskController extends BaseController {
         return success(interactionLog.stream().map(InteractionLogItemVO::from).toList());
     }
 
+    @PostMapping("connectPeer")
+    public Result<Void> connectPeer(@RequestBody @Validated DownloadTaskAddPeerRequestVO downloadTaskAddPeerRequestVO) {
+        TorrentHandle torrentHandle = downloadTasksService.getTorrentHandle(downloadTaskAddPeerRequestVO.getTaskId());
+        torrentHandle.addAndConnectPeer(downloadTaskAddPeerRequestVO.getIpPort());
+        return success();
+    }
 
     @PostMapping("pause")
     public Result<Void> pause(@RequestBody @Validated OperateDownloadTaskRequestVO operateDownloadTaskRequestVO) {

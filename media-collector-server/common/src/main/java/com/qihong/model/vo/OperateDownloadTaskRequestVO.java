@@ -8,7 +8,5 @@ public class OperateDownloadTaskRequestVO {
     @NotNull
     private Long taskId;
 
-    private Boolean needPeers = false;
 
-    private Boolean needAllPeers = false;
 }

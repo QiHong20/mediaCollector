@@ -51,11 +51,17 @@
           <!-- Peers 列表 -->
           <template v-else>
             <div style="padding: 8px 0;">
+              <!--              手动添加节点输入框-->
+              <el-input placeholder="请输入peer地址" v-model="peerIpPort">
+                <el-button slot="append" icon="el-icon-search" @click="addPeer"> 连接</el-button>
+
+              </el-input>
               <!-- 空状态 -->
               <el-empty v-if="peersList.length<=0" description="暂无Peers节点数据"/>
 
               <!-- 列表展示 -->
               <el-table
+                  v-else
                   :data="peersList"
                   border
                   :loading="peersLoading"
@@ -164,6 +170,7 @@
 
               <!-- 列表展示 -->
               <el-table
+                  v-else
                   :data="peersList"
                   border
                   :loading="peersLoading"
@@ -279,6 +286,7 @@ export default {
       activeTab: 'basic', // 默认选中基本信息标签
       // 新增：Peers 相关
       peersLoading: false,
+      peerIpPort: null,
       peersList: [] // Peers 列表数据
     };
   },
@@ -306,6 +314,7 @@ export default {
 
       }
     },
+
     async activeTab(newVal, oldVal) {
       if (newVal === 'peers') {
         this.inited = false
@@ -344,6 +353,11 @@ export default {
   },
 
   methods: {
+    addPeer() {
+      this.$http.post("/downloadTask/connectPeer", {
+        taskId: this.downloadTaskId, ipPort: this.peerIpPort
+      });
+    },
     async showInteractionLog(item) {
       console.log("showInteractionLog", item)
       this.$store.dispatch("downloadTaskPeerDetail/show", {

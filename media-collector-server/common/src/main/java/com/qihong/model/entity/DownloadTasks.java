@@ -89,6 +89,8 @@ public class DownloadTasks {
      * 原始磁力链
      */
     private String magnetUrl;
+
+    private String torrentData;
 //
 //    /**
 //     * 文件列表JSON格式

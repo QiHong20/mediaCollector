@@ -7,6 +7,9 @@ import java.util.List;
 
 @Data
 public class AddDownloadTaskRequestVO {
+    /**
+     * magnet 或者 torrent file base64
+     */
     @NotEmpty
     private String url;
 
