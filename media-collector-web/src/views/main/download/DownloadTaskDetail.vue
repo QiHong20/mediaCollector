@@ -18,7 +18,7 @@
             <!-- 任务名称 -->
             <el-row :gutter="16">
               <el-col :span="6" style="font-weight: 500;">任务名称：</el-col>
-              <el-col :span="18">{{ downloadTaskInfo.name || '未命名' }}</el-col>
+              <el-col :span="18">{{ downloadTaskInfo.taskName }}</el-col>
             </el-row>
             <!-- 任务总大小 -->
             <el-row :gutter="16">
@@ -281,7 +281,7 @@ export default {
       defaultCheckedKeys: [],
       checkedFile: [],
 
-      downloadTaskInfo: Object.assign({}, {name: null, totalSize: 0}),
+      downloadTaskInfo: Object.assign({}, {taskName: null, totalSize: 0}),
       // 新增：Tab 标签页相关
       activeTab: 'basic', // 默认选中基本信息标签
       // 新增：Peers 相关
@@ -381,7 +381,18 @@ export default {
 
     },
     async init() {
+      this.inited = false
 
+      //获取下载任务文件信息
+      let res = (await this.$http.post("/downloadTask/taskInfo", {
+        taskId: this.downloadTaskId
+      })).data;
+      console.log("res is ", res)
+      this.downloadTaskFileList = res.fileList
+      this.infoHash = res.infoHash;
+
+      this.downloadTaskInfo = Object.assign(this.downloadTaskInfo, res)
+      this.inited = true
 
     },
     // 新增：获取Peers列表数据

@@ -101,11 +101,11 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
 
     @Override
     public void run(ApplicationArguments args) throws Exception {
-//        taskManager = new TaskManager(13131);
-        taskManager = new TaskManager(13131, false);
-        taskManager.getTaskManagerConfig().setEnableSavePeerInteractionLog(true);
-        taskManager.getTaskManagerConfig().setEnableUtPex(false);
-        taskManager.getTaskManagerConfig().setEnableLsd(false);
+        taskManager = new TaskManager(13131);
+//        taskManager = new TaskManager(13131, false);
+//        taskManager.getTaskManagerConfig().setEnableSavePeerInteractionLog(true);
+//        taskManager.getTaskManagerConfig().setEnableUtPex(false);
+//        taskManager.getTaskManagerConfig().setEnableLsd(false);
         taskManager.addListener(downloadEventService);
 //        taskManager.setConnectionMode(ConnectionMode.TCP);
         enabled = true;
@@ -555,7 +555,7 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
                 throw new ServiceException("失效的句柄");
             } else if (!handle.havePiece(index)) {
                 log.info("正在设置 piece：{}优先级最高", index);
-                //TODO 优先级
+                // 优先级
                 handle.piecePriority(index, PiecePriority.SEVEN);
 
 
@@ -692,6 +692,13 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
     public CurrentTaskInfoVO taskInfo(Long taskId) {
         DownloadTasks downloadTasks = downloadTasksService.getById(taskId);
         CurrentTaskInfoVO currentTaskInfoVO = new CurrentTaskInfoVO();
+        currentTaskInfoVO.setTaskName(downloadTasks.getName());
+        currentTaskInfoVO.setTotalSize(downloadTasks.getTotalSize());
+        currentTaskInfoVO.setNeedDownloadFileSize(downloadTasks.getNeedDownloadFileSize());
+        currentTaskInfoVO.setFileCount(downloadTasks.getFileCount());
+        currentTaskInfoVO.setNeedDownloadFileCount(downloadTasks.getNeedDownloadFileCount());
+        currentTaskInfoVO.setCompleteFileCount(downloadTasks.getCompleteFileCount());
+
         if (Objects.equals(downloadTasks.getStatus(), 1)) {
             TorrentHandle torrentHandle = getTorrentHandle(downloadTasks.getId());
             if (torrentHandle != null) {

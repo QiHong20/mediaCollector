@@ -13,6 +13,8 @@ import java.util.List;
 
 @Data
 public class CurrentTaskInfoVO {
+
+    private String taskName;
     private Integer peerAmount;
 
     private Integer seedAmount;
@@ -25,6 +27,25 @@ public class CurrentTaskInfoVO {
     private Integer uploadAmount;
     private Integer connectionAmount;
     private Double progress;
+    /**
+     * 总大小(字节)
+     */
+    private Long totalSize;
+    /**
+     * 需要下载的大小
+     */
+    private Long needDownloadFileSize;
+
+    /**
+     * 文件数量
+     */
+    private Integer fileCount;
+    private Integer needDownloadFileCount;
+    /**
+     * 完成的文件数量
+     */
+    private Integer completeFileCount;
+
 
     private String infoHash;
 
