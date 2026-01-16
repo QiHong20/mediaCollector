@@ -41,6 +41,8 @@ public interface DownloadTasksService extends IService<DownloadTasks> {
 
     void pause(Long taskId);
 
+    void stop(Long taskId);
+
     TaskManager getSessionManager();
 
     File getResumeFile(DownloadTasks downloadTasksNew);

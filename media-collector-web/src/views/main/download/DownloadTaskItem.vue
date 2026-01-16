@@ -11,7 +11,9 @@
             <span style="color: #ffffff;font-size: 18pt;flex-grow: 1;">{{ downloadTaskData.name }}</span>
             <template v-if="downloadTaskData.status===0">
               <template v-if="downloadTaskData.torrentState==='CHECKING_FILES'">
-                <span style="color: #979797;font-size: 8pt;flex-grow: 1;">检查文件中:{{ getCheckFileProgress() }}%</span>
+                <span style="color: #979797;font-size: 8pt;flex-grow: 1;">检查文件中:{{
+                    getCheckFileProgress()
+                  }}%</span>
               </template>
             </template>
             <template v-else-if="downloadTaskData.torrentState==='DOWNLOADING'">
@@ -162,8 +164,12 @@ export default {
                 confirmButtonText: '确定',
                 cancelButtonText: '取消',
                 type: 'warning'
-              }).then(() => {
-                this.$http.post("/downloadTask/delete", {taskId: this.downloadTaskData.id, needDeleteFiles: true});
+              }).then(async () => {
+                await this.$http.post("/downloadTask/delete", {
+                  taskId: this.downloadTaskData.id,
+                  needDeleteFiles: true
+                });
+                this.$emit("delete")
               }).catch(() => {
 
               });

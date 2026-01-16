@@ -634,15 +634,22 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
     }
 
     @Override
-    public List<DownloadTasks> selectList(DownloadTasksVO downloadTasksVO) {
+    public void stop(Long taskId) {
+        TorrentHandle torrentHandle = getTorrentHandle(taskId);
+        if (torrentHandle != null) {
+            torrentHandle.stop();
+        }
+    }
 
+    @Override
+    public List<DownloadTasks> selectList(DownloadTasksVO downloadTasksVO) {
         return downloadTasksService.list(new QueryWrapper<DownloadTasks>().like(StringUtils.isNotEmpty(downloadTasksVO.getKeyword()), "name", downloadTasksVO.getKeyword()));
     }
 
     @Override
     @Transactional
     public void delete(DeleteDownloadTaskRequestVO operateDownloadTaskRequestVO) {
-        downloadTasksService.pause(operateDownloadTaskRequestVO.getTaskId());
+        downloadTasksService.stop(operateDownloadTaskRequestVO.getTaskId());
 
         DownloadTasks downloadTasks = downloadTasksService.getById(operateDownloadTaskRequestVO.getTaskId());
         List<DownloadTasksFile> downloadTasksFiles = downloadTasksFileService.selectByTaskId(downloadTasks.getId());

@@ -196,6 +196,7 @@ export default {
       try {
         await this.$http.post("/downloadTask/add", {url: this.url ? this.url : this.base64, fileList: this.checkedFile})
         this.$store.dispatch("downloadTaskAdd/hide")
+        this.$emit("add")
       } finally {
         this.downloadLoading = false;
       }

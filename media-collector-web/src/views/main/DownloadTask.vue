@@ -23,13 +23,14 @@
         <template #mask="{status:{item}}">
           <download-task-item
               :key="item.infoHash"
+              @delete="search"
               :download-task="item"></download-task-item>
         </template>
 
       </custom-virtual-scroller>
     </div>
     <download-task-file-select/>
-    <download-task-add/>
+    <download-task-add @add="search"/>
     <download-task-detail/>
     <download-task-peer-detail/>
     <download-task-setting/>
@@ -123,8 +124,10 @@ export default {
       this.$store.dispatch("downloadTaskSetting/show")
     },
 
-    search() {
-
+    async search() {
+      let downloadTaskList = (await this.$http.post('/downloadTask/list', {})).data
+      this.downloadTaskList.splice(0, 99999);
+      downloadTaskList.forEach(v => this.downloadTaskList.push(v));
     },
     userEdit() {
       this.userEditVisible = true;
@@ -140,9 +143,7 @@ export default {
     },
 
     async init() {
-      let downloadTaskList = (await this.$http.post('/downloadTask/list', {})).data
-      this.downloadTaskList.splice(0, 99999);
-      downloadTaskList.forEach(v => this.downloadTaskList.push(v));
+      this.search()
     },
   }
 }
