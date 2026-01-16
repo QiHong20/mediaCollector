@@ -246,7 +246,7 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
             downloadTasksService.start(downloadTasksDb.getId());
             return downloadTasksDb;
         }
-        return addTask(addDownloadTaskRequestVO, metadataInfo, addDownloadTaskRequestVO.getUrl(), addDownloadTaskRequestVO.getUrl());
+        return addTask(addDownloadTaskRequestVO, metadataInfo, null, addDownloadTaskRequestVO.getUrl());
 
 
     }
@@ -264,7 +264,7 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
         }
         MetadataInfo metadataInfo = taskManager.fetchMagnet(magnetUrl, 30);
 
-        return addTask(addDownloadTaskRequestVO, metadataInfo, magnetUrl, addDownloadTaskRequestVO.getUrl());
+        return addTask(addDownloadTaskRequestVO, metadataInfo, magnetUrl, null);
     }
 
     @NotNull

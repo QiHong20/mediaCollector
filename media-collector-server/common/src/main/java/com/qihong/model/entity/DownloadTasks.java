@@ -70,7 +70,6 @@ public class DownloadTasks {
     private Long downloaded;
 
 
-
     /**
      * 磁力链的info_hash，40字符SHA1值
      */
