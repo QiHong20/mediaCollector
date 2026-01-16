@@ -101,8 +101,11 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
 
     @Override
     public void run(ApplicationArguments args) throws Exception {
-        taskManager = new TaskManager(13131);
+//        taskManager = new TaskManager(13131);
+        taskManager = new TaskManager(13131, false);
         taskManager.getTaskManagerConfig().setEnableSavePeerInteractionLog(true);
+        taskManager.getTaskManagerConfig().setEnableUtPex(false);
+        taskManager.getTaskManagerConfig().setEnableLsd(false);
         taskManager.addListener(downloadEventService);
 //        taskManager.setConnectionMode(ConnectionMode.TCP);
         enabled = true;
@@ -715,14 +718,8 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
 
     @Override
     public void resume(Long taskId) {
-
-//        DownloadTasks downloadTasks = downloadTasksService.getById(taskId);
-//        TorrentHandle torrentHandle = getHandleByMagnet(downloadTasks.getMagnetUrl());
-//        if (torrentHandle != null) {
-//            torrentHandle.resume();
-//        }else{
-        downloadTasksService.start(taskId);
-//        }
+        TorrentHandle torrentHandle = getTorrentHandle(taskId);
+        torrentHandle.resume();
 
     }
 

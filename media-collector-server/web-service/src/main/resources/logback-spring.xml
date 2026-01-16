@@ -102,6 +102,8 @@
     <!-- Spring日志级别控制  -->
     <logger name="org.springframework" level="warn"/>
 
+    <logger name="com.torrent4j" level="DEBUG"/>
+
     <root level="info">
         <appender-ref ref="console"/>
         <appender-ref ref="cacheLog"/>
@@ -116,6 +118,7 @@
             <appender-ref ref="cacheLog"/>
         </root>
     </springProfile>
+
 
     <springProfile name="home">
         <root level="info">
@@ -147,5 +150,5 @@
         </root>
     </springProfile>
 
-    <logger name="com.torrent4j" level="DEBUG"/>
+
 </configuration>

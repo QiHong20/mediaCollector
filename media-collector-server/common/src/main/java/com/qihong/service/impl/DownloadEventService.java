@@ -450,9 +450,6 @@ public class DownloadEventService implements TaskManagerListener {
             downloadTasksUpdate.setStatus(MagnetDownloadTaskStatusEnum.PAUSE.getType());
             downloadTasksService.updateById(downloadTasksUpdate);
 
-            removeTaskStatus(handle);
-            //直接删除该任务（否则会自动重启？
-//                this.getSessionManager().remove(handle);
         }
     }
 
@@ -489,11 +486,12 @@ public class DownloadEventService implements TaskManagerListener {
         DownloadTasks downloadTasks = downloadTasksService.getByInfoHash(hex);
         DownloadTaskStatusVO downloadTaskStatusVO = this.getTaskStatus(handle);
         downloadTaskStatusVO.setTorrentState(TorrentStatus.DOWNLOADING);
+        downloadTaskStatusVO.setStatus(MagnetDownloadTaskStatusEnum.DOWNLOADING.getType());
         if (downloadTasks != null && !Objects.equals(downloadTasks.getStatus(), 2)) {
             // 数据库暂停
             DownloadTasks downloadTasksUpdate = new DownloadTasks();
             downloadTasksUpdate.setId(downloadTasks.getId());
-            downloadTasksUpdate.setStatus(MagnetDownloadTaskStatusEnum.WAITING.getType());
+            downloadTasksUpdate.setStatus(MagnetDownloadTaskStatusEnum.DOWNLOADING.getType());
             downloadTasksService.updateById(downloadTasksUpdate);
             this.noticeDownloadTaskStatus(handle);
         }
@@ -536,7 +534,7 @@ public class DownloadEventService implements TaskManagerListener {
     private void progressUpdate(TorrentHandle handle) {
 
         DownloadTaskStatusVO downloadTaskStatusVO = this.getTaskStatus(handle);
-        if (downloadTaskStatusVO.getTorrentState() == null) {
+        if (downloadTaskStatusVO == null || downloadTaskStatusVO.getTorrentState() == null) {
             return;
         }
         switch (downloadTaskStatusVO.getTorrentState()) {
