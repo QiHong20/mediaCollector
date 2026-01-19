@@ -10,6 +10,7 @@
   >
 
     <template v-if="status===1">
+      {{ status }}
       <div style="display: flex;flex-direction: column">
         <el-row>
           <el-input type="textarea" :autosize="{ minRows: 5, maxRows: 12}"

@@ -66,6 +66,8 @@
                 :data="peersList">
               <vxe-column title="节点IP" field="ip" width="70" sortable></vxe-column>
               <vxe-column title="端口" field="port" width="70" sortable></vxe-column>
+              <vxe-column title="客户端" field="name" width="70" sortable></vxe-column>
+              <vxe-column title="来源" field="source" width="70" sortable></vxe-column>
               <vxe-column field="state" title="状态" width="70" sortable></vxe-column>
               <vxe-column field="role" title="角色" width="70" sortable></vxe-column>
               <vxe-column field="progress" title="进度" :formatter="formatterProgress" width="70" sortable></vxe-column>
@@ -139,6 +141,8 @@
               :data="allPeersList">
             <vxe-column title="节点IP" field="ip" width="70" sortable></vxe-column>
             <vxe-column title="端口" field="port" width="70" sortable></vxe-column>
+            <vxe-column title="客户端" field="name" width="70" sortable></vxe-column>
+            <vxe-column title="来源" field="source" width="70" sortable></vxe-column>
             <vxe-column field="state" title="状态" width="70" sortable></vxe-column>
             <vxe-column field="role" title="角色" width="70" sortable></vxe-column>
             <vxe-column field="progress" title="进度" :formatter="formatterProgress" width="70" sortable></vxe-column>

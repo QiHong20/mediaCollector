@@ -433,8 +433,9 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
 
         for (DownloadTasksFile downloadTasksFile : downloadTasksFiles) {
 
+            File file = new File(new File(downloadTasksFile.getDownloadPath()), downloadTasksFile.getFilePath());
             if (Objects.equals(downloadTasksFile.getNeedDownload(), 0)
-                    || Objects.equals(downloadTasksFile.getStatus(), MagnetDownloadTaskStatusEnum.FINISHED.getType())) {
+                    || (Objects.equals(downloadTasksFile.getStatus(), MagnetDownloadTaskStatusEnum.FINISHED.getType()) && file.exists())) {
                 taskConfig.setFilePriority(downloadTasksFile.getIndex(), FilePriority.IGNORE);
             }
         }
