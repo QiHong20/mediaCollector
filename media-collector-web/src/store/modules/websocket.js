@@ -37,7 +37,7 @@ const app = {
     actions: {
         handleMessage({commit}, {message, topic}) {
             let data = message;
-            console.info(`处理消息`, data, topic);
+            // console.debug(`处理消息`, data, topic);
             switch (data.event) {
                 case "task":
                     switch (data.subEvent) {
@@ -162,7 +162,7 @@ const app = {
             // 获取 STOMP 子协议的客户端对象
             state.stompClient = Stomp.over(state.socket);
             state.stompClient.debug = function (message) {
-                console.debug("stomp debug", message);
+                // console.debug("stomp debug", message);
             };
             // 向服务器发起websocket连接并发送CONNECT帧
             state.stompClient.connect(
@@ -170,12 +170,12 @@ const app = {
                 ,
                 // {admin: "admin", password: "password"},
                 function connectCallback(a,) {//连接成功的回调函数
-                    console.log("================================", a)
+                    // console.log("================================", a)
                     /**
                      * 第一次连接，会产生一个事件
                      */
                     state.stompClient.subscribe('/app/init', (frame) => {
-                        console.log("websocket init", frame);
+                        // console.log("websocket init", frame);
                         let data = JSON.parse(frame.body)
                         state.stompClient.subscribe(`/user/${data.sessionId}/queue/message`, (data) => {
                             console.log(`/user/${data.sessionId}/queue/message`, data);
@@ -193,7 +193,7 @@ const app = {
                         if (!data) {
                             return;
                         }
-                        console.debug('/topic/message', data);
+                        // console.debug('/topic/message', data);
                         let message = JSON.parse(data.body);
                         dispatch("handleMessage", {message, topic: `/topic/${User.state.uuid}/message`});
                     });
@@ -203,7 +203,7 @@ const app = {
                         if (!data) {
                             return;
                         }
-                        console.debug('/topic/message', data);
+                        // console.debug('/topic/message', data);
                         let message = JSON.parse(data.body);
                         dispatch("handleMessage", {message, topic: `/topic/message`});
                     });
@@ -213,7 +213,7 @@ const app = {
                         if (!data) {
                             return;
                         }
-                        console.debug('/topic/message', data);
+                        // console.debug('/topic/message', data);
                         let message = JSON.parse(data.body);
                         dispatch("handleMessage", {message, topic: `/topic/task`});
                     });

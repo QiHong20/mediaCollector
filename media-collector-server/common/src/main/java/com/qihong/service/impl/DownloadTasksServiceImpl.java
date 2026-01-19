@@ -103,7 +103,7 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
     public void run(ApplicationArguments args) throws Exception {
         taskManager = new TaskManager(13131);
 //        taskManager = new TaskManager(13131, false);
-//        taskManager.getTaskManagerConfig().setEnableSavePeerInteractionLog(true);
+        taskManager.getTaskManagerConfig().setEnableSavePeerInteractionLog(true);
 //        taskManager.getTaskManagerConfig().setEnableUtPex(false);
 //        taskManager.getTaskManagerConfig().setEnableLsd(false);
         taskManager.addListener(downloadEventService);

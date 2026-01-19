@@ -45,217 +45,151 @@
 
         <!-- 标签页2：Peers 列表（新增核心逻辑） -->
         <el-tab-pane label="Peers 节点" name="peers">
-          <!-- 加载状态 -->
-          <el-skeleton v-if="peersLoading" :rows="8" animated/>
+          <div style="padding: 8px 0;">
+            <!--              手动添加节点输入框-->
+            <el-input placeholder="请输入peer地址" v-model="peerIpPort">
+              <el-button slot="append" icon="el-icon-search" @click="addPeer"> 连接</el-button>
 
-          <!-- Peers 列表 -->
-          <template v-else>
-            <div style="padding: 8px 0;">
-              <!--              手动添加节点输入框-->
-              <el-input placeholder="请输入peer地址" v-model="peerIpPort">
-                <el-button slot="append" icon="el-icon-search" @click="addPeer"> 连接</el-button>
+            </el-input>
 
-              </el-input>
-              <!-- 空状态 -->
-              <el-empty v-if="peersList.length<=0" description="暂无Peers节点数据"/>
+            <!-- 列表展示 -->
+            <vxe-table
+                border
+                :loading="peersLoading"
+                show-overflow
+                show-header-overflow
+                :row-style="rowStyle"
+                show-footer-overflow
+                height="600"
+                :cell-style="cellStyle"
+                :column-config="{resizable: true}"
+                :data="peersList">
+              <vxe-column title="节点IP" field="ip" width="70" sortable></vxe-column>
+              <vxe-column title="端口" field="port" width="70" sortable></vxe-column>
+              <vxe-column field="state" title="状态" width="70" sortable></vxe-column>
+              <vxe-column field="role" title="角色" width="70" sortable></vxe-column>
+              <vxe-column field="progress" title="进度" :formatter="formatterProgress" width="70" sortable></vxe-column>
+              <vxe-column field="connectionMode" title="连接模式" :formatter="formatterConnectMode"
+                          width="70"></vxe-column>
+              <vxe-column field="connectionMode" title="Peer状态" :formatter="formatterPeerState"
+                          width="220">
+                <template #default="scope">
+                  <template v-if="scope.row.peerSessionStatus">
+                    <el-tag v-if="scope.row.peerSessionStatus.isChoked" type="success">choked</el-tag>
+                    <el-tag v-else type="warn">unchoke</el-tag>
+                    <el-tag v-if="scope.row.peerSessionStatus.isInterested" type="success">interested</el-tag>
+                    <el-tag v-else type="warn">not interested</el-tag>
+                  </template>
+                </template>
+              </vxe-column>
+              <vxe-column field="connectionMode" title="本地状态" :formatter="formatterLocalState"
+                          width="220">
+                <template #default="scope">
+                  <template v-if="scope.row.mySessionStatus">
+                    <el-tag v-if="scope.row.mySessionStatus.isChoked" type="success">choked</el-tag>
+                    <el-tag v-else type="warn">unchoke</el-tag>
+                    <el-tag v-if="scope.row.mySessionStatus.isInterested" type="success">interested</el-tag>
+                    <el-tag v-else type="warn">not interested</el-tag>
+                  </template>
 
-              <!-- 列表展示 -->
-              <el-table
-                  v-else
-                  :data="peersList"
-                  border
-                  :loading="peersLoading"
-                  style="width: 100%;"
-                  :max-height="isSmallScreen ? 300 : 400"
-              >
-                <el-table-column prop="ip" label="节点IP" min-width="120"/>
-                <el-table-column prop="port" label="端口" width="60"/>
+                </template>
+              </vxe-column>
 
-                <el-table-column prop="state" label="状态" width="80">
-                  <template #default="scope">
-                    <el-tag v-if="scope.row.state==='CONNECTED'">已连接</el-tag>
-                    <el-tag v-else>断开连接</el-tag>
-                  </template>
-                </el-table-column>
-
-                <el-table-column prop="role" label="角色" width="80">
-                </el-table-column>
-                <el-table-column prop="progress" label="操作" width="105">
-                  <template #default="scope">
-                    <el-button slot="reference" size="mini" @click="showInteractionLog(scope.row)">交互记录</el-button>
-                  </template>
-                </el-table-column>
-                <el-table-column prop="connectionMode" label="连接模式" width="80">
-                  <template #default="scope">
-                    <el-tag v-if="scope.row.connectionMode==='UTP'" type="success">UTP</el-tag>
-                    <el-tag v-if="scope.row.connectionMode==='TCP'" type="warn">TCP</el-tag>
-                    <el-tag v-if="scope.row.encrypted" type="error">E</el-tag>
-                  </template>
-                </el-table-column>
-
-                <el-table-column prop="connectionMode" label="Peer状态" width="120">
-                  <template #default="scope">
-                    <template v-if="scope.row.peerSessionStatus">
-                      <el-tag v-if="scope.row.peerSessionStatus.isChoked" type="success">choked</el-tag>
-                      <el-tag v-else type="warn">unchoke</el-tag>
-                      <el-tag v-if="scope.row.peerSessionStatus.isInterested" type="success">interested</el-tag>
-                      <el-tag v-else type="warn">not interested</el-tag>
-                    </template>
-                  </template>
-                </el-table-column>
-
-                <el-table-column prop="connectionMode" label="本地状态" width="120">
-                  <template #default="scope">
-
-                    <template v-if="scope.row.mySessionStatus">
-                      <el-tag v-if="scope.row.mySessionStatus.isChoked" type="success">choked</el-tag>
-                      <el-tag v-else type="warn">unchoke</el-tag>
-                      <el-tag v-if="scope.row.mySessionStatus.isInterested" type="success">interested</el-tag>
-                      <el-tag v-else type="warn">not interested</el-tag>
-                    </template>
-
-                  </template>
-                </el-table-column>
-                <el-table-column prop="requestingPieceCount" label="请求中数量" width="60"/>
-
-                <el-table-column prop="peerShareRatio" label="分享率" width="100">
-                  <template #default="scope">
-                    {{ scope.row.peerShareRatio.toFixed(2) }}
-                  </template>
-                </el-table-column>
-                <el-table-column prop="download" label="已下载" width="100">
-                  <template #default="scope">
-                    {{ byteAmountToPretty(scope.row.download) }}
-                  </template>
-                </el-table-column>
-                <el-table-column prop="upload" label="已上传" width="100">
-                  <template #default="scope">
-                    {{ byteAmountToPretty(scope.row.upload) }}
-                  </template>
-                </el-table-column>
-                <el-table-column prop="downloadSpeed" label="下载速度" width="100">
-                  <template #default="scope">
-                    {{ byteAmountToPretty(scope.row.downloadSpeed) + '/s' }}
-                  </template>
-                </el-table-column>
-                <el-table-column prop="uploadSpeed" label="上传速度" width="100">
-                  <template #default="scope">
-                    {{ byteAmountToPretty(scope.row.uploadSpeed) + '/s' }}
-                  </template>
-                </el-table-column>
-                <el-table-column prop="progress" label="进度" width="100">
-                  <template #default="scope">
-                    <el-progress :percentage="Math.floor(scope.row.progress*100)" :stroke-width="8"/>
-                  </template>
-                </el-table-column>
-                <el-table-column prop="name" label="客户端" width="120"/>
-                <el-table-column prop="source" label="来源" width="60"/>
-                <el-table-column prop="country" label="节点地区" width="100"/>
-
-              </el-table>
-            </div>
-          </template>
+              <vxe-column field="requestingPieceCount" sortable title="请求中数量" width="70"></vxe-column>
+              <vxe-column title="已下载" field="download" width="100" sortable>
+                <template #default="scope">
+                  {{ byteAmountToPretty(scope.row.download) }}
+                </template>
+              </vxe-column>
+              <vxe-column title="已上传" field="upload" width="100" sortable>
+                <template #default="scope">
+                  {{ byteAmountToPretty(scope.row.upload) }}
+                </template>
+              </vxe-column>
+              <vxe-column title="下载速度" field="downloadSpeed" width="100" sortable>
+                <template #default="scope">
+                  {{ byteAmountToPretty(scope.row.downloadSpeed) + '/s' }}
+                </template>
+              </vxe-column>
+              <vxe-column title="操作" fixed="right" width="200">
+                <template #default="scope">
+                  <vxe-button mode="text" style="color:#fff" @click="showInteractionLog(scope.row)">交互记录
+                  </vxe-button>
+                </template>
+              </vxe-column>
+            </vxe-table>
+          </div>
         </el-tab-pane>
 
 
         <el-tab-pane label="所有Peers 节点" name="allPeers">
-          <!-- 加载状态 -->
-          <el-skeleton v-if="peersLoading" :rows="8" animated/>
+          <!-- 空状态 -->
+          <vxe-table
+              border
+              :loading="allPeersLoading"
+              show-overflow
+              show-header-overflow
+              :row-style="rowStyle"
+              show-footer-overflow
+              height="600"
+              :cell-style="cellStyle"
+              :column-config="{resizable: true}"
+              :scroll-y="{ enabled: true, gt: 200 }"
+              :virtual-y-config="{enabled: true, gt: 200}"
+              :data="allPeersList">
+            <vxe-column title="节点IP" field="ip" width="70" sortable></vxe-column>
+            <vxe-column title="端口" field="port" width="70" sortable></vxe-column>
+            <vxe-column field="state" title="状态" width="70" sortable></vxe-column>
+            <vxe-column field="role" title="角色" width="70" sortable></vxe-column>
+            <vxe-column field="progress" title="进度" :formatter="formatterProgress" width="70" sortable></vxe-column>
+            <vxe-column field="connectionMode" title="连接模式" :formatter="formatterConnectMode"
+                        width="70"></vxe-column>
+            <vxe-column field="connectionMode" title="Peer状态" :formatter="formatterPeerState"
+                        width="220">
+              <template #default="scope">
+                <template v-if="scope.row.peerSessionStatus">
+                  <el-tag v-if="scope.row.peerSessionStatus.isChoked" type="success">choked</el-tag>
+                  <el-tag v-else type="warn">unchoke</el-tag>
+                  <el-tag v-if="scope.row.peerSessionStatus.isInterested" type="success">interested</el-tag>
+                  <el-tag v-else type="warn">not interested</el-tag>
+                </template>
+              </template>
+            </vxe-column>
+            <vxe-column field="connectionMode" title="本地状态" :formatter="formatterLocalState"
+                        width="220">
+              <template #default="scope">
+                <template v-if="scope.row.mySessionStatus">
+                  <el-tag v-if="scope.row.mySessionStatus.isChoked" type="success">choked</el-tag>
+                  <el-tag v-else type="warn">unchoke</el-tag>
+                  <el-tag v-if="scope.row.mySessionStatus.isInterested" type="success">interested</el-tag>
+                  <el-tag v-else type="warn">not interested</el-tag>
+                </template>
 
-          <!-- Peers 列表 -->
-          <template v-else>
-            <div style="padding: 8px 0;">
-              <!-- 空状态 -->
-              <el-empty v-if="peersList.length<=0" description="暂无Peers节点数据"/>
+              </template>
+            </vxe-column>
 
-              <!-- 列表展示 -->
-              <el-table
-                  v-else
-                  :data="peersList"
-                  border
-                  :loading="peersLoading"
-                  style="width: 100%;"
-                  :max-height="isSmallScreen ? 300 : 400"
-              >
-                <el-table-column prop="ip" label="节点IP" min-width="120"/>
-                <el-table-column prop="port" label="端口" width="60"/>
-
-                <el-table-column prop="state" label="状态" width="80">
-                  <template #default="scope">
-                    <el-tag v-if="scope.row.state==='CONNECTED'">已连接</el-tag>
-                    <el-tag v-else>断开连接</el-tag>
-                  </template>
-                </el-table-column>
-                <el-table-column prop="progress" label="进度" width="120">
-                  <template #default="scope">
-                    <el-button slot="reference" @click="showInteractionLog(scope.row)">交互记录</el-button>
-                  </template>
-                </el-table-column>
-                <el-table-column prop="connectionMode" label="连接模式" width="80">
-                  <template #default="scope">
-                    <el-tag v-if="scope.row.connectionMode==='UTP'" type="success">UTP</el-tag>
-                    <el-tag v-if="scope.row.connectionMode==='TCP'" type="warn">TCP</el-tag>
-                    <el-tag v-if="scope.row.encrypted" type="error">E</el-tag>
-                  </template>
-                </el-table-column>
-
-                <el-table-column prop="connectionMode" label="Peer状态" width="120">
-                  <template #default="scope">
-                    <template v-if="scope.row.peerSessionStatus">
-                      <el-tag v-if="scope.row.peerSessionStatus.isChoked" type="success">choked</el-tag>
-                      <el-tag v-else type="warn">unchoke</el-tag>
-                      <el-tag v-if="scope.row.peerSessionStatus.isInterested" type="success">interested</el-tag>
-                      <el-tag v-else type="warn">not interested</el-tag>
-                    </template>
-                  </template>
-                </el-table-column>
-
-                <el-table-column prop="connectionMode" label="本地状态" width="120">
-                  <template #default="scope">
-
-                    <template v-if="scope.row.mySessionStatus">
-                      <el-tag v-if="scope.row.mySessionStatus.isChoked" type="success">choked</el-tag>
-                      <el-tag v-else type="warn">unchoke</el-tag>
-                      <el-tag v-if="scope.row.mySessionStatus.isInterested" type="success">interested</el-tag>
-                      <el-tag v-else type="warn">not interested</el-tag>
-                    </template>
-
-                  </template>
-                </el-table-column>
-                <el-table-column prop="requestingPieceCount" label="请求中数量" width="60"/>
-
-                <el-table-column prop="download" label="已下载" width="100">
-                  <template #default="scope">
-                    {{ byteAmountToPretty(scope.row.download) }}
-                  </template>
-                </el-table-column>
-                <el-table-column prop="upload" label="已上传" width="100">
-                  <template #default="scope">
-                    {{ byteAmountToPretty(scope.row.upload) }}
-                  </template>
-                </el-table-column>
-                <el-table-column prop="downloadSpeed" label="下载速度" width="100">
-                  <template #default="scope">
-                    {{ byteAmountToPretty(scope.row.downloadSpeed) + '/s' }}
-                  </template>
-                </el-table-column>
-                <el-table-column prop="uploadSpeed" label="上传速度" width="100">
-                  <template #default="scope">
-                    {{ byteAmountToPretty(scope.row.uploadSpeed) + '/s' }}
-                  </template>
-                </el-table-column>
-                <el-table-column prop="progress" label="进度" width="100">
-                  <template #default="scope">
-                    <el-progress :percentage="Math.floor(scope.row.progress*100)" :stroke-width="8"/>
-                  </template>
-                </el-table-column>
-                <el-table-column prop="name" label="客户端" width="120"/>
-                <el-table-column prop="source" label="来源" width="60"/>
-                <el-table-column prop="country" label="节点地区" width="100"/>
-
-              </el-table>
-            </div>
-          </template>
+            <vxe-column field="requestingPieceCount" sortable title="请求中数量" width="70"></vxe-column>
+            <vxe-column title="已下载" field="download" width="100" sortable>
+              <template #default="scope">
+                {{ byteAmountToPretty(scope.row.download) }}
+              </template>
+            </vxe-column>
+            <vxe-column title="已上传" field="upload" width="100" sortable>
+              <template #default="scope">
+                {{ byteAmountToPretty(scope.row.upload) }}
+              </template>
+            </vxe-column>
+            <vxe-column title="下载速度" field="downloadSpeed" width="100" sortable>
+              <template #default="scope">
+                {{ byteAmountToPretty(scope.row.downloadSpeed) + '/s' }}
+              </template>
+            </vxe-column>
+            <vxe-column title="操作" fixed="right" width="200">
+              <template #default="scope">
+                <vxe-button mode="text" style="color:#fff" @click="showInteractionLog(scope.row)">交互记录</vxe-button>
+              </template>
+            </vxe-column>
+          </vxe-table>
         </el-tab-pane>
       </el-tabs>
     </div>
@@ -286,8 +220,18 @@ export default {
       activeTab: 'basic', // 默认选中基本信息标签
       // 新增：Peers 相关
       peersLoading: false,
+      allPeersLoading: false,
       peerIpPort: null,
-      peersList: [] // Peers 列表数据
+      rowStyle: {
+        backgroundColor: '#6e6e6e',
+        color: '#ffffff'
+      },
+      cellStyle: {
+        backgroundColor: '#6e6e6e',
+      },
+
+      peersList: [], // Peers 列表数据
+      allPeersList: [] // Peers 列表数据
     };
   },
   computed: {
@@ -318,6 +262,7 @@ export default {
     async activeTab(newVal, oldVal) {
       if (newVal === 'peers') {
         this.inited = false
+        this.peersLoading = true
 
         //获取下载任务文件信息
         let res = (await this.$http.post("/downloadTask/taskInfo", {
@@ -329,19 +274,22 @@ export default {
         // 格式化数据（适配表格展示）
         this.peersList = res.peerList
         this.inited = true
+        this.peersLoading = false
       } else if (newVal === 'allPeers') {
         this.inited = false
 
+        this.allPeersLoading = true
         //获取下载任务文件信息
         let res = (await this.$http.post("/downloadTask/taskInfo", {
           taskId: this.downloadTaskId, needAllPeers: true
         })).data;
-        console.log("res is ", res)
+        console.log("taskInfo res is ", res)
         this.downloadTaskFileList = res.fileList
         this.infoHash = res.infoHash;
         // 格式化数据（适配表格展示）
-        this.peersList = res.peerList
+        this.allPeersList = res.peerList
         this.inited = true
+        this.allPeersLoading = false
       }
     },
   },
@@ -353,6 +301,29 @@ export default {
   },
 
   methods: {
+    formatterProgress(item) {
+      return (item.row.progress * 100).toFixed(2) + "%";
+    },
+    formatterPeerState() {
+
+    },
+    formatterLocalState() {
+
+    },
+    formatterConnectMode(item) {
+      let str = ""
+      // return JSON.stringify(item.row)
+      if (item.row.connectionMode === 'UTP') {
+        str += "UTP"
+      }
+      if (item.row.connectionMode === 'TCP') {
+        str += "TCP"
+      }
+      if (item.row.encrypted) {
+        str += " E"
+      }
+      return str;
+    },
     addPeer() {
       this.$http.post("/downloadTask/connectPeer", {
         taskId: this.downloadTaskId, ipPort: this.peerIpPort
@@ -366,6 +337,9 @@ export default {
       })
     },
     downloadTaskPeerUpdate(item) {
+      if (this.activeTab !== 'peers') {
+        return;
+      }
       // console.log("downloadTaskPeer is ", item)
       if (item.infoHash !== this.infoHash) {
         return;

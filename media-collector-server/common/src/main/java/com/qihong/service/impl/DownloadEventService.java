@@ -300,7 +300,6 @@ public class DownloadEventService implements TaskManagerListener {
         DownloadTasks downloadTasksUpdate = new DownloadTasks();
 
         downloadTasksUpdate.setId(downloadTasks.getId());
-//        downloadTasksUpdate.setDownloaded(taskStatus.getDownloaded());
         downloadTasksUpdate.setDownloaded((long) (taskStatus.getProgress() * taskStatus.getNeedDownloadFileSize()));
         downloadTasksUpdate.setUploaded(taskStatus.getUploaded());
 
@@ -332,7 +331,6 @@ public class DownloadEventService implements TaskManagerListener {
                     DownloadTasks downloadTasksUpdate = new DownloadTasks();
 
                     downloadTasksUpdate.setId(downloadTasks.getId());
-//                    downloadTasksUpdate.setDownloaded(taskStatus.getDownloaded());
                     downloadTaskStatusVO.setDownloaded((long) (taskStatus.getProgress() * downloadTaskStatusVO.getNeedDownloadFileSize()));
                     downloadTasksUpdate.setUploaded(taskStatus.getUploaded());
                     downloadTasksUpdate.setProgress(taskStatus.getProgress());
