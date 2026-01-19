@@ -19,6 +19,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -254,33 +255,6 @@ public class DownloadEventService implements TaskManagerListener {
 //                }
 //                this.refreshPeerNums(peerInfoAlert.handle());
 //            }
-//            case TORRENT_FINISHED -> {
-//                TorrentFinishedAlert torrentFinishedAlert = (TorrentFinishedAlert) alert;
-//                TorrentHandle handle = torrentFinishedAlert.handle();
-//                if (!handle.isValid()) {
-//                    log.error("handle 已失效");
-//                    return;
-//                }
-//                log.info("任务：{} TORRENT_FINISHED", torrentFinishedAlert.message());
-//                DownloadTasks downloadTasks = downloadTasksService.getByInfoHash(torrentFinishedAlert.handle().infoHash().toHex());
-//                DownloadTasks downloadTasksUpdate = new DownloadTasks();
-//                downloadTasksUpdate.setId(downloadTasks.getId());
-//                downloadTasksUpdate.setStatus(MagnetDownloadTaskStatusEnum.FINISHED.getType());
-//                downloadTasksUpdate.setFinished(1);
-//                downloadTasksUpdate.setCompleteTime(new Date());
-//                downloadTasksService.updateById(downloadTasksUpdate);
-//
-//                DownloadTasksServiceImpl.DownloadTasksConfigVO config = downloadTasksService.getConfig();
-//                if (!config.getNeedSeeds()) {
-//                    removeTaskStatus(handle);
-//                    this.getSessionManager().remove(handle);
-//                }
-//
-//                DownloadTaskStatusVO taskStatus = getTaskStatus(torrentFinishedAlert.handle());
-//                taskStatus.setStatus(MagnetDownloadTaskStatusEnum.FINISHED.getType());
-//                taskStatus.setProgress(1.0d);
-//                this.noticeDownloadTaskStatus(handle);
-//            }
 
         }
     }
@@ -302,10 +276,22 @@ public class DownloadEventService implements TaskManagerListener {
         downloadTasksUpdate.setId(downloadTasks.getId());
         downloadTasksUpdate.setDownloaded((long) (taskStatus.getProgress() * taskStatus.getNeedDownloadFileSize()));
         downloadTasksUpdate.setUploaded(taskStatus.getUploaded());
-
+        downloadTasksUpdate.setStatus(MagnetDownloadTaskStatusEnum.FINISHED.getType());
+        downloadTasksUpdate.setCompleteTime(new Date());
+        downloadTasksUpdate.setFinished(1);
         downloadTasksUpdate.setProgress(taskStatus.getProgress());
         downloadTasksUpdate.setDownloadSpeed(taskStatus.getDownloadSpeed());
         downloadTasksService.updateById(downloadTasksUpdate);
+
+
+        DownloadTasksServiceImpl.DownloadTasksConfigVO config = downloadTasksService.getConfig();
+        if (!config.getNeedSeeds()) {
+            removeTaskStatus(handle);
+            handle.stop();
+        }
+        taskStatus.setStatus(MagnetDownloadTaskStatusEnum.FINISHED.getType());
+        taskStatus.setProgress(1.0d);
+        this.noticeDownloadTaskStatus(handle);
     }
 
     private void onTorrentSaveResumeDataEvent(TorrentSaveResumeDataEvent torrentSaveResumeDataEvent) {
