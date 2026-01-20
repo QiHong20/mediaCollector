@@ -28,6 +28,23 @@
             <el-form-item label="最大上传速度 (kB/s)">
               <el-input v-model="settingInfo.maxUploadSpeed"></el-input>
             </el-form-item>
+            <!--下载方式，，是否启用upnp端口映射            -->
+            <el-form-item label="下载方式">
+              <el-radio-group v-model="settingInfo.downloadType">
+                <el-radio label="UTP">UTP</el-radio>
+                <el-radio label="TCP">TCP</el-radio>
+                <el-radio label="UTP_TCP">UTP_TCP</el-radio>
+              </el-radio-group>
+            </el-form-item>
+            <!--            是否加密 允许加密，禁止加密，强制加密-->
+            <el-form-item label="是否加密">
+              <el-radio-group v-model="settingInfo.encryptType">
+                <el-radio label="ALLOW">允许加密</el-radio>
+                <el-radio label="DENY">禁止加密</el-radio>
+                <el-radio label="FORCE">强制加密</el-radio>
+              </el-radio-group>
+            </el-form-item>
+
             <el-form-item label="同时下载任务数">
               <el-input v-model="settingInfo.maxConcurrentDownloads"></el-input>
             </el-form-item>
