@@ -25,6 +25,32 @@
               <el-col :span="6" style="font-weight: 500;">总大小：</el-col>
               <el-col :span="18">{{ byteAmountToPretty(downloadTaskInfo.totalSize) }}</el-col>
             </el-row>
+
+            <el-row>
+              <vxe-table
+                  border
+                  :loading="peersLoading"
+                  show-overflow
+                  show-header-overflow
+                  :row-style="rowStyle"
+                  show-footer-overflow
+                  height="600"
+                  :cell-style="cellStyle"
+                  :column-config="{resizable: true}"
+                  :data="fileList">
+                <vxe-column field="index" title="index"></vxe-column>
+                <vxe-column field="fileName" title="文件名称"></vxe-column>
+                <vxe-column field="size" title="文件路径"></vxe-column>
+                <vxe-column field="fileSize" title="文件大小">
+                  <template #default="scope">
+                    {{ byteAmountToPretty(scope.row.fileSize) }}
+                  </template>
+                </vxe-column>
+                <vxe-column field="date" title="下载速度"></vxe-column>
+                <vxe-column field="date" title="进度"></vxe-column>
+              </vxe-table>
+            </el-row>
+
             <!--              &lt;!&ndash; 文件列表（可选，保留原有文件列表逻辑） &ndash;&gt;-->
             <!--              <el-row v-if="downloadTaskFileList.length">-->
             <!--                <el-col :span="24">-->
@@ -214,7 +240,6 @@ export default {
       checkLoading: false,
       downloadLoading: false,
       saveLoading: false,
-      downloadTaskFileList: [],
       interactionLogList: [],
       defaultCheckedKeys: [],
       checkedFile: [],
@@ -235,6 +260,7 @@ export default {
       },
 
       peersList: [], // Peers 列表数据
+      fileList: [],
       allPeersList: [] // Peers 列表数据
     };
   },
@@ -273,10 +299,10 @@ export default {
           taskId: this.downloadTaskId, needPeers: true
         })).data;
         console.log("res is ", res)
-        this.downloadTaskFileList = res.fileList
         this.infoHash = res.infoHash;
         // 格式化数据（适配表格展示）
         this.peersList = res.peerList
+        this.fileList = res.fileList
         this.inited = true
         this.peersLoading = false
       } else if (newVal === 'allPeers') {
@@ -288,7 +314,7 @@ export default {
           taskId: this.downloadTaskId, needAllPeers: true
         })).data;
         console.log("taskInfo res is ", res)
-        this.downloadTaskFileList = res.fileList
+        this.fileList = res.fileList
         this.infoHash = res.infoHash;
         // 格式化数据（适配表格展示）
         this.allPeersList = res.peerList
@@ -366,7 +392,7 @@ export default {
         taskId: this.downloadTaskId
       })).data;
       console.log("res is ", res)
-      this.downloadTaskFileList = res.fileList
+      this.fileList = res.fileList
       this.infoHash = res.infoHash;
 
       this.downloadTaskInfo = Object.assign(this.downloadTaskInfo, res)

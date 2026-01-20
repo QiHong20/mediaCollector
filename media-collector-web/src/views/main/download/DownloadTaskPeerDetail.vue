@@ -27,20 +27,15 @@
               :scroll-y="{ enabled: true, gt: 0 }"
               :virtual-y-config="{enabled: true, gt: 0}"
               :data="interactionLogList">
-            <vxe-column type="seq" width="70"></vxe-column>
+            <vxe-column title="index" field="index" width="70" sortable></vxe-column>
             <vxe-column title="类型" field="messageType" width="150" sortable></vxe-column>
             <vxe-column field="connectionMode" title="连接模式" :formatter="formatterConnectMode"
                         width="70"></vxe-column>
-            <vxe-column title="详情" field="desc" sortable></vxe-column>
-
-            <vxe-column field="incoming" title="方向" width="70" sortable>
+            <vxe-column title="详情" field="desc" sortable>
               <template #default="scope">
-                {{ scope.row.incoming ? '入站' : '出站' }}
+                {{ scope.row.incoming ? '入站' : '出站' }}: {{ scope.row.desc }}
               </template>
-
-
             </vxe-column>
-
             <vxe-column field="timestamp" title="时间" width="200" sortable></vxe-column>
             <vxe-column field="requestingPieceCount" title="请求中数量" width="150"
                         sortable></vxe-column>
@@ -147,7 +142,10 @@ export default {
         port: this.port
       })).data;
       console.log("showInteractionLog", res)
-      this.interactionLogList = res;
+      this.interactionLogList = res.map((v, index) => {
+        v.index = index
+        return v;
+      });
       this.inited = true
       this.loading = false;
 

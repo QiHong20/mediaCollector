@@ -430,15 +430,18 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
 
         List<DownloadTasksFile> downloadTasksFiles = downloadTasksFileService.selectByInfoHash(downloadTasks.getInfoHash());
         TaskConfig taskConfig = new TaskConfig();
-
         for (DownloadTasksFile downloadTasksFile : downloadTasksFiles) {
-
             File file = new File(new File(downloadTasksFile.getDownloadPath()), downloadTasksFile.getFilePath());
-            if (Objects.equals(downloadTasksFile.getNeedDownload(), 0)
-                    || (Objects.equals(downloadTasksFile.getStatus(), MagnetDownloadTaskStatusEnum.FINISHED.getType()) && file.exists())) {
+            if (Objects.equals(downloadTasksFile.getNeedDownload(), 0)) {
                 taskConfig.setFilePriority(downloadTasksFile.getIndex(), FilePriority.IGNORE);
             }
+            if (Objects.equals(downloadTasksFile.getStatus(), 2) && !file.exists()) {
+                downloadTasksFile.setStatus(1);
+                downloadTasksFileService.updateById(downloadTasksFile);
+            }
+
         }
+
 
         File resumeFile = this.getResumeFile(downloadTasks);
         if (!resumeFile.exists()) {

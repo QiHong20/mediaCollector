@@ -92,6 +92,14 @@ public class DownloadTasksFileServiceImpl extends ServiceImpl<DownloadTasksFileM
         downloadTasksUpdate.setCompleteFileCount(downloadTasksFileService.countByTaskIdAndStatus(downloadTasksFile.getTaskId(), 2));
         downloadTasksService.updateById(downloadTasksUpdate);
     }
+
+    @Override
+    public long countFinishedFiles(String s) {
+
+        return downloadTasksFileService.count(new QueryWrapper<DownloadTasksFile>()
+                .eq("info_hash", s)
+                .eq("status", MagnetDownloadTaskStatusEnum.FINISHED.getType()));
+    }
 }
 
 

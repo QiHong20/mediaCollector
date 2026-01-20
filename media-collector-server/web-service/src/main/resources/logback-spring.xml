@@ -102,7 +102,7 @@
     <!-- Spring日志级别控制  -->
     <logger name="org.springframework" level="warn"/>
 
-    <logger name="com.torrent4j" level="DEBUG"/>
+    <logger name="com.torrent4j" level="INFO"/>
 
     <root level="info">
         <appender-ref ref="console"/>

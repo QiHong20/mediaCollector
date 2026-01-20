@@ -91,7 +91,6 @@ public class DownloadEventService implements TaskManagerListener {
                 this.onPeerDisconnectedEvent(peerDisconnectedEvent);
             } else if (event instanceof PeerHandshakeSuccessEvent peerHandshakeSuccessEvent) {
                 this.onPeerHandshakeSuccessEvent(peerHandshakeSuccessEvent);
-
             } else if (event instanceof PeerMetadataHandshakeSuccessEvent peerMetadataHandshakeSuccessEvent) {
 
             } else if (event instanceof TorrentSaveResumeDataEvent torrentSaveResumeDataEvent) {
@@ -101,92 +100,19 @@ public class DownloadEventService implements TaskManagerListener {
             } else if (event instanceof TorrentCompletedEvent torrentCompletedEvent) {
 
                 this.onTorrentCompletedEvent(torrentCompletedEvent);
+            } else if (event instanceof TorrentCheckedEvent torrentCheckedEvent) {
+                this.onTorrentCheckedEvent(torrentCheckedEvent);
             }
         } catch (Exception e) {
             log.error("任务：错误", e);
         }
         switch (event.getEventType()) {
-//            case LISTEN_SUCCEEDED -> {
-//
-//                ListenSucceededAlert listenSucceededAlert = (ListenSucceededAlert) alert;
-//                log.info("LISTEN_SUCCEEDED,port is {}", listenSucceededAlert.port());
-//                log.info("LISTEN_SUCCEEDED,address is {}", listenSucceededAlert.address().toString());
-//            }
-//            case LISTEN_FAILED -> {
-//                ListenFailedAlert listenFailedAlert = (ListenFailedAlert) alert;
-//                log.info("LISTEN_FAILED,port is {}", listenFailedAlert.port());
-//                log.info("LISTEN_FAILED,address is {}", listenFailedAlert.address().toString());
-//            }
 
-//            case LOG -> {
-//                LogAlert logAlert = (LogAlert) alert;
-//                log.info("torrent LOG:{}", logAlert.logMessage());
-//            }
-//            case METADATA_FAILED -> {
-//                if (alert instanceof MetadataFailedAlert metadataFailedAlert) {
-//                    log.info("任务：{} METADATA_FAILED", metadataFailedAlert.message());
-//                } else {
-//                    log.error("错误的类型");
-//                }
-//            }
-
-
-//            case FILE_PROGRESS -> {
-//
-//                FileProgressAlert fileProgressAlert = (FileProgressAlert) alert;
-//                log.info("任务：{} FILE_PROGRESS", fileProgressAlert.message());
-//
-//            }
-
-//            case DHT_STATS -> {
-//                DhtStatsAlert dhtStatsAlert = (DhtStatsAlert) alert;
-//                log.info("任务：{} DHT_STATS", dhtStatsAlert);
-//            }
-
-//            case BLOCK_UPLOADED -> {
-//                BlockUploadedAlert blockUploadedAlert = (BlockUploadedAlert) alert;
-//                log.debug("任务：{} BLOCK_UPLOADED", blockUploadedAlert.message());
-//                this.noticeDownloadTaskDownloadingStatus(blockUploadedAlert.handle());
-//            }
-//            case PIECE_AVAILABILITY -> {
-//                PieceAvailabilityAlert pieceAvailabilityAlert = (PieceAvailabilityAlert) alert;
-//                log.info("任务：{} PIECE_AVAILABILITY", pieceAvailabilityAlert.message());
-//            }
-//            case PIECE_INFO -> {
-//                PieceInfoAlert pieceInfoAlert = (PieceInfoAlert) alert;
-//                log.info("任务：{} PIECE_INFO", pieceInfoAlert.message());
-//            }
-//            case PIECE_FINISHED -> {
-//                //块下载完成
-//                PieceFinishedAlert pieceFinishedAlert = (PieceFinishedAlert) alert;
-//                TorrentHandle handle = pieceFinishedAlert.handle();
-//                if (!handle.isValid()) {
-//                    log.error("handle 已失效");
-//                    return;
-//                }
-//                log.info("任务：{} PIECE_FINISHED pieceIndex:{}", pieceFinishedAlert.message(), pieceFinishedAlert.pieceIndex());
-//                //上报进度
-//                this.progressUpdate(handle);
-//            }
-
-//            case STATE_UPDATE -> {
-////                StateUpdateAlert a = (StateUpdateAlert) alert;
-////
-////                List<TorrentStatus> status = a.status();
-////                for (TorrentStatus s : status) {
-////                    log.info("任务 ： status: {}", JsonUtils.toJson(s));
-////                }
-//
-//            }
 //            case STATE_CHANGED -> {
 //                StateChangedAlert stateChangedAlert = (StateChangedAlert) alert;
 //
 //                log.info("任务：{} STATE_CHANGED , pre:{},now:{}", stateChangedAlert.message(), stateChangedAlert.getPrevState().name(), stateChangedAlert.getState().name());
 //                TorrentHandle handle = stateChangedAlert.handle();
-//                if (!handle.isValid()) {
-//                    log.error("handle 已失效");
-//                    return;
-//                }
 //                DownloadTaskStatusVO downloadTaskStatusVO = this.getTaskStatus(handle);
 //
 //                if (downloadTaskStatusVO != null) {
@@ -230,41 +156,24 @@ public class DownloadEventService implements TaskManagerListener {
 //
 //                }
 //            }
-//            case TORRENT_CHECKED -> {
-//                TorrentCheckedAlert torrentCheckedAlert = (TorrentCheckedAlert) alert;
-//                log.info("任务：{} TORRENT_CHECKED", torrentCheckedAlert.message());
-//            }
-
-
-//            case SAVE_RESUME_DATA_FAILED -> {
-//                SaveResumeDataFailedAlert saveResumeDataFailedAlert = (SaveResumeDataFailedAlert) alert;
-//                log.info("任务：{} SAVE_RESUME_DATA_FAILED", saveResumeDataFailedAlert.message());
-//            }
-
-
-//            case PEER_INFO -> {
-//                PeerInfoAlert peerInfoAlert = (PeerInfoAlert) alert;
-//                TorrentHandle handle = peerInfoAlert.handle();
-//                if (!handle.isValid()) {
-//                    log.error("handle 已失效");
-//                    return;
-//                }
-//                log.info("任务：{} PEER_INFO", peerInfoAlert.message());
-//                if (StringUtils.startsWith(peerInfoAlert.message(), "fetch_magnet")) {
-//                    return;
-//                }
-//                this.refreshPeerNums(peerInfoAlert.handle());
-//            }
-
         }
+    }
+
+    private void onTorrentCheckedEvent(TorrentCheckedEvent torrentCheckedEvent) {
+        TorrentHandle handle = torrentCheckedEvent.handle();
+        log.info("任务：{} TORRENT_CHECKED", torrentCheckedEvent.taskName());
+//        //更新任务进度
+//        DownloadTaskStatusVO taskStatus = getTaskStatus(handle);
+//        taskStatus.setProgress(1.0d);
+//        this.noticeDownloadTaskStatus(handle);
+//        DownloadTasks downloadTasks = downloadTasksService.getByInfoHash(handle.infoHashHex());
+//        DownloadTasks downloadTasksUpdate = new DownloadTasks();
+//        //TODO 检查完成后，更新任务状态
+////        downloadTasksService.updateById(downloadTasksUpdate);
     }
 
     private void onTorrentCompletedEvent(TorrentCompletedEvent torrentCompletedEvent) {
         TorrentHandle handle = torrentCompletedEvent.handle();
-        if (!handle.isValid()) {
-            log.error("handle 已失效");
-            return;
-        }
         log.info("任务：{} TORRENT_COMPLETED", torrentCompletedEvent.taskName());
         //更新任务进度
         DownloadTaskStatusVO taskStatus = getTaskStatus(handle);
@@ -298,10 +207,6 @@ public class DownloadEventService implements TaskManagerListener {
         //保存恢复信息，并且入库当前进度
         log.info("任务：{} SAVE_RESUME_DATA", torrentSaveResumeDataEvent.taskName());
         TorrentHandle handle = torrentSaveResumeDataEvent.handle();
-        if (!handle.isValid()) {
-            log.error("handle 已失效");
-            return;
-        }
         String infoHash = handle.infoHashHex();
         DownloadTaskStatusVO downloadTaskStatusVO = this.getTaskStatus(infoHash);
         if (downloadTaskStatusVO != null) {
@@ -351,10 +256,6 @@ public class DownloadEventService implements TaskManagerListener {
 
     private void onPeerHandshakeSuccessEvent(PeerHandshakeSuccessEvent peerHandshakeSuccessEvent) {
         TorrentHandle handle = peerHandshakeSuccessEvent.handle();
-        if (!handle.isValid()) {
-            log.error("handle 已失效");
-            return;
-        }
         log.debug("任务：{}  PEER_CONNECT:{}", peerHandshakeSuccessEvent.taskName(), peerHandshakeSuccessEvent.endpoint());
         this.refreshPeerNums(peerHandshakeSuccessEvent.handle());
         this.noticeDownloadTaskDownloadingStatus(peerHandshakeSuccessEvent.handle());
@@ -363,10 +264,6 @@ public class DownloadEventService implements TaskManagerListener {
 
     private void onPeerDisconnectedEvent(PeerDisconnectedEvent peerDisconnectedEvent) {
         TorrentHandle handle = peerDisconnectedEvent.handle();
-        if (!handle.isValid()) {
-            log.error("handle 已失效");
-            return;
-        }
         String torrentName = peerDisconnectedEvent.taskName();
         log.debug("任务：{}  PEER_DISCONNECTED :{}", torrentName, peerDisconnectedEvent.endpoint());
         this.refreshPeerNums(peerDisconnectedEvent.handle());
@@ -382,19 +279,11 @@ public class DownloadEventService implements TaskManagerListener {
 
     private void onTorrentMetadataReceivedEvent(TorrentMetadataReceivedEvent torrentMetadataReceivedEvent) {
         TorrentHandle handle = torrentMetadataReceivedEvent.handle();
-        if (!handle.isValid()) {
-            log.error("handle 已失效");
-            return;
-        }
         log.info("任务：{} METADATA_RECEIVED ", torrentMetadataReceivedEvent.taskName());
     }
 
     private void onTorrentAddEvent(TorrentAddEvent torrentAddEvent) {
         TorrentHandle handle = torrentAddEvent.handle();
-        if (!handle.isValid()) {
-            log.error("handle 已失效");
-            return;
-        }
         log.info("任务：{} ADD_TORRENT", torrentAddEvent.taskName());
 
         String infoHash = handle.infoHashHex();
@@ -413,10 +302,6 @@ public class DownloadEventService implements TaskManagerListener {
 
     private void onTorrentPausedEvent(TorrentPausedEvent torrentPausedEvent) {
         TorrentHandle handle = torrentPausedEvent.handle();
-        if (!handle.isValid()) {
-            log.error("handle 已失效");
-            return;
-        }
         String hex = handle.infoHashHex();
         DownloadTasks downloadTasks = downloadTasksService.getByInfoHash(hex);
         log.info("任务：{} TORRENT_PAUSED", torrentPausedEvent.taskName());
@@ -440,10 +325,6 @@ public class DownloadEventService implements TaskManagerListener {
 
     private void onTorrentStartEvent(TorrentStartEvent torrentStartEvent) {
         TorrentHandle handle = torrentStartEvent.handle();
-        if (!handle.isValid()) {
-            log.error("handle 已失效");
-            return;
-        }
         log.info("任务：{} TORRENT_START", torrentStartEvent.taskName());
         String hex = handle.infoHashHex();
         DownloadTasks downloadTasks = downloadTasksService.getByInfoHash(hex);
@@ -461,10 +342,6 @@ public class DownloadEventService implements TaskManagerListener {
 
     private void onTorrentResumedEvent(TorrentResumedEvent torrentResumedEvent) {
         TorrentHandle handle = torrentResumedEvent.handle();
-        if (!handle.isValid()) {
-            log.error("handle 已失效");
-            return;
-        }
         log.info("任务：{} TORRENT_RESUMED", torrentResumedEvent.taskName());
         String hex = handle.infoHashHex();
         DownloadTasks downloadTasks = downloadTasksService.getByInfoHash(hex);
@@ -487,14 +364,10 @@ public class DownloadEventService implements TaskManagerListener {
         int fileIndex = torrentFileCompletedEvent.getFileIndex();
 
         TorrentHandle handle = torrentFileCompletedEvent.handle();
-        if (!handle.isValid()) {
-            log.error("handle 已失效");
-            return;
-        }
         DownloadTaskStatusVO downloadTaskStatusVO = this.getTaskStatus(handle);
-        downloadTaskStatusVO.setCompleteFileCount(downloadTaskStatusVO.getCompleteFileCount() + 1);
         downloadTasksFileService.setFileFinish(handle.infoHashHex(), fileIndex);
 
+        downloadTaskStatusVO.setCompleteFileCount((int) downloadTasksFileService.countFinishedFiles(handle.infoHashHex()));
 
         log.info("FILE_COMPLETED:{}", torrentFileCompletedEvent.getFileIndex());
         this.noticeDownloadTaskDownloadingStatus(handle);
