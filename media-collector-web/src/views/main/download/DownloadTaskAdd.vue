@@ -9,109 +9,110 @@
       @update:visible="updateVisible"
   >
 
-    <template v-if="status===1">
-      <div style="display: flex;flex-direction: column">
-        <el-row>
-          <el-input type="textarea" :autosize="{ minRows: 5, maxRows: 12}"
-                    v-model="url" size="mini" placeholder="" style="margin-left: 5px"></el-input>
-        </el-row>
-        <el-row>
-          <el-button @click="showInfo" style="width: 100%;margin-top: 50px;margin-left: 5px;margin-right: 5px " :loading="checkLoading">
-            查看文件信息
+    <el-form ref="form" label-width="80px">
+      <el-form-item label="下载方式">
+        <el-radio-group v-model="downloadType">
+          <el-radio :label="1">磁力链接</el-radio>
+          <el-radio :label="2">种子文件</el-radio>
+        </el-radio-group>
+      </el-form-item>
+      <el-form-item label="磁力链接" v-if="downloadType===1">
+        <el-input v-model="magnetUrl"></el-input>
+        <el-button @click="showInfo" size="mini" style="margin-top: 5px;margin-left: 5px;margin-right: 5px "
+                   :loading="checkLoading">
+          查看文件信息
+        </el-button>
+      </el-form-item>
+      <el-form-item v-if="downloadType===2">
+        <div style="flex-grow: 0;margin-bottom: 50px">
+          <el-upload
+              class="upload-file"
+              drag
+              multiple
+              :show-file-list="false"
+              action="''"
+              :http-request="downloadTorrent">
+            <i class="el-icon-upload"></i>
+            <div class="el-upload__text">将种子文件拖到此处，或<em>点击上传</em></div>
+          </el-upload>
+        </div>
+
+      </el-form-item>
+      <el-form-item v-if="checkedFile.length>0" label="已选文件">
+        <div>
+          {{ checkedFile.length }}个文件
+          <el-button @click="selectFileDialog=true"
+                     size="mini"
+          >重新选择
           </el-button>
-        </el-row>
-        <el-row>
-          <el-button @click="downloadMagnet" style="width: 100%;margin-top: 50px;margin-left: 5px;margin-right: 5px " :loading="checkLoading">
-            立即下载
-          </el-button>
-        </el-row>
-        <el-row>
-          <div style="flex-grow: 0;margin-bottom: 10px">
-            <el-upload
-                class="upload-file"
-                drag
-                multiple
-                action="''"
-                :http-request="downloadTorrent">
-              <i class="el-icon-upload"></i>
-              <div class="el-upload__text">将种子文件拖到此处，或<em>点击上传</em></div>
-            </el-upload>
-          </div>
-        </el-row>
-      </div>
-    </template>
-    <template v-else>
-      <!-- 选择     -->
-      <div style="display: flex;flex-direction: column">
-        <el-row>
-          <div style="display: flex;flex-direction: row;column-gap: 15px">
-            <div style="padding: 15px;" class="download-icon">BT</div>
-            <div style="display: flex;flex-direction: column;justify-content: space-between">
-              <div style="font-size: 18pt">{{ downloadTaskInfo.name }}</div>
-              <div style="color:#8a8a8a">{{ byteAmountToPretty(downloadTaskInfo.totalSize) }}</div>
-            </div>
-          </div>
-        </el-row>
-        <el-row style="margin-top: 15px">
-          <el-tree
-              :data="fileData"
-              show-checkbox
-              node-key="id"
-              :default-checked-keys="defaultCheckedKeys"
-              default-expand-all
-              @check-change="checkChange"
-              :props="defaultProps">
-             <span class="custom-tree-node" style="width: 100%" slot-scope="{ node, data }">
-               <div style="display: flex;flex-direction: row;justify-content: space-between">
-                  <span>{{ data.path }}</span>
-                  <span v-if="data.isFile">{{ byteAmountToPretty(data.fileSize) }}</span>
-                </div>
-              </span>
-          </el-tree>
-        </el-row>
-        <el-row>
-          <el-button @click="download2" style="width: 100%;margin-top: 50px;margin-left: 5px;margin-right: 5px " :loading="downloadLoading">
-            下载
-          </el-button>
-        </el-row>
+        </div>
+
+      </el-form-item>
+      <el-form-item label="所属库">
+        <el-select placeholder="请选择所属库" v-model="libraryId">
+          <el-option v-for="item in libraryList" :key="item.id" :label="item.name" :value="item.id"></el-option>
+        </el-select>
+      </el-form-item>
+      <el-form-item label="下载地址">
+        <el-input v-model="downloadPath" placeholder="请输入内容" style="width:100%">
+          <el-button slot="append" icon="el-icon-edit" @click="editDirectory"></el-button>
+        </el-input>
+      </el-form-item>
+
+      <el-form-item>
+
+        <el-button @click="download"
+                   style="margin-top: 5px;margin-left: 5px;margin-right: 5px "
+                   :loading="checkLoading">
+          立即下载
+        </el-button>
+
+      </el-form-item>
 
 
-      </div>
-    </template>
+    </el-form>
 
-
+    <file-select :visible.sync="selectFileDialog"
+                 :file-data="fileData"
+                 :default-checked-keys="checkedFile"
+                 :download-task-info="downloadTaskInfo"
+                 @done="chooseFileList"></file-select>
+    <file-explorer :visible.sync="fileExplorerDialog" :path="downloadPath"
+                   @done="chooseDownloadPath"></file-explorer>
   </el-dialog>
 </template>
 
 <script>
 
 import {byteAmountToPretty} from "@/utils/FunUtils";
+import FileExplorer from "@/views/main/component/FileExplorer.vue";
+import FileSelect from "@/views/main/component/FileSelect.vue";
 
 export default {
   name: 'DownloadTaskAdd',
-  components: {},
+  components: {FileExplorer, FileSelect},
   props: {},
   data() {
     return {
       inited: false,
       checkLoading: false,
       downloadLoading: false,
-      url: "",
+      downloadType: 1,
+      magnetUrl: "",
+      downloadPath: "",
       saveLoading: false,
       base64: null,
+      libraryId: null,
       downloadTaskFileList: [],
-      defaultCheckedKeys: [],
+      fileExplorerDialog: false,
+      selectFileDialog: false,
       checkedFile: [],
-      /**
-       * 状态 1 输入阶段  2 选择文件阶段
-       */
-      status: 1,
+      originFileList: [],
+      libraryList: [],
+
       downloadTaskInfo: Object.assign({}, {name: null, totalSize: 0}),
       fileData: [],
-      defaultProps: {
-        children: 'children',
-        label: 'path'
-      }
+
     };
   },
   computed: {
@@ -136,26 +137,22 @@ export default {
   mounted() {
   },
   methods: {
-    checkChange(item, isChecked) {
-      if (!item.isFile) {
-        return;
-      }
-      if (isChecked) {
-        let indexOf = this.checkedFile.indexOf(item.id)
-        if (indexOf < 0) {
-          this.checkedFile.push(item.id);
-        }
-      } else {
-        let splice = this.checkedFile.indexOf(item.id)
-        if (splice >= 0) {
-          this.checkedFile.splice(splice, 1);
-        }
-      }
+
+    chooseDownloadPath(filePath) {
+      this.downloadPath = filePath;
     },
+    chooseFileList(fileList) {
+      console.log("chooseFileList ", fileList)
+      this.checkedFile = fileList.map(v => v)
+    },
+    editDirectory() {
+      this.fileExplorerDialog = true
+    },
+
     async downloadTorrent(option) {
       // 用户上传torrent，转成base64,调用downloadTask/info
 
-      this.url = null;
+      this.magnetUrl = null;
       let file = option.file
       // file 转成base64
       this.base64 = await new Promise((resolve, reject) => {
@@ -169,13 +166,13 @@ export default {
         reader.readAsDataURL(file);
       });
 
-      let res = (await this.$http.post("/downloadTask/info", {url: this.base64})).data;
+      let res = (await this.$http.post("/downloadTask/info", {torrentData: this.base64})).data;
       console.log("res is ", res)
-      this.defaultCheckedKeys = res.fileList.map(item => item.path)
       this.checkedFile = res.fileList.map(item => item.path)
+      this.originFileList = res.fileList
       this.downloadTaskInfo = Object.assign(this.downloadTaskInfo, res)
-      this.status = 2
       this.fileData = res.fileTree
+      this.selectFileDialog = true;
       this.checkLoading = false
 
 
@@ -183,33 +180,44 @@ export default {
     async showInfo() {
       this.checkLoading = true
       //获取种子信息
-      let res = (await this.$http.post("/downloadTask/info", {url: this.url})).data;
+      let res = (await this.$http.post("/downloadTask/info", {magnetUrl: this.magnetUrl})).data;
       console.log("res is ", res)
-      this.defaultCheckedKeys = res.fileList.map(item => item.path)
+      this.originFileList = res.fileList
       this.checkedFile = res.fileList.map(item => item.path)
       this.downloadTaskInfo = Object.assign(this.downloadTaskInfo, res)
-      this.status = 2
       this.fileData = res.fileTree
+      this.selectFileDialog = true;
       this.checkLoading = false
 
     },
-    async downloadMagnet() {
-      try {
-        await this.$http.post("/downloadTask/add", {url: this.url})
-        this.$store.dispatch("downloadTaskAdd/hide")
-        this.$emit("add")
-      } finally {
-        this.downloadLoading = false;
-      }
 
-    },
 
-    async download2() {
+    async download() {
       this.downloadLoading = true;
-      //具体下载
-      console.log("准备下载", this.checkedFile);
       try {
-        await this.$http.post("/downloadTask/add", {url: this.url ? this.url : this.base64, fileList: this.checkedFile})
+        if (!this.libraryId) {
+          this.$message.error("请选择所属库");
+          return;
+        }
+        if (!this.downloadPath) {
+          this.$message.error("请选择下载路径");
+          return;
+        }
+
+        //具体下载
+        console.log("准备下载", this.checkedFile, this.originFileList);
+        let fileList = this.checkedFile.map(v => {
+          return this.originFileList[this.originFileList.findIndex(item => item.path === v)].index
+        })
+        console.log("准备下载2", fileList);
+
+        await this.$http.post("/downloadTask/add", {
+          magnetUrl: this.downloadType === 1 ? this.magnetUrl : null,
+          torrentData: this.downloadType === 2 ? this.base64 : null,
+          fileList: fileList.length > 0 ? fileList : null,
+          libraryId: this.libraryId,
+          downloadPath: this.downloadPath
+        })
         this.$store.dispatch("downloadTaskAdd/hide")
         this.$emit("add")
       } finally {
@@ -223,15 +231,15 @@ export default {
 
     async init() {
       this.inited = false
-      this.status = 1;
-      this.defaultCheckedKeys = []
       this.checkedFile = []
-      // //获取下载任务文件信息
-      // let res = (await this.$http.post("/downloadTask/taskInfo", {taskId: this.downloadTaskId})).data;
-      // console.log("res is ", res)
-      // this.downloadTaskFileList = res.fileList
+      this.libraryId = null;
+      this.downloadPath = null
+      this.downloadType = 1
+      let res = await this.$http.get("/library/list");
+      console.debug(res);
+      this.libraryList.splice(0, 999);
+      this.libraryList = this.libraryList.concat(res.data);
       this.inited = true
-
     },
     updateVisible() {
       this.$store.dispatch("downloadTaskAdd/hide")

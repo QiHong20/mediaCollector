@@ -15,7 +15,6 @@ public enum MessageEventEnum {
     Resource("resource", "资源"),
     Task("task", "任务"),
     DownloadTask("downloadTask", "下载任务"),
-    DownloadTaskPeer("downloadTaskPeer", "下载任务peer节点消息"),
     Log("log", "日志"),
     Message("message", "消息");
 

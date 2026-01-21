@@ -119,12 +119,16 @@ export default {
     },
     byteAmountToPretty,
     downloadTaskUpdate(item) {
-      if (item.infoHash !== this.downloadTaskData.infoHash) {
+      if (item.subEvent !== 'status') {
         return;
       }
-      console.info("downloadTask is ", item, this.downloadTaskData);
-      this.downloadTaskData = Object.assign(this.downloadTaskData, item);
-      this.$emit("update:downloadTask", item)
+      let payload = item.payload;
+      if (payload.infoHash !== this.downloadTaskData.infoHash) {
+        return;
+      }
+
+      this.downloadTaskData = Object.assign(this.downloadTaskData, payload);
+      this.$emit("update:downloadTask", payload)
     },
 
     async play() {
@@ -134,7 +138,6 @@ export default {
       this.$store.dispatch("downloadTaskDetail/show", {downloadTaskId: this.downloadTaskData.id})
     },
     async pause() {
-      console.log("pause", this.downloadTaskData)
       this.$http.post("/downloadTask/pause", {taskId: this.downloadTaskData.id});
 
     },

@@ -8,6 +8,7 @@ import com.qihong.model.vo.DeleteDownloadTaskRequestVO;
 import com.qihong.model.vo.DownloadTasksVO;
 import com.qihong.service.impl.DownloadTasksServiceImpl;
 import com.torrent4j.manager.TaskManager;
+import com.torrent4j.model.MetadataInfo;
 import com.torrent4j.model.TorrentHandle;
 import jakarta.validation.constraints.NotNull;
 
@@ -23,15 +24,9 @@ public interface DownloadTasksService extends IService<DownloadTasks> {
 
     DownloadTasksServiceImpl.DownloadTasksConfigVO getConfig();
 
-    DownloadTasks addTorrent(AddDownloadTaskRequestVO addDownloadTaskRequestVO);
-
-    DownloadTasks addMagnet(AddDownloadTaskRequestVO addDownloadTaskRequestVO);
-
     DownloadTasks magnetInfo(String magnetUrl);
 
-    DownloadTasks addMagnet(String magnetUrl, List<String> fileList);
-
-    DownloadTasks addTorrent(String torrentData, List<String> fileList);
+    void initByMetadataInfo(Long downloadTasksId, MetadataInfo metadataInfo);
 
     DownloadTasks torrentInfo(String torrentBase64);
 
@@ -85,4 +80,5 @@ public interface DownloadTasksService extends IService<DownloadTasks> {
 
     TorrentHandle getTorrentHandle(@NotNull Long taskId);
 
+    DownloadTasks addTask(AddDownloadTaskRequestVO addDownloadTaskRequestVO);
 }

@@ -38,6 +38,10 @@ public class DownloadTasks {
      * 下载保存路径
      */
     private String downloadPath;
+    /**
+     * 所属库id
+     */
+    private Integer libraryId;
 
     /**
      * 下载进度0-1
@@ -90,11 +94,11 @@ public class DownloadTasks {
     private String magnetUrl;
 
     private String torrentData;
-//
-//    /**
-//     * 文件列表JSON格式
-//     */
-//    private String files;
+
+    /**
+     * 需要下载的file index列表，为空表示下载所有文件
+     */
+    private String files;
 
 
     /**
@@ -107,9 +111,12 @@ public class DownloadTasks {
     private Long needDownloadFileSize;
 
     /**
-     * 文件数量
+     * 文件数量(总
      */
     private Integer fileCount;
+    /**
+     * 需要下载的文件数量
+     */
     private Integer needDownloadFileCount;
 
 

@@ -46,8 +46,11 @@ public class DownloadTaskController extends BaseController {
     @PostMapping("list")
     public Result<List<DownloadTaskListResponseVO>> list(@RequestBody @Validated DownloadTaskListRequestVO downloadTaskListRequestVO) {
         DownloadTasksVO downloadTasksVO = BeanUtils.copy(downloadTaskListRequestVO, DownloadTasksVO.class);
-        List<DownloadTasks> list = downloadTasksService.selectList(downloadTasksVO);
 
+        if (!isShowNsfw()) {
+            downloadTasksVO.setLibraryIdList(getNotNsfwLibraryIds());
+        }
+        List<DownloadTasks> list = downloadTasksService.selectList(downloadTasksVO);
 
         return success(list.stream().map(v -> {
             DownloadTaskListResponseVO from = DownloadTaskListResponseVO.from(v);
@@ -65,8 +68,8 @@ public class DownloadTaskController extends BaseController {
      */
     @PostMapping("info")
     public Result<DownloadTaskInfoResponseVO> taskInfo(@RequestBody @Validated InfoDownloadTaskRequestVO infoDownloadTaskRequestVO) {
-        if (StringUtils.contains(infoDownloadTaskRequestVO.getUrl(), "magnet")) {
-            DownloadTasks downloadTasks = downloadTasksService.magnetInfo(infoDownloadTaskRequestVO.getUrl());
+        if (StringUtils.isNotEmpty(infoDownloadTaskRequestVO.getMagnetUrl())) {
+            DownloadTasks downloadTasks = downloadTasksService.magnetInfo(infoDownloadTaskRequestVO.getMagnetUrl());
             DownloadTaskInfoResponseVO from = DownloadTaskInfoResponseVO.from(downloadTasks);
             DownloadTaskStatusVO taskStatus = downloadEventService.getTaskStatus(downloadTasks.getInfoHash());
             if (taskStatus != null) {
@@ -75,7 +78,7 @@ public class DownloadTaskController extends BaseController {
             }
             return success(from);
         } else {
-            DownloadTasks downloadTasks = downloadTasksService.torrentInfo(infoDownloadTaskRequestVO.getUrl());
+            DownloadTasks downloadTasks = downloadTasksService.torrentInfo(infoDownloadTaskRequestVO.getTorrentData());
             DownloadTaskInfoResponseVO from = DownloadTaskInfoResponseVO.from(downloadTasks);
             DownloadTaskStatusVO taskStatus = downloadEventService.getTaskStatus(downloadTasks.getInfoHash());
             if (taskStatus != null) {
@@ -88,17 +91,10 @@ public class DownloadTaskController extends BaseController {
 
     @PostMapping("add")
     public Result<Void> addTask(@RequestBody @Validated AddDownloadTaskRequestVO addDownloadTaskRequestVO) {
-        if (StringUtils.contains(addDownloadTaskRequestVO.getUrl(), "magnet")) {
-            DownloadTasks downloadTasks = downloadTasksService.addMagnet(addDownloadTaskRequestVO);
-            asyncHandleService.runSqlTask(o -> {
-                downloadTasksService.start(downloadTasks.getId());
-            });
-        } else {
-            DownloadTasks downloadTasks = downloadTasksService.addTorrent(addDownloadTaskRequestVO);
-            asyncHandleService.runSqlTask(o -> {
-                downloadTasksService.start(downloadTasks.getId());
-            });
-        }
+        DownloadTasks downloadTasks = downloadTasksService.addTask(addDownloadTaskRequestVO);
+        asyncHandleService.runSqlTask(o -> {
+            downloadTasksService.start(downloadTasks.getId());
+        });
         return success();
     }
 
@@ -150,10 +146,7 @@ public class DownloadTaskController extends BaseController {
 
     @PostMapping("delete")
     public Result<Void> delete(@RequestBody @Validated DeleteDownloadTaskRequestVO operateDownloadTaskRequestVO) {
-
         downloadTasksService.delete(operateDownloadTaskRequestVO);
-
-
         return success();
     }
 }

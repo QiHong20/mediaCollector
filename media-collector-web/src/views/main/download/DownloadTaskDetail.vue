@@ -280,11 +280,11 @@ export default {
   watch: {
     visible() {
       if (this.visible) {
-        this.$pageEvent.$on("downloadTaskPeer", this.downloadTaskPeerUpdate)
+        this.$pageEvent.$on("downloadTask", this.downloadTaskPeerUpdate)
         this.init();
       } else {
         console.debug("卸载监听")
-        this.$pageEvent.$off("downloadTaskPeer", this.downloadTaskPeerUpdate);
+        this.$pageEvent.$off("downloadTask", this.downloadTaskPeerUpdate);
 
       }
     },
@@ -367,20 +367,24 @@ export default {
       })
     },
     downloadTaskPeerUpdate(item) {
+      if (item.subEvent !== 'peerStatus') {
+        return;
+      }
+      let payload = item.payload;
       if (this.activeTab !== 'peers') {
         return;
       }
-      // console.log("downloadTaskPeer is ", item)
-      if (item.infoHash !== this.infoHash) {
+      // console.log("downloadTaskPeer is ", payload)
+      if (payload.infoHash !== this.infoHash) {
         return;
       }
 
-      let peer = this.peersList.find(v => v.ip === item.ip && v.port === item.port);
+      let peer = this.peersList.find(v => v.ip === payload.ip && v.port === payload.port);
 
       if (!peer) {
-        this.peersList.push(item)
+        this.peersList.push(payload)
       } else {
-        Object.assign(peer, item);
+        Object.assign(peer, payload);
       }
 
     },

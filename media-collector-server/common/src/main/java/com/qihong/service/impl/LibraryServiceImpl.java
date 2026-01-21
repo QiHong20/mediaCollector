@@ -157,29 +157,11 @@ public class LibraryServiceImpl extends ServiceImpl<LibraryMapper, Library> impl
     public Library getByName(String name) {
         return libraryService.getOne(new QueryWrapper<Library>().eq("name", name));
     }
-    //    @Override
-//    public DataDecrypt getDataDecrypt(Integer libraryId) {
-//        Library library = libraryService.getById(libraryId);
-//        if (Objects.equals(library.getUploadEncrypt(), 1)) {
-//            ConfigVo configVo = configService.getValue(SystemKeyEnum.BAIDUYUN.section, "encrypt_pwd");
-//
-//
-//
-//            ValidateUtils.assertTrue(configVo != null && StringUtils.isNotEmpty(configVo.getValue()), "请先配置百度云");
-//            return new DataDecrypt() {
-//                @Override
-//                public byte[] decrypt(byte[] data) {
-//                    return EncryptionUtils.decrypt(data, configVo.getValue());
-//                }
-//
-//                @Override
-//                public Cipher newDecryptCipher() {
-//                    return EncryptionUtils.decryptCipher(configVo.getValue());
-//                }
-//            };
-//        }
-//        return data -> data;
-//    }
+
+    @Override
+    public List<Integer> selectNotNsfwLibraryIds() {
+        return libraryService.list(new QueryWrapper<Library>().eq("nsfw", 0)).stream().map(Library::getId).toList();
+    }
 
     @Override
     public List<NameCloudReportVO> nameCloud(LibraryTypeEnum libraryTypeEnum, String type, List<Integer> libraryIdList) {

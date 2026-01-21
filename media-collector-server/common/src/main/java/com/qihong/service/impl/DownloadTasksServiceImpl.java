@@ -21,6 +21,7 @@ import com.torrent4j.manager.TaskManager;
 import com.torrent4j.model.MetadataInfo;
 import com.torrent4j.model.TaskConfig;
 import com.torrent4j.model.TorrentHandle;
+import com.torrent4j.utils.TorrentUtils;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.binary.Base64;
@@ -36,8 +37,10 @@ import java.io.File;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 /**
  *
@@ -235,120 +238,80 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
 
 
     @Override
-    public DownloadTasks addTorrent(AddDownloadTaskRequestVO addDownloadTaskRequestVO) {
+    @Transactional
+    public DownloadTasks addTask(AddDownloadTaskRequestVO addDownloadTaskRequestVO) {
         if (!isEnabled()) {
             throw new RuntimeException("下载服务不可用");
         }
-        String base64 = addDownloadTaskRequestVO.getUrl();
-
-        MetadataInfo metadataInfo = new MetadataInfo(Base64.decodeBase64(base64));
-
-        DownloadTasks downloadTasksDb = downloadTasksService.getByInfoHash(metadataInfo.getInfoHashHex());
-        if (downloadTasksDb != null) {
-            downloadTasksService.start(downloadTasksDb.getId());
-            return downloadTasksDb;
-        }
-        return addTask(addDownloadTaskRequestVO, metadataInfo, null, addDownloadTaskRequestVO.getUrl());
-
-
-    }
-
-    @Override
-    public DownloadTasks addMagnet(AddDownloadTaskRequestVO addDownloadTaskRequestVO) {
-        String magnetUrl = addDownloadTaskRequestVO.getUrl();
-
-        if (!isEnabled()) {
-            throw new RuntimeException("下载服务不可用");
-        }
-        DownloadTasks downloadTasksDb = downloadTasksService.getByMagnetUrl(magnetUrl);
-        if (downloadTasksDb != null) {
-            downloadTasksService.start(downloadTasksDb.getId());
-            return downloadTasksDb;
-        }
-
-        return addTask(addDownloadTaskRequestVO, metadataInfo, magnetUrl, addDownloadTaskRequestVO.getFileList());
-    }
-
-    @Override
-    public DownloadTasks addMagnet(String magnetUrl, List<String> fileList) {
-
-        if (!isEnabled()) {
-            throw new RuntimeException("下载服务不可用");
-        }
-
-        return addTask(magnetUrl, null, fileList);
-    }
-
-    @Override
-    public DownloadTasks addTorrent(String torrentData, List<String> fileList) {
-        if (!isEnabled()) {
-            throw new RuntimeException("下载服务不可用");
-        }
-        return addTask(null, torrentData, fileList);
-    }
-
-    private DownloadTasks addTask(String magnetUrl, String torrentData, List<String> fileList) {
-        MetadataInfo metadataInfo = taskManager.fetchMagnet(magnetUrl, 30);
-        DownloadTasks downloadTasksDb = downloadTasksService.getByMagnetUrl(magnetUrl);
-        if (downloadTasksDb != null) {
-            downloadTasksService.start(downloadTasksDb.getId());
-            return downloadTasksDb;
-        }
-
+        //TODO 判断是否重复
         DownloadTasks downloadTasks = new DownloadTasks();
-        downloadTasks.setMagnetUrl(magnetUrl);
-        downloadTasks.setTorrentData(torrentData);
-        downloadTasks.setType(1);
+        downloadTasks.setMagnetUrl(addDownloadTaskRequestVO.getMagnetUrl());
+        downloadTasks.setTorrentData(addDownloadTaskRequestVO.getTorrentData());
+        downloadTasks.setType(addDownloadTaskRequestVO.getMagnetUrl() != null ? 1 : 2);
         downloadTasks.setCompleteFileCount(0);
-        if (metadataInfo != null) {
-            downloadTasks.setFileCount(metadataInfo.numFiles());
-            downloadTasks.setTotalSize(metadataInfo.getTotalLength());
-            downloadTasks.setName(metadataInfo.getName());
-            downloadTasks.setInfoHash(metadataInfo.getInfoHashHex());
-            downloadTasks.setPieceAmount(metadataInfo.numPieces());
-            downloadTasks.setPieceLength(metadataInfo.pieceLength());
-        }
-        if (CollectionUtils.isNotEmpty(fileList)) {
-            downloadTasks.setFileCount(fileList.size());
-        }
         downloadTasks.setStatus(MagnetDownloadTaskStatusEnum.WAITING.getType());
-        //TODO 优化存储位置
-        downloadTasks.setDownloadPath(getConfig().getDownloadPath());
+        downloadTasks.setDownloadPath(addDownloadTaskRequestVO.getDownloadPath());
+        downloadTasks.setLibraryId(addDownloadTaskRequestVO.getLibraryId());
+        if (StringUtils.isNotEmpty(addDownloadTaskRequestVO.getMagnetUrl())) {
+            downloadTasks.setInfoHash(TorrentUtils.getMagnetInfoHash(addDownloadTaskRequestVO.getMagnetUrl()));
+        }
+
+        if (CollectionUtils.isNotEmpty(addDownloadTaskRequestVO.getFileList())) {
+            downloadTasks.setFiles(StringUtils.join(addDownloadTaskRequestVO.getFileList(), ","));
+        }
         downloadTasksService.save(downloadTasks);
 
-        long needDownloadFileSize = 0;
-        int needDownloadFileCount = 0;
+
+        if (addDownloadTaskRequestVO.getTorrentData() != null) {
+            MetadataInfo metadataInfo = new MetadataInfo(Base64.decodeBase64(addDownloadTaskRequestVO.getTorrentData()));
+            this.initByMetadataInfo(downloadTasks.getId(), metadataInfo);
+        } else if (taskManager.existTorrentCache(addDownloadTaskRequestVO.getMagnetUrl())) {
+            MetadataInfo metadataInfo = taskManager.fetchMagnet(addDownloadTaskRequestVO.getMagnetUrl(), 30);
+            this.initByMetadataInfo(downloadTasks.getId(), metadataInfo);
+        }
+        return downloadTasks;
+
+    }
+
+    @Override
+    public void initByMetadataInfo(Long downloadTasksId, MetadataInfo metadataInfo) {
+        DownloadTasks downloadTasks = downloadTasksService.getById(downloadTasksId);
+        downloadTasks.setFileCount(metadataInfo.numFiles());
+        downloadTasks.setTotalSize(metadataInfo.getTotalLength());
+        downloadTasks.setName(metadataInfo.getName());
+        downloadTasks.setInfoHash(metadataInfo.getInfoHashHex());
+        downloadTasks.setPieceAmount(metadataInfo.numPieces());
+        downloadTasks.setPieceLength(metadataInfo.pieceLength());
+        downloadTasks.setFileCount(metadataInfo.numFiles());
+        String files = downloadTasks.getFiles();
+        List<Integer> fileIndexList = new ArrayList<>();
+        if (StringUtils.isEmpty(files)) {
+            for (int i = 0; i < metadataInfo.numFiles(); i++) {
+                fileIndexList.add(i);
+            }
+        } else {
+            fileIndexList = Arrays.stream(files.split(",")).map(Integer::parseInt).collect(Collectors.toList());
+        }
+
+        List<DownloadTasksFile> downloadTasksFileList = new ArrayList<>();
         for (int i = 0; i < metadataInfo.numFiles(); i++) {
             DownloadTasksFile downloadTasksFile = new DownloadTasksFile();
-            downloadTasksFile.setNeedDownload(0);
+            downloadTasksFile.setNeedDownload(fileIndexList.contains(i) ? 1 : 0);
             downloadTasksFile.setInfoHash(downloadTasks.getInfoHash());
             downloadTasksFile.setTaskId(downloadTasks.getId());
             downloadTasksFile.setDownloadPath(downloadTasks.getDownloadPath());
             downloadTasksFile.setFileSize(metadataInfo.getFileSize(i));
             downloadTasksFile.setFilePath(metadataInfo.getFilePath(i));
-            if (CollectionUtils.isEmpty(addDownloadTaskRequestVO.getFileList())) {
-                downloadTasksFile.setNeedDownload(1);
-            } else {
-                for (String filePath : addDownloadTaskRequestVO.getFileList()) {
-                    if (StringUtils.equalsIgnoreCase(filePath, downloadTasksFile.getFilePath())) {
-                        downloadTasksFile.setNeedDownload(1);
-                        needDownloadFileCount++;
-                        needDownloadFileSize += downloadTasksFile.getFileSize();
-                    }
-                }
-            }
-
             downloadTasksFile.setIndex(i);
             downloadTasksFileService.save(downloadTasksFile);
+            downloadTasksFileList.add(downloadTasksFile);
         }
-
-
-        downloadTasks.setNeedDownloadFileCount(needDownloadFileCount);
-        downloadTasks.setNeedDownloadFileSize(needDownloadFileSize);
+        downloadTasks.setNeedDownloadFileCount(downloadTasksFileList.stream().filter(v -> Objects.equals(v.getNeedDownload(), 1)).toList().size());
+        downloadTasks.setNeedDownloadFileSize(downloadTasksFileList.stream().filter(v -> Objects.equals(v.getNeedDownload(), 1)).map(DownloadTasksFile::getFileSize).reduce(Long::sum).orElse(0L));
         downloadTasksService.updateById(downloadTasks);
 
-        return downloadTasks;
     }
+
 
     @Override
     public DownloadTasks torrentInfo(String torrentBase64) {
@@ -368,7 +331,7 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
         downloadTasksPreview.setInfoHash(metadataInfo.getInfoHashHex());
         downloadTasksPreview.setFileCount(metadataInfo.numFiles());
         downloadTasksPreview.setPieceAmount(metadataInfo.numPieces());
-        //TODO 优化存储位置
+        //存储位置
         downloadTasksPreview.setDownloadPath(getConfig().getDownloadPath());
         downloadTasksPreview.setPieceLength(metadataInfo.pieceLength());
         List<DownloadFileInfo> files = new ArrayList<>();
@@ -448,12 +411,6 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
         DownloadTasks downloadTasks = downloadTasksService.getById(id);
         log.info("正在启动任务:{}", downloadTasks.getName());
 
-        MetadataInfo metadataInfo = null;
-        if (downloadTasks.getTorrentData() != null) {
-            metadataInfo = new MetadataInfo(Base64.decodeBase64(downloadTasks.getTorrentData()));
-        } else {
-            metadataInfo = taskManager.fetchMagnet(downloadTasks.getMagnetUrl(), 30);
-        }
 
         List<DownloadTasksFile> downloadTasksFiles = downloadTasksFileService.selectByInfoHash(downloadTasks.getInfoHash());
         TaskConfig taskConfig = new TaskConfig();
@@ -466,7 +423,6 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
                 downloadTasksFile.setStatus(1);
                 downloadTasksFileService.updateById(downloadTasksFile);
             }
-
         }
 
 
@@ -475,9 +431,12 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
             resumeFile = null;
         }
 
-        taskManager.download(metadataInfo,
-                new File(downloadTasks.getDownloadPath()),
-                taskConfig
+
+        if (downloadTasks.getTorrentData() != null) {
+            MetadataInfo metadataInfo = new MetadataInfo(Base64.decodeBase64(downloadTasks.getTorrentData()));
+            taskManager.download(metadataInfo,
+                    new File(downloadTasks.getDownloadPath()),
+                    taskConfig
 //                ,resumeFile,
 ////                new Priority[]{Priority.DEFAULT,Priority.IGNORE},
 //                priorities,
@@ -485,7 +444,25 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
 //                new torrent_flags_t());
 //                TorrentFlags.AUTO_MANAGED.inv());
 //                new torrent_flags_t().and_(TorrentFlags.AUTO_MANAGED.inv())
-        );
+            );
+        } else {
+            taskManager.download(downloadTasks.getMagnetUrl(),
+                    new File(downloadTasks.getDownloadPath()),
+                    taskConfig
+//                ,resumeFile,
+////                new Priority[]{Priority.DEFAULT,Priority.IGNORE},
+//                priorities,
+//                null,
+//                new torrent_flags_t());
+//                TorrentFlags.AUTO_MANAGED.inv());
+//                new torrent_flags_t().and_(TorrentFlags.AUTO_MANAGED.inv())
+            );
+        }
+
+
+
+
+
 
     }
 
@@ -667,15 +644,18 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
 
     @Override
     public void stop(Long taskId) {
-        TorrentHandle torrentHandle = getTorrentHandle(taskId);
+        TorrentHandle torrentHandle = this.getTorrentHandle(taskId);
         if (torrentHandle != null) {
             torrentHandle.stop();
         }
+        downloadEventService.removeTaskStatus(torrentHandle);
     }
 
     @Override
     public List<DownloadTasks> selectList(DownloadTasksVO downloadTasksVO) {
-        return downloadTasksService.list(new QueryWrapper<DownloadTasks>().like(StringUtils.isNotEmpty(downloadTasksVO.getKeyword()), "name", downloadTasksVO.getKeyword()));
+        return downloadTasksService.list(new QueryWrapper<DownloadTasks>()
+                .in(CollectionUtils.isNotEmpty(downloadTasksVO.getLibraryIdList()), "library_id", downloadTasksVO.getLibraryIdList())
+                .like(StringUtils.isNotEmpty(downloadTasksVO.getKeyword()), "name", downloadTasksVO.getKeyword()));
     }
 
     @Override
@@ -690,7 +670,7 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
         for (DownloadTasksFile downloadTasksFile : downloadTasksFiles) {
             downloadTasksFileService.removeById(downloadTasksFile.getId());
         }
-        if (operateDownloadTaskRequestVO.getNeedDeleteFiles()) {
+        if (operateDownloadTaskRequestVO.getNeedDeleteFiles() && downloadTasks.getName() != null) {
             File file = new File(downloadTasks.getDownloadPath(), downloadTasks.getName());
             if (file.exists()) {
                 try {
@@ -715,6 +695,7 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
             }
 
         }
+
     }
 
     @Override

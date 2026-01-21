@@ -7,6 +7,8 @@ import com.qihong.service.MessageService;
 import com.qihong.utils.SubjectUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import java.util.List;
+
 public class BaseController {
 
     @Autowired
@@ -26,6 +28,10 @@ public class BaseController {
 
     protected boolean isShowNsfw() {
         return SubjectUtils.getUser().getShowNsfw();
+    }
+
+    protected List<Integer> getNotNsfwLibraryIds() {
+        return libraryService.selectNotNsfwLibraryIds();
     }
 
 

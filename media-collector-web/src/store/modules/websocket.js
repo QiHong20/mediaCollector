@@ -96,17 +96,8 @@ const app = {
                         PageEventBus.$emit(data.event, data);
                     }
                     break;
-
-                case "refreshList":
-                    switch (data.subEvent) {
-                        case "library":
-                            PageEventBus.$emit(data.event, data);
-                            break;
-                    }
-
-                    break;
                 default:
-                    PageEventBus.$emit(data.event, data.payload);
+                    PageEventBus.$emit(data.event, data);
                     break;
             }
 

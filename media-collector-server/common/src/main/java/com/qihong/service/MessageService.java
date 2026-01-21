@@ -97,19 +97,23 @@ public class MessageService {
     }
 
     /**
-     * 发送下载任务进度
+     * 发送下载任务状态（进度，peer数量等）
      */
     public void noticeDownloadTaskStatus(DownloadTaskStatusVO downloadTasks) {
         this.sendMessage(new MessageVO()
                 .setEvent(MessageEventEnum.DownloadTask)
+                .setSubEvent("status")
                 .setPayload(downloadTasks));
     }
 
+    /**
+     * 发送下载任务peer节点状态
+     */
     public void noticeDownloadTaskPeerStatus(PeerInfo peerInfo) {
         this.sendMessage(new MessageVO()
-                .setEvent(MessageEventEnum.DownloadTaskPeer)
+                .setEvent(MessageEventEnum.DownloadTask)
+                .setSubEvent("peerStatus")
                 .setPayload(peerInfo));
-
     }
 
     /**
