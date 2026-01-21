@@ -29,6 +29,10 @@ public interface DownloadTasksService extends IService<DownloadTasks> {
 
     DownloadTasks magnetInfo(String magnetUrl);
 
+    DownloadTasks addMagnet(String magnetUrl, List<String> fileList);
+
+    DownloadTasks addTorrent(String torrentData, List<String> fileList);
+
     DownloadTasks torrentInfo(String torrentBase64);
 
     void startSeed(Long id);

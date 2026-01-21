@@ -86,7 +86,6 @@ public class DownloadTaskController extends BaseController {
         }
     }
 
-
     @PostMapping("add")
     public Result<Void> addTask(@RequestBody @Validated AddDownloadTaskRequestVO addDownloadTaskRequestVO) {
         if (StringUtils.contains(addDownloadTaskRequestVO.getUrl(), "magnet")) {

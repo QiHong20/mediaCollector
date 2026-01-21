@@ -10,14 +10,18 @@
   >
 
     <template v-if="status===1">
-      {{ status }}
       <div style="display: flex;flex-direction: column">
         <el-row>
           <el-input type="textarea" :autosize="{ minRows: 5, maxRows: 12}"
                     v-model="url" size="mini" placeholder="" style="margin-left: 5px"></el-input>
         </el-row>
         <el-row>
-          <el-button @click="download1" style="width: 100%;margin-top: 50px;margin-left: 5px;margin-right: 5px " :loading="checkLoading">
+          <el-button @click="showInfo" style="width: 100%;margin-top: 50px;margin-left: 5px;margin-right: 5px " :loading="checkLoading">
+            查看文件信息
+          </el-button>
+        </el-row>
+        <el-row>
+          <el-button @click="downloadMagnet" style="width: 100%;margin-top: 50px;margin-left: 5px;margin-right: 5px " :loading="checkLoading">
             立即下载
           </el-button>
         </el-row>
@@ -176,7 +180,7 @@ export default {
 
 
     },
-    async download1() {
+    async showInfo() {
       this.checkLoading = true
       //获取种子信息
       let res = (await this.$http.post("/downloadTask/info", {url: this.url})).data;
@@ -187,6 +191,16 @@ export default {
       this.status = 2
       this.fileData = res.fileTree
       this.checkLoading = false
+
+    },
+    async downloadMagnet() {
+      try {
+        await this.$http.post("/downloadTask/add", {url: this.url})
+        this.$store.dispatch("downloadTaskAdd/hide")
+        this.$emit("add")
+      } finally {
+        this.downloadLoading = false;
+      }
 
     },
 

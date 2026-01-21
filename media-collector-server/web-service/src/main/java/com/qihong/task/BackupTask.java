@@ -334,7 +334,9 @@ public class BackupTask {
                     //上传图片漫画
                     List<MovieFile> cartoonPageList = cartoonPageService.list(new QueryWrapper<MovieFile>()
                             .eq("library_id", library.getId())
-                            .and(v -> v.or(vv -> vv.exists("select id from resource_backup where resource_backup.uuid=movie_file.uuid and file_type=3 and (backup_status!=2 or(operate_status =1 or operate_status =0))"))
+                            .and(v -> v
+
+                                    .or(vv -> vv.exists("select id from resource_backup where resource_backup.uuid=movie_file.uuid and file_type=2 and (backup_status!=2 or(operate_status =1 or operate_status =0))"))
                                     .or(vv -> vv.notExists("select id from resource_backup where resource_backup.uuid=movie_file.uuid and file_type=3")))
                             .orderByAsc("create_time")
                     );

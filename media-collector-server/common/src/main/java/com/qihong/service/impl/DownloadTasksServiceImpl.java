@@ -26,7 +26,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.binary.Base64;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
@@ -253,6 +252,7 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
 
 
     }
+
     @Override
     public DownloadTasks addMagnet(AddDownloadTaskRequestVO addDownloadTaskRequestVO) {
         String magnetUrl = addDownloadTaskRequestVO.getUrl();
@@ -265,28 +265,55 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
             downloadTasksService.start(downloadTasksDb.getId());
             return downloadTasksDb;
         }
-        MetadataInfo metadataInfo = taskManager.fetchMagnet(magnetUrl, 30);
 
-        return addTask(addDownloadTaskRequestVO, metadataInfo, magnetUrl, null);
+        return addTask(addDownloadTaskRequestVO, metadataInfo, magnetUrl, addDownloadTaskRequestVO.getFileList());
     }
 
-    @NotNull
-    private DownloadTasks addTask(AddDownloadTaskRequestVO addDownloadTaskRequestVO, MetadataInfo metadataInfo, String magnetUrl, String torrentData) {
+    @Override
+    public DownloadTasks addMagnet(String magnetUrl, List<String> fileList) {
+
+        if (!isEnabled()) {
+            throw new RuntimeException("下载服务不可用");
+        }
+
+        return addTask(magnetUrl, null, fileList);
+    }
+
+    @Override
+    public DownloadTasks addTorrent(String torrentData, List<String> fileList) {
+        if (!isEnabled()) {
+            throw new RuntimeException("下载服务不可用");
+        }
+        return addTask(null, torrentData, fileList);
+    }
+
+    private DownloadTasks addTask(String magnetUrl, String torrentData, List<String> fileList) {
+        MetadataInfo metadataInfo = taskManager.fetchMagnet(magnetUrl, 30);
+        DownloadTasks downloadTasksDb = downloadTasksService.getByMagnetUrl(magnetUrl);
+        if (downloadTasksDb != null) {
+            downloadTasksService.start(downloadTasksDb.getId());
+            return downloadTasksDb;
+        }
+
         DownloadTasks downloadTasks = new DownloadTasks();
         downloadTasks.setMagnetUrl(magnetUrl);
         downloadTasks.setTorrentData(torrentData);
         downloadTasks.setType(1);
-        downloadTasks.setTotalSize(metadataInfo.getTotalLength());
         downloadTasks.setCompleteFileCount(0);
-        downloadTasks.setName(metadataInfo.getName());
-        downloadTasks.setInfoHash(metadataInfo.getInfoHashHex());
-        downloadTasks.setFileCount(addDownloadTaskRequestVO.getFileList().size());
+        if (metadataInfo != null) {
+            downloadTasks.setFileCount(metadataInfo.numFiles());
+            downloadTasks.setTotalSize(metadataInfo.getTotalLength());
+            downloadTasks.setName(metadataInfo.getName());
+            downloadTasks.setInfoHash(metadataInfo.getInfoHashHex());
+            downloadTasks.setPieceAmount(metadataInfo.numPieces());
+            downloadTasks.setPieceLength(metadataInfo.pieceLength());
+        }
+        if (CollectionUtils.isNotEmpty(fileList)) {
+            downloadTasks.setFileCount(fileList.size());
+        }
         downloadTasks.setStatus(MagnetDownloadTaskStatusEnum.WAITING.getType());
-        downloadTasks.setPieceAmount(metadataInfo.numPieces());
         //TODO 优化存储位置
         downloadTasks.setDownloadPath(getConfig().getDownloadPath());
-
-        downloadTasks.setPieceLength(metadataInfo.pieceLength());
         downloadTasksService.save(downloadTasks);
 
         long needDownloadFileSize = 0;
@@ -471,8 +498,6 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
     public File getResumeFile(DownloadTasks downloadTasksNew) {
         return new File(downloadTasksNew.getDownloadPath(), downloadTasksNew.getInfoHash() + ".resume");
     }
-
-
 
 
     @Override
