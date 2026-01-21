@@ -103,7 +103,7 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
 
     @Override
     public void run(ApplicationArguments args) throws Exception {
-        taskManager = new TaskManager(13131);
+        taskManager = new TaskManager(13132);
 //        taskManager = new TaskManager(13131, false);
         taskManager.getTaskManagerConfig().setEnableSavePeerInteractionLog(true);
 //        taskManager.getTaskManagerConfig().setEnableUtPex(false);
@@ -111,7 +111,6 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
         taskManager.addListener(downloadEventService);
 //        taskManager.setConnectionMode(ConnectionMode.TCP);
         enabled = true;
-
 //        SettingsPack settings = new SettingsPack();
 //        //默认绑定55000端口
 //        settings.listenInterfaces(getIface("0.0.0.0", 55000));
@@ -274,7 +273,7 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
     }
 
     @Override
-    public void initByMetadataInfo(Long downloadTasksId, MetadataInfo metadataInfo) {
+    public DownloadTasks initByMetadataInfo(Long downloadTasksId, MetadataInfo metadataInfo) {
         DownloadTasks downloadTasks = downloadTasksService.getById(downloadTasksId);
         downloadTasks.setFileCount(metadataInfo.numFiles());
         downloadTasks.setTotalSize(metadataInfo.getTotalLength());
@@ -309,6 +308,8 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
         downloadTasks.setNeedDownloadFileCount(downloadTasksFileList.stream().filter(v -> Objects.equals(v.getNeedDownload(), 1)).toList().size());
         downloadTasks.setNeedDownloadFileSize(downloadTasksFileList.stream().filter(v -> Objects.equals(v.getNeedDownload(), 1)).map(DownloadTasksFile::getFileSize).reduce(Long::sum).orElse(0L));
         downloadTasksService.updateById(downloadTasks);
+
+        return downloadTasks;
 
     }
 

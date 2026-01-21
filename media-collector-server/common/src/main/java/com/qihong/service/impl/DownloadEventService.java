@@ -217,6 +217,11 @@ public class DownloadEventService implements TaskManagerListener {
 
     private void onTorrentMetadataReceivedEvent(TorrentMetadataReceivedEvent torrentMetadataReceivedEvent) {
         log.info("任务：{} METADATA_RECEIVED ", torrentMetadataReceivedEvent.taskName());
+        DownloadTaskStatusVO downloadTaskStatusVO = this.getTaskStatus(torrentMetadataReceivedEvent.handle().infoHashHex());
+        DownloadTasks downloadTasks = downloadTasksService.initByMetadataInfo(downloadTaskStatusVO.getId(), torrentMetadataReceivedEvent.handle().getMetadataInfo());
+        BeanUtils.copyProperties(downloadTasks, downloadTaskStatusVO);
+        downloadTaskStatusVO.setStatus(MagnetDownloadTaskStatusEnum.DOWNLOADING.getType());
+        downloadTaskStatusVO.setTorrentState(TorrentStatus.DOWNLOADING);
     }
 
     private void onTorrentAddEvent(TorrentAddEvent torrentAddEvent) {

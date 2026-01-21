@@ -26,7 +26,7 @@ public interface DownloadTasksService extends IService<DownloadTasks> {
 
     DownloadTasks magnetInfo(String magnetUrl);
 
-    void initByMetadataInfo(Long downloadTasksId, MetadataInfo metadataInfo);
+    DownloadTasks initByMetadataInfo(Long downloadTasksId, MetadataInfo metadataInfo);
 
     DownloadTasks torrentInfo(String torrentBase64);
 
