@@ -648,8 +648,8 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
         TorrentHandle torrentHandle = this.getTorrentHandle(taskId);
         if (torrentHandle != null) {
             torrentHandle.stop();
+            downloadEventService.removeTaskStatus(torrentHandle);
         }
-        downloadEventService.removeTaskStatus(torrentHandle);
     }
 
     @Override

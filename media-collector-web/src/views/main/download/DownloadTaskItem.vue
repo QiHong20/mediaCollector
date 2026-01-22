@@ -70,6 +70,8 @@
           <div class="entity-progress" :style="{width:downloadTaskData.progress*100+'%'}"></div>
         </div>
       </div>
+      <file-explorer :visible.sync="fileExplorerDialog" :path="downloadTaskData.downloadPath"
+                     @done="chooseMovePath"></file-explorer>
     </div>
   </div>
 </template>
@@ -77,10 +79,11 @@
 <script>
 import '@/styles/MovieItem.scss'
 import {byteAmountToPretty, DEFAULT_DOWNLOAD_TASK} from "@/utils/FunUtils";
+import FileExplorer from "@/views/main/component/FileExplorer.vue";
 
 export default {
   name: 'download-task-item',
-  components: {},
+  components: {FileExplorer},
   props: {
     downloadTask: Object,
   },
@@ -88,6 +91,7 @@ export default {
     return {
       downloadTaskData: Object.assign({}, DEFAULT_DOWNLOAD_TASK),
       loading: false,
+      fileExplorerDialog: false,
 
     }
   },
@@ -145,13 +149,27 @@ export default {
       console.log("resume", this.downloadTaskData)
       this.$http.post("/downloadTask/resume", {taskId: this.downloadTaskData.id});
     },
+    chooseMovePath(path) {
+      console.log("chooseMovePath", path)
+      this.$http.post("/downloadTask/hardLink", {
+        taskId: this.downloadTaskData.id,
+        path: path
+      });
+    },
     async contextMenu(event) {
       console.info("event is ", event);
       if (this.loading) {
         return;
       }
 
-
+      let arr = this.downloadTaskData.finished === 1 ? [{
+        label: "硬链接至其他位置",
+        divided: false,
+        onClick: () => {
+          this.fileExplorerDialog = true
+        }
+      },
+      ] : []
       this.loading = false
       this.$contextmenu({
         event, // 鼠标事件信息
@@ -159,6 +177,7 @@ export default {
         zIndex: 3, // 菜单样式 z-index
         minWidth: 20, // 主菜单最小宽度
         items: [
+          ...arr,
           {
             label: "删除",
             divided: false,
@@ -178,6 +197,7 @@ export default {
               });
             }
           },
+
 
         ]
       });

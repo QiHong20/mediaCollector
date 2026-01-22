@@ -7,9 +7,10 @@ import com.qihong.service.DownloadTasksFileService;
 import com.qihong.service.DownloadTasksService;
 import com.qihong.service.impl.DownloadEventService;
 import com.qihong.utils.BeanUtils;
+import com.qihong.utils.FileUtils;
+import com.qihong.utils.ValidateUtils;
 import com.torrent4j.model.InteractionLogItem;
 import com.torrent4j.model.TorrentHandle;
-import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,6 +21,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.io.File;
 import java.util.List;
 
 @RestController
@@ -37,11 +39,6 @@ public class DownloadTaskController extends BaseController {
 
     @Autowired
     private DownloadTasksFileService downloadTasksFileService;
-
-    @Data
-    public static class DownloadTaskListRequestVO {
-        private String keyword;
-    }
 
     @PostMapping("list")
     public Result<List<DownloadTaskListResponseVO>> list(@RequestBody @Validated DownloadTaskListRequestVO downloadTaskListRequestVO) {
@@ -147,6 +144,17 @@ public class DownloadTaskController extends BaseController {
     @PostMapping("delete")
     public Result<Void> delete(@RequestBody @Validated DeleteDownloadTaskRequestVO operateDownloadTaskRequestVO) {
         downloadTasksService.delete(operateDownloadTaskRequestVO);
+        return success();
+    }
+
+    @PostMapping("hardLink")
+    public Result<Void> hardLink(@RequestBody @Validated DownloadTaskHardLinkRequestVO downloadTaskHardLinkRequestVO) {
+        DownloadTasks downloadTasks = downloadTasksService.getById(downloadTaskHardLinkRequestVO.getTaskId());
+        log.info("hardLink taskId: {}, path: {}", downloadTaskHardLinkRequestVO.getTaskId(), downloadTaskHardLinkRequestVO.getPath());
+        File file = new File(new File(downloadTasks.getDownloadPath()), downloadTasks.getName());
+        ValidateUtils.assertTrue(file.exists(), "文件不存在");
+        File hardLinkFile = new File(new File(downloadTaskHardLinkRequestVO.getPath()), downloadTasks.getName());
+        FileUtils.createHardLink(file, hardLinkFile);
         return success();
     }
 }

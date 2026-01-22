@@ -119,7 +119,6 @@ public class DownloadTaskListResponseVO {
     private Date completeTime;
 
 
-    @JsonIgnore
     private String downloadPath;
     @JsonIgnore
     private File resumePath;

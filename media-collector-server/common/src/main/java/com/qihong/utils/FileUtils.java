@@ -911,21 +911,82 @@ public final class FileUtils {
     }
 
     /**
-     * 创建硬链接
+     * 创建硬链接。
+     * - 如果 src 是文件，则 dest 必须是目标文件路径（包括文件名）。
+     * - 如果 src 是目录，则递归为目录中的每个文件创建硬链接，保持目录结构。
+     *   注意：硬链接不能用于目录，因此只处理文件。
+     *
+     * @param src  源文件或目录（必须存在）
+     * @param dest 目标文件或目录（父目录必须存在，或可被自动创建）
      */
     public static void createHardLink(File src, File dest) {
         if (src == null || dest == null) {
             throw new IllegalArgumentException("Source and destination files cannot be null");
         }
-        if (!src.exists() || !src.isFile()) {
-            throw new IllegalArgumentException("Source file must exist and be a regular file");
+        if (!src.exists()) {
+            throw new IllegalArgumentException("Source file/directory must exist: " + src.getAbsolutePath());
         }
-        try {
 
-            Files.createLink(src.toPath(), dest.toPath());
-        } catch (Exception e) {
-            log.error("Failed to create hard link from {} to {}", src.getAbsolutePath(), dest.getAbsolutePath(), e);
-            throw new RuntimeException(e);
+        if (src.isFile()) {
+            // 确保目标父目录存在
+            File destParent = dest.getParentFile();
+            if (destParent != null && !destParent.exists()) {
+                if (!destParent.mkdirs()) {
+                    throw new RuntimeException("Failed to create parent directory: " + destParent.getAbsolutePath());
+                }
+            }
+            _createHardLink(src, dest);
+        } else if (src.isDirectory()) {
+            // 递归处理目录
+            _createHardLinkRecursive(src, dest);
+        } else {
+            throw new IllegalArgumentException("Unsupported file type: " + src.getAbsolutePath());
+        }
+    }
+
+    private static void _createHardLinkRecursive(File srcDir, File destDir) {
+        if (!destDir.exists()) {
+            if (!destDir.mkdirs()) {
+                throw new RuntimeException("Failed to create destination directory: " + destDir.getAbsolutePath());
+            }
+        }
+
+        File[] children = srcDir.listFiles();
+        if (children == null) {
+            // 可能由于权限问题无法读取
+            log.warn("Cannot list files in directory: {}", srcDir.getAbsolutePath());
+            return;
+        }
+
+        for (File child : children) {
+            File destChild = new File(destDir, child.getName());
+            if (child.isFile()) {
+                _createHardLink(child, destChild);
+            } else if (child.isDirectory()) {
+                // 递归进入子目录（注意：不创建目录的硬链接，只是创建同名目录）
+                _createHardLinkRecursive(child, destChild);
+            }
+        }
+    }
+
+    private static void _createHardLink(File src, File dest) {
+        Path srcPath = src.toPath().toAbsolutePath().normalize();
+        Path destPath = dest.toPath().toAbsolutePath().normalize();
+
+        // 检查是否在同一文件系统（NTFS 卷）上 —— 虽然 Java 不直接提供跨卷检测，
+        // 但 createLink 会在跨卷时抛出异常（如 IOException: Incorrect function on Windows）
+        try {
+            // 如果目标已存在，先删除（可选，根据需求调整）
+            if (Files.exists(destPath)) {
+                log.warn("Destination already exists, deleting: {}", destPath);
+                Files.delete(destPath);
+            }
+
+            Files.createLink(destPath, srcPath);
+            log.debug("Hard link created: {} -> {}", destPath, srcPath);
+        } catch (IOException e) {
+            log.error("Failed to create hard link from {} to {}", srcPath, destPath, e);
+            throw new RuntimeException("Failed to create hard link: " + e.getMessage(), e);
         }
     }
 
@@ -1210,10 +1271,10 @@ public final class FileUtils {
         return isVideo(movieFileName) && StringUtils.contains(movieFileName, "-interview");
     }
 
-//    public static void main(String[] args) {
-//        System.out.println(getPosterIndex("poster1.jpg"));
-//        System.out.println(getPosterIndex("poster.jpg"));
-//        System.out.println(getPosterIndex("xxxxxxx-poster.jpg"));
-//        System.out.println(getPosterIndex("xxxxxxx-poster2.jpg"));
-//    }
+    public static void main(String[] args) {
+        createHardLink(
+                new File("C:\\myfile\\testDownload\\testTorrent"),
+                new File("C:\\myfile\\testTorrent")
+        );
+    }
 }
