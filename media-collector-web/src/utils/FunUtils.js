@@ -279,6 +279,14 @@ export const DEFAULT_DOWNLOAD_TASK = {
      */
     pieceAmount: 0,
     /**
+     * 正在下载的块索引列表
+     */
+    downloadingPieces: [],
+    /**
+     * 已完成的块索引列表
+     */
+    downloadDonePieces: [],
+    /**
      * 已下载量(字节)
      */
     downloaded: 0,

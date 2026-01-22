@@ -102,13 +102,15 @@ public class DownloadTaskController extends BaseController {
         currentTaskInfoVO.setFileList(downloadTasksFiles.stream().map(CurrentTaskInfoVO.DownloadTaskFileInfoVO::from).toList());
 
         if (operateDownloadTaskRequestVO.getNeedAllPeers()) {
-
             TorrentHandle torrentHandle = downloadTasksService.getTorrentHandle(operateDownloadTaskRequestVO.getTaskId());
-            currentTaskInfoVO.setPeerList(torrentHandle.getPeers());
+            if (torrentHandle != null) {
+                currentTaskInfoVO.setPeerList(torrentHandle.getPeers());
+            }
         } else if (operateDownloadTaskRequestVO.getNeedPeers()) {
-
             TorrentHandle torrentHandle = downloadTasksService.getTorrentHandle(operateDownloadTaskRequestVO.getTaskId());
-            currentTaskInfoVO.setPeerList(torrentHandle.getActivePeers());
+            if (torrentHandle != null) {
+                currentTaskInfoVO.setPeerList(torrentHandle.getActivePeers());
+            }
         }
         return success(currentTaskInfoVO);
     }

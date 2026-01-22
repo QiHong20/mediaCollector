@@ -97,11 +97,28 @@ public class DownloadEventService implements TaskManagerListener {
                 this.onTorrentCompletedEvent(torrentCompletedEvent);
             } else if (event instanceof TorrentCheckedEvent torrentCheckedEvent) {
                 this.onTorrentCheckedEvent(torrentCheckedEvent);
+            } else if (event instanceof TorrentPieceVerifiedEvent torrentPieceVerifiedEvent) {
+                this.onTorrentPieceVerifiedEvent(torrentPieceVerifiedEvent);
+            } else if (event instanceof TorrentPieceDownloadingEvent torrentPieceDownloadingEvent) {
+                this.onTorrentPieceDownloadingEvent(torrentPieceDownloadingEvent);
             }
         } catch (Exception e) {
             log.error("任务：错误", e);
         }
     }
+
+    private void onTorrentPieceVerifiedEvent(TorrentPieceVerifiedEvent torrentPieceVerifiedEvent) {
+        log.info("任务：{} TORRENT_PIECE_VERIFIED pieceIndex:{}", torrentPieceVerifiedEvent.taskName(), torrentPieceVerifiedEvent.getPieceIndex());
+
+        this.noticeDownloadTaskPieceDone(torrentPieceVerifiedEvent);
+    }
+
+    private void onTorrentPieceDownloadingEvent(TorrentPieceDownloadingEvent torrentPieceDownloadingEvent) {
+        log.info("任务：{} TORRENT_PIECE_DOWNLOADING pieceIndex:{}", torrentPieceDownloadingEvent.taskName(), torrentPieceDownloadingEvent.getPieceIndex());
+        this.noticeDownloadingTaskPiece(torrentPieceDownloadingEvent);
+
+    }
+
 
     private void onTorrentCheckedEvent(TorrentCheckedEvent torrentCheckedEvent) {
         log.info("任务：{} TORRENT_CHECKED", torrentCheckedEvent.taskName());
@@ -442,6 +459,24 @@ public class DownloadEventService implements TaskManagerListener {
             downloadTaskStatusVO.setLastNoticeTime(currentTimeMillis);
         }
     }
+
+    /**
+     * 通知下载任务块完成
+     */
+    private void noticeDownloadTaskPieceDone(TorrentPieceVerifiedEvent pieceVerifiedEvent) {
+        DownloadTaskStatusVO downloadTaskStatusVO = this.getTaskStatus(pieceVerifiedEvent.handle().infoHashHex());
+        messageService.noticeDownloadTaskPieceDone(downloadTaskStatusVO, pieceVerifiedEvent.getPieceIndex());
+    }
+
+    /**
+     * 通知下载任务块下载中
+     */
+    private void noticeDownloadingTaskPiece(TorrentPieceDownloadingEvent torrentPieceDownloadingEvent) {
+        DownloadTaskStatusVO downloadTaskStatusVO = this.getTaskStatus(torrentPieceDownloadingEvent.handle().infoHashHex());
+        messageService.noticeDownloadingTaskPiece(downloadTaskStatusVO, torrentPieceDownloadingEvent.getPieceIndex());
+    }
+
+
 
 }
 

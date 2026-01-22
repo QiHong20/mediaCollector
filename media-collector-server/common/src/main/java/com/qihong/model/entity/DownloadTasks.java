@@ -93,6 +93,7 @@ public class DownloadTasks {
      */
     private String magnetUrl;
 
+    @TableField(select = false)
     private String torrentData;
 
     /**

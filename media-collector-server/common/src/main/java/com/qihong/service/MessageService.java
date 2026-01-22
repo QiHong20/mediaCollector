@@ -9,6 +9,9 @@ import com.qihong.model.enums.MovieScraperTypeEnum;
 import com.qihong.model.vo.*;
 import com.qihong.websocket.WebsocketService;
 import com.torrent4j.model.PeerInfo;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -115,6 +118,34 @@ public class MessageService {
                 .setSubEvent("peerStatus")
                 .setPayload(peerInfo));
     }
+
+    @Data
+    @AllArgsConstructor
+    @NoArgsConstructor
+    public static class DownloadTaskPieceStatusVO {
+        private String type;
+        private String infoHash;
+        private Integer pieceIndex;
+    }
+
+
+    public void noticeDownloadTaskPieceDone(DownloadTaskStatusVO downloadTaskStatusVO, Integer pieceIndex) {
+        this.sendMessage(new MessageVO()
+                .setEvent(MessageEventEnum.DownloadTask)
+                .setSubEvent("piece")
+                .setPayload(new DownloadTaskPieceStatusVO("done", downloadTaskStatusVO.getInfoHash(), pieceIndex)));
+    }
+
+    /**
+     * 发送下载任务块下载中
+     */
+    public void noticeDownloadingTaskPiece(DownloadTaskStatusVO downloadTaskStatusVO, Integer pieceIndex) {
+        this.sendMessage(new MessageVO()
+                .setEvent(MessageEventEnum.DownloadTask)
+                .setSubEvent("piece")
+                .setPayload(new DownloadTaskPieceStatusVO("downloading", downloadTaskStatusVO.getInfoHash(), pieceIndex)));
+    }
+
 
     /**
      * 添加实体

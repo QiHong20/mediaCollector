@@ -101,6 +101,7 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
         return progressNoticeInterval;
     }
 
+
     @Override
     public void run(ApplicationArguments args) throws Exception {
         taskManager = new TaskManager(13132);
@@ -235,6 +236,17 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
         return config;
     }
 
+    @Override
+    public String getTorrentData(Long id) {
+
+        DownloadTasks downloadTasks = downloadTasksService.getOne(new LambdaQueryWrapper<DownloadTasks>()
+                .select(DownloadTasks::getTorrentData)
+                .eq(DownloadTasks::getId, id));
+        if (downloadTasks == null) {
+            return null;
+        }
+        return downloadTasks.getTorrentData();
+    }
 
     @Override
     @Transactional
@@ -433,8 +445,10 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
         }
 
 
-        if (downloadTasks.getTorrentData() != null) {
-            MetadataInfo metadataInfo = new MetadataInfo(Base64.decodeBase64(downloadTasks.getTorrentData()));
+        String torrentData = downloadTasksService.getTorrentData(downloadTasks.getId());
+
+        if (torrentData != null) {
+            MetadataInfo metadataInfo = new MetadataInfo(Base64.decodeBase64(torrentData));
             taskManager.download(metadataInfo,
                     new File(downloadTasks.getDownloadPath()),
                     taskConfig
@@ -723,6 +737,13 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
             }
         }
         currentTaskInfoVO.setInfoHash(downloadTasks.getInfoHash());
+
+        TorrentHandle torrentHandle = taskManager.getTorrentHandle(downloadTasks.getInfoHash());
+        if (torrentHandle != null) {
+            currentTaskInfoVO.setPieceAmount(torrentHandle.pieceCount());
+            currentTaskInfoVO.setDownloadDonePieces(torrentHandle.downloadDonePieces());
+            currentTaskInfoVO.setDownloadingPieces(torrentHandle.downloadingPieces());
+        }
 
         return currentTaskInfoVO;
 

@@ -14,8 +14,6 @@ public class DownloadTaskStatusVO extends DownloadTasks {
     @JsonIgnore
     private File resumePath;
 
-
-
     @JsonIgnore
     private Long lastNoticeTime = System.currentTimeMillis();
     @JsonIgnore

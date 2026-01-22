@@ -68,8 +68,14 @@
             <!--              </el-row>-->
           </div>
         </el-tab-pane>
-
-        <!-- 标签页2：Peers 列表（新增核心逻辑） -->
+        <el-tab-pane label="下载情况" name="downloadStatus">
+          <download-task-piece
+              :info-hash="downloadTaskInfo.infoHash"
+              :piece-count="downloadTaskInfo.pieceAmount"
+              :download-done-pieces="downloadTaskInfo.downloadDonePieces"
+              :downloading-pieces="downloadTaskInfo.downloadingPieces"
+              v-if="downloadTaskInfo.pieceAmount&&activeTab==='downloadStatus'"></download-task-piece>
+        </el-tab-pane>
         <el-tab-pane label="Peers 节点" name="peers">
           <div style="padding: 8px 0;">
             <!--              手动添加节点输入框-->
@@ -149,7 +155,6 @@
           </div>
         </el-tab-pane>
 
-
         <el-tab-pane label="所有Peers 节点" name="allPeers">
           <!-- 空状态 -->
           <vxe-table
@@ -221,6 +226,7 @@
             </vxe-column>
           </vxe-table>
         </el-tab-pane>
+
       </el-tabs>
     </div>
   </el-dialog>
@@ -229,10 +235,11 @@
 <script>
 
 import {byteAmountToPretty} from "@/utils/FunUtils";
+import DownloadTaskPiece from "@/views/main/component/DownloadTaskPiece.vue";
 
 export default {
   name: 'DownloadTaskDetail',
-  components: {},
+  components: {DownloadTaskPiece},
   props: {},
   data() {
     return {
@@ -285,11 +292,11 @@ export default {
       } else {
         console.debug("卸载监听")
         this.$pageEvent.$off("downloadTask", this.downloadTaskPeerUpdate);
-
       }
     },
 
     async activeTab(newVal, oldVal) {
+
       if (newVal === 'peers') {
         this.inited = false
         this.peersLoading = true
@@ -320,6 +327,8 @@ export default {
         this.allPeersList = res.peerList
         this.inited = true
         this.allPeersLoading = false
+      } else {
+        this.init();
       }
     },
   },
@@ -389,7 +398,10 @@ export default {
 
     },
     async init() {
-      this.inited = false
+      if (this.downloadTaskId == null) {
+        return;
+      }
+      this.inited = false;
 
       //获取下载任务文件信息
       let res = (await this.$http.post("/downloadTask/taskInfo", {

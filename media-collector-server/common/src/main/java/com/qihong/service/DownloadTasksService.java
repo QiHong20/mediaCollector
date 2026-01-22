@@ -81,4 +81,6 @@ public interface DownloadTasksService extends IService<DownloadTasks> {
     TorrentHandle getTorrentHandle(@NotNull Long taskId);
 
     DownloadTasks addTask(AddDownloadTaskRequestVO addDownloadTaskRequestVO);
+
+    String getTorrentData(Long id);
 }

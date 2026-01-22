@@ -11,6 +11,7 @@ import com.qihong.service.DownloadTasksService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
 import java.io.OutputStream;
@@ -76,6 +77,7 @@ public class DownloadTasksFileServiceImpl extends ServiceImpl<DownloadTasksFileM
     }
 
     @Override
+    @Transactional
     public void setFileFinish(String infoHash, int fileIndex) {
         DownloadTasksFile downloadTasksFile = downloadTasksFileService.getByInfoHashAndIndex(infoHash, fileIndex);
         if (!Objects.equals(downloadTasksFile.getNeedDownload(), 1)) {

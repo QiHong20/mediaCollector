@@ -22,6 +22,8 @@ public class CurrentTaskInfoVO {
      * 已完成块数量
      */
     private Integer pieceAmount;
+    private List<Integer> downloadingPieces = new ArrayList<>();
+    private List<Integer> downloadDonePieces = new ArrayList<>();
     private Integer completeAmount;
 
     private Integer uploadAmount;
