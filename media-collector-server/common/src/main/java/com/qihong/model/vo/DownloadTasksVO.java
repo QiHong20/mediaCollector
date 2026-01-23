@@ -10,4 +10,7 @@ import java.util.List;
 public class DownloadTasksVO extends DownloadTasks {
     private String keyword;
     private List<Integer> libraryIdList;
+
+    private Integer pieceAmount;
+    private Integer pieceLength;
 }

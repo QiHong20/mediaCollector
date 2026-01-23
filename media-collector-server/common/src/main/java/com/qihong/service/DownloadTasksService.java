@@ -57,10 +57,6 @@ public interface DownloadTasksService extends IService<DownloadTasks> {
     void readByteRange(OutputStream os, Long taskId, Integer fileIndex, long start, long end) throws IOException;
 
 
-    List<DownloadTasks> selectByStatus(Integer status);
-
-    List<DownloadTasks> selectFinished();
-
     DownloadTasks getByInfoHash(String hex);
 
     CurrentTaskInfoVO taskInfo(Long taskId);

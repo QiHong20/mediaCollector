@@ -70,8 +70,7 @@ public class DownloadTaskStatusVO extends DownloadTasks {
      */
     private Long uploadSpeed = 0L;
 
-    @JsonIgnore
-    private Long initUploaded;
+
     /**
      * 检查文件进度
      */
@@ -81,6 +80,45 @@ public class DownloadTaskStatusVO extends DownloadTasks {
      //     * @see TorrentStatus
      */
     private TorrentStatus torrentState;
+
+
+    /**
+     * 下载进度0-1
+     */
+    private Double progress;
+
+
+    /**
+     * 已上传量(字节)
+     */
+    private Long uploaded = 0L;
+
+
+    /**
+     * 每个块的大小
+     */
+    private Integer pieceLength;
+
+    /**
+     * 总共的块数量
+     */
+    private Integer pieceAmount;
+
+    /**
+     * 已下载量(字节)
+     */
+    private Long downloaded;
+
+
+    /**
+     * 完成的文件数量
+     */
+    private Integer completeFileCount;
+
+
+
+
+
 
 
 }
