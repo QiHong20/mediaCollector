@@ -241,10 +241,7 @@ export const DEFAULT_ACTOR_DETAIL = {
 }
 export const DEFAULT_DOWNLOAD_TASK = {
     id: null,
-    /**
-     * 0-等待中,1-下载中,2-已完成,3-已暂停,4-失败
-     */
-    status: 0,
+
     state: '',
     torrentState: '',
     seeding: false,

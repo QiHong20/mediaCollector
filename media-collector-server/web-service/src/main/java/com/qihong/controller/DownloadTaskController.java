@@ -49,7 +49,7 @@ public class DownloadTaskController extends BaseController {
         }
         List<DownloadTasks> list = downloadTasksService.selectList(downloadTasksVO);
 
-        return success(list.stream().map(v -> {
+        Result<List<DownloadTaskListResponseVO>> success = success(list.stream().map(v -> {
             DownloadTaskListResponseVO from = DownloadTaskListResponseVO.from(v);
 
             DownloadTaskStatusVO taskStatus = downloadEventService.getTaskStatus(v.getInfoHash());
@@ -58,6 +58,7 @@ public class DownloadTaskController extends BaseController {
             }
             return from;
         }).toList());
+        return success;
     }
 
     /**

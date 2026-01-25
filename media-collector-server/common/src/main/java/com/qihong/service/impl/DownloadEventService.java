@@ -123,7 +123,6 @@ public class DownloadEventService implements TaskManagerListener {
         DownloadTaskStatusVO taskStatus = getTaskStatus(handle.infoHashHex());
         taskStatus.setProgress(handle.progress());
 
-        this.noticeDownloadTaskStatusNow(handle);
 
         if (handle.progress() >= 1.0d) {
             DownloadTasksServiceImpl.DownloadTasksConfigVO config = downloadTasksService.getConfig();
@@ -137,6 +136,8 @@ public class DownloadEventService implements TaskManagerListener {
         } else {
             taskStatus.setTorrentState(TorrentStatus.DOWNLOADING);
         }
+        this.noticeDownloadTaskStatusNow(handle);
+
     }
 
     private void onTorrentCheckingEvent(TorrentCheckingEvent torrentCheckingEvent) {

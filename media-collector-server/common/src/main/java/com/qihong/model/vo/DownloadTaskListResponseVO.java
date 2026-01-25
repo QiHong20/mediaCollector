@@ -3,6 +3,7 @@ package com.qihong.model.vo;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.qihong.model.entity.DownloadTasks;
 import com.qihong.utils.BeanUtils;
+import com.torrent4j.enums.TorrentStatus;
 import lombok.Data;
 
 import java.io.File;
@@ -179,7 +180,11 @@ public class DownloadTaskListResponseVO {
      */
     private Double checkFileProgress;
 
-    private String torrentState;
+
+    /**
+     * //     * @see TorrentStatus
+     */
+    private TorrentStatus torrentState;
 
     public static DownloadTaskListResponseVO from(DownloadTasks downloadTasks) {
         return BeanUtils.copy(downloadTasks, DownloadTaskListResponseVO.class);
