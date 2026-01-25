@@ -2,10 +2,7 @@ package com.qihong.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.qihong.model.entity.DownloadTasks;
-import com.qihong.model.vo.AddDownloadTaskRequestVO;
-import com.qihong.model.vo.CurrentTaskInfoVO;
-import com.qihong.model.vo.DeleteDownloadTaskRequestVO;
-import com.qihong.model.vo.DownloadTasksVO;
+import com.qihong.model.vo.*;
 import com.qihong.service.impl.DownloadTasksServiceImpl;
 import com.torrent4j.manager.TaskManager;
 import com.torrent4j.model.MetadataInfo;
@@ -79,4 +76,6 @@ public interface DownloadTasksService extends IService<DownloadTasks> {
     DownloadTasks addTask(AddDownloadTaskRequestVO addDownloadTaskRequestVO);
 
     String getTorrentData(Long id);
+
+    void checkFile(OperateDownloadTaskRequestVO operateDownloadTaskRequestVO);
 }

@@ -150,6 +150,13 @@ public class DownloadTaskController extends BaseController {
         return success();
     }
 
+
+    @PostMapping("checkFile")
+    public Result<Void> checkFile(@RequestBody @Validated OperateDownloadTaskRequestVO operateDownloadTaskRequestVO) {
+        downloadTasksService.checkFile(operateDownloadTaskRequestVO);
+        return success();
+    }
+
     @PostMapping("hardLink")
     public Result<Void> hardLink(@RequestBody @Validated DownloadTaskHardLinkRequestVO downloadTaskHardLinkRequestVO) {
         DownloadTasks downloadTasks = downloadTasksService.getById(downloadTaskHardLinkRequestVO.getTaskId());

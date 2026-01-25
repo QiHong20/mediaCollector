@@ -181,6 +181,16 @@ export default {
         items: [
           ...arr,
           {
+            label: "强制检查文件",
+            divided: false,
+            onClick: async () => {
+              await this.$http.post("/downloadTask/checkFile", {
+                taskId: this.downloadTaskData.id
+              });
+              this.$emit("checkFile")
+            }
+          },
+          {
             label: "删除",
             divided: false,
             onClick: () => {

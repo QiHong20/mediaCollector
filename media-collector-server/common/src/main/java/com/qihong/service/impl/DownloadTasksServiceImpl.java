@@ -244,6 +244,15 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
     }
 
     @Override
+    public void checkFile(OperateDownloadTaskRequestVO operateDownloadTaskRequestVO) {
+        TorrentHandle torrentHandle = getTorrentHandle(operateDownloadTaskRequestVO.getTaskId());
+        if (torrentHandle == null) {
+            return;
+        }
+        torrentHandle.checkFile();
+    }
+
+    @Override
     @Transactional
     public DownloadTasks addTask(AddDownloadTaskRequestVO addDownloadTaskRequestVO) {
         if (!isEnabled()) {
