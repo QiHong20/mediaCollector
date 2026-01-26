@@ -67,7 +67,7 @@
         {{ byteAmountToPretty(scope.row.downloadSpeed) + '/s' }}
       </template>
     </vxe-column>
-    <vxe-column title="操作" fixed="right" width="200">
+    <vxe-column title="操作" fixed="right" width="100">
       <template #default="scope">
         <vxe-button mode="text" style="color:#fff" @click="showInteractionLog(scope.row)">交互记录
         </vxe-button>

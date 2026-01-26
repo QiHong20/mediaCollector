@@ -68,6 +68,33 @@
             <!--              </el-row>-->
           </div>
         </el-tab-pane>
+        <el-tab-pane label="节点来源" name="source">
+
+          <el-tabs v-model="sourceTab" type="card" :stretch="isSmallScreen" v-if="activeTab==='source'">
+            <!-- 标签页1：任务基本信息（原有逻辑） -->
+            <el-tab-pane label="DHT" name="dht">
+              <vxe-table
+                  border
+                  :loading="sourceLoading"
+                  show-overflow
+                  show-header-overflow
+                  :row-style="rowStyle"
+                  show-footer-overflow
+                  height="600"
+                  :cell-style="cellStyle"
+                  :column-config="{resizable: true}"
+                  :data="dhtList">
+                <vxe-column field="ip" title="ip"></vxe-column>
+                <vxe-column field="port" title="端口"></vxe-column>
+                <vxe-column field="peerAmount" title="节点数量"></vxe-column>
+                <vxe-column field="lastAnnounceTime" title="上一次宣告时间"></vxe-column>
+              </vxe-table>
+            </el-tab-pane>
+            <el-tab-pane label="Tracker" name="tracker">
+            </el-tab-pane>
+
+          </el-tabs>
+        </el-tab-pane>
         <el-tab-pane label="下载情况" name="downloadStatus">
           <download-task-piece
               :info-hash="downloadTaskInfo.infoHash"
@@ -123,6 +150,7 @@ export default {
       downloadTaskInfo: Object.assign({}, {taskName: null, totalSize: 0}),
       // 新增：Tab 标签页相关
       activeTab: 'basic', // 默认选中基本信息标签
+      sourceTab: 'dht', // 默认选中基本信息标签
       // 新增：Peers 相关
       peersLoading: false,
       allPeersLoading: false,
@@ -139,6 +167,9 @@ export default {
       cellStyle: {
         backgroundColor: '#6e6e6e',
       },
+      dhtList: [],
+      sourceLoading: false,
+      trackerList: []
     };
   },
   computed: {
@@ -162,6 +193,23 @@ export default {
       } else {
         console.debug("卸载监听")
         this.$pageEvent.$off("downloadTask", this.downloadTaskPeerUpdate);
+      }
+    },
+    async sourceTab(newVal, oldVal) {
+      if (newVal === 'dht') {
+        this.sourceLoading = true;
+        let res = (await this.$http.post("/downloadTask/dhtList", {
+          taskId: this.downloadTaskId
+        })).data;
+        this.dhtList = res;
+        this.sourceLoading = false
+      } else if (newVal === 'tracker') {
+        this.sourceLoading = true;
+        let res = (await this.$http.post("/downloadTask/trackerList", {
+          taskId: this.downloadTaskId
+        })).data;
+        this.trackerList = res;
+        this.sourceLoading = false
       }
     },
 

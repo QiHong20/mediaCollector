@@ -9,8 +9,11 @@ import com.qihong.service.impl.DownloadEventService;
 import com.qihong.utils.BeanUtils;
 import com.qihong.utils.FileUtils;
 import com.qihong.utils.ValidateUtils;
+import com.torrent4j.model.AnnounceDhtNodeInfo;
 import com.torrent4j.model.InteractionLogItem;
 import com.torrent4j.model.TorrentHandle;
+import jakarta.validation.constraints.NotNull;
+import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,6 +25,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.io.File;
+import java.util.Date;
 import java.util.List;
 
 @RestController
@@ -114,6 +118,32 @@ public class DownloadTaskController extends BaseController {
             }
         }
         return success(currentTaskInfoVO);
+    }
+
+    @Data
+    public static class TaskDhtNodeListRequestVO {
+        @NotNull
+        private Long taskId;
+    }
+
+    @Data
+    public class AnnounceDhtNodeInfoResponse {
+        private String ip;
+        private int port;
+        private int peerAmount;
+        private Date lastAnnounceTime;
+
+        public static AnnounceDhtNodeInfoResponse from(AnnounceDhtNodeInfo announceDhtNodeInfo) {
+            AnnounceDhtNodeInfoResponse copy = BeanUtils.copy(announceDhtNodeInfo, AnnounceDhtNodeInfoResponse.class);
+            copy.setLastAnnounceTime(new Date(announceDhtNodeInfo.getLastAnnounceTime()));
+            return copy;
+        }
+    }
+
+    @PostMapping("dhtList")
+    public Result<List<AnnounceDhtNodeInfoResponse>> info(@RequestBody @Validated TaskDhtNodeListRequestVO operateDownloadTaskRequestVO) {
+        TorrentHandle torrentHandle = downloadTasksService.getTorrentHandle(operateDownloadTaskRequestVO.getTaskId());
+        return success(torrentHandle.getAnnounceDhtNodeList().stream().map(AnnounceDhtNodeInfoResponse::from).toList());
     }
 
     @PostMapping("peerInteraction")
