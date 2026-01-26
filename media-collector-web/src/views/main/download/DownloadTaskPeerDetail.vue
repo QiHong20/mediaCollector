@@ -141,7 +141,6 @@ export default {
         ip: this.ip,
         port: this.port
       })).data;
-      console.log("showInteractionLog", res)
       this.interactionLogList = res.map((v, index) => {
         v.index = index
         return v;
