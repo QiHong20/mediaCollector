@@ -122,11 +122,8 @@ public class DownloadEventService implements TaskManagerListener {
         TorrentHandle handle = torrentCheckedEvent.handle();
         DownloadTaskStatusVO taskStatus = getTaskStatus(handle.infoHashHex());
         taskStatus.setProgress(handle.progress());
-
-
         if (handle.progress() >= 1.0d) {
             DownloadTasksServiceImpl.DownloadTasksConfigVO config = downloadTasksService.getConfig();
-
             if (config.getNeedSeeds()) {
                 taskStatus.setTorrentState(TorrentStatus.SEEDING);
             } else {
@@ -136,6 +133,7 @@ public class DownloadEventService implements TaskManagerListener {
         } else {
             taskStatus.setTorrentState(TorrentStatus.DOWNLOADING);
         }
+
         this.noticeDownloadTaskStatusNow(handle);
 
     }
@@ -284,6 +282,7 @@ public class DownloadEventService implements TaskManagerListener {
      * @param torrentHandle 任务句柄
      */
     private void noticeDownloadTaskStatusNow(TorrentHandle torrentHandle) {
+        this.refreshTaskStatus(torrentHandle);
         DownloadTaskStatusVO taskStatus = this.getTaskStatus(torrentHandle.infoHashHex());
         messageService.noticeDownloadTaskStatus(taskStatus);
     }
@@ -326,11 +325,11 @@ public class DownloadEventService implements TaskManagerListener {
         if (downloadTaskStatusVO.getNeedDownloadFileSize() != null) {
             downloadTaskStatusVO.setDownloaded((long) (progress * downloadTaskStatusVO.getNeedDownloadFileSize()));
         }
-
         downloadTaskStatusVO.setUploaded(totalUpload);
         downloadTaskStatusVO.setDownloadSpeed(downloadRate);
         downloadTaskStatusVO.setUploadSpeed(uploadRate);
         downloadTaskStatusVO.setLastProgressDownloaded(totalDownload);
+        downloadTaskStatusVO.setCompleteFileCount(handle.finishedFiles().size());
     }
 
     /**
@@ -341,6 +340,9 @@ public class DownloadEventService implements TaskManagerListener {
     private void noticeDownloadTaskDownloadingStatus(TorrentHandle handle) {
         this.refreshTaskStatus(handle);
         DownloadTaskStatusVO downloadTaskStatusVO = this.getTaskStatus(handle.infoHashHex());
+        if (downloadTaskStatusVO == null) {
+            return;
+        }
         long currentTimeMillis = System.currentTimeMillis();
 
         if (downloadTaskStatusVO.getLastNoticeTime() + downloadTasksService.getProgressNoticeInterval() < currentTimeMillis) {

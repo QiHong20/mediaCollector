@@ -63,7 +63,7 @@
 
         <el-button @click="download"
                    style="margin-top: 5px;margin-left: 5px;margin-right: 5px "
-                   :loading="checkLoading">
+        >
           立即下载
         </el-button>
 
@@ -180,14 +180,17 @@ export default {
     async showInfo() {
       this.checkLoading = true
       //获取种子信息
-      let res = (await this.$http.post("/downloadTask/info", {magnetUrl: this.magnetUrl})).data;
-      console.log("res is ", res)
-      this.originFileList = res.fileList
-      this.checkedFile = res.fileList.map(item => item.path)
-      this.downloadTaskInfo = Object.assign(this.downloadTaskInfo, res)
-      this.fileData = res.fileTree
-      this.selectFileDialog = true;
-      this.checkLoading = false
+      try {
+        let res = (await this.$http.post("/downloadTask/info", {magnetUrl: this.magnetUrl})).data;
+        console.log("res is ", res)
+        this.originFileList = res.fileList
+        this.checkedFile = res.fileList.map(item => item.path)
+        this.downloadTaskInfo = Object.assign(this.downloadTaskInfo, res)
+        this.fileData = res.fileTree
+        this.selectFileDialog = true;
+      } finally {
+        this.checkLoading = false
+      }
 
     },
 

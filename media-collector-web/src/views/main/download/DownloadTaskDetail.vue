@@ -99,9 +99,15 @@
               <vxe-column title="节点IP" field="ip" width="70" sortable></vxe-column>
               <vxe-column title="端口" field="port" width="70" sortable></vxe-column>
               <vxe-column title="客户端" field="name" width="70" sortable></vxe-column>
-              <vxe-column title="来源" field="source" width="70" sortable></vxe-column>
+              <vxe-column title="来源" field="source" width="70" sortable
+                          :filters="sourceOptions"
+                          :filter-multiple="true"></vxe-column>
               <vxe-column field="state" title="状态" width="70" sortable></vxe-column>
-              <vxe-column field="role" title="角色" width="70" sortable></vxe-column>
+              <vxe-column field="role" title="角色" width="70"
+                          sortable
+                          :filters="roleOptions"
+                          :filter-multiple="true"
+              ></vxe-column>
               <vxe-column field="progress" title="进度" :formatter="formatterProgress" width="70" sortable></vxe-column>
               <vxe-column field="connectionMode" title="连接模式" :formatter="formatterConnectMode"
                           width="70"></vxe-column>
@@ -173,9 +179,14 @@
             <vxe-column title="节点IP" field="ip" width="70" sortable></vxe-column>
             <vxe-column title="端口" field="port" width="70" sortable></vxe-column>
             <vxe-column title="客户端" field="name" width="70" sortable></vxe-column>
-            <vxe-column title="来源" field="source" width="70" sortable></vxe-column>
+            <vxe-column title="来源" field="source" width="70" sortable
+                        :filters="sourceOptions"
+                        :filter-multiple="true"></vxe-column>
             <vxe-column field="state" title="状态" width="70" sortable></vxe-column>
-            <vxe-column field="role" title="角色" width="70" sortable></vxe-column>
+            <vxe-column field="role" title="角色" width="70"
+                        sortable
+                        :filters="roleOptions"
+                        :filter-multiple="true"></vxe-column>
             <vxe-column field="progress" title="进度" :formatter="formatterProgress" width="70" sortable></vxe-column>
             <vxe-column field="connectionMode" title="连接模式" :formatter="formatterConnectMode"
                         width="70"></vxe-column>
@@ -250,7 +261,18 @@ export default {
       interactionLogList: [],
       defaultCheckedKeys: [],
       checkedFile: [],
-
+      sourceOptions: [
+        {label: 'PEX', value: 'PEX'},
+        {label: 'DHT', value: 'DHT'},
+        {label: 'LSD', value: 'LSD'},
+        {label: 'INCOME', value: 'INCOME'},
+        {label: 'LOCAL_CACHE', value: 'LOCAL_CACHE'},
+        {label: 'TRACKER', value: 'TRACKER'},
+      ],
+      roleOptions: [
+        {label: 'CLIENT', value: 'CLIENT'},
+        {label: 'SERVER', value: 'SERVER'},
+      ],
       downloadTaskInfo: Object.assign({}, {taskName: null, totalSize: 0}),
       // 新增：Tab 标签页相关
       activeTab: 'basic', // 默认选中基本信息标签
