@@ -58,6 +58,9 @@ export class DownloadPageViewModel {
   }
 
   refreshTaskHandle(data: WebsocketMessage) {
+    if (data.subEvent !== 'status') {
+      return;
+    }
     logInfo(LogConstants.component, `refreshTaskHandle${JSON.stringify(data)}`)
 
     let downloadTaskNotice: DownloadTaskNoticeVO = data.payload as DownloadTaskNoticeVO

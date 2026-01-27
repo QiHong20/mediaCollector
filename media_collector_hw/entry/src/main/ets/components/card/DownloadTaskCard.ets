@@ -62,7 +62,9 @@ export struct DownloadTaskCard {
               .onClick(() => {
                 let param: PlayerParam = {
                   downloadTaskFileId: item.id,
-                  title: item.fileName
+                  title: item.fileName,
+                  posterUrl: '',
+                  movieFileId: 0
                 }
                 this.dialogController?.close()
                 HMRouterMgr.push({

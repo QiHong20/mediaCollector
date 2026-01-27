@@ -32,7 +32,7 @@ export interface PlayListItem {
 
 export interface PlayerParam {
   title?: string;
-    downloadTaskFileId?: number;
+  downloadTaskFileId?: number;
   posterUrl: string;
   movieFileId: number;
   time?: number;
@@ -196,7 +196,7 @@ export struct VideoPlayerPage {
         .height("100%")
 
         Stack() {
-          if (!this.videoPlayerViewModel.lock&&!this.videoPlayerViewModel.isDownloadFile) {
+          if (!this.videoPlayerViewModel.lock && !this.videoPlayerViewModel.isDownloadFile) {
             this.createPreviewBtn();
           }
         }
@@ -638,7 +638,12 @@ export struct VideoPlayerPage {
           })
         })
         .width("100%")
-        .padding({ bottom: 10, top: this.statusHeight, left: 10, right: 10 })
+        .padding({
+          bottom: 10,
+          top: this.statusHeight,
+          left: 10,
+          right: 10
+        })
         .backgroundColor($r("app.color.background_color1"))
         .alignSelf(ItemAlign.Center)
       }, (item: MovieFileShowVO) => {
@@ -699,7 +704,12 @@ export struct VideoPlayerPage {
       this.videoPlayerViewModel.playListInitIndex = start
     })
     .align(Alignment.TopStart)
-    .padding({ top:this.statusHeight, bottom:10, left:10, right:10})
+    .padding({
+      top: this.statusHeight,
+      bottom: 10,
+      left: 10,
+      right: 10
+    })
     .constraintSize({
       maxWidth: "50%",
       minWidth: 100
