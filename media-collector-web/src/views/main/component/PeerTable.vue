@@ -38,7 +38,7 @@
         </template>
       </template>
     </vxe-column>
-    <vxe-column field="connectionMode" title="本地状态" :formatter="formatterLocalState"
+    <vxe-column field="localState" title="本地状态" :formatter="formatterLocalState"
                 width="220">
       <template #default="scope">
         <template v-if="scope.row.mySessionStatus">
@@ -50,8 +50,18 @@
 
       </template>
     </vxe-column>
-
+    <vxe-column field="chokedCondition" sortable title="阻塞原因" width="100">
+      <template #default="scope">
+        <template v-if="scope.row.mySessionStatus&&scope.row.mySessionStatus.isChoked">
+          <template v-if="scope.row.mySessionStatus.chokeCondition==='CHOKED_FINISHED'">对方已完成</template>
+          <template v-if="scope.row.mySessionStatus.chokeCondition==='CHOKED_NOT_READY'">阻塞（未准备好）</template>
+          <template v-if="scope.row.mySessionStatus.chokeCondition==='CHOKED_LEECH1'">进度不更新</template>
+          <template v-if="scope.row.mySessionStatus.chokeCondition==='CHOKED_LEECH2'">分享率过低</template>
+        </template>
+      </template>
+    </vxe-column>
     <vxe-column field="requestingPieceCount" sortable title="请求中数量" width="70"></vxe-column>
+    <vxe-column field="peerShareRatio" sortable title="分享率" width="70"></vxe-column>
     <vxe-column title="已下载" field="download" width="100" sortable>
       <template #default="scope">
         {{ byteAmountToPretty(scope.row.download) }}

@@ -78,7 +78,7 @@ public class DownloadEventService implements TaskManagerListener {
             } else if (event instanceof BlockFinishedEvent blockFinishedEvent) {
                 log.debug("任务：{} BLOCK_FINISHED blockIndex:{} pieceIndex:{}", blockFinishedEvent.taskName(), blockFinishedEvent.getBlockIndex(), blockFinishedEvent.getPieceIndex());
                 //上报进度
-            } else if (event instanceof PeerDisconnectedEvent peerDisconnectedEvent) {
+            } else if (event instanceof TorrentPeerDisconnectedEvent peerDisconnectedEvent) {
                 this.onPeerDisconnectedEvent(peerDisconnectedEvent);
             } else if (event instanceof PeerHandshakeSuccessEvent peerHandshakeSuccessEvent) {
                 this.onPeerHandshakeSuccessEvent(peerHandshakeSuccessEvent);
@@ -86,7 +86,7 @@ public class DownloadEventService implements TaskManagerListener {
 
             } else if (event instanceof TorrentSaveResumeDataEvent torrentSaveResumeDataEvent) {
                 this.onTorrentSaveResumeDataEvent(torrentSaveResumeDataEvent);
-            } else if (event instanceof PeerStatusEvent peerStatusEvent) {
+            } else if (event instanceof TorrentPeerStatusEvent peerStatusEvent) {
                 this.noticeDownloadTaskPeerChange(peerStatusEvent.getPeer());
             } else if (event instanceof TorrentCompletedEvent torrentCompletedEvent) {
                 this.onTorrentCompletedEvent(torrentCompletedEvent);
@@ -196,7 +196,7 @@ public class DownloadEventService implements TaskManagerListener {
         this.noticeDownloadTaskPeerChange(peerHandshakeSuccessEvent.getPeer());
     }
 
-    private void onPeerDisconnectedEvent(PeerDisconnectedEvent peerDisconnectedEvent) {
+    private void onPeerDisconnectedEvent(TorrentPeerDisconnectedEvent peerDisconnectedEvent) {
         String torrentName = peerDisconnectedEvent.taskName();
         log.debug("任务：{}  PEER_DISCONNECTED :{}", torrentName, peerDisconnectedEvent.endpoint());
         this.noticeDownloadTaskDownloadingStatus(peerDisconnectedEvent.handle());
