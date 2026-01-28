@@ -57,10 +57,7 @@ public class DownloadTaskStatusVO extends DownloadTasks {
      */
     private Integer incomplete;
 
-    /**
-     * 是否做种中
-     */
-    private Boolean seeding = false;
+
     /**
      * 下载速度
      */

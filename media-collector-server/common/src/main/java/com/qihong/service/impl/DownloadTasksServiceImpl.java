@@ -3,7 +3,6 @@ package com.qihong.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.qihong.exception.ServiceException;
 import com.qihong.model.constant.SystemKeyEnum;
 import com.qihong.model.entity.DownloadTasks;
 import com.qihong.model.entity.DownloadTasksFile;
@@ -560,9 +559,7 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
         long currStart = thisStart;
         // 查询对应的piece是否已下载
         for (int index = startPieceIndex; index <= endPieceIndex; index++) {
-            if (!handle.isValid()) {
-                throw new ServiceException("失效的句柄");
-            } else if (!handle.havePiece(index)) {
+            if (!handle.havePiece(index)) {
                 log.info("正在设置 piece：{}优先级最高", index);
                 // 优先级
                 handle.piecePriority(index, PiecePriority.SEVEN);
@@ -588,9 +585,7 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
             if (Objects.equals(nextPiece, endPieceIndex)) {
                 break;
             }
-            if (!handle.isValid()) {
-                throw new ServiceException("失效的句柄");
-            }
+
             if (!handle.havePiece(nextPiece)) {
                 handle.piecePriority(nextPiece, PiecePriority.FIVE);
             }
@@ -604,9 +599,7 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
                     Thread.currentThread().interrupt();
                     throw new RuntimeException("等待piece下载时被中断", e);
                 }
-                if (!handle.isValid()) {
-                    throw new ServiceException("失效的句柄");
-                }
+
                 if (handle.havePiece(index)) {
                     // 所需piece已下载，这个piece 的数据（通过start和end计算偏移量）
 
@@ -626,9 +619,6 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
 
             if (Objects.equals(nextPiece, endPieceIndex)) {
                 break;
-            }
-            if (!handle.isValid()) {
-                throw new ServiceException("失效的句柄");
             }
             if (!handle.havePiece(nextPiece)) {
                 handle.piecePriority(nextPiece, PiecePriority.SEVEN);

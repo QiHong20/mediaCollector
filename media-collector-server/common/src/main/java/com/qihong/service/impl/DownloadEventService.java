@@ -122,18 +122,6 @@ public class DownloadEventService implements TaskManagerListener {
         TorrentHandle handle = torrentCheckedEvent.handle();
         DownloadTaskStatusVO taskStatus = getTaskStatus(handle.infoHashHex());
         taskStatus.setProgress(handle.progress());
-        if (handle.progress() >= 1.0d) {
-            DownloadTasksServiceImpl.DownloadTasksConfigVO config = downloadTasksService.getConfig();
-            if (config.getNeedSeeds()) {
-                taskStatus.setTorrentState(TorrentStatus.SEEDING);
-            } else {
-                handle.stop();
-                taskStatus.setTorrentState(TorrentStatus.FINISHED);
-            }
-        } else {
-            taskStatus.setTorrentState(TorrentStatus.DOWNLOADING);
-        }
-
         this.noticeDownloadTaskStatusNow(handle);
 
     }
@@ -156,13 +144,13 @@ public class DownloadEventService implements TaskManagerListener {
         //更新任务进度
         DownloadTaskStatusVO taskStatus = getTaskStatus(handle.infoHashHex());
         taskStatus.setProgress(1.0d);
-        this.noticeDownloadTaskStatusNow(handle);
         DownloadTasksServiceImpl.DownloadTasksConfigVO config = downloadTasksService.getConfig();
         if (!config.getNeedSeeds()) {
             handle.stop();
+            taskStatus.setTorrentState(TorrentStatus.FINISHED);
+        } else {
+            taskStatus.setTorrentState(TorrentStatus.SEEDING);
         }
-        taskStatus.setTorrentState(TorrentStatus.FINISHED);
-        taskStatus.setProgress(1.0d);
         this.noticeDownloadTaskStatusNow(handle);
     }
 
