@@ -2,9 +2,11 @@
 export class DownloadTaskListResponseVO {
   id: number = 0;
   /**
-   * 0-等待中,1-下载中,2-已完成,3-已暂停,4-失败
+   * DOWNLOADING
+   * SEEDING
+   * CHECKING_FILES
    */
-  status: number = 0;
+  torrentState: string = '';
   /**
    * 下载保存路径
    */
@@ -13,10 +15,14 @@ export class DownloadTaskListResponseVO {
    * 下载进度0-1
    */
   progress: number = 0;
+  connections: number = 0;
+  seeds: number = 0;
+  checkFileProgress: number = 0;
   /**
    * 下载速度(B/s)
    */
   downloadSpeed: number = 0;
+  uploadSpeed: number = 0;
   /**
    * 已上传量(字节)
    */
@@ -240,7 +246,19 @@ export class DownloadTaskNoticeVO {
   progress: number = 0;
   name: string = '';
   downloadSpeed: number = 0;
-  status: number = 0;
+  uploadSpeed: number = 0;
+  checkFileProgress: number = 0;
+  uploaded: number = 0;
+  downloaded: number = 0;
+  completeFileCount: number = 0;
+  connections: number = 0;
+  pieces: number = 0;
+  seeds: number = 0;
+  peers: number = 0;
+  fileCount: number = 0;
+  needDownloadFileCount: number = 0;
+  needDownloadFileSize: number = 0;
+  torrentState: string = '';
 }
 
 

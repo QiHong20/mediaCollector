@@ -66,15 +66,11 @@ export class DownloadPageViewModel {
     let downloadTaskNotice: DownloadTaskNoticeVO = data.payload as DownloadTaskNoticeVO
     this.searchDatasource.data.forEach(v => {
       if (v.infoHash === downloadTaskNotice.infoHash) {
-        if(downloadTaskNotice.progress){
-          v.progress = downloadTaskNotice.progress
-        }
-        if(downloadTaskNotice.downloadSpeed){
-          v.downloadSpeed = downloadTaskNotice.downloadSpeed
-        }
-        if(downloadTaskNotice.status){
-          v.status = downloadTaskNotice.status
-        }
+        v.progress = downloadTaskNotice.progress
+        v.downloadSpeed = downloadTaskNotice.downloadSpeed
+        v.uploadSpeed = downloadTaskNotice.uploadSpeed
+        v.downloaded = downloadTaskNotice.downloaded
+        v.torrentState = downloadTaskNotice.torrentState
 
       }
     })

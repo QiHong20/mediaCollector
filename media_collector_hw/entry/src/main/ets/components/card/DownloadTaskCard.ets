@@ -61,7 +61,7 @@ export struct DownloadTaskCard {
               .fontSize(12)
               .onClick(() => {
                 let param: PlayerParam = {
-                  isDownloadTaskFile:true,
+                  isDownloadTaskFile: true,
                   title: item.fileName,
                   posterUrl: '',
                   movieFileId: item.id
@@ -83,6 +83,89 @@ export struct DownloadTaskCard {
     .width("80%")
     .padding(20)
     .backgroundColor($r("app.color.background_color1"))
+  }
+
+  @Builder
+  buttonBox() {
+    Row({ space: 5 }) {
+      Image($r("app.media.play"))
+        .fillColor($r("app.color.point_color"))
+        .width(25)// .padding(20)
+        .height(25)
+        .onClick(async () => {
+          //TODO 弹出文件选择列表，选择视频则直接播放
+          let param = new CustomDialogParam()
+          param.onClose = () => {
+          }
+
+          let res =
+            await DownloadTaskService.getInstance()
+              .taskInfo({ taskId: this.data.id }, { httpCancel: this.httpCancel })
+          this.dialogController =
+            DialogUtils.openCustomDialog(this.getUIContext(), () => {
+              this.selectDownloadFile(res)
+            }, param)
+
+
+        })
+      if (this.data.torrentState === 'DOWNLOADING') {
+        Image($r("app.media.download_pause"))// .fillColor($r("app.color.point_color"))
+          .fillColor("#ff727272")
+          .width(20)// .padding(20)
+          .height(20)
+          .onClick(async () => {
+
+            // 暂停
+            await DownloadTaskService.getInstance()
+              .pause({ taskId: this.data.id }, { httpCancel: this.httpCancel })
+          })
+      }
+
+      if (this.data.torrentState === "PAUSED") {
+        Image($r("app.media.download"))// .fillColor($r("app.color.point_color"))
+          .fillColor("#ff727272")
+          .width(20)// .padding(20)
+          .height(20)
+          .onClick(async () => {
+            // 恢复
+            await DownloadTaskService.getInstance()
+              .resume({ taskId: this.data.id }, { httpCancel: this.httpCancel })
+          })
+      }
+    }
+  }
+
+  @Builder
+  speedBox(transparent: boolean) {
+    Column() {
+      if (this.data.torrentState === "DOWNLOADING") {
+
+        Text(`${byteAmountToPretty(this.data.downloadSpeed)}/s`)
+          .fontSize(12)
+          .maxLines(1)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+          .wordBreak(WordBreak.BREAK_ALL)
+          .textAlign(TextAlign.End)
+          .fontColor("#ff1c5c74")
+        Text(`${byteAmountToPretty(this.data.uploadSpeed)}/s`)
+          .fontSize(12)
+          .maxLines(1)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+          .wordBreak(WordBreak.BREAK_ALL)
+          .textAlign(TextAlign.End)
+          .fontColor("#ffc06c14")
+
+
+      } else if (this.data.torrentState === "SEEDING") {
+        Text(`${byteAmountToPretty(this.data.uploadSpeed)}/s`)
+          .fontSize(12)
+          .maxLines(1)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+          .wordBreak(WordBreak.BREAK_ALL)
+          .textAlign(TextAlign.End)
+          .fontColor("#ffc06c14")
+      }
+    }.opacity(transparent ? 0 : 1)
   }
 
   build() {
@@ -111,60 +194,10 @@ export struct DownloadTaskCard {
               .fontSize(16)
               .layoutWeight(1)
 
-            Row({ space: 5 }) {
-              Image($r("app.media.play"))
-                .fillColor($r("app.color.point_color"))
-                .width(25)// .padding(20)
-                .height(25)
-                .onClick(async () => {
-                  //TODO 弹出文件选择列表，选择视频则直接播放
-                  let param = new CustomDialogParam()
-                  param.onClose = () => {
-                  }
 
-                  let res =
-                    await DownloadTaskService.getInstance()
-                      .taskInfo({ taskId: this.data.id }, { httpCancel: this.httpCancel })
-                  this.dialogController =
-                    DialogUtils.openCustomDialog(this.getUIContext(), () => {
-                      this.selectDownloadFile(res)
-                    }, param)
-
-
-                })
-              if (this.data.status === 1) {
-                Image($r("app.media.download_pause"))// .fillColor($r("app.color.point_color"))
-                  .fillColor("#ff727272")
-                  .width(20)// .padding(20)
-                  .height(20)
-                  .onClick(async () => {
-
-                    // 暂停
-                    await DownloadTaskService.getInstance()
-                      .pause({ taskId: this.data.id }, { httpCancel: this.httpCancel })
-                    this.data.status = 3
-                  })
-              }
-
-              if (this.data.status === 3) {
-                Image($r("app.media.download"))// .fillColor($r("app.color.point_color"))
-                  .fillColor("#ff727272")
-                  .width(20)// .padding(20)
-                  .height(20)
-                  .onClick(async () => {
-                    // 恢复
-                    await DownloadTaskService.getInstance()
-                      .resume({ taskId: this.data.id }, { httpCancel: this.httpCancel })
-                    this.data.status = 1
-                  })
-              }
-            }
           }
 
-          // //进度条
-          // this.progressLine()
 
-          //remark
           Row({ space: 10 }) {
             Text(`(已下载 ${this.data.completeFileCount}/${this.data.needDownloadFileCount})`)
               .maxLines(1)
@@ -180,34 +213,46 @@ export struct DownloadTaskCard {
               .textAlign(TextAlign.Start)
               .fontColor("#ff989898")
               .fontSize(12)
+          }
 
+          Row({ space: 5 }) {
+            //下载节点显示
+            Image($r("app.media.toBottom"))
+              .fillColor("#ff1c5c74")
+              .width(14)
+              .height(14)
 
-            // Text(`${this.data.status === 2 ? '已完成' :
-            //   this.data.status === 1 ? '正在下载' : this.data.status === 3 ? '已暂停' : '失败'}`)
-            //   .maxLines(1)
-            //   .textOverflow({ overflow: TextOverflow.Ellipsis })
-            //   .wordBreak(WordBreak.BREAK_ALL)
-            //   .textAlign(TextAlign.Start)
-            //   .fontColor("#ff989898")
-            //   .fontSize(12)
+            Text(`${this.data.connections}`)
+              .fontColor("#ff1c5c74")
+              .fontSize(10)
+            //上传节点显示
+            Image($r("app.media.toTop"))
+              .fillColor("#ffc06c14")
+              .width(14)
+              .height(14)
 
-            if (this.data.status === 1) {
-              Text(`${byteAmountToPretty(this.data.downloadSpeed)}/s`)
-                .fontSize(12)
-                .maxLines(1)
-                .textOverflow({ overflow: TextOverflow.Ellipsis })
-                .wordBreak(WordBreak.BREAK_ALL)
-                .textAlign(TextAlign.End)
-                .fontColor("#fff")
-                .layoutWeight(1)
-            }
+            Text(`${this.data.seeds}`)
+              .fontColor("#ffc06c14")
+              .fontSize(10)
           }
 
         }
         .layoutWeight(1)
-        .justifyContent(FlexAlign.Center)
+        .justifyContent(FlexAlign.SpaceBetween)
         .alignItems(HorizontalAlign.Start)
         .height('100%')
+
+        Column({ space: 10 }) {
+          this.speedBox(true)
+          //播放暂停按钮组
+          this.buttonBox()
+          this.speedBox(false)
+
+        }
+        .justifyContent(FlexAlign.SpaceAround)
+        .alignItems(HorizontalAlign.Start)
+        .height('100%')
+
 
         Blank()
       }
