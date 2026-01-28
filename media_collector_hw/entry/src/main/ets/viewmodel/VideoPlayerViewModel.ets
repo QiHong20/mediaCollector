@@ -57,8 +57,7 @@ export class VideoPlayerViewModel {
    * 影片视频对象
    */
   movieFileId: number = 0;
-
-  isDownloadFile: boolean=false;
+  isDownloadFile: boolean = false;
   movieId: number = 0;
   subtitleId?: number;
   /**
@@ -80,6 +79,7 @@ export class VideoPlayerViewModel {
   httpCancel: HttpCancel = new HttpCancel()
   // videoController?: VideoController
   videoControllerPlaying: boolean = false;
+  isDownloadTaskFile: boolean = false;
   playListOrigin?: Array<PlayListItem>
   playList: BaseDatasource<PlayListItem> = new BaseDatasource();
   subtitleList: BaseDatasource<MovieFileSubtitleVO> = new BaseDatasource();
@@ -128,6 +128,7 @@ export class VideoPlayerViewModel {
     this.title = playerParam.title ?? ""
     this.posterUrl = playerParam.posterUrl
     this.playListOrigin = playerParam.playList
+    this.isDownloadTaskFile=playerParam.isDownloadTaskFile?? false
     if (playerParam.playList) {
       this.playList.setData(playerParam.playList)
     }
@@ -135,8 +136,10 @@ export class VideoPlayerViewModel {
     // WindowUtils.startCustomWindowBrightness()
     // 初始化视频信息
     await this.initVideoInfo(playerParam)
-    //获取影片文件关联的影片信息 (版本、额外视频、字幕等)
-    this.getMovieFileInfo();
+    if (!this.isDownloadTaskFile) {
+      //获取影片文件关联的影片信息 (版本、额外视频、字幕等)
+      this.getMovieFileInfo();
+    }
     // 设置横屏
     this.setOrientation(window.Orientation.AUTO_ROTATION_LANDSCAPE)
     // 刷新按钮状态 是否显示上一集下一集
@@ -211,28 +214,30 @@ export class VideoPlayerViewModel {
   }
 
   async checkVideoFileUrl() {
-    // 判断地址，已经下载则使用本地资源
-    let downloadFile = await DownloadFileMapper.getInstance().getByMovieFileId(this.movieFileId)
-    logInfo(LogConstants.player, `检测文件是否已下载 downloadFile:${JSON.stringify(downloadFile)}`)
+    if(!this.isDownloadTaskFile){
+      // 判断地址，已经下载则使用本地资源
+      let downloadFile = await DownloadFileMapper.getInstance().getByMovieFileId(this.movieFileId)
+      logInfo(LogConstants.player, `检测文件是否已下载 downloadFile:${JSON.stringify(downloadFile)}`)
 
-    if (downloadFile != null && downloadFile.status === 2) {
-
-
-      try {
-        // let file = fs.openSync(WindowUtils.context.cacheDir+"/"+downloadFile.filePath, fs.OpenMode.READ_ONLY);
-        // let file = fs.openSync(WindowUtils.context.filesDir+"/"+downloadFile.fileName, fs.OpenMode.READ_ONLY);
-        let file = fs.openSync(downloadFile.filePath, fs.OpenMode.READ_ONLY);
-        let res = fs.statSync(file.fd);
-        logInfo(LogConstants.player, `res:${JSON.stringify(res)}`)
-        fs.closeSync(file.fd)
-        this.url = file.path
-        logInfo(LogConstants.player, `已下载，播放本地文件:${this.url}`)
-      } catch (e) {
-        logError(LogConstants.player, `error is ${JSON.stringify(e)}`)
+      if (downloadFile != null && downloadFile.status === 2) {
+        try {
+          // let file = fs.openSync(WindowUtils.context.cacheDir+"/"+downloadFile.filePath, fs.OpenMode.READ_ONLY);
+          // let file = fs.openSync(WindowUtils.context.filesDir+"/"+downloadFile.fileName, fs.OpenMode.READ_ONLY);
+          let file = fs.openSync(downloadFile.filePath, fs.OpenMode.READ_ONLY);
+          let res = fs.statSync(file.fd);
+          logInfo(LogConstants.player, `res:${JSON.stringify(res)}`)
+          fs.closeSync(file.fd)
+          this.url = file.path
+          logInfo(LogConstants.player, `已下载，播放本地文件:${this.url}`)
+        } catch (e) {
+          logError(LogConstants.player, `error is ${JSON.stringify(e)}`)
+          this.url = `${getHost()}/movie/stream/play/${this.movieFileId}.mkv?token=${AppStorage.get("token") as string}`
+        }
+      } else {
         this.url = `${getHost()}/movie/stream/play/${this.movieFileId}.mkv?token=${AppStorage.get("token") as string}`
       }
-    } else {
-      this.url = `${getHost()}/movie/stream/play/${this.movieFileId}.mkv?token=${AppStorage.get("token") as string}`
+    }else{
+      this.url = `${getHost()}/downloadTaskFile/stream/play/${this.movieFileId}.mkv?token=${AppStorage.get("token") as string}`
     }
 
   }

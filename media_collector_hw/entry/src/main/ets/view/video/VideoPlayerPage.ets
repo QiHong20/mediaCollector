@@ -32,9 +32,9 @@ export interface PlayListItem {
 
 export interface PlayerParam {
   title?: string;
-  downloadTaskFileId?: number;
   posterUrl: string;
   movieFileId: number;
+  isDownloadTaskFile?:boolean;
   time?: number;
   playList?: Array<PlayListItem>
 }
