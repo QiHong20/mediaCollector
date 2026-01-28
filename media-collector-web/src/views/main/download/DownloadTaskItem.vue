@@ -27,7 +27,7 @@
               <span style="color: #bfbfbf;font-size: 10pt">{{
                   byteAmountToPretty(downloadTaskData.downloaded)
                 }}/ {{ byteAmountToPretty(downloadTaskData.needDownloadFileSize) }}</span>
-              <div v-if="downloadTaskData.torrentState==='DOWNLOADING'||downloadTaskData.seeding"
+              <div v-if="downloadTaskData.torrentState==='DOWNLOADING'||downloadTaskData.torrentState==='SEEDING'"
                    style="color: #3498db">
                 <i class="el-icon-caret-bottom "></i>
                 <span style="font-size: 8pt">
@@ -35,7 +35,7 @@
               </span>
 
               </div>
-              <div v-if="downloadTaskData.torrentState==='DOWNLOADING'||downloadTaskData.seeding"
+              <div v-if="downloadTaskData.torrentState==='DOWNLOADING'||downloadTaskData.torrentState==='SEEDING'"
                    style="color: #e67e22">
                 <i class="el-icon-caret-top "></i>
                 <span style="font-size: 8pt">
@@ -58,7 +58,7 @@
                   byteAmountToPretty(downloadTaskData.downloadSpeed)
                 }}/s</span>
             </div>
-            <div style="color: #e67e22" v-if="downloadTaskData.torrentState==='DOWNLOADING'||downloadTaskData.seeding">
+            <div style="color: #e67e22" v-if="downloadTaskData.torrentState==='DOWNLOADING'||downloadTaskData.torrentState==='SEEDING'">
               <i class="el-icon-caret-top "></i>
               <span style="color: #ffffff;flex-grow: 1;font-size: 8pt;text-align: right;">{{
                   byteAmountToPretty(downloadTaskData.uploadSpeed)

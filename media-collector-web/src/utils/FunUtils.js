@@ -244,7 +244,6 @@ export const DEFAULT_DOWNLOAD_TASK = {
 
     state: '',
     torrentState: '',
-    seeding: false,
     /**
      * 下载保存路径
      */
