@@ -141,14 +141,14 @@ export struct DownloadTaskCard {
       if (this.data.torrentState === "DOWNLOADING") {
 
         Text(`${byteAmountToPretty(this.data.downloadSpeed)}/s`)
-          .fontSize(12)
+          .fontSize(10)
           .maxLines(1)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
           .wordBreak(WordBreak.BREAK_ALL)
           .textAlign(TextAlign.End)
           .fontColor("#ff1c5c74")
         Text(`${byteAmountToPretty(this.data.uploadSpeed)}/s`)
-          .fontSize(12)
+          .fontSize(10)
           .maxLines(1)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
           .wordBreak(WordBreak.BREAK_ALL)
@@ -158,7 +158,7 @@ export struct DownloadTaskCard {
 
       } else if (this.data.torrentState === "SEEDING") {
         Text(`${byteAmountToPretty(this.data.uploadSpeed)}/s`)
-          .fontSize(12)
+          .fontSize(10)
           .maxLines(1)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
           .wordBreak(WordBreak.BREAK_ALL)
@@ -215,7 +215,7 @@ export struct DownloadTaskCard {
               .fontSize(12)
           }
 
-          Row({ space: 5 }) {
+          Row({ space: 0 }) {
             //下载节点显示
             Image($r("app.media.toBottom"))
               .fillColor("#ff1c5c74")
@@ -225,6 +225,8 @@ export struct DownloadTaskCard {
             Text(`${this.data.connections}`)
               .fontColor("#ff1c5c74")
               .fontSize(10)
+              .padding({right:5})
+
             //上传节点显示
             Image($r("app.media.toTop"))
               .fillColor("#ffc06c14")
@@ -234,6 +236,35 @@ export struct DownloadTaskCard {
             Text(`${this.data.seeds}`)
               .fontColor("#ffc06c14")
               .fontSize(10)
+              .padding({right:5})
+
+            if(this.data.torrentState === "DOWNLOADING"){
+              Text(`正在下载`)
+                .fontColor("#ffc4c4c4")
+                .fontSize(10)
+            }
+            else if(this.data.torrentState === "SEEDING"){
+              Text(`正在做种`)
+                .fontColor("#ffc4c4c4")
+                .fontSize(10)
+            }
+            else if(this.data.torrentState === "FINISHED"){
+              Text(`已完成`)
+                .fontColor("#ffc4c4c4")
+                .fontSize(10)
+            }
+            else if(this.data.torrentState === "PAUSED"){
+              Text(`已暂停`)
+                .fontColor("#ffc4c4c4")
+                .fontSize(10)
+            }
+            else if(this.data.torrentState === "STOPPED")
+            {
+              Text(`已停止`)
+                .fontColor("#ffc4c4c4")
+                .fontSize(10)
+            }
+
           }
 
         }
@@ -250,7 +281,7 @@ export struct DownloadTaskCard {
 
         }
         .justifyContent(FlexAlign.SpaceAround)
-        .alignItems(HorizontalAlign.Start)
+        .alignItems(HorizontalAlign.End)
         .height('100%')
 
 

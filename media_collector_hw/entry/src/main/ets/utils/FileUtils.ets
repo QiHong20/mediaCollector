@@ -125,6 +125,9 @@ export class FileUtils {
 
 export function byteAmountToPretty(amount: number) {
   let tail = ["B", "KB", "MB", "GB", "TB"];
+  if(amount===0){
+    return "0KB"
+  }
   if (!amount) {
     return "未知";
   }

@@ -135,10 +135,16 @@ export class VideoPlayerViewModel {
 
     // WindowUtils.startCustomWindowBrightness()
     // 初始化视频信息
-    await this.initVideoInfo(playerParam)
+    this.movieFileId = playerParam.movieFileId
     if (!this.isDownloadTaskFile) {
+      await this.initVideoInfo(playerParam)
       //获取影片文件关联的影片信息 (版本、额外视频、字幕等)
       this.getMovieFileInfo();
+    }else{
+      // this.duration = lastPlayInfo.duration * 1000
+      // this.willSeekProgress = this.progress
+      this.videoWidth =1000
+      this.videoHeight = 500
     }
     // 设置横屏
     this.setOrientation(window.Orientation.AUTO_ROTATION_LANDSCAPE)
@@ -245,7 +251,6 @@ export class VideoPlayerViewModel {
   async initVideoInfo(playerParam: PlayerParam) {
     let lastPlayInfo: MovieFileLastPlayInfoResponseVO;
     if (playerParam.movieFileId) {
-      this.movieFileId = playerParam.movieFileId
       //获取信息
       lastPlayInfo =
         await MovieFileService.getInstance().lastPlayInfo(this.movieFileId, { httpCancel: this.httpCancel })

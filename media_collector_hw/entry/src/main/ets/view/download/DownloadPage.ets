@@ -128,7 +128,7 @@ export struct DownloadPage {
           this.downloadPageViewModel.text = text
           this.downloadPageViewModel.search()
         })
-      Image($r("app.media.setting"))
+      Image($r("app.media.plus"))
         .fillColor(this.downloadPageViewModel.type !== 0 ? $r("app.color.point_color") : "#ff989898")
         .height("100%")
         .onClick(() => {
