@@ -313,6 +313,7 @@ public class DownloadEventService implements TaskManagerListener {
         if (downloadTaskStatusVO.getNeedDownloadFileSize() != null) {
             downloadTaskStatusVO.setDownloaded((long) (progress * downloadTaskStatusVO.getNeedDownloadFileSize()));
         }
+        downloadTaskStatusVO.setTorrentState(handle.getStatus());
         downloadTaskStatusVO.setUploaded(totalUpload);
         downloadTaskStatusVO.setDownloadSpeed(downloadRate);
         downloadTaskStatusVO.setUploadSpeed(uploadRate);
