@@ -27,8 +27,6 @@ public interface DownloadTasksService extends IService<DownloadTasks> {
 
     DownloadTasks torrentInfo(String torrentBase64);
 
-    void startSeed(Long id);
-
     void start(Long id);
 
     void resume(Long taskId);
@@ -59,6 +57,8 @@ public interface DownloadTasksService extends IService<DownloadTasks> {
     CurrentTaskInfoVO taskInfo(Long taskId);
 
     void delete(DeleteDownloadTaskRequestVO operateDownloadTaskRequestVO);
+
+    void cancel(Long taskId);
 
     List<DownloadTasks> selectList(DownloadTasksVO downloadTasksVO);
 

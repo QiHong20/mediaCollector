@@ -15,9 +15,11 @@ import com.qihong.service.IConfigService;
 import com.qihong.utils.FileUtils;
 import com.torrent4j.enums.FilePriority;
 import com.torrent4j.enums.PiecePriority;
+import com.torrent4j.enums.TorrentStatus;
 import com.torrent4j.manager.TaskManager;
 import com.torrent4j.model.MetadataInfo;
 import com.torrent4j.model.TaskConfig;
+import com.torrent4j.model.TaskManagerConfig;
 import com.torrent4j.model.TorrentHandle;
 import com.torrent4j.utils.TorrentUtils;
 import lombok.Data;
@@ -45,8 +47,7 @@ import java.util.stream.Collectors;
  */
 @Service
 @Slf4j
-public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, DownloadTasks>
-        implements DownloadTasksService, ApplicationRunner {
+public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, DownloadTasks> implements DownloadTasksService, ApplicationRunner {
 
 
     private Boolean enabled = false;
@@ -102,13 +103,20 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
 
     @Override
     public void run(ApplicationArguments args) throws Exception {
-        taskManager = new TaskManager(13135);
-//        taskManager = new TaskManager(13131, false);
-        taskManager.getTaskManagerConfig().setEnableSavePeerInteractionLog(true);
-//        taskManager.getTaskManagerConfig().setEnableUtPex(false);
-//        taskManager.getTaskManagerConfig().setEnableLsd(false);
+        TaskManagerConfig taskManagerConfig = TaskManagerConfig.defaultConfig();
+        DownloadTasksConfigVO config = getConfig();
+        taskManagerConfig.setEnableLsd(config.getLsdEnabled());
+        taskManagerConfig.setEnableUtPex(config.getPexEnabled());
+        taskManagerConfig.setEnableDht(config.getDhtEnabled());
+        taskManagerConfig.setEnableSavePeerInteractionLog(true);
+        if (config.getMaxUploadSpeed() > 0) {
+            taskManagerConfig.setMaxUploadLimit(config.getMaxUploadSpeed() * 1024);
+        }
+        if (config.getMaxDownloadSpeed() > 0) {
+            taskManagerConfig.setMaxDownloadLimit(config.getMaxDownloadSpeed() * 1024);
+        }
+        taskManager = new TaskManager(13135, taskManagerConfig);
         taskManager.addListener(downloadEventService);
-//        taskManager.setConnectionMode(ConnectionMode.TCP);
         enabled = true;
 //        SettingsPack settings = new SettingsPack();
 //        //默认绑定55000端口
@@ -124,9 +132,7 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
 
 //        sessionManager.applySettings(settings);
         //初始化所有的正在下载的任务
-
         asyncHandleService.runSqlTask((o) -> {
-            config();
             List<DownloadTasks> downloadTasksList = downloadTasksService.list();
             for (DownloadTasks downloadTasks : downloadTasksList) {
                 downloadTasksService.start(downloadTasks.getId());
@@ -159,29 +165,50 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
     @Data
     public static class DownloadTasksConfigVO {
         private String downloadPath;
+        /**
+         * 最大下载速度
+         */
         private Integer maxDownloadSpeed = -1;
+        /**
+         * 最大上传速度
+         */
         private Integer maxUploadSpeed = -1;
-        private String maxConcurrentDownloads;
-        private String portRange;
-        private String proxy;
-        private String connectionTimeout;
+        /**
+         * 监听端口
+         */
+        private Integer port;
+        /**
+         * 最大连接数
+         */
         private String maxConnections;
         /**
          * 是否做种
          */
         private Boolean needSeeds = false;
+        /**
+         * 是否启用DHT
+         */
         private Boolean dhtEnabled = false;
+        /**
+         * 是否启用PEX
+         */
         private Boolean pexEnabled = false;
+        /**
+         * 是否启用LS
+         */
         private Boolean lsdEnabled = false;
-        private String encryptionMode = "preferred";
-        private String uploadSlots;
+        /**
+         * 加密模式
+         * ENCRYPTION_ONLY
+         * WHATEVER
+         * NOT_ENCRYPTION
+         */
+        private String encryptionMode = "WHATEVER";
+        /**
+         * 种子率限制
+         */
         private String seedRatioLimit;
-        private String diskCacheSize;
-        private Boolean fileAllocation = false;
-        private String filePriority;
-        private String postDownloadAction = "none";
         private String scheduledTasks;
-        private Boolean autoDeleteSeed = false;
     }
 
     @Override
@@ -197,27 +224,34 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
         if (downloadTasksConfigVO.getMaxUploadSpeed() > 0) {
             taskManager.uploadRateLimit(downloadTasksConfigVO.getMaxUploadSpeed() * 1024);
         }
+        taskManager.setEnableDht(downloadTasksConfigVO.getDhtEnabled());
+        taskManager.setEnableLsd(downloadTasksConfigVO.getLsdEnabled());
+        taskManager.setEnableUtPex(downloadTasksConfigVO.getPexEnabled());
+
         if (downloadTasksConfigVO.getNeedSeeds()) {
 //            // 启动已完成并且不在运行的
-//            List<DownloadTasks> completedTasks = downloadTasksService.selectFinished();
-//            for (DownloadTasks task : completedTasks) {
-//                TorrentHandle handle = getTorrentHandle(task.getId());
-//                if (handle == null) {
-//                    downloadTasksService.startSeed(task.getId());
-//                }
-//            }
-            //TODO
+            List<DownloadTasks> list = downloadTasksService.list();
+            for (DownloadTasks downloadTasks : list) {
+                TorrentHandle handle = getTorrentHandle(downloadTasks.getId());
+                if (handle == null) {
+                    downloadTasksService.start(downloadTasks.getId());
+                } else if (handle.getStatus() == TorrentStatus.STOPPED) {
+                    handle.start();
+                } else if (handle.getStatus() != TorrentStatus.SEEDING) {
+                    log.error("任务{}状态异常：{}", downloadTasks.getId(), handle.getStatus());
+                }
+            }
         } else {
 ////             关闭已完成的
-//            List<DownloadTasks> completedTasks = downloadTasksService.selectFinished();
-//            for (DownloadTasks task : completedTasks) {
-//                TorrentHandle handle = getTorrentHandle(task.getId());
-//                if (handle != null) {
-//                    downloadTasksService.pause(task.getId());
-//                }
-//            }
-            //TODO
+            List<DownloadTasks> list = downloadTasksService.list();
+            for (DownloadTasks downloadTasks : list) {
+                TorrentHandle handle = getTorrentHandle(downloadTasks.getId());
+                if (handle != null && handle.getStatus() == TorrentStatus.SEEDING) {
+                    handle.stop();
+                }
+            }
         }
+
 
     }
 
@@ -233,9 +267,7 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
     @Override
     public String getTorrentData(Long id) {
 
-        DownloadTasks downloadTasks = downloadTasksService.getOne(new LambdaQueryWrapper<DownloadTasks>()
-                .select(DownloadTasks::getTorrentData)
-                .eq(DownloadTasks::getId, id));
+        DownloadTasks downloadTasks = downloadTasksService.getOne(new LambdaQueryWrapper<DownloadTasks>().select(DownloadTasks::getTorrentData).eq(DownloadTasks::getId, id));
         if (downloadTasks == null) {
             return null;
         }
@@ -405,19 +437,6 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
         return downloadTasksPreview;
     }
 
-    /**
-     * 启动任务
-     */
-    @Override
-    public void startSeed(Long id) {
-        //TODO
-//        downloadTasksService.start(id);
-//        DownloadTasks downloadTasksUpdate = new DownloadTasks();
-//        downloadTasksUpdate.setId(id);
-//        downloadTasksUpdate.setStatus(MagnetDownloadTaskStatusEnum.SEEDING.getType());
-//        downloadTasksService.updateById(downloadTasksUpdate);
-    }
-
     @Override
     public void start(Long id) {
         DownloadTasks downloadTasks = downloadTasksService.getById(id);
@@ -444,9 +463,7 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
 
         if (torrentData != null) {
             MetadataInfo metadataInfo = new MetadataInfo(Base64.decodeBase64(torrentData));
-            taskManager.download(metadataInfo,
-                    new File(downloadTasks.getDownloadPath()),
-                    taskConfig
+            taskManager.download(metadataInfo, new File(downloadTasks.getDownloadPath()), taskConfig
 //                ,resumeFile,
 ////                new Priority[]{Priority.DEFAULT,Priority.IGNORE},
 //                priorities,
@@ -456,9 +473,7 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
 //                new torrent_flags_t().and_(TorrentFlags.AUTO_MANAGED.inv())
             );
         } else {
-            taskManager.download(downloadTasks.getMagnetUrl(),
-                    new File(downloadTasks.getDownloadPath()),
-                    taskConfig
+            taskManager.download(downloadTasks.getMagnetUrl(), new File(downloadTasks.getDownloadPath()), taskConfig
 //                ,resumeFile,
 ////                new Priority[]{Priority.DEFAULT,Priority.IGNORE},
 //                priorities,
@@ -543,16 +558,7 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
      * @param startOffset     开始的文件字节下标（在整个torrent文件中）
      * @param file            文件
      */
-    private long _readByteRange(OutputStream os,
-                                TorrentHandle handle,
-                                long thisStart,
-                                int startPieceIndex,
-                                int endPieceIndex,
-                                long pieceLength,
-                                long startOffset,
-                                File file,
-                                long pieceAmount
-    ) throws IOException {
+    private long _readByteRange(OutputStream os, TorrentHandle handle, long thisStart, int startPieceIndex, int endPieceIndex, long pieceLength, long startOffset, File file, long pieceAmount) throws IOException {
 
         boolean isOrder = true;
         int count = 0;
@@ -645,16 +651,23 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
     }
 
     @Override
+    public void cancel(Long taskId) {
+        TorrentHandle torrentHandle = this.getTorrentHandle(taskId);
+        if (torrentHandle != null) {
+            downloadEventService.removeTaskStatus(torrentHandle);
+            torrentHandle.cancel();
+        }
+    }
+
+    @Override
     public List<DownloadTasks> selectList(DownloadTasksVO downloadTasksVO) {
-        return downloadTasksService.list(new QueryWrapper<DownloadTasks>()
-                .in(CollectionUtils.isNotEmpty(downloadTasksVO.getLibraryIdList()), "library_id", downloadTasksVO.getLibraryIdList())
-                .like(StringUtils.isNotEmpty(downloadTasksVO.getKeyword()), "name", downloadTasksVO.getKeyword()));
+        return downloadTasksService.list(new QueryWrapper<DownloadTasks>().in(CollectionUtils.isNotEmpty(downloadTasksVO.getLibraryIdList()), "library_id", downloadTasksVO.getLibraryIdList()).like(StringUtils.isNotEmpty(downloadTasksVO.getKeyword()), "name", downloadTasksVO.getKeyword()));
     }
 
     @Override
     @Transactional
     public void delete(DeleteDownloadTaskRequestVO operateDownloadTaskRequestVO) {
-        downloadTasksService.stop(operateDownloadTaskRequestVO.getTaskId());
+        downloadTasksService.cancel(operateDownloadTaskRequestVO.getTaskId());
 
         DownloadTasks downloadTasks = downloadTasksService.getById(operateDownloadTaskRequestVO.getTaskId());
         List<DownloadTasksFile> downloadTasksFiles = downloadTasksFileService.selectByTaskId(downloadTasks.getId());
