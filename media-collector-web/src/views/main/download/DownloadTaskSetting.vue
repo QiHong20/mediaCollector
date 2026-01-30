@@ -28,26 +28,6 @@
             <el-form-item label="最大上传速度 (kB/s)">
               <el-input v-model="settingInfo.maxUploadSpeed"></el-input>
             </el-form-item>
-            <!--下载方式，，是否启用upnp端口映射            -->
-            <el-form-item label="下载方式">
-              <el-radio-group v-model="settingInfo.downloadType">
-                <el-radio label="UTP">UTP</el-radio>
-                <el-radio label="TCP">TCP</el-radio>
-                <el-radio label="UTP_TCP">UTP_TCP</el-radio>
-              </el-radio-group>
-            </el-form-item>
-            <!--            是否加密 允许加密，禁止加密，强制加密-->
-            <el-form-item label="是否加密">
-              <el-radio-group v-model="settingInfo.encryptType">
-                <el-radio label="ALLOW">允许加密</el-radio>
-                <el-radio label="DENY">禁止加密</el-radio>
-                <el-radio label="FORCE">强制加密</el-radio>
-              </el-radio-group>
-            </el-form-item>
-
-            <el-form-item label="同时下载任务数">
-              <el-input v-model="settingInfo.maxConcurrentDownloads"></el-input>
-            </el-form-item>
             <el-form-item label="下载完成后是否做种">
               <el-switch
                   v-model="settingInfo.needSeeds"
@@ -58,82 +38,47 @@
           </el-form>
         </el-tab-pane>
 
-        <!--        <el-tab-pane label="连接设置" name="connect">-->
-        <!--          <el-form label-width="150px">-->
-        <!--            <el-form-item label="监听端口范围">-->
-        <!--              <el-input v-model="settingInfo.portRange"></el-input>-->
-        <!--            </el-form-item>-->
-        <!--            <el-form-item label="代理设置">-->
-        <!--              <el-input v-model="settingInfo.proxy"></el-input>-->
-        <!--            </el-form-item>-->
-        <!--            <el-form-item label="连接超时时间 (秒)">-->
-        <!--              <el-input v-model="settingInfo.connectionTimeout"></el-input>-->
-        <!--            </el-form-item>-->
-        <!--            <el-form-item label="最大连接数">-->
-        <!--              <el-input v-model="settingInfo.maxConnections"></el-input>-->
-        <!--            </el-form-item>-->
-        <!--          </el-form>-->
-        <!--        </el-tab-pane>-->
+        <el-tab-pane label="连接设置" name="connect">
+          <el-form label-width="150px">
+            <el-form-item label="监听端口范围">
+              <el-input v-model="settingInfo.portRange"></el-input>
+            </el-form-item>
+            <el-form-item label="最大连接数">
+              <el-input v-model="settingInfo.maxConnections"></el-input>
+            </el-form-item>
+          </el-form>
+        </el-tab-pane>
 
-        <!--        <el-tab-pane label="高级BT设置" name="adv">-->
-        <!--          <el-form label-width="150px">-->
-        <!--            <el-form-item label="DHT开关">-->
-        <!--              <el-switch v-model="settingInfo.dhtEnabled"></el-switch>-->
-        <!--            </el-form-item>-->
-        <!--            <el-form-item label="PeX开关">-->
-        <!--              <el-switch v-model="settingInfo.pexEnabled"></el-switch>-->
-        <!--            </el-form-item>-->
-        <!--            <el-form-item label="LSD开关">-->
-        <!--              <el-switch v-model="settingInfo.lsdEnabled"></el-switch>-->
-        <!--            </el-form-item>-->
-        <!--            <el-form-item label="加密模式">-->
-        <!--              <el-select v-model="settingInfo.encryptionMode">-->
-        <!--                <el-option label="强制加密" value="forced"></el-option>-->
-        <!--                <el-option label="优先加密" value="preferred"></el-option>-->
-        <!--                <el-option label="关闭加密" value="disabled"></el-option>-->
-        <!--              </el-select>-->
-        <!--            </el-form-item>-->
-        <!--            <el-form-item label="上传槽位">-->
-        <!--              <el-input v-model="settingInfo.uploadSlots"></el-input>-->
-        <!--            </el-form-item>-->
-        <!--            <el-form-item label="种子分享率限制">-->
-        <!--              <el-input v-model="settingInfo.seedRatioLimit"></el-input>-->
-        <!--            </el-form-item>-->
-        <!--          </el-form>-->
-        <!--        </el-tab-pane>-->
-
-        <!--        <el-tab-pane label="磁盘I/O设置" name="disk">-->
-        <!--          <el-form label-width="150px">-->
-        <!--            <el-form-item label="磁盘缓存大小 (MB)">-->
-        <!--              <el-input v-model="settingInfo.diskCacheSize"></el-input>-->
-        <!--            </el-form-item>-->
-        <!--            <el-form-item label="文件预分配">-->
-        <!--              <el-switch v-model="settingInfo.fileAllocation"></el-switch>-->
-        <!--            </el-form-item>-->
-        <!--            <el-form-item label="文件优先级">-->
-        <!--              <el-input v-model="settingInfo.filePriority"></el-input>-->
-        <!--            </el-form-item>-->
-        <!--          </el-form>-->
-        <!--        </el-tab-pane>-->
-
-        <!--        <el-tab-pane label="调度设置" name="scheduler">-->
-        <!--          <el-form label-width="150px">-->
-        <!--            <el-form-item label="下载完成后的操作">-->
-        <!--              <el-select v-model="settingInfo.postDownloadAction">-->
-        <!--                <el-option label="无操作" value="none"></el-option>-->
-        <!--                <el-option label="关机" value="shutdown"></el-option>-->
-        <!--                <el-option label="休眠" value="suspend"></el-option>-->
-        <!--                <el-option label="运行脚本" value="runScript"></el-option>-->
-        <!--              </el-select>-->
-        <!--            </el-form-item>-->
-        <!--            <el-form-item label="计划任务">-->
-        <!--              <el-input v-model="settingInfo.scheduledTasks"></el-input>-->
-        <!--            </el-form-item>-->
-        <!--            <el-form-item label="自动删除种子">-->
-        <!--              <el-switch v-model="settingInfo.autoDeleteSeed"></el-switch>-->
-        <!--            </el-form-item>-->
-        <!--          </el-form>-->
-        <!--        </el-tab-pane>-->
+        <el-tab-pane label="高级BT设置" name="adv">
+          <el-form label-width="150px">
+            <el-form-item label="启用DHT(去中心化网络)以找到更多用户">
+              <el-switch v-model="settingInfo.dhtEnabled"></el-switch>
+            </el-form-item>
+            <el-form-item label="启用用户交换（PeX)以找到更多用户">
+              <el-switch v-model="settingInfo.pexEnabled"></el-switch>
+            </el-form-item>
+            <el-form-item label="启用本地服务发现（LSD）以找到更多用户">
+              <el-switch v-model="settingInfo.lsdEnabled"></el-switch>
+            </el-form-item>
+            <el-form-item label="下载方式">
+              <el-select v-model="settingInfo.downloadType">
+                <el-option label="UTP" value="UTP"></el-option>
+                <el-option label="TCP" value="TCP"></el-option>
+                <el-option label="UTP&TCP" value="UTP_TCP"></el-option>
+              </el-select>
+            </el-form-item>
+            <el-form-item label="加密模式">
+              <el-select v-model="settingInfo.encryptionMode">
+                <el-option label="强制加密" value="ENCRYPTION_ONLY"></el-option>
+                <el-option label="优先加密" value="WHATEVER"></el-option>
+                <el-option label="禁止加密" value="NOT_ENCRYPTION"></el-option>
+              </el-select>
+            </el-form-item>
+            <el-form-item label="种子分享率限制">
+              <el-input v-model="settingInfo.seedRatioLimit"></el-input>
+            </el-form-item>
+          </el-form>
+        </el-tab-pane>
       </el-tabs>
     </div>
 
@@ -166,26 +111,16 @@ export default {
         maxDownloadSpeed: -1,
         //最大上传速度
         maxUploadSpeed: -1,
-        //最大同时下载任务数
-        maxConcurrentDownloads: '',
         needSeeds: false,
-        //监听端口范围
-        portRange: '',
-        proxy: '',
-        connectionTimeout: '',
+        //监听端口
+        portRange: null,
         maxConnections: '',
         dhtEnabled: false,
         pexEnabled: false,
         lsdEnabled: false,
         encryptionMode: 'preferred',
-        uploadSlots: '',
         seedRatioLimit: '',
-        diskCacheSize: '',
-        fileAllocation: false,
         filePriority: '',
-        postDownloadAction: 'none',
-        scheduledTasks: '',
-        autoDeleteSeed: false,
       },
       currentFilePath: null,
     };

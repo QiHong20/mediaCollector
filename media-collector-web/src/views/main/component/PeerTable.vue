@@ -77,6 +77,11 @@
         {{ byteAmountToPretty(scope.row.downloadSpeed) + '/s' }}
       </template>
     </vxe-column>
+    <vxe-column title="上传速度" field="uploadSpeed" width="100" sortable>
+      <template #default="scope">
+        {{ byteAmountToPretty(scope.row.uploadSpeed) + '/s' }}
+      </template>
+    </vxe-column>
     <vxe-column title="操作" fixed="right" width="100">
       <template #default="scope">
         <vxe-button mode="text" style="color:#fff" @click="showInteractionLog(scope.row)">交互记录
