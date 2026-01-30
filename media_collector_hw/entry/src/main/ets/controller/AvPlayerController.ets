@@ -54,14 +54,14 @@ export class AvPlayerController extends PlayerBaseController {
     this.avPlayer.on('startRenderFrame', () => {
       logInfo(LogConstants.player, `AVPlayer start render frame`)
     });
-    this. avPlayer.on('videoSizeChange', (width: number, height: number) => {
+    this.avPlayer.on('videoSizeChange', (width: number, height: number) => {
       logInfo(LogConstants.player, 'videoSizeChange called,and width is:' + width + ', height is :' + height)
-      //TODO 回调size变化
+      // 回调size变化
+      this.emitPlayerEvent('videoWidth', width)
+      this.emitPlayerEvent('videoHeight', height)
+
     });
-    this.avPlayer.on('durationUpdate', (duration: number) => {
-      logInfo(LogConstants.player, 'durationUpdate called,new duration is :' + duration)
-      //TODO 回调总时长
-    });
+
 
     this.avPlayer.on('seekDone', () => {
       logInfo(LogConstants.player, `AVPlayer seekDone`)
@@ -70,7 +70,10 @@ export class AvPlayerController extends PlayerBaseController {
 
     this.avPlayer.on('durationUpdate', (time: number) => {
       this.duration = time;
+      // 回调总时长
       logInfo(LogConstants.player, `AVPlayer duration update: ${time}`);
+      this.emitPlayerEvent('duration', time)
+
     });
     this.avPlayer.on('timeUpdate', (time: number) => {
       if (!this.isReady) {

@@ -1,7 +1,7 @@
 import { LogConstants } from '../common/LogConstants';
 import { logError, logInfo } from '../utils/LogUtils';
 
-export type PlayerEvent = 'idle' | 'initialized' | 'prepared' | 'playing' | 'paused' | 'completed' | 'stopped'
+export type PlayerEvent = 'idle' | 'initialized' | 'prepared' | 'playing' | 'paused' | 'completed' | 'stopped'| 'duration' | 'videoHeight' |'videoWidth'
   | 'released' | 'error' | 'timeUpdate' | 'playNext' | 'volume' | 'maxVolume' | 'endOfStream' | 'playPrevious';
 
 /**

@@ -128,7 +128,7 @@ export class VideoPlayerViewModel {
     this.title = playerParam.title ?? ""
     this.posterUrl = playerParam.posterUrl
     this.playListOrigin = playerParam.playList
-    this.isDownloadTaskFile=playerParam.isDownloadTaskFile?? false
+    this.isDownloadTaskFile = playerParam.isDownloadTaskFile ?? false
     if (playerParam.playList) {
       this.playList.setData(playerParam.playList)
     }
@@ -140,10 +140,10 @@ export class VideoPlayerViewModel {
       await this.initVideoInfo(playerParam)
       //获取影片文件关联的影片信息 (版本、额外视频、字幕等)
       this.getMovieFileInfo();
-    }else{
+    } else {
       // this.duration = lastPlayInfo.duration * 1000
       // this.willSeekProgress = this.progress
-      this.videoWidth =1000
+      this.videoWidth = 1000
       this.videoHeight = 500
     }
     // 设置横屏
@@ -192,7 +192,7 @@ export class VideoPlayerViewModel {
 
 
   /**
-   * 初始化ffmpeg播放器
+   * 初始化播放器
    */
   private async initDefaultConfig() {
 
@@ -220,7 +220,7 @@ export class VideoPlayerViewModel {
   }
 
   async checkVideoFileUrl() {
-    if(!this.isDownloadTaskFile){
+    if (!this.isDownloadTaskFile) {
       // 判断地址，已经下载则使用本地资源
       let downloadFile = await DownloadFileMapper.getInstance().getByMovieFileId(this.movieFileId)
       logInfo(LogConstants.player, `检测文件是否已下载 downloadFile:${JSON.stringify(downloadFile)}`)
@@ -242,8 +242,9 @@ export class VideoPlayerViewModel {
       } else {
         this.url = `${getHost()}/movie/stream/play/${this.movieFileId}.mkv?token=${AppStorage.get("token") as string}`
       }
-    }else{
-      this.url = `${getHost()}/downloadTaskFile/stream/play/${this.movieFileId}.mkv?token=${AppStorage.get("token") as string}`
+    } else {
+      this.url =
+        `${getHost()}/downloadTaskFile/stream/play/${this.movieFileId}.mkv?token=${AppStorage.get("token") as string}`
     }
 
   }
@@ -840,6 +841,17 @@ export class VideoPlayerViewModel {
       case "stopped":
         this.playing = false;
         VideoSessionController.setAvSessionState(avSession.PlaybackState.PLAYBACK_STATE_STOP)
+        break;
+      case "duration":
+        this.duration = extra as number;
+        break;
+      case "videoHeight":
+        this.videoHeight = extra as number;
+        this.initPlayerSize()
+        break;
+      case "videoWidth":
+        this.videoWidth = extra as number;
+        this.initPlayerSize()
         break;
       case "released":
         this.playing = false;
