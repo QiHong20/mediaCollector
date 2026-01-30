@@ -269,11 +269,17 @@ export class AddDownloadTaskRequestVO {
   /**
    * 下载URL（不可为空）
    */
-  url: string = '';
+  magnetUrl?: string = '';
   /**
-   * 文件列表
+   * torrent file base64
    */
-  fileList: string[] = [];
+  torrentData?: string = '';
+  /**
+   * 文件列表 ,文件index
+   */
+  fileList: number[] = [];
+  libraryId: number = 0;
+  downloadPath?: string;
 }
 
 @Observed

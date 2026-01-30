@@ -2,7 +2,6 @@ import { HttpCancel } from '../utils/HttpUtil';
 import { DownloadTaskInfoResponseVO, TreeDownloadFileInfo } from '../model/DownloadTaskData';
 import { logInfo } from '../utils/LogUtils';
 import { LogConstants } from '../common/LogConstants';
-import { DownloadTaskService } from '../service/DownloadTaskService';
 import { HMRouterMgr } from '@hadss/hmrouter';
 
 
@@ -20,23 +19,20 @@ export class DownloadTaskSelectFileViewModel {
     this.treeRoot = param.fileTree[0]
   }
 
-  async save() {
+  async selectFile() {
     //获取选中的文件
     this.saveLoading = true
     let selectedFiles: TreeDownloadFileInfo[] = this.getSelectedFiles([this.treeRoot])
     let pathList = selectedFiles.map(v => v.id)
+    let indexList = selectedFiles.map(v => v.index)
     //提交
-    logInfo(LogConstants.component, `选中的文件：${JSON.stringify(pathList)}`)
+    logInfo(LogConstants.component, `选中的文件：${JSON.stringify(indexList)}`)
 
-    await DownloadTaskService.getInstance().add({
-      url: this.data.magnetUrl,
-      fileList: pathList
-    }, { httpCancel: this.httpCancel })
-    logInfo(LogConstants.component, `添加任务成功`)
+    HMRouterMgr.pop({ param: indexList })
+    // HMRouterMgr.pop()
 
     //返回上一页
     this.saveLoading = false
-    HMRouterMgr.pop()
 
 
   }

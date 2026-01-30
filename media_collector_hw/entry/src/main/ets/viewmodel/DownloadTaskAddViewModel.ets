@@ -18,9 +18,11 @@ export class DownloadTaskAddViewModel {
   saveLoading: boolean = false;
   selectFileLoading: boolean = false;
   areaHeight: number = 50
+  libraryId: number = -1
   treeRoot: TreeDownloadFileInfo = new TreeDownloadFileInfo();
   // data: DownloadTaskInfoResponseVO = new DownloadTaskInfoResponseVO();
   magnetUrl: string = ''
+  fileList: number[] = []
   librarySelectList: Array<SelectOption> = []
   libraryList: LibraryListResponseVO[] = []
 
@@ -29,7 +31,7 @@ export class DownloadTaskAddViewModel {
     // this.treeRoot = param.fileTree[0]
     //获取库列表
     this.libraryList = await LibraryService.getInstance().list({ httpCancel: this.httpCancel })
-
+    this.libraryId = this.libraryList[0].id
     this.librarySelectList = this.libraryList.map(v => {
       let a: SelectOption = {
         value: v.name
@@ -40,22 +42,20 @@ export class DownloadTaskAddViewModel {
 
   async save() {
     //获取选中的文件
-    this.saveLoading = true
-    let selectedFiles: TreeDownloadFileInfo[] = this.getSelectedFiles([this.treeRoot])
-    let pathList = selectedFiles.map(v => v.id)
-    //提交
-    logInfo(LogConstants.component, `选中的文件：${JSON.stringify(pathList)}`)
+    try {
+      this.saveLoading = true
+      await DownloadTaskService.getInstance().add({
+        magnetUrl: this.magnetUrl,
+        fileList: this.fileList,
+        libraryId: this.libraryId,
+      }, { httpCancel: this.httpCancel })
+      logInfo(LogConstants.component, `添加任务成功`)
+      //返回上一页
 
-    await DownloadTaskService.getInstance().add({
-      url: this.magnetUrl,
-      fileList: pathList
-    }, { httpCancel: this.httpCancel })
-    logInfo(LogConstants.component, `添加任务成功`)
-
-    //返回上一页
-    this.saveLoading = false
-    HMRouterMgr.pop()
-
+      HMRouterMgr.pop()
+    } finally {
+      this.saveLoading = false
+    }
 
   }
 
@@ -122,7 +122,7 @@ export class DownloadTaskAddViewModel {
 
       // 获取下载文件详情
 
-      logInfo(LogConstants.http, `种子详情${JSON.stringify(magnetInfo)}`)
+      logInfo(LogConstants.download, `种子详情${JSON.stringify(magnetInfo)}`)
 
       magnetInfo = _.assign(new DownloadTaskInfoResponseVO(), magnetInfo)
       //res需要重新clone 用于双向绑定init
@@ -132,11 +132,14 @@ export class DownloadTaskAddViewModel {
       magnetInfo.fileTree[0].itemCount = magnetInfo.downloadFileCount
       //跳转详情页面
       HMRouterMgr.push({ pageUrl: PageConstant.DownloadTaskSelectFilePage, param: magnetInfo }, {
-        onResult: () => {
-          // this.search()
+        onResult: async (param) => {
+          logInfo(LogConstants.component, `onResult${JSON.stringify(param.result)}`)
+          this.fileList = param.result as number[]
+          logInfo(LogConstants.component, `添加任务成功`)
         }
       })
-      //详情页面确认下载文件
+
+      // HMRouterMgr.push({ pageUrl: PageConstant.DownloadTaskSelectFilePage, param: magnetInfo })
 
 
     } finally {

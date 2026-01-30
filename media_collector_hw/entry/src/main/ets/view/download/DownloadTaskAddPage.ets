@@ -107,9 +107,7 @@ export struct DownloadTaskAddPage {
                 selectBackgroundColor: $r("app.color.background_color1"),
                 selectBorderRadius: 5,
                 onSelect: (index: number) => {
-                  // this.previewDatasource.setData(this.previewList[index].list.map(v => {
-                  //   return _.assign(new MoviePreviewItemVO(), v)
-                  // }))
+                  this.downloadTaskAddViewModel.libraryId = this.downloadTaskAddViewModel.libraryList[index].id
                 }
               })
             }.align(Alignment.TopStart)
@@ -129,9 +127,11 @@ export struct DownloadTaskAddPage {
 
 
       Row({ space: 10 }) {
-        SubmitButton({ title: "选择文件",
-          color:"#ffa0a0a0",
-          loading: this.downloadTaskAddViewModel.selectFileLoading })
+        SubmitButton({
+          title: "选择文件",
+          color: "#ffa0a0a0",
+          loading: this.downloadTaskAddViewModel.selectFileLoading
+        })
           .width("100%")
           .onClick(() => {
             this.downloadTaskAddViewModel.selectFile()

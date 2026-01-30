@@ -3,7 +3,6 @@ import { PageConstant } from '../../constant/PageConstant';
 import { displaySync } from '@kit.ArkGraphics2D';
 import { SubmitButton } from '../../components/SubmitButton';
 import { BaseDetailPage } from '../../components/BaseDetailPage';
-import { DownloadTaskAddViewModel } from '../../viewmodel/DownloadTaskAddViewModel';
 import { DownloadTaskInfoResponseVO } from '../../model/DownloadTaskData';
 import { TreeSelectComponent } from '../../components/treeSelect/TreeSelectComponent';
 import { byteAmountToPretty } from '../../utils/FileUtils';
@@ -14,14 +13,14 @@ import { DownloadTaskSelectFileViewModel } from '../../viewmodel/DownloadTaskSel
 @Preview
 @HMRouter({ pageUrl: PageConstant.DownloadTaskSelectFilePage })
 export struct DownloadTaskAddPage {
-  @State downloadTaskAddViewModel: DownloadTaskSelectFileViewModel = new DownloadTaskSelectFileViewModel()
+  @State downloadTaskSelectFileViewModel: DownloadTaskSelectFileViewModel = new DownloadTaskSelectFileViewModel()
   @StorageProp('currentBreakpoint') currentBreakpoint: string = 'sm';
   private displaySync: displaySync.DisplaySync | undefined = undefined;
   @State frame: number = 0
 
   async aboutToAppear(): Promise<void> {
     let param = HMRouterMgr.getCurrentParam() as DownloadTaskInfoResponseVO
-    await this.downloadTaskAddViewModel.init(param)
+    await this.downloadTaskSelectFileViewModel.init(param)
     this.displaySync = displaySync.create()
     // 设置期望帧率
     const range: ExpectedFrameRateRange = {
@@ -43,7 +42,7 @@ export struct DownloadTaskAddPage {
   }
 
   aboutToDisappear(): void {
-    this.downloadTaskAddViewModel.destroy()
+    this.downloadTaskSelectFileViewModel.destroy()
   }
 
   @Builder
@@ -52,7 +51,7 @@ export struct DownloadTaskAddPage {
       this.contentBuilder()
 
       RelativeContainer() {
-        if (this.downloadTaskAddViewModel.loading) {
+        if (this.downloadTaskSelectFileViewModel.loading) {
           LoadingProgress()
             .height(50)
             .width(50).color($r("app.color.point_color"))
@@ -63,7 +62,7 @@ export struct DownloadTaskAddPage {
               })
         }
       }.height("100%")
-      .width("100%").hitTestBehavior(this.downloadTaskAddViewModel.loading ? HitTestMode.Default : HitTestMode.None)
+      .width("100%").hitTestBehavior(this.downloadTaskSelectFileViewModel.loading ? HitTestMode.Default : HitTestMode.None)
 
     }
     .alignContent(Alignment.TopStart)
@@ -101,7 +100,7 @@ export struct DownloadTaskAddPage {
                 .width("100%")
                 .height(5)
               //树形
-              TreeSelectComponent({ treeRoot: this.downloadTaskAddViewModel.treeRoot })
+              TreeSelectComponent({ treeRoot: this.downloadTaskSelectFileViewModel.treeRoot })
 
             }.align(Alignment.TopStart)
             .width("100%")
@@ -120,10 +119,10 @@ export struct DownloadTaskAddPage {
 
       // .align(Alignment.TopStart)
 
-      SubmitButton({ title: "保存", loading: this.downloadTaskAddViewModel.saveLoading })
+      SubmitButton({ title: "选择", loading: this.downloadTaskSelectFileViewModel.saveLoading })
         .width("100%")
         .onClick(() => {
-          this.downloadTaskAddViewModel.save()
+          this.downloadTaskSelectFileViewModel.selectFile()
         })
     }
     .padding(10)
@@ -143,14 +142,14 @@ export struct DownloadTaskAddPage {
         .backgroundColor($r("app.color.point_color"))
 
       Column({ space: 10 }) {
-        Text(this.downloadTaskAddViewModel.data.name)
+        Text(this.downloadTaskSelectFileViewModel.data.name)
           .fontSize(20)
           .fontWeight("bold")
           .fontColor("#fff")
           .width("100%")
           .textAlign(TextAlign.Start)
 
-          Text(byteAmountToPretty(this.downloadTaskAddViewModel.data.totalSize))
+        Text(byteAmountToPretty(this.downloadTaskSelectFileViewModel.data.totalSize))
             .fontSize(10)
             .fontWeight("bold")
             .width("100%")
