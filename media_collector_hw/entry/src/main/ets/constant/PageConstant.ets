@@ -37,6 +37,7 @@ export class PageConstant {
   static readonly Message: string = 'Message';
   static readonly DownloadPage: string = 'Download';
   static readonly DownloadTaskAddPage: string = 'DownloadTaskAddPage';
+  static readonly DownloadTaskSelectFilePage: string = 'DownloadTaskSelectFilePage';
   static readonly ViewLogPage: string = 'ViewLogPage';
 
 }

@@ -1,16 +1,12 @@
-import { HMRouter } from '@hadss/hmrouter';
+import { HMRouter, HMRouterMgr } from '@hadss/hmrouter';
 
 import { HeaderBar } from '../../components/HeaderBar';
 import { PageConstant } from '../../constant/PageConstant';
-import { CustomerDialogComponent } from '../../components/dialog/CustomDialogComponent';
-import { EditValueModifier } from '../../style/EditStyle';
-import { SubmitButton } from '../../components/SubmitButton';
 import { DownloadTaskListResponseVO } from '../../model/DownloadTaskData';
 import { DownloadPageViewModel } from '../../viewmodel/DownloadTaskPageViewModel';
 import { DownloadTaskCard } from '../../components/card/DownloadTaskCard';
 import { DialogUtils } from '../../utils/DialogUtils';
 import { SheetDialogParam } from '../../utils/dialog/Sheet';
-import { DownloadTaskService } from '../../service/DownloadTaskService';
 
 
 @HMRouter({ pageUrl: PageConstant.DownloadPage })
@@ -24,92 +20,92 @@ export struct DownloadPage {
     this.downloadPageViewModel.init()
   }
 
-  selectController = new CustomDialogController({
-    builder: CustomerDialogComponent({
-      contentBuilder: () => {
-        this.magnetSelectBoxBuilder()
-      },
-    }),
-    autoCancel: true,
-    onWillDismiss: (dismissDialogAction: DismissDialogAction) => {
-      console.info("reason=" + JSON.stringify(dismissDialogAction.reason))
-      console.log("dialog onWillDismiss")
-      if (dismissDialogAction.reason == DismissReason.PRESS_BACK) {
-        dismissDialogAction.dismiss()
-      }
-      if (dismissDialogAction.reason == DismissReason.TOUCH_OUTSIDE) {
-        dismissDialogAction.dismiss()
-      }
-    },
-    alignment: DialogAlignment.Center,
-    // alignment: DialogAlignment.TopStart,
-    offset: { dx: 0, dy: 0 },
-    // offset: { dx: xOffset, dy: (event.target.area.globalPosition.y as number) + 30 },
-    gridCount: 4,
-    showInSubWindow: false,
-    isModal: true,
-    customStyle: true,
-    cornerRadius: 0,
-  })
+  // selectController = new CustomDialogController({
+  //   builder: CustomerDialogComponent({
+  //     contentBuilder: () => {
+  //       this.magnetSelectBoxBuilder()
+  //     },
+  //   }),
+  //   autoCancel: true,
+  //   onWillDismiss: (dismissDialogAction: DismissDialogAction) => {
+  //     console.info("reason=" + JSON.stringify(dismissDialogAction.reason))
+  //     console.log("dialog onWillDismiss")
+  //     if (dismissDialogAction.reason == DismissReason.PRESS_BACK) {
+  //       dismissDialogAction.dismiss()
+  //     }
+  //     if (dismissDialogAction.reason == DismissReason.TOUCH_OUTSIDE) {
+  //       dismissDialogAction.dismiss()
+  //     }
+  //   },
+  //   alignment: DialogAlignment.Center,
+  //   // alignment: DialogAlignment.TopStart,
+  //   offset: { dx: 0, dy: 0 },
+  //   // offset: { dx: xOffset, dy: (event.target.area.globalPosition.y as number) + 30 },
+  //   gridCount: 4,
+  //   showInSubWindow: false,
+  //   isModal: true,
+  //   customStyle: true,
+  //   cornerRadius: 0,
+  // })
 
-  @Builder
-  magnetSelectBoxBuilder() {
-    Column() {
-      GridRow({
-        columns: 6,
-        gutter: { x: 5, y: 10 },
-        breakpoints: {
-          value: ["400vp", "600vp", "800vp"],
-          reference: BreakpointsReference.WindowSize
-        },
-        direction: GridRowDirection.Row
-      }) {
-        GridCol({
-          span: {
-            xs: 6,
-            sm: 6,
-            md: 6,
-            lg: 6
-          },
-          offset: 0,
-          order: 0
-        }) {
-          List({ space: 10 }) {
-            ListItem() {
-              TextInput({ placeholder: "请输入磁力链" })
-                .attributeModifier(new EditValueModifier())
-                .onChange((v => {
-                  this.downloadPageViewModel.magnetInputValue = v
-                }))
-            }
-
-            ListItem() {
-              SubmitButton({ title: "提交", loading: this.downloadPageViewModel.saveLoading })
-                .width("100%")
-                .onClick(async () => {
-                  await this.downloadPageViewModel.submitTask()
-                  this.selectController.close()
-                })
-            }
-          }
-        }
-        .border({
-          style: { right: BorderStyle.Solid },
-          width: {
-            left: 0,
-            top: 0,
-            bottom: 0,
-            right: 0
-          },
-          color: $r("app.color.point_color")
-        })
-
-      }
-
-    }
-    .padding(10)
-    .alignItems(HorizontalAlign.Start)
-  }
+  // @Builder
+  // magnetSelectBoxBuilder() {
+  //   Column() {
+  //     GridRow({
+  //       columns: 6,
+  //       gutter: { x: 5, y: 10 },
+  //       breakpoints: {
+  //         value: ["400vp", "600vp", "800vp"],
+  //         reference: BreakpointsReference.WindowSize
+  //       },
+  //       direction: GridRowDirection.Row
+  //     }) {
+  //       GridCol({
+  //         span: {
+  //           xs: 6,
+  //           sm: 6,
+  //           md: 6,
+  //           lg: 6
+  //         },
+  //         offset: 0,
+  //         order: 0
+  //       }) {
+  //         List({ space: 10 }) {
+  //           ListItem() {
+  //             TextInput({ placeholder: "请输入磁力链" })
+  //               .attributeModifier(new EditValueModifier())
+  //               .onChange((v => {
+  //                 this.downloadPageViewModel.magnetInputValue = v
+  //               }))
+  //           }
+  //
+  //           ListItem() {
+  //             SubmitButton({ title: "提交", loading: this.downloadPageViewModel.saveLoading })
+  //               .width("100%")
+  //               .onClick(async () => {
+  //                 await this.downloadPageViewModel.submitTask()
+  //                 this.selectController.close()
+  //               })
+  //           }
+  //         }
+  //       }
+  //       .border({
+  //         style: { right: BorderStyle.Solid },
+  //         width: {
+  //           left: 0,
+  //           top: 0,
+  //           bottom: 0,
+  //           right: 0
+  //         },
+  //         color: $r("app.color.point_color")
+  //       })
+  //
+  //     }
+  //
+  //   }
+  //   .padding(10)
+  //   .alignItems(HorizontalAlign.Start)
+  // }
 
   @Builder
   searchBuilder() {
@@ -132,7 +128,8 @@ export struct DownloadPage {
         .fillColor(this.downloadPageViewModel.type !== 0 ? $r("app.color.point_color") : "#ff989898")
         .height("100%")
         .onClick(() => {
-          this.selectController.open()
+          // 跳转任务添加页面
+          HMRouterMgr.push({ pageUrl: PageConstant.DownloadTaskAddPage })
           this.getUIContext().getFocusController().clearFocus();
         })
 
@@ -171,7 +168,7 @@ export struct DownloadPage {
                     let param: SheetDialogParam = new SheetDialogParam([{
                       name: "删除", handler: (operate) => {
                         //todo 提示是否删除源文件
-                        this.downloadPageViewModel.deleteTask(item,true)
+                        this.downloadPageViewModel.deleteTask(item, true)
                         operate.close()
                       }
                     }]);

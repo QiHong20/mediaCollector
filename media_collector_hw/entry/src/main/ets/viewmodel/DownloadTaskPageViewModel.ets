@@ -86,29 +86,29 @@ export class DownloadPageViewModel {
     this.search()
 
   }
-
-  async submitTask() {
-    // 获取下载文件详情
-    let res =
-      await DownloadTaskService.getInstance().info({ url: this.magnetInputValue }, { httpCancel: this.httpCancel })
-    logInfo(LogConstants.http, `正在获取种子详情${JSON.stringify(res)}`)
-
-    res = _.assign(new DownloadTaskInfoResponseVO(), res)
-    //res需要重新clone 用于双向绑定init
-    let fileTree = this._initTree(res.fileTree)
-    res.fileTree = fileTree
-    res.fileTree[0].selectedFileCount = res.downloadFileCount
-    res.fileTree[0].itemCount = res.downloadFileCount
-    //跳转详情页面
-    HMRouterMgr.push({ pageUrl: PageConstant.DownloadTaskAddPage, param: res }, {
-
-      onResult: () => {
-        this.search()
-      }
-    })
-    //详情页面确认下载文件
-
-  }
+  //
+  // async submitTask() {
+  //   // 获取下载文件详情
+  //   let res =
+  //     await DownloadTaskService.getInstance().info({ url: this.magnetInputValue }, { httpCancel: this.httpCancel })
+  //   logInfo(LogConstants.http, `正在获取种子详情${JSON.stringify(res)}`)
+  //
+  //   res = _.assign(new DownloadTaskInfoResponseVO(), res)
+  //   //res需要重新clone 用于双向绑定init
+  //   let fileTree = this._initTree(res.fileTree)
+  //   res.fileTree = fileTree
+  //   res.fileTree[0].selectedFileCount = res.downloadFileCount
+  //   res.fileTree[0].itemCount = res.downloadFileCount
+  //   //跳转详情页面
+  //   HMRouterMgr.push({ pageUrl: PageConstant.DownloadTaskAddPage, param: res }, {
+  //
+  //     onResult: () => {
+  //       this.search()
+  //     }
+  //   })
+  //   //详情页面确认下载文件
+  //
+  // }
 
   _initTree(fileTree: TreeDownloadFileInfo[]): TreeDownloadFileInfo[] {
     let target = fileTree.map(v => {

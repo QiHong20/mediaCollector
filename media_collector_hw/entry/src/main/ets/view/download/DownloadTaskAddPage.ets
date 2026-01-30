@@ -5,8 +5,8 @@ import { SubmitButton } from '../../components/SubmitButton';
 import { BaseDetailPage } from '../../components/BaseDetailPage';
 import { DownloadTaskAddViewModel } from '../../viewmodel/DownloadTaskAddViewModel';
 import { DownloadTaskInfoResponseVO } from '../../model/DownloadTaskData';
-import { TreeSelectComponent } from '../../components/treeSelect/TreeSelectComponent';
-import { byteAmountToPretty } from '../../utils/FileUtils';
+import { EditLabelModifier, EditValueModifier } from '../../style/EditStyle';
+import { CustomSelect } from '../../components/CustomSelect';
 
 
 @Component
@@ -20,7 +20,7 @@ export struct DownloadTaskAddPage {
 
   async aboutToAppear(): Promise<void> {
     let param = HMRouterMgr.getCurrentParam() as DownloadTaskInfoResponseVO
-    await this.downloadTaskAddViewModel.init(param)
+    await this.downloadTaskAddViewModel.init()
     this.displaySync = displaySync.create()
     // 设置期望帧率
     const range: ExpectedFrameRateRange = {
@@ -93,15 +93,25 @@ export struct DownloadTaskAddPage {
 
           }) {
             Column({ space: 10 }) {
-              //顶部
-              this.titleBox()
-              //分割线
-              Line().borderColor($r("app.color.point_color"))
-                .width("100%")
-                .height(5)
-              //树形
-              TreeSelectComponent({ treeRoot: this.downloadTaskAddViewModel.treeRoot })
-
+              Text("磁力链接")
+                .attributeModifier(new EditLabelModifier())
+              TextInput({ placeholder: "" })
+                .attributeModifier(new EditValueModifier())
+                .onChange((value) => {
+                  this.downloadTaskAddViewModel.magnetUrl = value
+                })
+              Text("所属库")
+                .attributeModifier(new EditLabelModifier())
+              CustomSelect({
+                selectOption: this.downloadTaskAddViewModel.librarySelectList,
+                selectBackgroundColor: $r("app.color.background_color1"),
+                selectBorderRadius: 5,
+                onSelect: (index: number) => {
+                  // this.previewDatasource.setData(this.previewList[index].list.map(v => {
+                  //   return _.assign(new MoviePreviewItemVO(), v)
+                  // }))
+                }
+              })
             }.align(Alignment.TopStart)
             .width("100%")
 
@@ -117,51 +127,27 @@ export struct DownloadTaskAddPage {
       .layoutWeight(1)
       .padding({ bottom: 15 })
 
-      // .align(Alignment.TopStart)
 
-      SubmitButton({ title: "保存", loading: this.downloadTaskAddViewModel.saveLoading })
-        .width("100%")
-        .onClick(() => {
-          this.downloadTaskAddViewModel.save()
-        })
+      Row({ space: 10 }) {
+        SubmitButton({ title: "选择文件",
+          color:"#ffa0a0a0",
+          loading: this.downloadTaskAddViewModel.selectFileLoading })
+          .width("100%")
+          .onClick(() => {
+            this.downloadTaskAddViewModel.selectFile()
+          })
+          .layoutWeight(1)
+
+        SubmitButton({ title: "保存", loading: this.downloadTaskAddViewModel.saveLoading })
+          .width("100%")
+          .onClick(() => {
+            this.downloadTaskAddViewModel.save()
+          })
+          .layoutWeight(1)
+      }
     }
     .padding(10)
 
-  }
-
-  @Builder
-  titleBox() {
-    Row({ space: 10 }) {
-
-      Text("BT")
-        .padding(10)
-        .fontSize(20)
-        .fontWeight("bold")
-        .fontColor("#fff")
-        .borderRadius(15)
-        .backgroundColor($r("app.color.point_color"))
-
-      Column({ space: 10 }) {
-        Text(this.downloadTaskAddViewModel.data.name)
-          .fontSize(20)
-          .fontWeight("bold")
-          .fontColor("#fff")
-          .width("100%")
-          .textAlign(TextAlign.Start)
-
-          Text(byteAmountToPretty(this.downloadTaskAddViewModel.data.totalSize))
-            .fontSize(10)
-            .fontWeight("bold")
-            .width("100%")
-            .fontColor("#ff9d9d9d")
-            .textAlign(TextAlign.Start)
-
-      }
-      .layoutWeight(1)
-
-    }
-    .width("100%")
-    .align(Alignment.Start)
   }
 
   build() {

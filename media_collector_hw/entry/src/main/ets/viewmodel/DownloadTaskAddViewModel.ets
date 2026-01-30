@@ -1,9 +1,12 @@
 import { HttpCancel } from '../utils/HttpUtil';
-import { DownloadTaskInfoResponseVO, TreeDownloadFileInfo } from '../model/DownloadTaskData';
+import { TreeDownloadFileInfo } from '../model/DownloadTaskData';
 import { logInfo } from '../utils/LogUtils';
 import { LogConstants } from '../common/LogConstants';
 import { DownloadTaskService } from '../service/DownloadTaskService';
 import { HMRouterMgr } from '@hadss/hmrouter';
+import { LibraryService } from '../service/LibraryService';
+import { LibraryListResponseVO } from '../model/LibraryData';
+import { ToastUtil } from '@pura/harmony-utils';
 
 
 @Observed
@@ -11,13 +14,26 @@ export class DownloadTaskAddViewModel {
   protected httpCancel: HttpCancel = new HttpCancel();
   loading: boolean = false;
   saveLoading: boolean = false;
+  selectFileLoading: boolean = false;
   areaHeight: number = 50
   treeRoot: TreeDownloadFileInfo = new TreeDownloadFileInfo();
-  data: DownloadTaskInfoResponseVO = new DownloadTaskInfoResponseVO();
+  // data: DownloadTaskInfoResponseVO = new DownloadTaskInfoResponseVO();
+  magnetUrl: string = ''
+  librarySelectList: Array<SelectOption> = []
+  libraryList: LibraryListResponseVO[] = []
 
-  async init(param: DownloadTaskInfoResponseVO) {
-    this.data = param
-    this.treeRoot = param.fileTree[0]
+  async init() {
+    // this.data = param
+    // this.treeRoot = param.fileTree[0]
+    //获取库列表
+    this.libraryList = await LibraryService.getInstance().list({ httpCancel: this.httpCancel })
+
+    this.librarySelectList = this.libraryList.map(v => {
+      let a: SelectOption = {
+        value: v.name
+      }
+      return a;
+    });
   }
 
   async save() {
@@ -29,7 +45,7 @@ export class DownloadTaskAddViewModel {
     logInfo(LogConstants.component, `选中的文件：${JSON.stringify(pathList)}`)
 
     await DownloadTaskService.getInstance().add({
-      url: this.data.magnetUrl,
+      url: this.magnetUrl,
       fileList: pathList
     }, { httpCancel: this.httpCancel })
     logInfo(LogConstants.component, `添加任务成功`)
@@ -64,6 +80,22 @@ export class DownloadTaskAddViewModel {
 
   }
 
+  selectFile() {
+    try {
+      this.selectFileLoading = true;
+      if (!this.magnetUrl) {
+        ToastUtil.showShort("请输入磁力链接")
+        return;
+      }
+      //TODO 获取该磁力链接的文件树
+
+      //TODO 跳转文件选择页面
+
+
+    } finally {
+      this.selectFileLoading = false
+    }
+  }
 
   destroy() {
   }
