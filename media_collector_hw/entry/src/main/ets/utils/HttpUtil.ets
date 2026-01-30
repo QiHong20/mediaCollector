@@ -152,11 +152,16 @@ export function post(url: string, data: Object = Object(),
   httpRequestConfig?.httpCancel?.add(httpRequest)
   // let responseResult = httpRequest.request("http://172.30.224.1:9091"+url, {
   logInfo(LogConstants.http, getHost() + url + "," + JSON.stringify(data));
+  let readTimeout: number | undefined = httpRequestConfig ? httpRequestConfig.readTimeout ?? 10000 : 10000;
+  let connectTimeout: number | undefined = httpRequestConfig ? httpRequestConfig.connectTimeout ?? 10000 : 10000;
+
+  logInfo(LogConstants.http, `readTimeout is ${readTimeout} connectTimeout is ${connectTimeout}`);
+
   let responseResult = httpRequest.request(getHost() + url, {
     method: http.RequestMethod.POST,
-    readTimeout: 10000,
+    readTimeout: readTimeout,
     header: getHeader(),
-    connectTimeout: 10000,
+    connectTimeout: connectTimeout,
     extraData: data
   });
   let serverData: ResponseResult = new ResponseResult();
@@ -198,8 +203,10 @@ export function post(url: string, data: Object = Object(),
     })
 }
 
-export interface HttpRequestConfig {
-  httpCancel: HttpCancel
+export class HttpRequestConfig {
+  httpCancel?: HttpCancel;
+  readTimeout?: number = 10000;
+  connectTimeout?: number = 10000;
 
 }
 

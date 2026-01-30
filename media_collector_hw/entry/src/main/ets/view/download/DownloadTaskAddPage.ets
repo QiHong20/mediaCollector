@@ -124,7 +124,7 @@ export struct DownloadTaskAddPage {
       }
       .align(Alignment.TopStart)
       .width("100%")
-      .layoutWeight(1)
+      // .layoutWeight(1)
       .padding({ bottom: 15 })
 
 

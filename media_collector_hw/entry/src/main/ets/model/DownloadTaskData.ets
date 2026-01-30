@@ -100,7 +100,8 @@ export interface DownloadTaskListRequestVO {
 }
 
 export interface InfoDownloadTaskRequestVO {
-  url?: string;
+  magnetUrl?: string;
+  torrentData?: string;
 }
 
 
@@ -118,6 +119,8 @@ export class DownloadTaskInfoResponseVO {
    * 每个块的大小
    */
   pieceLength: number = 0;
+  magnetUrl: string = '';
+
   /**
    * 总共的块数量
    */
@@ -126,7 +129,6 @@ export class DownloadTaskInfoResponseVO {
    * 磁力链的info_hash，40字符SHA1值
    */
   infoHash: string = '';
-  magnetUrl: string = '';
   /**
    * 资源名称
    */

@@ -1,14 +1,7 @@
-import { HMRouterMgr } from '@hadss/hmrouter';
 import { ClickUtil } from '@pura/harmony-utils';
 import _ from '@wolfx/lodash';
 import { LogConstants } from '../common/LogConstants';
-import { PageConstant } from '../constant/PageConstant';
-import {
-  DownloadTaskInfoResponseVO,
-  DownloadTaskListResponseVO,
-  DownloadTaskNoticeVO,
-  TreeDownloadFileInfo
-} from '../model/DownloadTaskData';
+import { DownloadTaskListResponseVO, DownloadTaskNoticeVO } from '../model/DownloadTaskData';
 import { LibraryListResponseVO } from '../model/LibraryData';
 import { DownloadTaskService } from '../service/DownloadTaskService';
 import { LibraryService } from '../service/LibraryService';
@@ -86,49 +79,7 @@ export class DownloadPageViewModel {
     this.search()
 
   }
-  //
-  // async submitTask() {
-  //   // 获取下载文件详情
-  //   let res =
-  //     await DownloadTaskService.getInstance().info({ url: this.magnetInputValue }, { httpCancel: this.httpCancel })
-  //   logInfo(LogConstants.http, `正在获取种子详情${JSON.stringify(res)}`)
-  //
-  //   res = _.assign(new DownloadTaskInfoResponseVO(), res)
-  //   //res需要重新clone 用于双向绑定init
-  //   let fileTree = this._initTree(res.fileTree)
-  //   res.fileTree = fileTree
-  //   res.fileTree[0].selectedFileCount = res.downloadFileCount
-  //   res.fileTree[0].itemCount = res.downloadFileCount
-  //   //跳转详情页面
-  //   HMRouterMgr.push({ pageUrl: PageConstant.DownloadTaskAddPage, param: res }, {
-  //
-  //     onResult: () => {
-  //       this.search()
-  //     }
-  //   })
-  //   //详情页面确认下载文件
-  //
-  // }
 
-  _initTree(fileTree: TreeDownloadFileInfo[]): TreeDownloadFileInfo[] {
-    let target = fileTree.map(v => {
-      v.children = this._initTree(v.children)
-
-      let res = _.assign(new TreeDownloadFileInfo(), v)
-      if (res.isFile) {
-        res.selectedFileCount = 1
-        res.itemCount = 1
-      } else {
-        res.selectedFileCount = res.children.map(vv => vv.selectedFileCount).reduce((sum, current) => sum + current, 0);
-        res.itemCount = res.children.map(vv => vv.itemCount).reduce((sum, current) => sum + current, 0);
-      }
-
-
-      v.children.forEach(v => v.parent = res)
-      return res;
-    })
-    return target;
-  }
 
   search() {
     let that = this;

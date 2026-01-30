@@ -57,8 +57,6 @@ export struct SettingIndexMenuPage {
             .width("100%")
             .textAlign(TextAlign.Start)
             .onClick(() => {
-              // HMRouterMgr.push({ navigationId: SettingPageConstant.navigationId,pageUrl:PageConstant.Search})
-
               HMRouterMgr.push({
                 navigationId: SettingPageConstant.navigationId,
                 pageUrl: SettingPageConstant.NetworkPage
@@ -95,8 +93,6 @@ export struct SettingIndexMenuPage {
               .width("100%")
               .textAlign(TextAlign.Start)
               .onClick(() => {
-                // HMRouterMgr.push({ navigationId: SettingPageConstant.navigationId,pageUrl:PageConstant.Search})
-
                 HMRouterMgr.push({
                   navigationId: SettingPageConstant.navigationId,
                   pageUrl: SettingPageConstant.LibraryPage
@@ -122,8 +118,6 @@ export struct SettingIndexMenuPage {
           .padding(10)
           .width("100%")
           .onClick(() => {
-            // HMRouterMgr.push({ navigationId: SettingPageConstant.navigationId,pageUrl:PageConstant.Search})
-
             HMRouterMgr.push({
               navigationId: SettingPageConstant.navigationId,
               pageUrl: SettingPageConstant.MonitorPage

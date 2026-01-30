@@ -1,5 +1,5 @@
 import { HttpCancel } from '../utils/HttpUtil';
-import { TreeDownloadFileInfo } from '../model/DownloadTaskData';
+import { DownloadTaskInfoResponseVO, TreeDownloadFileInfo } from '../model/DownloadTaskData';
 import { logInfo } from '../utils/LogUtils';
 import { LogConstants } from '../common/LogConstants';
 import { DownloadTaskService } from '../service/DownloadTaskService';
@@ -7,6 +7,8 @@ import { HMRouterMgr } from '@hadss/hmrouter';
 import { LibraryService } from '../service/LibraryService';
 import { LibraryListResponseVO } from '../model/LibraryData';
 import { ToastUtil } from '@pura/harmony-utils';
+import _ from '@wolfx/lodash';
+import { PageConstant } from '../constant/PageConstant';
 
 
 @Observed
@@ -80,16 +82,61 @@ export class DownloadTaskAddViewModel {
 
   }
 
-  selectFile() {
+
+  _initTree(fileTree: TreeDownloadFileInfo[]): TreeDownloadFileInfo[] {
+    let target = fileTree.map(v => {
+      v.children = this._initTree(v.children)
+
+      let res = _.assign(new TreeDownloadFileInfo(), v)
+      if (res.isFile) {
+        res.selectedFileCount = 1
+        res.itemCount = 1
+      } else {
+        res.selectedFileCount = res.children.map(vv => vv.selectedFileCount).reduce((sum, current) => sum + current, 0);
+        res.itemCount = res.children.map(vv => vv.itemCount).reduce((sum, current) => sum + current, 0);
+      }
+
+
+      v.children.forEach(v => v.parent = res)
+      return res;
+    })
+    return target;
+  }
+
+  async selectFile() {
     try {
       this.selectFileLoading = true;
       if (!this.magnetUrl) {
         ToastUtil.showShort("请输入磁力链接")
         return;
       }
-      //TODO 获取该磁力链接的文件树
+      logInfo(LogConstants.http, `正在获取种子详情${this.magnetUrl}`)
 
-      //TODO 跳转文件选择页面
+      // 获取该磁力链接的文件树
+      let magnetInfo = await DownloadTaskService.getInstance().info({ magnetUrl: this.magnetUrl }, {
+        connectTimeout: 30000,
+        readTimeout: 30000,
+        httpCancel: this.httpCancel
+      })
+      //x 跳转文件选择页面
+
+      // 获取下载文件详情
+
+      logInfo(LogConstants.http, `种子详情${JSON.stringify(magnetInfo)}`)
+
+      magnetInfo = _.assign(new DownloadTaskInfoResponseVO(), magnetInfo)
+      //res需要重新clone 用于双向绑定init
+      let fileTree = this._initTree(magnetInfo.fileTree)
+      magnetInfo.fileTree = fileTree
+      magnetInfo.fileTree[0].selectedFileCount = magnetInfo.downloadFileCount
+      magnetInfo.fileTree[0].itemCount = magnetInfo.downloadFileCount
+      //跳转详情页面
+      HMRouterMgr.push({ pageUrl: PageConstant.DownloadTaskSelectFilePage, param: magnetInfo }, {
+        onResult: () => {
+          // this.search()
+        }
+      })
+      //详情页面确认下载文件
 
 
     } finally {
