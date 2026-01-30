@@ -294,7 +294,13 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
         downloadTasks.setMagnetUrl(addDownloadTaskRequestVO.getMagnetUrl());
         downloadTasks.setTorrentData(addDownloadTaskRequestVO.getTorrentData());
         downloadTasks.setType(addDownloadTaskRequestVO.getMagnetUrl() != null ? 1 : 2);
-        downloadTasks.setDownloadPath(addDownloadTaskRequestVO.getDownloadPath());
+        DownloadTasksConfigVO config = getConfig();
+
+        if (StringUtils.isEmpty(addDownloadTaskRequestVO.getDownloadPath())) {
+            downloadTasks.setDownloadPath(config.getDownloadPath());
+        } else {
+            downloadTasks.setDownloadPath(addDownloadTaskRequestVO.getDownloadPath());
+        }
         downloadTasks.setLibraryId(addDownloadTaskRequestVO.getLibraryId());
         if (StringUtils.isNotEmpty(addDownloadTaskRequestVO.getMagnetUrl())) {
             downloadTasks.setInfoHash(TorrentUtils.getMagnetInfoHash(addDownloadTaskRequestVO.getMagnetUrl()));

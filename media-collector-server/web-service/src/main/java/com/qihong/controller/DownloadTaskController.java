@@ -2,6 +2,7 @@ package com.qihong.controller;
 
 import com.qihong.model.entity.DownloadTasks;
 import com.qihong.model.entity.DownloadTasksFile;
+import com.qihong.model.entity.Library;
 import com.qihong.model.vo.*;
 import com.qihong.service.DownloadTasksFileService;
 import com.qihong.service.DownloadTasksService;
@@ -93,10 +94,10 @@ public class DownloadTaskController extends BaseController {
 
     @PostMapping("add")
     public Result<Void> addTask(@RequestBody @Validated AddDownloadTaskRequestVO addDownloadTaskRequestVO) {
+        Library library = libraryService.getById(addDownloadTaskRequestVO.getLibraryId());
+        ValidateUtils.notNull(library, "库不存在");
         DownloadTasks downloadTasks = downloadTasksService.addTask(addDownloadTaskRequestVO);
-        asyncHandleService.runSqlTask(o -> {
-            downloadTasksService.start(downloadTasks.getId());
-        });
+        asyncHandleService.runSqlTask(o -> downloadTasksService.start(downloadTasks.getId()));
         return success();
     }
 

@@ -20,6 +20,7 @@ public class AddDownloadTaskRequestVO {
     /**
      * 需要下载的文件列表，为空表示下载所有文件
      */
+    @NotEmpty
     private List<Integer> fileList;
     /**
      * 库id
@@ -29,6 +30,6 @@ public class AddDownloadTaskRequestVO {
     /**
      * 下载路径
      */
-    @NotEmpty
+//    @NotEmpty
     private String downloadPath;
 }
