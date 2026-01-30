@@ -1,10 +1,12 @@
 <template>
   <div class="piece-display">
-    <canvas ref="canvas" :width="canvasWidth" :height="canvasHeight" style="width: 100%"></canvas>
+    <canvas ref="canvas" :width="canvasWidth" :height="canvasHeight" style="width: 600px; height: 600px;"></canvas>
   </div>
 </template>
 
 <script>
+import {throttle} from "throttle-debounce";
+
 export default {
   name: 'DownloadTaskPiece',
   props: {
@@ -28,9 +30,13 @@ export default {
   data() {
     return {
       canvasWidth: 1200, // 根据实际情况调整宽度
-      canvasHeight: 500, // 根据实际情况调整高度
+      canvasHeight: 1200, // 根据实际情况调整高度
       newDownloadDonePieces: [],
       newDownloadingPieces: [],
+      //转换时间
+      drawPieces: throttle(16, () => {
+        this._drawPieces()
+      }),
       blockSize: 10 // 每个piece的大小
 
     };
@@ -51,24 +57,20 @@ export default {
       if (payload.infoHash !== this.infoHash) {
         return;
       }
-      console.log("downloadTaskPieceStatusUpdate is ", item)
       if (payload.type === "done") {
         // eslint-disable-next-line vue/no-mutating-props
         this.newDownloadDonePieces.push(payload.pieceIndex);
+        this.newDownloadingPieces = this.newDownloadingPieces.filter(item => item !== payload.pieceIndex)
         this.drawPieces()
-        console.log("newDownloadDonePieces is ", this.newDownloadDonePieces)
       } else if (payload.type === "downloading") {
-        // eslint-disable-next-line vue/no-mutating-props
         this.newDownloadingPieces.push(payload.pieceIndex);
         this.drawPieces()
-        console.log("newDownloadingPieces is ", this.newDownloadingPieces)
       }
 
 
     },
-    drawPieces() {
+    _drawPieces() {
       //获取canvas 宽度和高度
-      console.log("===========================pieceCount is ", this.pieceCount, this.$refs.canvas.width, this.$refs.canvas.height)
       const canvas = this.$refs.canvas;
       const ctx = canvas.getContext('2d');
       ctx.clearRect(0, 0, canvas.width, canvas.height); // 清除画布

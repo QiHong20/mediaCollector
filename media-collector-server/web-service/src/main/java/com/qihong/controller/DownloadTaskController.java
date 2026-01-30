@@ -127,7 +127,7 @@ public class DownloadTaskController extends BaseController {
     }
 
     @Data
-    public class AnnounceDhtNodeInfoResponse {
+    public static class AnnounceDhtNodeInfoResponse {
         private String ip;
         private int port;
         private int peerAmount;
