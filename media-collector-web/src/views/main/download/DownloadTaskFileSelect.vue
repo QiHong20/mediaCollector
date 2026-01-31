@@ -24,11 +24,6 @@
         </div>
       </template>
     </div>
-
-    <!--    <span slot="footer" class="dialog-footer">-->
-    <!--      <el-button @click="updateVisible(false)">取消</el-button>-->
-    <!--      <el-button type="primary" @click="save" :loading="saveLoading">保存修改</el-button>-->
-    <!--    </span>-->
   </el-dialog>
 </template>
 

@@ -11,6 +11,7 @@ import com.qihong.utils.BeanUtils;
 import com.qihong.utils.FileUtils;
 import com.qihong.utils.ValidateUtils;
 import com.torrent4j.model.AnnounceDhtNodeInfo;
+import com.torrent4j.model.FileProgress;
 import com.torrent4j.model.InteractionLogItem;
 import com.torrent4j.model.TorrentHandle;
 import jakarta.validation.constraints.NotNull;
@@ -105,15 +106,24 @@ public class DownloadTaskController extends BaseController {
     public Result<CurrentTaskInfoVO> info(@RequestBody @Validated TaskInfoRequestVO operateDownloadTaskRequestVO) {
         CurrentTaskInfoVO currentTaskInfoVO = downloadTasksService.taskInfo(operateDownloadTaskRequestVO.getTaskId());
         List<DownloadTasksFile> downloadTasksFiles = downloadTasksFileService.selectNeedDownloadByTaskId(operateDownloadTaskRequestVO.getTaskId());
-        currentTaskInfoVO.setFileList(downloadTasksFiles.stream().map(CurrentTaskInfoVO.DownloadTaskFileInfoVO::from).toList());
+
+        TorrentHandle torrentHandle = downloadTasksService.getTorrentHandle(currentTaskInfoVO.getInfoHash());
+
+        List<FileProgress> fileProgresses = torrentHandle.fileProgress();
+
+
+        currentTaskInfoVO.setFileList(downloadTasksFiles.stream().map(CurrentTaskInfoVO.DownloadTaskFileInfoVO::from)
+                .peek(v -> {
+                    v.setProgress(fileProgresses.get(v.getIndex()).getProgress());
+                    v.setDownloaded(fileProgresses.get(v.getIndex()).getDownloaded());
+                })
+                .toList());
 
         if (operateDownloadTaskRequestVO.getNeedAllPeers()) {
-            TorrentHandle torrentHandle = downloadTasksService.getTorrentHandle(operateDownloadTaskRequestVO.getTaskId());
             if (torrentHandle != null) {
                 currentTaskInfoVO.setPeerList(torrentHandle.getPeers());
             }
         } else if (operateDownloadTaskRequestVO.getNeedPeers()) {
-            TorrentHandle torrentHandle = downloadTasksService.getTorrentHandle(operateDownloadTaskRequestVO.getTaskId());
             if (torrentHandle != null) {
                 currentTaskInfoVO.setPeerList(torrentHandle.getActivePeers());
             }

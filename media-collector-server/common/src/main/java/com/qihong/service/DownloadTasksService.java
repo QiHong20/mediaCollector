@@ -29,6 +29,8 @@ public interface DownloadTasksService extends IService<DownloadTasks> {
 
     void start(Long id);
 
+    TorrentHandle getTorrentHandle(String infoHash);
+
     void resume(Long taskId);
 
     DownloadTasks getByMagnetUrl(String magnetUrl);

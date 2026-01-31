@@ -747,6 +747,11 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
     }
 
     @Override
+    public TorrentHandle getTorrentHandle(String infoHash) {
+        return taskManager.getTorrentHandle(infoHash);
+    }
+
+    @Override
     public void resume(Long taskId) {
         TorrentHandle torrentHandle = getTorrentHandle(taskId);
         torrentHandle.resume();
