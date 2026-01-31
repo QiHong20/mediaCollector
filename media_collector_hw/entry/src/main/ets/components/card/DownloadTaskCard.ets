@@ -57,10 +57,24 @@ export struct DownloadTaskCard {
         ForEach(data.fileList, (item: DownloadTaskFileInfoVO) => {
           ListItem() {
             Row() {
-              Text(item.fileName)
-                .fontColor("#fff")
-                .fontSize(12)
-                .layoutWeight(1)
+              Column({ space: 5 }) {
+                Text(item.fileName)
+                  .fontColor("#fff")
+                  .fontSize(12)
+                  .layoutWeight(1)
+                  .textAlign(TextAlign.Start)
+                  .width("100%")
+
+
+                Text(`${byteAmountToPretty(item.downloaded)}/${byteAmountToPretty(item.fileSize)}`)
+                  .fontColor("#ffaeaeae")
+                  .fontSize(10)
+                  .width("100%")
+                  .textAlign(TextAlign.Start)
+
+              }
+              .justifyContent(FlexAlign.Start)
+              .layoutWeight(1)
 
               Image($r("app.media.toplay"))
                 .fillColor($r("app.color.point_color"))
@@ -83,6 +97,8 @@ export struct DownloadTaskCard {
                 })
 
             }
+            .alignItems(VerticalAlign.Center)
+            .height(50)
 
           }
         }, (item: DownloadTaskFileInfoVO) => JSON.stringify(item))
