@@ -127,12 +127,9 @@ export class FfmpegPlayerController extends PlayerBaseController {
         logInfo(LogConstants.player, "mIjkMediaPlayer.getVideoWidth()" + this.mIjkMediaPlayer?.getVideoWidth())
         logInfo(LogConstants.player, "mIjkMediaPlayer.getVideoHeight()" + this.mIjkMediaPlayer?.getVideoHeight())
         this.emitPlayerEvent('prepared')
-
-
-        // this.videoWidth = this.mIjkMediaPlayer.getVideoWidth()
-        // this.videoHeight = this.mIjkMediaPlayer.getVideoHeight()
-        // this.duration = this.mIjkMediaPlayer.getDuration()
-        // //等待视频宽高初始化完成
+        this.emitPlayerEvent('videoWidth', this.mIjkMediaPlayer?.getVideoWidth())
+        this.emitPlayerEvent('videoHeight', this.mIjkMediaPlayer?.getVideoHeight())
+        this.emitPlayerEvent('duration', this.mIjkMediaPlayer?.getDuration())
         //
         // this.initPlayerSize()
         // // this.mIjkMediaPlayer?.seekTo('500000');
@@ -197,15 +194,12 @@ export class FfmpegPlayerController extends PlayerBaseController {
   startProgressTimer() {
 
     setTimeout(async () => {
-      logInfo(LogConstants.player, "isDestroy"+this.isDestroy)
       if (this.isDestroy) {
         return;
       }
       this.currentTime=await this.getCurrentPosition()
       this.emitPlayerEvent('timeUpdate', this.currentTime)
       this.startProgressTimer()
-
-
     }, 50);
   }
 
