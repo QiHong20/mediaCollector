@@ -53,26 +53,37 @@ export struct DownloadTaskCard {
   @Builder
   selectDownloadFile(data: CurrentTaskInfoVO) {
     Column() {
-      List({ space: 10 }) {
+      List({ space: 20 }) {
         ForEach(data.fileList, (item: DownloadTaskFileInfoVO) => {
           ListItem() {
-            Text(item.fileName)
-              .fontColor("#fff")
-              .fontSize(12)
-              .onClick(() => {
-                let param: PlayerParam = {
-                  isDownloadTaskFile: true,
-                  title: item.fileName,
-                  posterUrl: '',
-                  movieFileId: item.id
-                }
-                this.dialogController?.close()
-                HMRouterMgr.push({
-                  pageUrl: PageConstant.VideoPlayerPage,
-                  param
+            Row() {
+              Text(item.fileName)
+                .fontColor("#fff")
+                .fontSize(12)
+                .layoutWeight(1)
+
+              Image($r("app.media.toplay"))
+                .fillColor($r("app.color.point_color"))
+                .padding(5)
+                .width(28)
+                .height(28)
+                .onClick(async () => {
+                  let param: PlayerParam = {
+                    isDownloadTaskFile: true,
+                    title: item.fileName,
+                    posterUrl: '',
+                    movieFileId: item.id
+                  }
+                  this.dialogController?.close()
+                  HMRouterMgr.push({
+                    pageUrl: PageConstant.VideoPlayerPage,
+                    param
+                  })
+
                 })
 
-              })
+            }
+
           }
         }, (item: DownloadTaskFileInfoVO) => JSON.stringify(item))
 
@@ -81,6 +92,8 @@ export struct DownloadTaskCard {
 
     }
     .width("80%")
+    .constraintSize({ maxHeight: "50%" })
+
     .padding(20)
     .backgroundColor($r("app.color.background_color1"))
   }
@@ -225,7 +238,7 @@ export struct DownloadTaskCard {
             Text(`${this.data.connections}`)
               .fontColor("#ff1c5c74")
               .fontSize(10)
-              .padding({right:5})
+              .padding({ right: 5 })
 
             //上传节点显示
             Image($r("app.media.toTop"))
@@ -236,30 +249,25 @@ export struct DownloadTaskCard {
             Text(`${this.data.seeds}`)
               .fontColor("#ffc06c14")
               .fontSize(10)
-              .padding({right:5})
+              .padding({ right: 5 })
 
-            if(this.data.torrentState === "DOWNLOADING"){
+            if (this.data.torrentState === "DOWNLOADING") {
               Text(`正在下载`)
                 .fontColor("#ffc4c4c4")
                 .fontSize(10)
-            }
-            else if(this.data.torrentState === "SEEDING"){
+            } else if (this.data.torrentState === "SEEDING") {
               Text(`正在做种`)
                 .fontColor("#ffc4c4c4")
                 .fontSize(10)
-            }
-            else if(this.data.torrentState === "FINISHED"){
+            } else if (this.data.torrentState === "FINISHED") {
               Text(`已完成`)
                 .fontColor("#ffc4c4c4")
                 .fontSize(10)
-            }
-            else if(this.data.torrentState === "PAUSED"){
+            } else if (this.data.torrentState === "PAUSED") {
               Text(`已暂停`)
                 .fontColor("#ffc4c4c4")
                 .fontSize(10)
-            }
-            else if(this.data.torrentState === "STOPPED")
-            {
+            } else if (this.data.torrentState === "STOPPED") {
               Text(`已停止`)
                 .fontColor("#ffc4c4c4")
                 .fontSize(10)
