@@ -346,7 +346,12 @@ export class CurrentTaskInfoVO {
   /**
    * 已上传量
    */
-  uploadAmount: number = 0;
+  totalUpload: number = 0;
+  /**
+   * 分享率
+   */
+  shareRatio: number = 0.0;
+
   /**
    * 连接数量
    */
