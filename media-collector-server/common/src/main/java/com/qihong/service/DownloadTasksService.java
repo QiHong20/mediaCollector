@@ -80,4 +80,8 @@ public interface DownloadTasksService extends IService<DownloadTasks> {
     String getTorrentData(Long id);
 
     void checkFile(OperateDownloadTaskRequestVO operateDownloadTaskRequestVO);
+
+    void stopSeeds(@NotNull Long taskId);
+
+    void startSeeds(@NotNull Long taskId);
 }

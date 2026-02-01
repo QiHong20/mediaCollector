@@ -152,7 +152,6 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
     }
 
 
-
     @Data
     public static class DownloadTasksConfigVO {
         private String downloadPath;
@@ -227,10 +226,14 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
         taskManager.setEnableUtPex(downloadTasksConfigVO.getPexEnabled());
 
         if (downloadTasksConfigVO.getNeedSeeds()) {
-//            // 启动已完成并且不在运行的
+            // 启动已完成并且不在运行的
             List<DownloadTasks> list = downloadTasksService.list();
             for (DownloadTasks downloadTasks : list) {
                 TorrentHandle handle = getTorrentHandle(downloadTasks.getId());
+                DownloadTaskStatusVO taskStatus = downloadEventService.getTaskStatus(downloadTasks.getInfoHash());
+                if (taskStatus != null) {
+                    taskStatus.setNeedSeeds(downloadTasksConfigVO.getNeedSeeds());
+                }
                 if (handle == null) {
                     downloadTasksService.start(downloadTasks.getId());
                 } else if (handle.getStatus() == TorrentStatus.STOPPED) {
@@ -240,10 +243,15 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
                 }
             }
         } else {
-////             关闭已完成的
+            //关闭已完成的
             List<DownloadTasks> list = downloadTasksService.list();
+
             for (DownloadTasks downloadTasks : list) {
                 TorrentHandle handle = getTorrentHandle(downloadTasks.getId());
+                DownloadTaskStatusVO taskStatus = downloadEventService.getTaskStatus(downloadTasks.getInfoHash());
+                if (taskStatus != null) {
+                    taskStatus.setNeedSeeds(downloadTasksConfigVO.getNeedSeeds());
+                }
                 if (handle != null && handle.getStatus() == TorrentStatus.SEEDING) {
                     handle.stop();
                 }
@@ -661,6 +669,44 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
             downloadEventService.removeTaskStatus(torrentHandle);
             torrentHandle.cancel();
         }
+    }
+
+    @Override
+    public void stopSeeds(Long taskId) {
+        TorrentHandle torrentHandle = this.getTorrentHandle(taskId);
+        if (torrentHandle != null) {
+            DownloadTaskStatusVO taskStatus = downloadEventService.getTaskStatus(torrentHandle.infoHashHex());
+            if (taskStatus != null) {
+                taskStatus.setNeedSeeds(false);
+            }
+            if (torrentHandle.getStatus() == TorrentStatus.SEEDING) {
+                torrentHandle.stop();
+            } else {
+                throw new RuntimeException("任务还未完成");
+            }
+        }
+    }
+
+
+    @Override
+    public void startSeeds(Long taskId) {
+        TorrentHandle torrentHandle = this.getTorrentHandle(taskId);
+
+
+        if (torrentHandle != null) {
+            DownloadTaskStatusVO taskStatus = downloadEventService.getTaskStatus(torrentHandle.infoHashHex());
+
+            if (taskStatus != null) {
+                taskStatus.setNeedSeeds(true);
+            }
+            if (torrentHandle.getStatus() == TorrentStatus.FINISHED || torrentHandle.getStatus() == TorrentStatus.STOPPED) {
+                torrentHandle.start();
+
+            } else {
+                throw new RuntimeException("任务还未完成");
+            }
+        }
+
     }
 
     @Override

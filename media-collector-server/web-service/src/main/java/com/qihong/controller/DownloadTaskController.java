@@ -185,6 +185,21 @@ public class DownloadTaskController extends BaseController {
     }
 
 
+    @PostMapping("stopSeeds")
+    public Result<Void> stopSeeds(@RequestBody @Validated OperateDownloadTaskRequestVO operateDownloadTaskRequestVO) {
+        downloadTasksService.stopSeeds(operateDownloadTaskRequestVO.getTaskId());
+        return success();
+    }
+
+    @PostMapping("startSeeds")
+    public Result<Void> startSeeds(@RequestBody @Validated OperateDownloadTaskRequestVO operateDownloadTaskRequestVO) {
+        downloadTasksService.startSeeds(operateDownloadTaskRequestVO.getTaskId());
+        return success();
+    }
+
+
+
+
     @PostMapping("delete")
     public Result<Void> delete(@RequestBody @Validated DeleteDownloadTaskRequestVO operateDownloadTaskRequestVO) {
         downloadTasksService.delete(operateDownloadTaskRequestVO);

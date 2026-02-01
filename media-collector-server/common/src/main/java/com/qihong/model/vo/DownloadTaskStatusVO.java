@@ -112,7 +112,10 @@ public class DownloadTaskStatusVO extends DownloadTasks {
      */
     private Integer completeFileCount;
 
-
+    /**
+     * 是否需要做种
+     */
+    private Boolean needSeeds;
 
 
 

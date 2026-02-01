@@ -141,10 +141,9 @@ public class DownloadEventService implements TaskManagerListener {
         TorrentHandle handle = torrentCompletedEvent.handle();
         log.info("任务：{} TORRENT_COMPLETED", torrentCompletedEvent.taskName());
         //更新任务进度
-        DownloadTaskStatusVO taskStatus = getTaskStatus(handle.infoHashHex());
+        DownloadTaskStatusVO taskStatus = this.getTaskStatus(handle.infoHashHex());
         taskStatus.setProgress(1.0d);
-        DownloadTasksServiceImpl.DownloadTasksConfigVO config = downloadTasksService.getConfig();
-        if (!config.getNeedSeeds()) {
+        if (!taskStatus.getNeedSeeds()) {
             handle.stop();
             taskStatus.setTorrentState(TorrentStatus.FINISHED);
         } else {
@@ -186,6 +185,7 @@ public class DownloadEventService implements TaskManagerListener {
 
         String infoHash = handle.infoHashHex();
         DownloadTasks downloadTasks = downloadTasksService.getByInfoHash(infoHash);
+        DownloadTasksServiceImpl.DownloadTasksConfigVO config = downloadTasksService.getConfig();
         DownloadTaskStatusVO downloadTaskStatusVO = BeanUtils.copy(downloadTasks, DownloadTaskStatusVO.class);
         downloadTaskStatusVO.setUploaded(handle.totalUpload());
         downloadTaskStatusVO.setDownloadPath(downloadTasks.getDownloadPath());
@@ -193,6 +193,7 @@ public class DownloadEventService implements TaskManagerListener {
         downloadTaskStatusVO.setProgress(handle.progress());
         downloadTaskStatusVO.setCompleteFileCount(handle.finishedFiles().size());
         downloadTaskStatusVO.setResumePath(downloadTasksService.getResumeFile(downloadTasks));
+        downloadTaskStatusVO.setNeedSeeds(config.getNeedSeeds());
         this.initTask(infoHash, downloadTaskStatusVO);
 
 

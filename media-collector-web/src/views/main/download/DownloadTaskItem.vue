@@ -2,8 +2,10 @@
   <div class="download-task-item"
        @contextmenu.prevent="contextMenu"
        v-loading="loading">
-    <div style="display: flex;flex-direction: column;width: 100%;height:100%;row-gap: 10px;box-sizing: border-box;padding: 10px">
-      <div style="display: flex;flex-direction: row;width: 100%;height:100%;column-gap: 10px;box-sizing: border-box;align-content: center;">
+    <div
+        style="display: flex;flex-direction: column;width: 100%;height:100%;row-gap: 10px;box-sizing: border-box;padding: 10px">
+      <div
+          style="display: flex;flex-direction: row;width: 100%;height:100%;column-gap: 10px;box-sizing: border-box;align-content: center;">
 
         <span class="download-icon">BT</span>
         <div style="display: flex;flex-direction: row;flex-grow: 1;" @click="showDetail">
@@ -44,7 +46,8 @@
               </div>
             </div>
           </div>
-          <div class='download-task-item-right-box' style="display: flex;flex-direction: column;justify-content: space-around">
+          <div class='download-task-item-right-box'
+               style="display: flex;flex-direction: column;justify-content: space-around">
             <div class='btn-group' style="display: flex;flex-direction: row;justify-content: right">
               <i class="el-icon-video-play download-operate-icon" @click.stop="play"></i>
               <i class="el-icon-download download-operate-icon" @click.stop="resume"
@@ -58,7 +61,8 @@
                   byteAmountToPretty(downloadTaskData.downloadSpeed)
                 }}/s</span>
             </div>
-            <div style="color: #e67e22" v-if="downloadTaskData.torrentState==='DOWNLOADING'||downloadTaskData.torrentState==='SEEDING'">
+            <div style="color: #e67e22"
+                 v-if="downloadTaskData.torrentState==='DOWNLOADING'||downloadTaskData.torrentState==='SEEDING'">
               <i class="el-icon-caret-top "></i>
               <span style="color: #ffffff;flex-grow: 1;font-size: 8pt;text-align: right;">{{
                   byteAmountToPretty(downloadTaskData.uploadSpeed)
@@ -164,14 +168,36 @@ export default {
         return;
       }
 
-      let arr = this.downloadTaskData.finished === 1 ? [{
+      let arr = [{
         label: "硬链接至其他位置",
         divided: false,
         onClick: () => {
           this.fileExplorerDialog = true
         }
-      },
-      ] : []
+      }]
+      if (this.downloadTaskData.torrentState === 'SEEDING') {
+        arr.push({
+          label: "停止做种",
+          divided: false,
+          onClick: async () => {
+            await this.$http.post("/downloadTask/stopSeeds", {
+              taskId: this.downloadTaskData.id
+            });
+          }
+        })
+      }
+      if (this.downloadTaskData.torrentState === 'FINISHED' || this.downloadTaskData.torrentState === 'STOPPED') {
+        arr.push({
+          label: "开始做种",
+          divided: false,
+          onClick: async () => {
+            await this.$http.post("/downloadTask/startSeeds", {
+              taskId: this.downloadTaskData.id
+            });
+          }
+        })
+      }
+
       this.loading = false
       this.$contextmenu({
         event, // 鼠标事件信息
