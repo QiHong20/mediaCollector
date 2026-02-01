@@ -82,6 +82,7 @@ export class DialogUtils {
 
   }
 
+
   static openCustomDrawerDialog(context: UIContext, builder: (() => void),
     param: CustomDrawerDialogParam): DialogController {
     let dialogParam: _CustomDrawerDialogParam = _.assign(new _CustomDrawerDialogParam(), param)

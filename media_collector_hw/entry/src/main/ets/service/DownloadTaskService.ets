@@ -1,14 +1,16 @@
 import { HttpRequestConfig, post } from '../utils/HttpUtil';
 import ResponseResult from '../model/ResponseResult';
-import { MovieInfoResponseVO } from '../model/MovieData';
-import { AddDownloadTaskRequestVO,
+import {
+  AddDownloadTaskRequestVO,
   CurrentTaskInfoVO,
   DeleteDownloadTaskRequestVO,
   DownloadTaskInfoResponseVO,
   DownloadTaskListRequestVO,
   DownloadTaskListResponseVO,
   InfoDownloadTaskRequestVO,
-  OperateDownloadTaskRequestVO } from '../model/DownloadTaskData';
+  OperateDownloadTaskRequestVO
+} from '../model/DownloadTaskData';
+import { ResourceRequest } from './ResourceService';
 
 
 export class DownloadTaskService {
@@ -115,6 +117,10 @@ export class DownloadTaskService {
     });
   }
 
+  getDownloadUrl(request: ResourceRequest): string {
+    return `/downloadTaskFile/stream/get/${request.id}`
+
+  }
 
 
 }

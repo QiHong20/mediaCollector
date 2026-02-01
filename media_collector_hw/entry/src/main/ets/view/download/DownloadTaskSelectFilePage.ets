@@ -167,7 +167,7 @@ export struct DownloadTaskAddPage {
   build() {
 
     BaseDetailPage({
-      title: "添加下载任务",
+      title: "选择文件",
       customBackgroundColor: $r("app.color.background_color3"),
       paddingHeader: true,
       detailBuilder: () => {

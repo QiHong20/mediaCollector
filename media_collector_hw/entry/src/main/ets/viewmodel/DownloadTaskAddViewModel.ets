@@ -1,5 +1,5 @@
 import { HttpCancel } from '../utils/HttpUtil';
-import { DownloadTaskInfoResponseVO, TreeDownloadFileInfo } from '../model/DownloadTaskData';
+import { DownloadFileInfoVO, DownloadTaskInfoResponseVO, TreeDownloadFileInfo } from '../model/DownloadTaskData';
 import { logInfo } from '../utils/LogUtils';
 import { LogConstants } from '../common/LogConstants';
 import { DownloadTaskService } from '../service/DownloadTaskService';
@@ -23,6 +23,7 @@ export class DownloadTaskAddViewModel {
   // data: DownloadTaskInfoResponseVO = new DownloadTaskInfoResponseVO();
   magnetUrl: string = ''
   fileList: number[] = []
+  originFileList: DownloadFileInfoVO[] = []
   librarySelectList: Array<SelectOption> = []
   libraryList: LibraryListResponseVO[] = []
 
@@ -43,7 +44,13 @@ export class DownloadTaskAddViewModel {
   async save() {
     //获取选中的文件
     try {
+
       this.saveLoading = true
+      if (!this.magnetUrl) {
+        ToastUtil.showShort("请输入磁力链接")
+        return;
+      }
+
       await DownloadTaskService.getInstance().add({
         magnetUrl: this.magnetUrl,
         fileList: this.fileList,
@@ -118,6 +125,7 @@ export class DownloadTaskAddViewModel {
         readTimeout: 30000,
         httpCancel: this.httpCancel
       })
+      this.originFileList = magnetInfo.fileList
       //x 跳转文件选择页面
 
       // 获取下载文件详情
@@ -133,9 +141,12 @@ export class DownloadTaskAddViewModel {
       //跳转详情页面
       HMRouterMgr.push({ pageUrl: PageConstant.DownloadTaskSelectFilePage, param: magnetInfo }, {
         onResult: async (param) => {
-          logInfo(LogConstants.component, `onResult${JSON.stringify(param.result)}`)
-          this.fileList = param.result as number[]
-          logInfo(LogConstants.component, `添加任务成功`)
+          if (param && param.result) {
+            logInfo(LogConstants.component, `onResult${JSON.stringify(param.result)}`)
+            this.fileList = param.result as number[]
+            logInfo(LogConstants.component, `添加任务成功`)
+          }
+
         }
       })
 

@@ -110,6 +110,12 @@ export struct DownloadTaskAddPage {
                   this.downloadTaskAddViewModel.libraryId = this.downloadTaskAddViewModel.libraryList[index].id
                 }
               })
+
+              if (this.downloadTaskAddViewModel.fileList.length > 0) {
+                Text(`已选择${this.downloadTaskAddViewModel.fileList.length}/${this.downloadTaskAddViewModel.originFileList.length}个文件`)
+                  .attributeModifier(new EditLabelModifier())
+              }
+
             }.align(Alignment.TopStart)
             .width("100%")
 
@@ -138,7 +144,7 @@ export struct DownloadTaskAddPage {
           })
           .layoutWeight(1)
 
-        SubmitButton({ title: "保存", loading: this.downloadTaskAddViewModel.saveLoading })
+        SubmitButton({ title: "立即下载", loading: this.downloadTaskAddViewModel.saveLoading })
           .width("100%")
           .onClick(() => {
             this.downloadTaskAddViewModel.save()

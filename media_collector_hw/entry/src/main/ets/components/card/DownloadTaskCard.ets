@@ -1,6 +1,4 @@
-import { HMRouterMgr } from '@hadss/hmrouter';
 import { LogConstants } from '../../common/LogConstants';
-import { PageConstant } from '../../constant/PageConstant';
 
 import { CurrentTaskInfoVO, DownloadTaskFileInfoVO, DownloadTaskListResponseVO } from '../../model/DownloadTaskData';
 import { DownloadTaskService } from '../../service/DownloadTaskService';
@@ -9,7 +7,7 @@ import { DialogController, DialogUtils } from '../../utils/DialogUtils';
 import { byteAmountToPretty } from '../../utils/FileUtils';
 import { HttpCancel } from '../../utils/HttpUtil';
 import { logInfo } from '../../utils/LogUtils';
-import { PlayerParam } from '../../view/video/VideoPlayerPage';
+import { CoverImage } from '../CoverImage';
 
 
 @Component
@@ -51,6 +49,23 @@ export struct DownloadTaskCard {
   }
 
   @Builder
+  showImage(id: number) {
+    Column() {
+      CoverImage({
+        imageUrl: DownloadTaskService.getInstance()
+          .getDownloadUrl({
+            id: id
+          }),
+        customBorderRadius: 12,
+        imageOpacity: 0.95,
+      })
+      // .width(320)
+      // .height(480)
+    }.width("80%")
+    .height("50%")
+  }
+
+  @Builder
   selectDownloadFile(data: CurrentTaskInfoVO) {
     Column() {
       List({ space: 20 }) {
@@ -82,17 +97,26 @@ export struct DownloadTaskCard {
                 .width(28)
                 .height(28)
                 .onClick(async () => {
-                  let param: PlayerParam = {
-                    isDownloadTaskFile: true,
-                    title: item.fileName,
-                    posterUrl: '',
-                    movieFileId: item.id
+                  let param = new CustomDialogParam()
+                  param.onClose = () => {
                   }
-                  this.dialogController?.close()
-                  HMRouterMgr.push({
-                    pageUrl: PageConstant.VideoPlayerPage,
-                    param
-                  })
+                  DialogUtils.openCustomDialog(
+                    this.getUIContext(),
+                    () => {
+                      this.showImage(item.id)
+                    }, param
+                  );
+                  // let param: PlayerParam = {
+                  //   isDownloadTaskFile: true,
+                  //   title: item.fileName,
+                  //   posterUrl: '',
+                  //   movieFileId: item.id
+                  // }
+                  // this.dialogController?.close()
+                  // HMRouterMgr.push({
+                  //   pageUrl: PageConstant.VideoPlayerPage,
+                  //   param
+                  // })
 
                 })
 
