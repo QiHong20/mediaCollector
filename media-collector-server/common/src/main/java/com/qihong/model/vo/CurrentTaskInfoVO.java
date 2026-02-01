@@ -26,7 +26,6 @@ public class CurrentTaskInfoVO {
     private List<Integer> downloadDonePieces = new ArrayList<>();
     private Integer completeAmount;
 
-    private Integer uploadAmount;
     private Integer connectionAmount;
     private Double progress;
     /**
@@ -47,6 +46,21 @@ public class CurrentTaskInfoVO {
      * 完成的文件数量
      */
     private Integer completeFileCount;
+
+
+    /**
+     * 上传大小(字节)
+     */
+    private Long totalUpload;
+    /**
+     * 下载大小(字节)
+     */
+    private Long totalDownload;
+
+    /**
+     * 分享率
+     */
+    private Double shareRatio;
 
 
     private String infoHash;

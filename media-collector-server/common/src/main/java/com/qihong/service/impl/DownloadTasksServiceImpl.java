@@ -103,8 +103,19 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
 
     @Override
     public void run(ApplicationArguments args) throws Exception {
-        TaskManagerConfig taskManagerConfig = TaskManagerConfig.defaultConfig();
+
+        initTaskManager();
+
+
+        log.info("初始化torrent结束");
+    }
+
+    private void initTaskManager() {
         DownloadTasksConfigVO config = getConfig();
+        if (config.getPort() == null) {
+            config.setPort(6881);
+        }
+        TaskManagerConfig taskManagerConfig = TaskManagerConfig.defaultConfig();
         taskManagerConfig.setEnableLsd(config.getLsdEnabled());
         taskManagerConfig.setEnableUtPex(config.getPexEnabled());
         taskManagerConfig.setEnableDht(config.getDhtEnabled());
@@ -115,7 +126,7 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
         if (config.getMaxDownloadSpeed() > 0) {
             taskManagerConfig.setMaxDownloadLimit(config.getMaxDownloadSpeed() * 1024);
         }
-        taskManager = new TaskManager(13135, taskManagerConfig);
+        taskManager = new TaskManager(config.getPort(), taskManagerConfig);
         taskManager.addListener(downloadEventService);
         enabled = true;
 //        SettingsPack settings = new SettingsPack();
@@ -138,28 +149,8 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
                 downloadTasksService.start(downloadTasks.getId());
             }
         });
-
-
-        log.info("初始化torrent结束");
     }
 
-    private String getIface(String inetAddress, int portRangeFirst) {
-        String iface;
-//        if (inetAddress.equals(SessionSettings.DEFAULT_INETADDRESS)) {
-        iface = "0.0.0.0:%1$d,[::]:%1$d";
-
-//        } else {
-//            /* IPv6 test */
-//            if (inetAddress.contains(":"))
-//                iface = "[" + inetAddress + "]";
-//            else
-//                iface = inetAddress;
-//
-//            iface = iface + ":%1$d";
-//        }
-
-        return String.format(iface, portRangeFirst);
-    }
 
 
     @Data
@@ -217,6 +208,13 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
             return;
         }
         DownloadTasksConfigVO downloadTasksConfigVO = getConfig();
+        if (taskManager.getPort() != downloadTasksConfigVO.getPort()) {
+            taskManager.shutdown();
+            this.initTaskManager();
+            return;
+        }
+
+
         if (downloadTasksConfigVO.getMaxDownloadSpeed() > 0) {
             taskManager.downloadRateLimit(downloadTasksConfigVO.getMaxDownloadSpeed() * 1024);
         }
@@ -558,9 +556,9 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
      * @param os              输出流
      * @param handle          下载进程句柄
      * @param thisStart       文件开始的字节下标
-     * @param startPieceIndex 开始的piece下标
-     * @param endPieceIndex   结束的piece下标
-     * @param pieceLength     每个piece的长度
+     * @param startPieceIndex 开始的分片下标
+     * @param endPieceIndex   结束的分片下标
+     * @param pieceLength     每个分片的长度
      * @param startOffset     开始的文件字节下标（在整个torrent文件中）
      * @param file            文件
      */
@@ -714,15 +712,18 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
     public CurrentTaskInfoVO taskInfo(Long taskId) {
         DownloadTasks downloadTasks = downloadTasksService.getById(taskId);
         DownloadTaskStatusVO downloadTaskStatusVO = downloadEventService.getTaskStatus(downloadTasks.getInfoHash());
+        TorrentHandle torrentHandle = getTorrentHandle(downloadTasks.getInfoHash());
         CurrentTaskInfoVO currentTaskInfoVO = new CurrentTaskInfoVO();
         currentTaskInfoVO.setTaskName(downloadTasks.getName());
         currentTaskInfoVO.setTotalSize(downloadTasks.getTotalSize());
         currentTaskInfoVO.setNeedDownloadFileSize(downloadTasks.getNeedDownloadFileSize());
         currentTaskInfoVO.setFileCount(downloadTasks.getFileCount());
+
+        currentTaskInfoVO.setTotalUpload(torrentHandle.totalUpload());
+        currentTaskInfoVO.setTotalDownload(torrentHandle.totalDownload());
+        currentTaskInfoVO.setShareRatio(torrentHandle.shareRatio());
         currentTaskInfoVO.setNeedDownloadFileCount(downloadTasks.getNeedDownloadFileCount());
         currentTaskInfoVO.setCompleteFileCount(downloadTaskStatusVO.getCompleteFileCount());
-        TorrentHandle torrentHandle = getTorrentHandle(downloadTasks.getId());
-
 // TODO               currentTaskInfoVO.setPeerAmount(torrentHandle.status().numPeers());
 // TODO               currentTaskInfoVO.setSeedAmount(torrentHandle.status().numSeeds());
         currentTaskInfoVO.setPieceAmount(torrentHandle.pieceCount());

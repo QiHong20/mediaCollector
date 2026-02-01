@@ -26,6 +26,23 @@
               <el-col :span="18">{{ byteAmountToPretty(downloadTaskInfo.totalSize) }}</el-col>
             </el-row>
 
+            <!-- 下载大小 -->
+            <el-row :gutter="16">
+              <el-col :span="6" style="font-weight: 500;">已下载：</el-col>
+              <el-col :span="18">{{ byteAmountToPretty(downloadTaskInfo.totalDownload) }}</el-col>
+            </el-row>
+            <!-- 上传大小 -->
+            <el-row :gutter="16">
+              <el-col :span="6" style="font-weight: 500;">已上传：</el-col>
+              <el-col :span="18">{{ byteAmountToPretty(downloadTaskInfo.totalUpload) }}</el-col>
+            </el-row>
+            <!-- 分享率 -->
+            <el-row :gutter="16">
+              <el-col :span="6" style="font-weight: 500;">分享率：</el-col>
+              <el-col :span="18">{{ downloadTaskInfo.shareRatio }}</el-col>
+            </el-row>
+
+
             <el-row>
               <vxe-table
                   border
@@ -38,16 +55,19 @@
                   :cell-style="cellStyle"
                   :column-config="{resizable: true}"
                   :data="fileList">
-                <vxe-column field="index" title="index"></vxe-column>
+                <vxe-column field="index" title="index" width="60"></vxe-column>
                 <vxe-column field="fileName" title="文件名称"></vxe-column>
-                <vxe-column field="size" title="文件路径"></vxe-column>
-                <vxe-column field="fileSize" title="文件大小">
+                <vxe-column field="filePath" title="文件路径"></vxe-column>
+                <vxe-column field="fileSize" title="文件大小" width="100">
                   <template #default="scope">
                     {{ byteAmountToPretty(scope.row.fileSize) }}
                   </template>
                 </vxe-column>
-                <vxe-column field="date" title="下载速度"></vxe-column>
-                <vxe-column field="date" title="进度"></vxe-column>
+                <vxe-column field="progress" title="进度" width="100">
+                  <template #default="scope">
+                    {{ (scope.row.progress * 100).toFixed(2) }}%
+                  </template>
+                </vxe-column>
               </vxe-table>
             </el-row>
 

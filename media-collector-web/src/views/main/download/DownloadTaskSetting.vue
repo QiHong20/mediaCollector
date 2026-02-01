@@ -40,8 +40,8 @@
 
         <el-tab-pane label="连接设置" name="connect">
           <el-form label-width="150px">
-            <el-form-item label="监听端口范围">
-              <el-input v-model="settingInfo.portRange"></el-input>
+            <el-form-item label="监听端口">
+              <el-input v-model="settingInfo.port"></el-input>
             </el-form-item>
             <el-form-item label="最大连接数">
               <el-input v-model="settingInfo.maxConnections"></el-input>
@@ -113,7 +113,7 @@ export default {
         maxUploadSpeed: -1,
         needSeeds: false,
         //监听端口
-        portRange: null,
+        port: null,
         maxConnections: '',
         dhtEnabled: false,
         pexEnabled: false,
