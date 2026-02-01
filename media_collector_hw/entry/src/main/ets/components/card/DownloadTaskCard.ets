@@ -1,4 +1,6 @@
+import { HMRouterMgr } from '@hadss/hmrouter';
 import { LogConstants } from '../../common/LogConstants';
+import { PageConstant } from '../../constant/PageConstant';
 
 import { CurrentTaskInfoVO, DownloadTaskFileInfoVO, DownloadTaskListResponseVO } from '../../model/DownloadTaskData';
 import { DownloadTaskService } from '../../service/DownloadTaskService';
@@ -7,6 +9,7 @@ import { DialogController, DialogUtils } from '../../utils/DialogUtils';
 import { byteAmountToPretty } from '../../utils/FileUtils';
 import { HttpCancel } from '../../utils/HttpUtil';
 import { logInfo } from '../../utils/LogUtils';
+import { PlayerParam } from '../../view/video/VideoPlayerPage';
 import { CoverImage } from '../CoverImage';
 
 
@@ -97,26 +100,33 @@ export struct DownloadTaskCard {
                 .width(28)
                 .height(28)
                 .onClick(async () => {
-                  let param = new CustomDialogParam()
-                  param.onClose = () => {
+                  if (item.fileName.toLowerCase().endsWith(".mp4")
+                    || item.fileName.toLowerCase().endsWith(".mkv")
+                    || item.fileName.toLowerCase().endsWith(".avi")
+                  ) {
+                    let param: PlayerParam = {
+                      isDownloadTaskFile: true,
+                      title: item.fileName,
+                      posterUrl: '',
+                      movieFileId: item.id
+                    }
+                    this.dialogController?.close()
+                    HMRouterMgr.push({
+                      pageUrl: PageConstant.VideoPlayerPage,
+                      param
+                    })
+                  } else {
+                    let param = new CustomDialogParam()
+                    param.onClose = () => {
+                    }
+                    DialogUtils.openCustomDialog(
+                      this.getUIContext(),
+                      () => {
+                        this.showImage(item.id)
+                      }, param
+                    );
                   }
-                  DialogUtils.openCustomDialog(
-                    this.getUIContext(),
-                    () => {
-                      this.showImage(item.id)
-                    }, param
-                  );
-                  // let param: PlayerParam = {
-                  //   isDownloadTaskFile: true,
-                  //   title: item.fileName,
-                  //   posterUrl: '',
-                  //   movieFileId: item.id
-                  // }
-                  // this.dialogController?.close()
-                  // HMRouterMgr.push({
-                  //   pageUrl: PageConstant.VideoPlayerPage,
-                  //   param
-                  // })
+
 
                 })
 
