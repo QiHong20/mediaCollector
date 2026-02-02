@@ -2,22 +2,25 @@ const app = {
     namespaced: true,
     state: {
         downloadTaskId: "",
+        infoHash: "",
         visible: false,
     },
     mutations: {
-        show(state, {downloadTaskId}) {
-            state.visible = true;
+        show(state, {downloadTaskId, infoHash}) {
             state.downloadTaskId = downloadTaskId;
+            state.infoHash = infoHash;
+            state.visible = true;
         },
         hide(state) {
             state.visible = false;
             state.downloadTaskId = null;
+            state.infoHash = null;
 
         },
     },
     actions: {
-        show({commit}, {downloadTaskId}) {
-            commit('show', {downloadTaskId});
+        show({commit}, {downloadTaskId, infoHash}) {
+            commit('show', {downloadTaskId, infoHash});
         },
         hide({commit}) {
             commit('hide');

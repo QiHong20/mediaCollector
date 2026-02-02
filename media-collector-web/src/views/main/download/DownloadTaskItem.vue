@@ -150,7 +150,10 @@ export default {
       this.$store.dispatch("downloadTaskFileSelect/show", {downloadTaskId: this.downloadTaskData.id})
     },
     async showDetail() {
-      this.$store.dispatch("downloadTaskDetail/show", {downloadTaskId: this.downloadTaskData.id})
+      this.$store.dispatch("downloadTaskDetail/show", {
+        infoHash: this.downloadTaskData.infoHash,
+        downloadTaskId: this.downloadTaskData.id
+      })
     },
     async pause() {
       this.$http.post("/downloadTask/pause", {taskId: this.downloadTaskData.id});

@@ -112,11 +112,11 @@ public class MessageService {
     /**
      * 发送下载任务peer节点状态
      */
-    public void noticeDownloadTaskPeerStatus(PeerInfo peerInfo) {
+    public void noticeDownloadTaskPeerStatus(String infoHash, PeerInfo peerInfo) {
         this.sendMessage(new MessageVO()
                 .setEvent(MessageEventEnum.DownloadTask)
                 .setSubEvent("peerStatus")
-                .setTopic("/topic/downloadTaskDetail")
+                .setTopic("/topic/downloadTaskDetail:" + infoHash)
                 .setPayload(peerInfo));
     }
 
@@ -134,7 +134,7 @@ public class MessageService {
         this.sendMessage(new MessageVO()
                 .setEvent(MessageEventEnum.DownloadTask)
                 .setSubEvent("piece")
-                .setTopic("/topic/downloadTaskDetail")
+                .setTopic("/topic/downloadTaskDetail:" + downloadTaskStatusVO.getInfoHash())
                 .setPayload(new DownloadTaskPieceStatusVO("done", downloadTaskStatusVO.getInfoHash(), pieceIndex)));
     }
 
@@ -144,6 +144,7 @@ public class MessageService {
     public void noticeDownloadingTaskPiece(DownloadTaskStatusVO downloadTaskStatusVO, Integer pieceIndex) {
         this.sendMessage(new MessageVO()
                 .setEvent(MessageEventEnum.DownloadTask)
+                .setTopic("/topic/downloadTaskDetail:" + downloadTaskStatusVO.getInfoHash())
                 .setSubEvent("piece")
                 .setPayload(new DownloadTaskPieceStatusVO("downloading", downloadTaskStatusVO.getInfoHash(), pieceIndex)));
     }

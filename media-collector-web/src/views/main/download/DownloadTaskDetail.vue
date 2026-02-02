@@ -204,6 +204,9 @@ export default {
     downloadTaskId() {
       return this.$store.state.downloadTaskDetail.downloadTaskId
     },
+    infoHash() {
+      return this.$store.state.downloadTaskDetail.infoHash
+    },
 
     isSmallScreen() {
       return this.$store.state.screen.isSmallScreen;
@@ -213,7 +216,8 @@ export default {
     async visible() {
       if (this.visible) {
         console.log("订阅任务详情消息：")
-        this.subscribeObj = await this.$store.dispatch("websocket/subscribe", {topic: "/topic/downloadTaskDetail"})
+        this.subscribeObj = await this.$store.dispatch("websocket/subscribe",
+            {topic: "/topic/downloadTaskDetail:" + this.infoHash})
         console.log("this.subscribeObj", this.subscribeObj)
         this.$pageEvent.$on("downloadTask", this.downloadTaskPeerUpdate)
         this.init();
@@ -253,7 +257,6 @@ export default {
           taskId: this.downloadTaskId, needPeers: true
         })).data;
         console.log("res is ", res)
-        this.infoHash = res.infoHash;
         // 格式化数据（适配表格展示）
         this.peersList = res.peerList
         this.fileList = res.fileList
@@ -269,7 +272,6 @@ export default {
         })).data;
         console.log("taskInfo res is ", res)
         this.fileList = res.fileList
-        this.infoHash = res.infoHash;
         // 格式化数据（适配表格展示）
         this.allPeersList = res.peerList
         this.inited = true
@@ -333,7 +335,6 @@ export default {
       })).data;
       console.log("res is ", res)
       this.fileList = res.fileList
-      this.infoHash = res.infoHash;
 
       this.downloadTaskInfo = Object.assign(this.downloadTaskInfo, res)
       this.inited = true

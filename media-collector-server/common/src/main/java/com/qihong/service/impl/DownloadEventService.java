@@ -86,7 +86,7 @@ public class DownloadEventService implements TaskManagerListener {
             } else if (event instanceof TorrentSaveResumeDataEvent torrentSaveResumeDataEvent) {
                 this.onTorrentSaveResumeDataEvent(torrentSaveResumeDataEvent);
             } else if (event instanceof TorrentPeerStatusEvent peerStatusEvent) {
-                this.noticeDownloadTaskPeerChange(peerStatusEvent.getPeer());
+                this.noticeDownloadTaskPeerChange(peerStatusEvent.handle().infoHashHex(), peerStatusEvent.getPeer());
             } else if (event instanceof TorrentCompletedEvent torrentCompletedEvent) {
                 this.onTorrentCompletedEvent(torrentCompletedEvent);
             } else if (event instanceof TorrentCheckedEvent torrentCheckedEvent) {
@@ -169,14 +169,14 @@ public class DownloadEventService implements TaskManagerListener {
     private void onPeerHandshakeSuccessEvent(PeerHandshakeSuccessEvent peerHandshakeSuccessEvent) {
         log.debug("任务：{}  PEER_CONNECT:{}", peerHandshakeSuccessEvent.taskName(), peerHandshakeSuccessEvent.endpoint());
         this.noticeDownloadTaskDownloadingStatus(peerHandshakeSuccessEvent.handle());
-        this.noticeDownloadTaskPeerChange(peerHandshakeSuccessEvent.getPeer());
+        this.noticeDownloadTaskPeerChange(peerHandshakeSuccessEvent.handle().infoHashHex(), peerHandshakeSuccessEvent.getPeer());
     }
 
     private void onPeerDisconnectedEvent(TorrentPeerDisconnectedEvent peerDisconnectedEvent) {
         String torrentName = peerDisconnectedEvent.taskName();
         log.debug("任务：{}  PEER_DISCONNECTED :{}", torrentName, peerDisconnectedEvent.endpoint());
         this.noticeDownloadTaskDownloadingStatus(peerDisconnectedEvent.handle());
-        this.noticeDownloadTaskPeerChange(peerDisconnectedEvent.getPeer());
+        this.noticeDownloadTaskPeerChange(peerDisconnectedEvent.handle().infoHashHex(), peerDisconnectedEvent.getPeer());
 
     }
 
@@ -276,8 +276,8 @@ public class DownloadEventService implements TaskManagerListener {
         messageService.noticeDownloadTaskStatus(taskStatus);
     }
 
-    private void noticeDownloadTaskPeerChange(PeerInfo peerInfo) {
-        messageService.noticeDownloadTaskPeerStatus(peerInfo);
+    private void noticeDownloadTaskPeerChange(String infoHash, PeerInfo peerInfo) {
+        messageService.noticeDownloadTaskPeerStatus(infoHash, peerInfo);
     }
 
     /**

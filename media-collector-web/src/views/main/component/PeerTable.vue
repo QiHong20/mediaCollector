@@ -27,7 +27,7 @@
     <vxe-column field="progress" title="进度" :formatter="formatterProgress" width="70" sortable></vxe-column>
     <vxe-column field="connectionMode" title="连接模式" :formatter="formatterConnectMode"
                 width="70"></vxe-column>
-    <vxe-column field="connectionMode" title="Peer状态" :formatter="formatterPeerState"
+    <vxe-column field="peerStatus" title="Peer状态" :formatter="formatterPeerState"
                 width="220">
       <template #default="scope">
         <template v-if="scope.row.peerSessionStatus">
