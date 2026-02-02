@@ -214,6 +214,7 @@ export default {
         minWidth: 20, // 主菜单最小宽度
         items: [
           ...arr,
+
           {
             label: "强制检查文件",
             divided: false,
@@ -222,6 +223,19 @@ export default {
                 taskId: this.downloadTaskData.id
               });
               this.$emit("checkFile")
+            }
+          },
+          {
+            label: "复制磁力链接",
+            divided: false,
+            onClick: async () => {
+              navigator.clipboard.writeText(`magnet:?xt=urn:btih:${this.downloadTaskData.infoHash}`)
+                  .then(function () {
+                    console.log('文本已成功复制到剪贴板');
+                  }).catch(function (err) {
+                console.error('复制失败: ', err);
+              });
+
             }
           },
           {
