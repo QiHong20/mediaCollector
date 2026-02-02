@@ -57,7 +57,6 @@ export class VideoPlayerViewModel {
    * 影片视频对象
    */
   movieFileId: number = 0;
-  isDownloadFile: boolean = false;
   movieId: number = 0;
   subtitleId?: number;
   /**
