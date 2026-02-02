@@ -472,6 +472,16 @@ export struct VideoPlayerPage {
                 }, param)
               })
             }
+            Row() {
+              Image($r("app.media.setting")).fillColor($r("app.color.point_color"))
+                .width(20)
+                .height(20)
+            }
+            .alignItems(VerticalAlign.Center)
+            .height(40)
+            .onClick(() => {
+              //TODO 显示设置
+            })
           }
           .alignRules(
             {
