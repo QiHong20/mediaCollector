@@ -116,6 +116,7 @@ public class MessageService {
         this.sendMessage(new MessageVO()
                 .setEvent(MessageEventEnum.DownloadTask)
                 .setSubEvent("peerStatus")
+                .setTopic("/topic/downloadTaskDetail")
                 .setPayload(peerInfo));
     }
 
@@ -133,6 +134,7 @@ public class MessageService {
         this.sendMessage(new MessageVO()
                 .setEvent(MessageEventEnum.DownloadTask)
                 .setSubEvent("piece")
+                .setTopic("/topic/downloadTaskDetail")
                 .setPayload(new DownloadTaskPieceStatusVO("done", downloadTaskStatusVO.getInfoHash(), pieceIndex)));
     }
 

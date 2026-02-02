@@ -39,7 +39,10 @@
             <!-- 分享率 -->
             <el-row :gutter="16">
               <el-col :span="6" style="font-weight: 500;">分享率：</el-col>
-              <el-col :span="18">{{ downloadTaskInfo.shareRatio }}</el-col>
+              <el-col :span="18">{{
+                  downloadTaskInfo.shareRatio ? (downloadTaskInfo.shareRatio).toFixed(2) : '0.00'
+                }}
+              </el-col>
             </el-row>
 
 
@@ -175,6 +178,7 @@ export default {
       peersLoading: false,
       allPeersLoading: false,
       peerIpPort: null,
+      subscribeObj: null,
 
 
       peersList: [], // Peers 列表数据
@@ -206,13 +210,18 @@ export default {
     },
   },
   watch: {
-    visible() {
+    async visible() {
       if (this.visible) {
+        console.log("订阅任务详情消息：")
+        this.subscribeObj = await this.$store.dispatch("websocket/subscribe", {topic: "/topic/downloadTaskDetail"})
+        console.log("this.subscribeObj", this.subscribeObj)
         this.$pageEvent.$on("downloadTask", this.downloadTaskPeerUpdate)
         this.init();
       } else {
         console.debug("卸载监听")
         this.$pageEvent.$off("downloadTask", this.downloadTaskPeerUpdate);
+        console.log("取消订阅任务详情消息：")
+        this.subscribeObj?.unsubscribe()
       }
     },
     async sourceTab(newVal, oldVal) {
@@ -273,8 +282,13 @@ export default {
   created() {
   },
   beforeDestroy() {
+
+    console.log("取消订阅任务详情消息：")
+    this.subscribeObj?.unsubscribe()
+
   },
-  mounted() {
+  async mounted() {
+
   },
 
   methods: {
@@ -332,6 +346,7 @@ export default {
       // 重置状态，避免下次打开残留数据
       this.activeTab = 'basic';
       this.peersList = [];
+
     },
 
 

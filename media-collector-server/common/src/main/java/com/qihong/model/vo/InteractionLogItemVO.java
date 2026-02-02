@@ -22,7 +22,9 @@ public class InteractionLogItemVO {
         interactionLogItemVO.setIncoming(interactionLogItem.isIncoming());
         interactionLogItemVO.setTimestamp(new Date(interactionLogItem.getTimestamp()));
         interactionLogItemVO.setDesc(interactionLogItem.getDesc());
-        interactionLogItemVO.setConnectionMode(interactionLogItem.getConnectionMode().name());
+        if (interactionLogItem.getConnectionMode() != null) {
+            interactionLogItemVO.setConnectionMode(interactionLogItem.getConnectionMode().name());
+        }
         interactionLogItemVO.setEncrypted(interactionLogItem.isEncrypted());
         interactionLogItemVO.setRequestingPieceCount(interactionLogItem.getRequestingPieceCount());
         return interactionLogItemVO;

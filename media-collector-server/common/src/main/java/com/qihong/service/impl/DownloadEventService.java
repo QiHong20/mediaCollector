@@ -97,10 +97,20 @@ public class DownloadEventService implements TaskManagerListener {
                 this.onTorrentPieceVerifiedEvent(torrentPieceVerifiedEvent);
             } else if (event instanceof TorrentPieceDownloadingEvent torrentPieceDownloadingEvent) {
                 this.onTorrentPieceDownloadingEvent(torrentPieceDownloadingEvent);
+            } else if (event instanceof DhtOnAnnounceRequestEvent dhtOnAnnounceRequestEvent) {
+                this.onDhtOnAnnounceRequestEvent(dhtOnAnnounceRequestEvent);
             }
         } catch (Exception e) {
             log.error("任务：错误", e);
         }
+    }
+
+    /**
+     * 处理其他node announce 事件
+     */
+    private void onDhtOnAnnounceRequestEvent(DhtOnAnnounceRequestEvent dhtOnAnnounceRequestEvent) {
+        log.info("收到DHT announce 请求:infoHash:{},ip:{},port:{}", dhtOnAnnounceRequestEvent.getInfoHash(), dhtOnAnnounceRequestEvent.getIp(), dhtOnAnnounceRequestEvent.getPort());
+
     }
 
     private void onTorrentPieceVerifiedEvent(TorrentPieceVerifiedEvent torrentPieceVerifiedEvent) {

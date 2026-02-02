@@ -347,7 +347,13 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
         }
 
         List<DownloadTasksFile> downloadTasksFileList = new ArrayList<>();
+        List<DownloadTasksFile> downloadTasksFiles = downloadTasksFileService.selectByTaskId(downloadTasks.getId());
+        if (CollectionUtils.isNotEmpty(downloadTasksFiles)) {
+            return downloadTasks;
+        }
+
         for (int i = 0; i < metadataInfo.numFiles(); i++) {
+
             DownloadTasksFile downloadTasksFile = new DownloadTasksFile();
             downloadTasksFile.setNeedDownload(fileIndexList.contains(i) ? 1 : 0);
             downloadTasksFile.setInfoHash(downloadTasks.getInfoHash());

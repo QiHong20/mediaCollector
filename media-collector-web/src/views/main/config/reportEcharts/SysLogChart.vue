@@ -20,13 +20,13 @@ export default {
   watch: {},
   async mounted() {
     console.log("订阅日志消息：")
-    this.subscribeObj = await this.$store.dispatch("websocket/subscribe", {topic:"/topic/log"})
+    this.subscribeObj = await this.$store.dispatch("websocket/subscribe", {topic: "/topic/log"})
     console.log("this.subscribeObj", this.subscribeObj)
   },
   destroyed() {
     // this.$store.dispatch("websocket/unsubscribe", "/topic/log")
     this.subscribeObj?.unsubscribe()
- this.$store.dispatch("systemLog/clear")
+    this.$store.dispatch("systemLog/clear")
 
   },
   async created() {

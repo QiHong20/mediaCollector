@@ -10,7 +10,10 @@
         <span class="download-icon">BT</span>
         <div style="display: flex;flex-direction: row;flex-grow: 1;" @click="showDetail">
           <div class='download-task-title' style="display: flex;flex-direction: column;flex-grow: 1;row-gap: 10px;">
-            <span style="color: #ffffff;font-size: 18pt;flex-grow: 1;">{{ downloadTaskData.name }}</span>
+            <span style="color: #ffffff;font-size: 18pt;flex-grow: 1;
+            width: 100%;  overflow: hidden;text-overflow: ellipsis;">{{
+                downloadTaskData.name
+              }}</span>
             <template v-if="downloadTaskData.torrentState==='CHECKING_FILES'">
                 <span style="color: #979797;font-size: 8pt;flex-grow: 1;">检查文件中:{{
                     getCheckFileProgress()
@@ -55,13 +58,15 @@
               <i class="el-icon-video-pause download-operate-icon" @click.stop="pause"
                  v-if="downloadTaskData.torrentState==='DOWNLOADING'&&downloadTaskData.finished!==1"></i>
             </div>
-            <div v-if="downloadTaskData.torrentState==='DOWNLOADING'" style="color: #3498db">
+            <!--下载速度-->
+            <div v-if="downloadTaskData.torrentState==='DOWNLOADING'" style="color: #3498db;width: 75px;text-align:right;">
               <i class="el-icon-caret-bottom "></i>
               <span style="color: #ffffff;flex-grow: 1;font-size: 8pt;text-align: right;">{{
                   byteAmountToPretty(downloadTaskData.downloadSpeed)
                 }}/s</span>
             </div>
-            <div style="color: #e67e22"
+            <!--上传速度-->
+            <div style="color: #e67e22;width: 75px;text-align:right;"
                  v-if="downloadTaskData.torrentState==='DOWNLOADING'||downloadTaskData.torrentState==='SEEDING'">
               <i class="el-icon-caret-top "></i>
               <span style="color: #ffffff;flex-grow: 1;font-size: 8pt;text-align: right;">{{
