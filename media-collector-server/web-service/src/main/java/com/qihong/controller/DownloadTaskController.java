@@ -112,7 +112,9 @@ public class DownloadTaskController extends BaseController {
         List<FileProgress> fileProgresses = torrentHandle.fileProgress();
 
 
-        currentTaskInfoVO.setFileList(downloadTasksFiles.stream().map(CurrentTaskInfoVO.DownloadTaskFileInfoVO::from)
+        currentTaskInfoVO.setFileList(downloadTasksFiles.stream()
+                .filter(v -> !torrentHandle.isPaddingFile(v.getIndex()))
+                .map(CurrentTaskInfoVO.DownloadTaskFileInfoVO::from)
                 .peek(v -> {
                     v.setProgress(fileProgresses.get(v.getIndex()).getProgress());
                     v.setDownloaded(fileProgresses.get(v.getIndex()).getDownloaded());

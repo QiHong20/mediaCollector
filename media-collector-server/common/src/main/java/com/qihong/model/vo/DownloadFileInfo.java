@@ -20,4 +20,6 @@ public class DownloadFileInfo {
      */
     private Long fileSize;
 
+    private Boolean isPaddingFile;
+
 }

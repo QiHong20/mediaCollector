@@ -225,9 +225,9 @@ public class DownloadEventService implements TaskManagerListener {
         String hex = handle.infoHashHex();
         log.info("任务：{} TORRENT_STOPPED", torrentStoppedEvent.taskName());
         DownloadTaskStatusVO taskStatus = this.getTaskStatus(handle.infoHashHex());
-        taskStatus.setTorrentState(TorrentStatus.STOPPED);
-        taskStatus.setDownloadSpeed(0L);
-        this.noticeDownloadTaskStatusNow(handle);
+        if (taskStatus != null) {
+            this.noticeDownloadTaskStatusNow(handle);
+        }
 
     }
 

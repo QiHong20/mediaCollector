@@ -402,7 +402,9 @@ public class DownloadTasksServiceImpl extends ServiceImpl<DownloadTasksMapper, D
             downloadFileInfo.setFileSize(metadataInfo.getFileSize(i));
 //            downloadFileInfo.setPath(metadataInfo.files().filePath(i));
             downloadFileInfo.setPath(metadataInfo.getFilePath(i));
+            downloadFileInfo.setIsPaddingFile(metadataInfo.isPaddingFile(i));
             downloadFileInfo.setIndex(i);
+
             files.add(downloadFileInfo);
         }
 

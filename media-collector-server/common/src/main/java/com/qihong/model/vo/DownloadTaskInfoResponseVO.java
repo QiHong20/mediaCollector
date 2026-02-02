@@ -99,7 +99,9 @@ public class DownloadTaskInfoResponseVO {
         if (downloadTasks.getId() != null) {
             copy.setIsExist(true);
         }
-        List<DownloadFileInfo> fileList = downloadTasks.getFileList().stream().filter(v -> !StringUtils.contains(v.getPath(), "padding_file_")).collect(Collectors.toList());
+        List<DownloadFileInfo> fileList = downloadTasks.getFileList().stream()
+                .filter(v -> !v.getIsPaddingFile())
+                .collect(Collectors.toList());
         copy.setFileTree(convertToFileTree(fileList));
         copy.setDownloadFileCount(fileList.size());
         return copy;
