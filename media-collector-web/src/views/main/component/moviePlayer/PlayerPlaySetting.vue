@@ -5,7 +5,7 @@
       <div class="setting-item-title">字幕</div>
       <div class="setting-item-v">
         <el-select v-model="config.subtitleId" size="mini" placeholder="请选择" @change="subtitleChange" style="width: 100px"
-                   popper-class="subtitle-select" clearable>
+                   popper-class="subtitle-select" :popper-append-to-body="false" clearable>
           <el-option
               v-for="item in videoInfo.subtitleList" :key="item.id"
               :label="item.name"
@@ -18,7 +18,7 @@
       <div class="setting-item-title">倍速</div>
       <div class="setting-item-v">
         <el-select v-model="config.playRate" size="mini" placeholder="请选择" @change="playRateChange" style="width: 100px"
-                   popper-class="subtitle-select">
+                   popper-class="subtitle-select" :popper-append-to-body="false">
           <el-option
               label="1x"
               :value="1">
