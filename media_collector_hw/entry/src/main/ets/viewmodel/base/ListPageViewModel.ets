@@ -12,10 +12,12 @@ import { WindowUtils } from '../../utils/WindowUtils';
 
 @Observed
 export abstract class ListPageViewModel {
+
   libraryId?: number;
   abstract libraryType: number;
   abstract entityType: string;
   total: number = 0;
+  page: number = 1;
   keyword: string = ''
   loading: boolean = false;
   gridMode: boolean = true;
@@ -69,6 +71,7 @@ export abstract class ListPageViewModel {
 
   async init(libraryId: number) {
     this.libraryId = libraryId
+
     if (!this.addEntityFun) {
       this.addEntityFun = (data: WebsocketMessage) => {
         if (this.entityType !== data.subEvent) {
@@ -122,6 +125,7 @@ export abstract class ListPageViewModel {
    */
   async initData(): Promise<void> {
     this.loading = true;
+    this.page = 1;
     this.selectedItemId = [];
     this.selectMode = false;
     return new Promise(async (resolve: Function, reject: Function) => {
@@ -131,6 +135,10 @@ export abstract class ListPageViewModel {
       this.loading = false;
       resolve();
     })
+  }
+
+  nextPage() {
+    //TODO
   }
 
   selectAll() {
@@ -189,6 +197,7 @@ export abstract class ListPageViewModel {
   async search(): Promise<void> {
     this.selectedItemId = [];
     this.selectMode = false;
+    this.page = 1
     return new Promise(async (resolve: Function, reject: Function) => {
       ClickUtil.debounce(async () => {
         this.loading = true;

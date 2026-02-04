@@ -355,6 +355,9 @@ export struct ListPage {
               }, (item: BaseEntityData) => JSON.stringify(item))
 
             }
+            .onReachEnd(() => {
+              this.listPageViewModel.nextPage()
+            })
             .columnsTemplate(this.listPageViewModel.gridMode ? (this.gridColumnsTemplate ? this.gridColumnsTemplate :
               (this.currentBreakpoint === 'sm' ? '1fr 1fr 1fr' : '1fr 1fr 1fr 1fr 1fr')) : "1fr")
             .columnsGap(this.gridColumnsGap)

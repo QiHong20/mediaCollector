@@ -28,7 +28,7 @@ export class CollectionListViewModel extends ListPageViewModel {
 
     this.datasource.setData((await CollectionService.getInstance().list({
       libraryId: this.libraryId,
-      page: 1,
+      page: this.page,
       pageSize: 99999999,
       orderType: this.selectSortOption.itemId,
       asc: this.selectSortOption.asc,

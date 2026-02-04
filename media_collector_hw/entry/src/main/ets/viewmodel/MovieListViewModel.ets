@@ -26,21 +26,39 @@ export class MovieListViewModel extends ListPageViewModel {
    */
   async initDataHandle(): Promise<void> {
 
-    this.datasource.setData((await MovieService.getInstance().list({
+    let res = await MovieService.getInstance().list({
       libraryId: this.libraryId,
-      page: 1,
-      pageSize: 99999999,
+      page: this.page,
+      pageSize: 1000,
       orderType: this.selectSortOption.itemId,
       asc: this.selectSortOption.asc,
       queryProperty1: this.selectedProperty1.property,
       queryProperty2List: this.selectedProperty2,
-      queryMode:this.selectedQueryMode.property,
+      queryMode: this.selectedQueryMode.property,
       keyword: this.keyword
-    },{httpCancel:this.httpCancel})).data.map(v => {
+    }, { httpCancel: this.httpCancel });
+    this.datasource.setData(res.data.map(v => {
       return _.assign(new MovieListResponseVO(), v);
     }))
-    this.total = this.datasource.totalCount()
+    this.total = res.total
     // LogUtil.info("dataList is"+JSON.stringify(this.dataList))
+  }
+
+  async nextPage(): Promise<void> {
+    this.page = this.page + 1;
+    this.datasource.appendData((await MovieService.getInstance().list({
+      libraryId: this.libraryId,
+      page: this.page,
+      pageSize: 50,
+      orderType: this.selectSortOption.itemId,
+      asc: this.selectSortOption.asc,
+      queryProperty1: this.selectedProperty1.property,
+      queryProperty2List: this.selectedProperty2,
+      queryMode: this.selectedQueryMode.property,
+      keyword: this.keyword
+    }, { httpCancel: this.httpCancel })).data.map(v => {
+      return _.assign(new MovieListResponseVO(), v);
+    }))
   }
 }
 

@@ -28,7 +28,7 @@ export class ActorListViewModel extends ListPageViewModel {
 
     this.datasource.setData((await ActorService.getInstance().list({
       libraryId: this.libraryId,
-      page: 1,
+      page: this.page,
       pageSize: 99999999,
       orderType: this.selectSortOption.itemId,
       asc: this.selectSortOption.asc,

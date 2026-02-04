@@ -28,7 +28,7 @@ export class TvListViewModel extends ListPageViewModel {
   async initDataHandle(): Promise<void> {
     let list: Array<TvListResponseVO> = (await TvService.getInstance().list({
       libraryId: this.libraryId,
-      page: 1,
+      page: this.page,
       pageSize: 99999999,
       orderType: this.selectSortOption.itemId,
       asc: this.selectSortOption.asc,

@@ -17,6 +17,11 @@ export class BaseDatasource<T> implements IDataSource {
     this.listener?.onDataReloaded()
   }
 
+  appendData(plantLogData: Array<T>) {
+    this.data.push(...plantLogData)
+    this.listener?.onDataReloaded()
+  }
+
   dataChange(index: number) {
     this.listener?.onDataChange(index)
   }
