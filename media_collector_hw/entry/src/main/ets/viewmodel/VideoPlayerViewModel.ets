@@ -160,7 +160,6 @@ export class VideoPlayerViewModel {
 
     //选择播放器引擎，然后引擎初始化后会会执行 initVideoPlayer 方法
     this.videoEngineType = 2
-    logInfo(LogConstants.player, `初始化完成 video url is ${this.url} time is ${this.currentTime}`)
 
   }
 

@@ -6,7 +6,7 @@ import { display } from '@kit.ArkUI';
 import { VideoPlayerViewModel } from '../../viewmodel/VideoPlayerViewModel';
 
 import { LogConstants } from '../../common/LogConstants';
-import { logInfo } from '../../utils/LogUtils';
+import { logDebug, logInfo } from '../../utils/LogUtils';
 import { secondToTime } from '../../utils/TimeUtils';
 import { CommonConstants } from '../../common/CommonConstants';
 import { CoverImage } from '../../components/CoverImage';
@@ -301,7 +301,7 @@ export struct VideoPlayerPage {
         GestureGroup(
           GestureMode.Exclusive,
           TapGesture({ count: 1 }).onAction((event: GestureEvent) => {
-            logInfo(LogConstants.player, `event is ${JSON.stringify(event)}`)
+            // logInfo(LogConstants.player, `event is ${JSON.stringify(event)}`)
             let windowWidth = AppStorage.get("windowWidth") as number
 
             this.videoPlayerViewModel.willSeekPercentage(event.fingerList[0].globalX / windowWidth)
@@ -311,7 +311,7 @@ export struct VideoPlayerPage {
               if (this.videoPlayerViewModel.lock) {
                 return;
               }
-              console.info('Pan start');
+              // console.info('Pan start');
               this.videoPlayerViewModel.startSeek()
             })// 当触发拖动手势时，根据回调函数修改组件的布局位置信息
             .onActionUpdate((event: GestureEvent | undefined) => {
@@ -321,7 +321,7 @@ export struct VideoPlayerPage {
               if (event) {
                 // this.offsetX = this.positionX + event.offsetX;
                 // this.offsetY = this.positionY + event.offsetY;
-                logInfo(LogConstants.player, " Horizontal event.offsetX" + event.offsetX)
+                logDebug(LogConstants.player, " Horizontal event.offsetX" + event.offsetX)
                 this.videoPlayerViewModel.willSeek(event.offsetX, 1)
               }
             })
@@ -983,7 +983,7 @@ export struct VideoPlayerPage {
             if (event) {
               // this.offsetX = this.positionX + event.offsetX;
               // this.offsetY = this.positionY + event.offsetY;
-              logInfo(LogConstants.player, " Horizontal event.offsetX" + event.offsetX)
+              logDebug(LogConstants.player, " Horizontal event.offsetX" + event.offsetX)
               this.videoPlayerViewModel.willSeek(event.offsetX)
             }
           })

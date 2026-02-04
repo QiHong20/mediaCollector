@@ -2,6 +2,7 @@ import { LogConstants } from '../common/LogConstants';
 import { logDebug, logError, logInfo } from '../utils/LogUtils';
 import { PlayerBaseController as PlayerBaseController, VideoData } from './PlayerBaseController';
 import { IjkMediaPlayer } from '@ohos/ijkplayer';
+
 /**
  * ffmpeg播放器控制器
  */
@@ -74,7 +75,7 @@ export class FfmpegPlayerController extends PlayerBaseController {
     // 停止预读的最小帧数
     this.mIjkMediaPlayer?.setOption(IjkMediaPlayer.OPT_CATEGORY_PLAYER, "min-frames", "600");
     // // 启动预加载
-    this.mIjkMediaPlayer?.setOption(IjkMediaPlayer.OPT_CATEGORY_PLAYER, "start-on-prepared", "1");
+    this.mIjkMediaPlayer?.setOption(IjkMediaPlayer.OPT_CATEGORY_PLAYER, "start-on-prepared", "0");
     // 设置无缓冲，这是播放器的缓冲区，有数据就播放
     this.mIjkMediaPlayer?.setOption(IjkMediaPlayer.OPT_CATEGORY_PLAYER, "packet-buffering", "0");
     // 跳帧处理,放CPU处理较慢时，进行跳帧处理，保证播放流程，画面和声音同步
@@ -122,21 +123,15 @@ export class FfmpegPlayerController extends PlayerBaseController {
     });
     this.mIjkMediaPlayer?.setOnPreparedListener({
       onPrepared: () => {
-        logInfo(LogConstants.player, "setOnPreparedListener-->go");
+        // logInfo(LogConstants.player, "setOnPreparedListener-->go");
 
-        logInfo(LogConstants.player, "mIjkMediaPlayer.getVideoWidth()" + this.mIjkMediaPlayer?.getVideoWidth())
-        logInfo(LogConstants.player, "mIjkMediaPlayer.getVideoHeight()" + this.mIjkMediaPlayer?.getVideoHeight())
+        // logInfo(LogConstants.player, "mIjkMediaPlayer.getVideoWidth()" + this.mIjkMediaPlayer?.getVideoWidth())
+        // logInfo(LogConstants.player, "mIjkMediaPlayer.getVideoHeight()" + this.mIjkMediaPlayer?.getVideoHeight())
         this.emitPlayerEvent('prepared')
         this.emitPlayerEvent('videoWidth', this.mIjkMediaPlayer?.getVideoWidth())
         this.emitPlayerEvent('videoHeight', this.mIjkMediaPlayer?.getVideoHeight())
         this.emitPlayerEvent('duration', this.mIjkMediaPlayer?.getDuration())
-        //
-        // this.initPlayerSize()
-        // // this.mIjkMediaPlayer?.seekTo('500000');
-        // this.mIjkMediaPlayer?.seekTo(`${this.willSeekProgress / 100 * this.duration}`);
-        //
-        // this.start()
-        // this.startProgressTimer()
+        this.isReady=true
 
       }
     });
@@ -197,8 +192,10 @@ export class FfmpegPlayerController extends PlayerBaseController {
       if (this.isDestroy) {
         return;
       }
-      this.currentTime=await this.getCurrentPosition()
-      this.emitPlayerEvent('timeUpdate', this.currentTime)
+      if (this.isReady) {
+        this.currentTime = await this.getCurrentPosition()
+        this.emitPlayerEvent('timeUpdate', this.currentTime)
+      }
       this.startProgressTimer()
     }, 50);
   }
@@ -217,21 +214,21 @@ export class FfmpegPlayerController extends PlayerBaseController {
   }
 
   async pause() {
-    this.playing = false;
     this.mIjkMediaPlayer?.pause()
-    this.playing = await this.isPlaying()
-    if (!this.playing) {
-      this.emitPlayerEvent('paused')
-    }
+    this.playing = false;
+    // this.playing = await this.isPlaying()
+    // if (!this.playing) {
+    this.emitPlayerEvent('paused')
+    // }
   }
 
   async start() {
-    this.playing = true;
     this.mIjkMediaPlayer?.start()
-    this.playing = await this.isPlaying()
-    if (this.playing) {
-      this.emitPlayerEvent('playing')
-    }
+    this.playing = true;
+    // this.playing = await this.isPlaying()
+    // if (this.playing) {
+    this.emitPlayerEvent('playing')
+    // }
   }
 
   async reset(): Promise<void> {
@@ -241,16 +238,18 @@ export class FfmpegPlayerController extends PlayerBaseController {
       logError(LogConstants.player, `avPlayer reset error: ${e}`)
     }
   }
+
   async resume() {
     this.mIjkMediaPlayer?.start()
-    this.playing = await this.isPlaying()
-    if (this.playing) {
-      this.emitPlayerEvent('playing')
-    }
+    // this.playing = await this.isPlaying()
+    // if (this.playing) {
+    this.emitPlayerEvent('playing')
+    // }
 
   }
 
   async seekTo(time: number) {
+    logInfo(LogConstants.player, `ffmpeg seekTo time: ${time}`)
     this.mIjkMediaPlayer?.seekTo(`${time}`)
   }
 
