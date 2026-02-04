@@ -177,11 +177,12 @@ public class MovieController extends BaseController {
                 .peek(v -> this.setExtendProperty(v, pageRequestVO))
                 .map(MovieListResponseVO::from)
                 .collect(Collectors.toList());
-        if (Objects.equals(pageRequestVO.getQueryMode(), 2) || Objects.equals(pageRequestVO.getQueryMode(), 3)) {
+        if ((Objects.equals(pageRequestVO.getQueryMode(), 2)
+                || Objects.equals(pageRequestVO.getQueryMode(), 3)) && pageRequestVO.getPage() <= 1) {
             this.addCollection(pageRequestVO, collect);
         }
 
-        return Result.success(new PageResultVO<>(collect, (long) collect.size()));
+        return Result.success(new PageResultVO<>(collect, (long) page.getTotal()));
     }
 
     private void addCollection(MovieListRequestVO pageRequestVO, List<MovieListResponseVO> collect) {
