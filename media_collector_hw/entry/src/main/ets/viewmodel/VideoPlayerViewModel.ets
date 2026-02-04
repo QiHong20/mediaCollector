@@ -67,6 +67,10 @@ export class VideoPlayerViewModel {
   xComponentHeight: number | string = "100%";
   // xComponentWidth: number=614.4
   // xComponentHeight: number =345.6
+  /**
+   * 是否横屏
+   */
+  isLandscape: boolean = false;
   screenWidth: number = 0;
   screenHeight: number = 0;
   videoWidth: number = 10;
@@ -155,7 +159,7 @@ export class VideoPlayerViewModel {
     this.initPlayerSize()
 
     //选择播放器引擎，然后引擎初始化后会会执行 initVideoPlayer 方法
-    this.videoEngineType = 3
+    this.videoEngineType = 2
     logInfo(LogConstants.player, `初始化完成 video url is ${this.url} time is ${this.currentTime}`)
 
   }
@@ -541,6 +545,7 @@ export class VideoPlayerViewModel {
       logError(LogConstants.player, `获取屏幕尺寸异常 ${JSON.stringify(e)}`)
     }
     let wh = this.videoWidth / this.videoHeight
+    this.isLandscape=this.screenWidth >= this.screenHeight
     //横屏
     if (this.screenWidth >= this.screenHeight) {
       //横向影片

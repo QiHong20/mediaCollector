@@ -230,6 +230,8 @@ export struct VideoPlayerPage {
     .width('100%')
     .height("100%")
     .hitTestBehavior(HitTestMode.None)
+    .padding({ top: this.statusHeight, bottom: this.navHeight })
+
 
   }
 
@@ -755,8 +757,6 @@ export struct VideoPlayerPage {
       }, (item: PlayListItem) => {
         return JSON.stringify(item)
       })
-
-
     }
     .onScrollIndex((start: number) => {
       this.videoPlayerViewModel.playListInitIndex = start
@@ -790,8 +790,11 @@ export struct VideoPlayerPage {
         .fontColor("#ffffff").hitTestBehavior(HitTestMode.None)
       Text(`当前进度:${this.videoPlayerViewModel.progress}`)
         .fontColor("#ffffff").hitTestBehavior(HitTestMode.None)
-      Text(`视频地址:${this.videoPlayerViewModel.url}`)
+      Text(`字幕bottomPadding:${this.videoPlayerViewModel.isLandscape?((this.videoPlayerViewModel.screenHeight-(this.videoPlayerViewModel.xComponentHeight as number))/2)+(this.videoPlayerViewModel.showControl?85:5)
+        :((this.videoPlayerViewModel.screenHeight-(this.videoPlayerViewModel.xComponentHeight as number))/2)+5}`)
         .fontColor("#ffffff").hitTestBehavior(HitTestMode.None)
+      // Text(`视频地址:${this.videoPlayerViewModel.url}`)
+      //   .fontColor("#ffffff").hitTestBehavior(HitTestMode.None)
       Text(`当前时间:${secondToTime(this.videoPlayerViewModel.currentTime / 1000)}`)
         .fontColor("#ffffff").hitTestBehavior(HitTestMode.None)
       Text(`即将seek:${this.videoPlayerViewModel.willSeekProgress}`)
@@ -807,6 +810,7 @@ export struct VideoPlayerPage {
     .width('100%')
     .height("100%")
     .hitTestBehavior(HitTestMode.None)
+    .padding({ top: this.statusHeight+40, bottom: this.navHeight })
   }
 
   @Builder
@@ -1021,7 +1025,7 @@ export struct VideoPlayerPage {
 
   @Builder
   subtitleBox() {
-    if (this.videoPlayerViewModel.videoEngineType === 2) {
+    // if (this.videoPlayerViewModel.videoEngineType === 2) {
       Column() {
         Text(this.videoPlayerViewModel.subtitleLine)
           .fontColor("#ffffff")
@@ -1029,14 +1033,16 @@ export struct VideoPlayerPage {
       }
       .height("100%")
       .width("100%")
-      .justifyContent(FlexAlign.SpaceAround)
+      .justifyContent(FlexAlign.End)
       .padding({
         left: 20,
         right: 20,
-        top: Math.min(this.videoPlayerViewModel.xComponentHeight as number, this.videoPlayerViewModel.screenHeight - 40)
+        // bottom:20
+        bottom: this.videoPlayerViewModel.isLandscape?((this.videoPlayerViewModel.screenHeight-(this.videoPlayerViewModel.xComponentHeight as number))/2)+(this.videoPlayerViewModel.showControl?85:5)
+        :((this.videoPlayerViewModel.screenHeight-(this.videoPlayerViewModel.xComponentHeight as number))/2)+5
       })
       .hitTestBehavior(HitTestMode.None)
-    }
+    // }
   }
 
   build() {
@@ -1062,7 +1068,6 @@ export struct VideoPlayerPage {
     // .backgroundColor("#ff0000")
     .height("100%")
     .width("100%")
-    .padding({ top: this.statusHeight, bottom: this.navHeight })
 
   }
 
@@ -1095,5 +1100,6 @@ export struct VideoPlayerPage {
           center: { anchor: "__container__", align: VerticalAlign.Center },
         })
     }
+    .padding({ top: this.statusHeight, bottom: this.navHeight })
   }
 }
