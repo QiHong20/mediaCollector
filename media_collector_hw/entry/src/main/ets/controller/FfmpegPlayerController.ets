@@ -194,6 +194,7 @@ export class FfmpegPlayerController extends PlayerBaseController {
       }
       if (this.isReady) {
         this.currentTime = await this.getCurrentPosition()
+        logInfo(LogConstants.player, "ffmpeg timeUpdate currentTime:" + this.currentTime)
         this.emitPlayerEvent('timeUpdate', this.currentTime)
       }
       this.startProgressTimer()

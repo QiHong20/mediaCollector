@@ -159,7 +159,7 @@ export class VideoPlayerViewModel {
     this.initPlayerSize()
 
     //选择播放器引擎，然后引擎初始化后会会执行 initVideoPlayer 方法
-    this.videoEngineType = 2
+    this.videoEngineType = 3
 
   }
 
@@ -593,8 +593,8 @@ export class VideoPlayerViewModel {
   }
 
   async updateTime(time: number) {
-    logDebug(LogConstants.player, `updateTime:${time}`)
     this.progress = (time / this.duration) * 100
+    // logDebug(LogConstants.player, `updateTime:${time},progress:${this.progress}`)
     this.currentTime = time
     this.view(this.currentTime)
     VideoSessionController.setAvSessionPosition(this.currentTime)
