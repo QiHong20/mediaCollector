@@ -545,7 +545,7 @@ export class VideoPlayerViewModel {
       logError(LogConstants.player, `获取屏幕尺寸异常 ${JSON.stringify(e)}`)
     }
     let wh = this.videoWidth / this.videoHeight
-    this.isLandscape=this.screenWidth >= this.screenHeight
+    this.isLandscape = this.screenWidth >= this.screenHeight
     //横屏
     if (this.screenWidth >= this.screenHeight) {
       //横向影片
@@ -865,9 +865,14 @@ export class VideoPlayerViewModel {
         this.playing = false;
         VideoSessionController.setAvSessionState(avSession.PlaybackState.PLAYBACK_STATE_ERROR)
 
-        if (extra instanceof UnsupportedVideoTypeError) {
-          //TODO 播放器不支持该媒体类型
-          ToastUtil.showToast("不支持该视频文件格式")
+        if (extra) {
+
+          if (extra instanceof UnsupportedVideoTypeError) {
+            //TODO 播放器不支持该媒体类型
+            ToastUtil.showToast("不支持该视频文件格式")
+          }
+        } else {
+          logError(LogConstants.player, `播放器异常`)
         }
 
 
