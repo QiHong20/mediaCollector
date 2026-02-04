@@ -4,6 +4,7 @@ import { media } from '@kit.MediaKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { audio } from '@kit.AudioKit';
 import { PlayerBaseController, VideoData } from './PlayerBaseController';
+import { UnsupportedVideoTypeError } from '../error/Error';
 
 /**
  * avPlayer 控制器
@@ -91,7 +92,15 @@ export class AvPlayerController extends PlayerBaseController {
       logError(LogConstants.player,
         `Invoke avPlayer failed, code is ${err.code}, message is ${err.message}`);
       this.avPlayer.reset(); // resets the resources and triggers the idle state
-      this.emitPlayerEvent("error")
+
+      if (err.code === 5400106) {
+        this.emitPlayerEvent("error", new UnsupportedVideoTypeError())
+      } else {
+        this.emitPlayerEvent("error")
+      }
+
+
+
     })
 
     //TODO this.avPlayer.on('subtitleUpdate', (info: media.SubtitleInfo) => {

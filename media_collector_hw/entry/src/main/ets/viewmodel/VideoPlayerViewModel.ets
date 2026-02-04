@@ -5,7 +5,7 @@ import { WindowUtils } from '../utils/WindowUtils';
 import { DownloadFileMapper } from '../db/mapper/DownloadFileMapper';
 import { getHost, HttpCancel } from '../utils/HttpUtil';
 import { PlayerParam, PlayListItem } from '../view/video/VideoPlayerPage';
-import { ClickUtil } from '@pura/harmony-utils';
+import { ClickUtil, ToastUtil } from '@pura/harmony-utils';
 import { MovieFileService } from '../service/MovieFileService';
 import { MovieFileLastPlayInfoResponseVO, MovieFileShowVO, MovieFileSubtitleVO } from '../model/MovieData';
 import { MovieService } from '../service/MovieService';
@@ -23,6 +23,7 @@ import { common } from '@kit.AbilityKit';
 import { avSession } from '@kit.AVSessionKit';
 import VideoSessionController, { OutputDeviceChangeData, SessionEvent } from '../controller/VideoSessionController';
 import { VideoCastController } from '../controller/VideoCastController';
+import { UnsupportedVideoTypeError } from '../error/Error';
 
 /**
  * 播放页面视图模型
@@ -863,6 +864,12 @@ export class VideoPlayerViewModel {
       case "error":
         this.playing = false;
         VideoSessionController.setAvSessionState(avSession.PlaybackState.PLAYBACK_STATE_ERROR)
+
+        if (extra instanceof UnsupportedVideoTypeError) {
+          //TODO 播放器不支持该媒体类型
+          ToastUtil.showToast("不支持该视频文件格式")
+        }
+
 
         break;
       case "playNext":
