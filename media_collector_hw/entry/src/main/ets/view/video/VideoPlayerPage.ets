@@ -21,6 +21,7 @@ import { MovieFileService } from '../../service/MovieFileService';
 import { PlayerEvent } from '../../controller/PlayerBaseController';
 import { AVCastPicker, AVCastPickerState, AVCastPickerStyle } from '@kit.AVSessionKit';
 import VideoSessionController from '../../controller/VideoSessionController';
+import { CustomSelect, CustomSelectValue } from '../../components/CustomSelect';
 
 const context: Context = getContext(this);
 
@@ -34,7 +35,7 @@ export interface PlayerParam {
   title?: string;
   posterUrl: string;
   movieFileId: number;
-  isDownloadTaskFile?:boolean;
+  isDownloadTaskFile?: boolean;
   time?: number;
   playList?: Array<PlayListItem>
 }
@@ -231,7 +232,6 @@ export struct VideoPlayerPage {
     .height("100%")
     .hitTestBehavior(HitTestMode.None)
     .padding({ top: this.statusHeight, bottom: this.navHeight })
-
 
   }
 
@@ -482,7 +482,14 @@ export struct VideoPlayerPage {
             .alignItems(VerticalAlign.Center)
             .height(40)
             .onClick(() => {
-              //TODO 显示设置
+              // 显示设置
+              let param = new CustomDialogParam()
+              // param.direction = DrawerDirection.rightToLeft
+              this.videoPlayerViewModel.settingDialogController =
+                DialogUtils.openCustomDialog(this.getUIContext(), () => {
+                  this.settingBox()
+                }, param)
+
             })
           }
           .alignRules(
@@ -730,6 +737,10 @@ export struct VideoPlayerPage {
     .height("100%")
   }
 
+  /**
+   *
+   * 选择字幕弹出框
+   */
   @Builder
   subtitleList() {
     List({ initialIndex: this.videoPlayerViewModel.playListInitIndex, space: 10 }) {
@@ -770,6 +781,61 @@ export struct VideoPlayerPage {
     .height("50%")
   }
 
+  /**
+   * 设置页面弹出框
+   */
+  @Builder
+  settingBox() {
+    Column({space:10}){
+      Row(){
+        Image($r("app.media.cebian"))
+          .height(CommonConstants.header_icon_width)
+          .width(CommonConstants.header_icon_width)
+          .fillColor($r("app.color.point_color"))
+          .visibility(Visibility.None)
+        Text("设置")
+          .fontColor("#ffffff")
+          .fontSize(12)
+          .textAlign(TextAlign.Center)
+          .layoutWeight(1)
+        Image($r("app.media.cebian"))
+          .height(CommonConstants.header_icon_width)
+          .width(CommonConstants.header_icon_width)
+          .fillColor($r("app.color.point_color"))
+          .onClick(() => {
+            this.videoPlayerViewModel.settingDialogController?.close()
+          })
+      }.justifyContent(FlexAlign.SpaceBetween)
+      Row({space:10}){
+        Text("播放器引擎")
+          .fontColor("#ffffff")
+          .fontSize(12)
+          .textAlign(TextAlign.Center)
+          .width(60)
+
+        Column(){
+          CustomSelect({
+            selectOption: this.videoPlayerViewModel.engineSelectList,
+            selectBackgroundColor: $r("app.color.background_color3"),
+            selectBorderRadius: 5,
+            customerSelectValue:new CustomSelectValue(this.videoPlayerViewModel.videoEngineType===3?0:1),
+            onSelect: (index: number) => {
+              this.videoPlayerViewModel.changeVideoEngine(index)
+            }
+          })
+        }.layoutWeight(1)
+      }
+    }
+    .backgroundColor($r("app.color.background_color1"))
+    .align(Alignment.TopStart)
+    .padding(10)
+    .constraintSize({
+      maxWidth: "70%",
+      minWidth: 100
+    })
+    .height("50%")
+  }
+
   @Builder
   infoBox() {
     Column() {
@@ -790,8 +856,10 @@ export struct VideoPlayerPage {
         .fontColor("#ffffff").hitTestBehavior(HitTestMode.None)
       Text(`当前进度:${this.videoPlayerViewModel.progress}`)
         .fontColor("#ffffff").hitTestBehavior(HitTestMode.None)
-      Text(`字幕bottomPadding:${this.videoPlayerViewModel.isLandscape?((this.videoPlayerViewModel.screenHeight-(this.videoPlayerViewModel.xComponentHeight as number))/2)+(this.videoPlayerViewModel.showControl?85:5)
-        :((this.videoPlayerViewModel.screenHeight-(this.videoPlayerViewModel.xComponentHeight as number))/2)+5}`)
+      Text(`字幕bottomPadding:${this.videoPlayerViewModel.isLandscape ?
+        ((this.videoPlayerViewModel.screenHeight - (this.videoPlayerViewModel.xComponentHeight as number)) / 2) +
+          (this.videoPlayerViewModel.showControl ? 85 : 5)
+        : ((this.videoPlayerViewModel.screenHeight - (this.videoPlayerViewModel.xComponentHeight as number)) / 2) + 5}`)
         .fontColor("#ffffff").hitTestBehavior(HitTestMode.None)
       // Text(`视频地址:${this.videoPlayerViewModel.url}`)
       //   .fontColor("#ffffff").hitTestBehavior(HitTestMode.None)
@@ -810,7 +878,7 @@ export struct VideoPlayerPage {
     .width('100%')
     .height("100%")
     .hitTestBehavior(HitTestMode.None)
-    .padding({ top: this.statusHeight+40, bottom: this.navHeight })
+    .padding({ top: this.statusHeight + 40, bottom: this.navHeight })
   }
 
   @Builder
@@ -1026,22 +1094,25 @@ export struct VideoPlayerPage {
   @Builder
   subtitleBox() {
     // if (this.videoPlayerViewModel.videoEngineType === 2) {
-      Column() {
-        Text(this.videoPlayerViewModel.subtitleLine)
-          .fontColor("#ffffff")
-          .hitTestBehavior(HitTestMode.None)
-      }
-      .height("100%")
-      .width("100%")
-      .justifyContent(FlexAlign.End)
-      .padding({
-        left: 20,
-        right: 20,
-        // bottom:20
-        bottom: this.videoPlayerViewModel.isLandscape?((this.videoPlayerViewModel.screenHeight-(this.videoPlayerViewModel.xComponentHeight as number))/2)+(this.videoPlayerViewModel.showControl?85:5)
-        :((this.videoPlayerViewModel.screenHeight-(this.videoPlayerViewModel.xComponentHeight as number))/2)+5
-      })
-      .hitTestBehavior(HitTestMode.None)
+    Column() {
+      Text(this.videoPlayerViewModel.subtitleLine)
+        .fontColor("#ffffff")
+        .hitTestBehavior(HitTestMode.None)
+    }
+    .height("100%")
+    .width("100%")
+    .justifyContent(FlexAlign.End)
+    .padding({
+      left: 20,
+      right: 20,
+      // bottom:20
+      bottom: this.videoPlayerViewModel.isLandscape ?
+        ((this.videoPlayerViewModel.screenHeight - (this.videoPlayerViewModel.xComponentHeight as number)) / 2) +
+          (this.videoPlayerViewModel.showControl ? 85 : 5)
+        : ((this.videoPlayerViewModel.screenHeight - (this.videoPlayerViewModel.xComponentHeight as number)) / 2) + 5
+    })
+    .hitTestBehavior(HitTestMode.None)
+
     // }
   }
 

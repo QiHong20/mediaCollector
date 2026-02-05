@@ -6,6 +6,11 @@ import { display } from '@kit.ArkUI';
 export class CustomSelectValue {
   selectedValue: string = '';
   selectedIndex: number = 0;
+  constructor(selectedIndex:number=0, selectedValue: string='') {
+    this.selectedValue = selectedValue
+    this.selectedIndex = selectedIndex
+  }
+
 }
 
 @Component

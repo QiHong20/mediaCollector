@@ -104,6 +104,7 @@ export class VideoPlayerViewModel {
   versionMovieFileList: BaseDatasource<MovieFileShowVO> = new BaseDatasource();
   subtitleShower: SubtitleShower = new SubtitleShower();
   subtitleDialogController?: DialogController;
+  settingDialogController?: DialogController;
   subtitleLine: string = "";
   videoPlayerXComponentController: XComponentController = new XComponentController();
   videoPlayerSurfaceId: string = '';
@@ -111,6 +112,8 @@ export class VideoPlayerViewModel {
   lastPlayerController?: PlayerBaseController;
   isShowAVPlayerController: boolean = false;
   avPlayerControllerTimeID: number = 0;
+  engineSelectList: Array<SelectOption> = [{ value: "原生" }, { value: "ffmpeg" }]
+
   // 监听播放器状态
   listenPlayerStateHandle: (status: PlayerEvent, extra?: Object) => void = (status: PlayerEvent, extra?: Object) => {
     logInfo(LogConstants.player,
@@ -1025,6 +1028,32 @@ export class VideoPlayerViewModel {
     this.setOrientation(window.Orientation.USER_ROTATION_PORTRAIT)
     VideoSessionController.offListenSessionEvent(this.listenSessionEvent)
 
+  }
+
+  /**
+   * 切换播放器引擎
+   * @param index
+   */
+  async changeVideoEngine(index: number) {
+
+    let targetEngine: number;
+    switch (index) {
+      case 0:
+        targetEngine = 3;
+        break;
+      case 1:
+        targetEngine = 2;
+        break;
+      default:
+        throw new Error("Invalid video engine index");
+    }
+    if (this.videoEngineType === targetEngine) {
+      return;
+    }
+    else {
+      await this.playerController?.release()
+      this.videoEngineType = targetEngine
+    }
   }
 }
 
