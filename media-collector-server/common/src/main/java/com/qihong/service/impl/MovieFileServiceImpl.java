@@ -992,7 +992,7 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
         FileUtils.write(bytes, tempFile);
         //不加密
 //        PreUploadResponseVO preUploadResponseVO = baiDuYunService.preCreateFile(tempFile, BaiDuYunService.getBaiduCacheFilePath(tempFile.getName()), (data) -> data);
-        baiDuYunService.upload(tempFile, movieFile.getId().toString(), BackupFileTypeEnum.PREVIEW_SET_ZIP.getType(), null, progressHandler);
+        baiDuYunService.upload(tempFile, movieFile.getUuid(), BackupFileTypeEnum.PREVIEW_SET_ZIP.getType(), null, progressHandler);
 //        LambdaUpdateWrapper<MovieFile> updateMovieFile = new LambdaUpdateWrapper<>();
 //        updateMovieFile.eq(MovieFile::getId, movieFileId);
 //        updateMovieFile.set(MovieFile::getBaiduyunPreviewFsId, upload.getBackupFileId());
@@ -1055,7 +1055,7 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
         FileUtils.write(bytes, tempFile);
         //不加密
 //        PreUploadResponseVO preUploadResponseVO = baiDuYunService.preCreateFile(tempFile, BaiDuYunService.getBaiduCacheFilePath(tempFile.getName()), (data) -> data);
-        baiDuYunService.upload(tempFile, movieFile.getId().toString(), BackupFileTypeEnum.PREVIEW_VIDEO_SET_ZIP.getType(), null, progressHandler);
+        baiDuYunService.upload(tempFile, movieFile.getUuid(), BackupFileTypeEnum.PREVIEW_VIDEO_SET_ZIP.getType(), null, progressHandler);
 //        LambdaUpdateWrapper<MovieFile> updateMovieFile = new LambdaUpdateWrapper<>();
 //        updateMovieFile.eq(MovieFile::getId, movieFileId);
 //        updateMovieFile.set(MovieFile::getBaiduyunPreviewVideoFsId, upload.getBackupFileId());
