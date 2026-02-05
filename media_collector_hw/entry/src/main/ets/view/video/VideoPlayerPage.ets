@@ -423,23 +423,25 @@ export struct VideoPlayerPage {
             })
 
           Row({ space: 10 }) {
-            if (this.videoPlayerViewModel.subtitleList.totalCount() > 0) {
-              Row() {
-                Text("字幕")
-                  .fontColor("#fff")
-                  .fontSize(14)
-              }
-              .alignItems(VerticalAlign.Center)
-              .height(40)
-              .onClick(() => {
-                let param = new CustomDialogParam()
-                // param.direction = DrawerDirection.rightToLeft
-                this.videoPlayerViewModel.subtitleDialogController =
-                  DialogUtils.openCustomDialog(this.getUIContext(), () => {
-                    this.subtitleList()
-                  }, param)
-              })
+            if (this.videoPlayerViewModel.videoEngineType !== -1) {
+              if (this.videoPlayerViewModel.subtitleList.totalCount() > 0) {
+                Row() {
+                  Text("字幕")
+                    .fontColor("#fff")
+                    .fontSize(14)
+                }
+                .alignItems(VerticalAlign.Center)
+                .height(40)
+                .onClick(() => {
+                  let param = new CustomDialogParam()
+                  // param.direction = DrawerDirection.rightToLeft
+                  this.videoPlayerViewModel.subtitleDialogController =
+                    DialogUtils.openCustomDialog(this.getUIContext(), () => {
+                      this.subtitleList()
+                    }, param)
+                })
 
+              }
             }
             if (this.videoPlayerViewModel.versionMovieFileLength > 1) {
               Row() {
@@ -474,23 +476,25 @@ export struct VideoPlayerPage {
                 }, param)
               })
             }
-            Row() {
-              Image($r("app.media.setting")).fillColor($r("app.color.point_color"))
-                .width(20)
-                .height(20)
-            }
-            .alignItems(VerticalAlign.Center)
-            .height(40)
-            .onClick(() => {
-              // 显示设置
-              let param = new CustomDialogParam()
-              // param.direction = DrawerDirection.rightToLeft
-              this.videoPlayerViewModel.settingDialogController =
-                DialogUtils.openCustomDialog(this.getUIContext(), () => {
-                  this.settingBox()
-                }, param)
+            if (this.videoPlayerViewModel.videoEngineType !== -1) {
+              Row() {
+                Image($r("app.media.setting")).fillColor($r("app.color.point_color"))
+                  .width(20)
+                  .height(20)
+              }
+              .alignItems(VerticalAlign.Center)
+              .height(40)
+              .onClick(() => {
+                // 显示设置
+                let param = new CustomDialogParam()
+                // param.direction = DrawerDirection.rightToLeft
+                this.videoPlayerViewModel.settingDialogController =
+                  DialogUtils.openCustomDialog(this.getUIContext(), () => {
+                    this.settingBox()
+                  }, param)
 
-            })
+              })
+            }
           }
           .alignRules(
             {
@@ -786,8 +790,8 @@ export struct VideoPlayerPage {
    */
   @Builder
   settingBox() {
-    Column({space:10}){
-      Row(){
+    Column({ space: 10 }) {
+      Row() {
         Image($r("app.media.cebian"))
           .height(CommonConstants.header_icon_width)
           .width(CommonConstants.header_icon_width)
@@ -806,19 +810,20 @@ export struct VideoPlayerPage {
             this.videoPlayerViewModel.settingDialogController?.close()
           })
       }.justifyContent(FlexAlign.SpaceBetween)
-      Row({space:10}){
+
+      Row({ space: 10 }) {
         Text("播放器引擎")
           .fontColor("#ffffff")
           .fontSize(12)
           .textAlign(TextAlign.Center)
           .width(60)
 
-        Column(){
+        Column() {
           CustomSelect({
             selectOption: this.videoPlayerViewModel.engineSelectList,
             selectBackgroundColor: $r("app.color.background_color3"),
             selectBorderRadius: 5,
-            customerSelectValue:new CustomSelectValue(this.videoPlayerViewModel.videoEngineType===3?0:1),
+            customerSelectValue: new CustomSelectValue(this.videoPlayerViewModel.videoEngineType === 3 ? 0 : 1),
             onSelect: (index: number) => {
               this.videoPlayerViewModel.changeVideoEngine(index)
             }
