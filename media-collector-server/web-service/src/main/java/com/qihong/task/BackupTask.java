@@ -306,7 +306,6 @@ public class BackupTask {
                     //上传pdf漫画
                     List<Cartoon> pdfCartoonList = cartoonService.list(new QueryWrapper<Cartoon>()
                             .eq("library_id", library.getId())
-
                             .ne("type", CartoonTypeEnum.MAIN.getType())
                             .eq("file_type", CartoonFileTypeEnum.PDF.type)
                             .and(v -> v.or(vv -> vv.exists("select id from resource_backup where resource_backup.uuid=cartoon.id and file_type=2 and (backup_status!=2 or(operate_status =1 or operate_status =0))"))
@@ -336,8 +335,8 @@ public class BackupTask {
                             .eq("library_id", library.getId())
                             .and(v -> v
 
-                                    .or(vv -> vv.exists("select id from resource_backup where resource_backup.uuid=movie_file.uuid and file_type=2 and (backup_status!=2 or(operate_status =1 or operate_status =0))"))
-                                    .or(vv -> vv.notExists("select id from resource_backup where resource_backup.uuid=movie_file.uuid and file_type=3")))
+                                    .or(vv -> vv.exists("select id from resource_backup where resource_backup.uuid=movie_file.uuid and file_type=1 and (backup_status!=2 or(operate_status =1 or operate_status =0))"))
+                                    .or(vv -> vv.notExists("select id from resource_backup where resource_backup.uuid=movie_file.uuid and file_type=1")))
                             .orderByAsc("create_time")
                     );
 

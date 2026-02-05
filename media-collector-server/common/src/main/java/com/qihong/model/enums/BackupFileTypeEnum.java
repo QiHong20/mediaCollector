@@ -8,9 +8,9 @@ import java.util.Map;
 
 public enum BackupFileTypeEnum {
     /**
-     * 视频文件
+     * 文件
      */
-    MOVIE_FILE(1, "视频文件"),
+    MOVIE_FILE(1, "文件"),
 
     /**
      * 漫画
