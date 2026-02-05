@@ -233,6 +233,7 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
     public void moveFile(String uuid, Integer fileType, String newPath) {
         ResourceBackup resourceBackup = this.getBackupTask(uuid, fileType);
         if (!resourceBackup.isBackuped()) {
+            log.error("文件{}未备份,等待备份成功", resourceBackup.getBackupFilePath());
             throw new RuntimeException("等待备份成功");
         }
 
@@ -1045,14 +1046,14 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
                 byte[] readData;
                 if (read < partByteSize) {
                     readData = new byte[read];
-                    log.info("copy 数据块");
+//                    log.info("copy 数据块");
                     System.arraycopy(data, 0, readData, 0, read);
                 } else {
                     readData = data;
                 }
                 log.info("upload {} start:{}", index, JsonUtils.toJson(filePreUploadVO));
                 UploadFilePartResponseVO uploadFilePartResponseVO = this.uploadFilePart(filePreUploadVO, readData, index, filePreUploadVO.getDataEncrypt());
-                log.info("{}", JsonUtils.toJson(uploadFilePartResponseVO));
+                log.info("uploadFilePart res:{}", JsonUtils.toJson(uploadFilePartResponseVO));
                 filePreUploadVO.getUploadedBlockList().add(index);
                 this.updateBackupTask(resourceBackup);
             }
