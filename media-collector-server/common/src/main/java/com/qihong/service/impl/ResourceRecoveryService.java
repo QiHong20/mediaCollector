@@ -145,12 +145,12 @@ public class ResourceRecoveryService {
             MovieFile movieFile = movieFileService.getById(movieFileId);
             //默认生成图片且已上传
             if (moviePreviewType == MoviePreviewTypeEnum.IMAGE
-                    && resourceBackupService.isBackuped(movieFile.getId().toString(), BackupFileTypeEnum.PREVIEW_SET_ZIP.getType())
+                    && resourceBackupService.isBackuped(movieFile.getUuid(), BackupFileTypeEnum.PREVIEW_SET_ZIP.getType())
 //                    && movieFile.getBaiduyunPreviewFsId() != null
                     && sourceEnum == MoviePreviewSourceEnum.SYSTEM
             ) {
                 //尝试从百度云获取
-                File file = baiDuYunService.getFile(movieFile.getId().toString(), BackupFileTypeEnum.PREVIEW_SET_ZIP.getType());
+                File file = baiDuYunService.getFile(movieFile.getUuid(), BackupFileTypeEnum.PREVIEW_SET_ZIP.getType());
 
                 try (ZipInputStream zipInputStream = new ZipInputStream(new FileInputStream(file))) {
                     while (true) {
@@ -174,12 +174,12 @@ public class ResourceRecoveryService {
             //默认生成视频且已上传
             else if (moviePreviewType == MoviePreviewTypeEnum.VIDEO
 //                    && movieFile.getBaiduyunPreviewVideoFsId() != null
-                    && resourceBackupService.isBackuped(movieFile.getId().toString(), BackupFileTypeEnum.PREVIEW_VIDEO_SET_ZIP.getType())
+                    && resourceBackupService.isBackuped(movieFile.getUuid(), BackupFileTypeEnum.PREVIEW_VIDEO_SET_ZIP.getType())
                     && sourceEnum == MoviePreviewSourceEnum.SYSTEM
             ) {
                 //尝试从百度云获取
 //                File file = baiDuYunService.getFile(movieFile.getBaiduyunPreviewVideoFsId(), data -> data);
-                File file = baiDuYunService.getFile(movieFile.getId().toString(), BackupFileTypeEnum.PREVIEW_VIDEO_SET_ZIP.getType());
+                File file = baiDuYunService.getFile(movieFile.getUuid(), BackupFileTypeEnum.PREVIEW_VIDEO_SET_ZIP.getType());
 
                 try (ZipInputStream zipInputStream = new ZipInputStream(new FileInputStream(file))) {
                     while (true) {

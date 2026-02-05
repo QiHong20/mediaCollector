@@ -935,7 +935,7 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
         if (!(movieFile.getMovieFileTypeEnum().isVideoType())) {
             return;
         }
-        if (resourceBackupService.isBackuped(movieFile.getId().toString(), BackupFileTypeEnum.PREVIEW_SET_ZIP.getType())) {
+        if (resourceBackupService.isBackuped(movieFile.getUuid(), BackupFileTypeEnum.PREVIEW_SET_ZIP.getType())) {
             return;
         }
         List<MoviePreview> moviePreviewList = moviePreviewService.selectByMovieFileIdAndRoleAndSource(movieFileId, MoviePreviewRoleEnum.PART, MoviePreviewSourceEnum.SYSTEM);
@@ -1017,7 +1017,7 @@ public class MovieFileServiceImpl extends ServiceImpl<MovieFileMapper, MovieFile
             return;
         }
 
-        if (resourceBackupService.isBackuped(movieFile.getId().toString(), BackupFileTypeEnum.PREVIEW_VIDEO_SET_ZIP.getType())) {
+        if (resourceBackupService.isBackuped(movieFile.getUuid(), BackupFileTypeEnum.PREVIEW_VIDEO_SET_ZIP.getType())) {
             progressHandler.error("文件不存在");
             return;
         }

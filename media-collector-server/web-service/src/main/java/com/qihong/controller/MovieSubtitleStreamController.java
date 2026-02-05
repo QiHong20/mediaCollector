@@ -4,33 +4,22 @@ import com.qihong.config.JwtIgnore;
 import com.qihong.model.entity.MovieFile;
 import com.qihong.model.entity.Resource;
 import com.qihong.model.entity.SubtitleInfo;
-import com.qihong.model.entity.User;
 import com.qihong.model.enums.BackupFileTypeEnum;
 import com.qihong.model.enums.MovieFileSourceEnum;
 import com.qihong.model.enums.SubtitleSourceEnum;
 import com.qihong.model.enums.SubtitleTypeEnum;
 import com.qihong.service.*;
 import com.qihong.utils.FileUtils;
-import com.qihong.utils.JWTUtils;
-import com.qihong.utils.SpringContextUtils;
 import com.qihong.utils.UuidUtils;
-import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.binary.Base64;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.bytedeco.ffmpeg.global.avcodec;
-import org.bytedeco.javacv.FFmpegFrameGrabber;
-import org.bytedeco.javacv.FFmpegFrameRecorder;
-import org.bytedeco.javacv.Frame;
-import org.bytedeco.javacv.FrameRecorder;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -129,7 +118,7 @@ public class MovieSubtitleStreamController extends BaseController {
                 text = ffmpegService.extractSubtitle(movieFile.getId(), subtitleInfo.getIndex(), subtitleTypeEnum);
             } else {
                 // 尝试通过百度云备份获取
-                File file = baiDuYunService.getFile(movieFile.getId().toString(), BackupFileTypeEnum.PREVIEW_SET_ZIP.getType());
+                File file = baiDuYunService.getFile(movieFile.getUuid(), BackupFileTypeEnum.PREVIEW_SET_ZIP.getType());
 
                 try (ZipInputStream zipInputStream = new ZipInputStream(new FileInputStream(file))) {
                     boolean isMatch = false;

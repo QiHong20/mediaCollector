@@ -9,8 +9,6 @@ import com.qihong.model.enums.MovieFileSourceEnum;
 import com.qihong.model.enums.SubtitleSourceEnum;
 import com.qihong.model.enums.SubtitleTypeEnum;
 import com.qihong.model.vo.Result;
-import com.qihong.model.entity.User;
-
 import com.qihong.service.*;
 import com.qihong.service.impl.VideoFileStreamService;
 import com.qihong.utils.FileUtils;
@@ -129,7 +127,7 @@ public class MovieStreamController extends BaseController {
                 text = ffmpegService.extractSubtitle(movieFile.getId(), subtitleInfo.getIndex(), subtitleTypeEnum);
             } else {
                 // 尝试通过百度云备份获取
-                File file = baiDuYunService.getFile(movieFile.getId().toString(), BackupFileTypeEnum.PREVIEW_SET_ZIP.getType());
+                File file = baiDuYunService.getFile(movieFile.getUuid(), BackupFileTypeEnum.PREVIEW_SET_ZIP.getType());
 
                 try (ZipInputStream zipInputStream = new ZipInputStream(new FileInputStream(file))) {
                     boolean isMatch = false;
