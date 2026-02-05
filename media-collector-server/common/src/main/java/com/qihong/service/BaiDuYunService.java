@@ -231,37 +231,39 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
     @Retryable(retryFor = BaiduTokenExpiredException.class)
     @Override
     public void moveFile(String uuid, Integer fileType, String newPath) {
-        ResourceBackup backupTask = this.getBackupTask(uuid, fileType);
-        if (!backupTask.isBackuped()) {
+        ResourceBackup resourceBackup = this.getBackupTask(uuid, fileType);
+        if (!resourceBackup.isBackuped()) {
             throw new RuntimeException("等待备份成功");
         }
 
 
         MoveFileOperateRequestVO moveFileRequestVO = new MoveFileOperateRequestVO();
-        if (StringUtils.equalsIgnoreCase(backupTask.getBackupFilePath(), newPath)) {
+        if (StringUtils.equalsIgnoreCase(resourceBackup.getBackupFilePath(), newPath)) {
+            resourceBackup.setOperateStatus(2);
             log.error("无需移动:{}", newPath);
+            updateBackupTask(resourceBackup);
             return;
         }
-        BaiDuYunUploadTaskInfo backupTaskInfo = this.getBackupTaskInfo(backupTask);
+        BaiDuYunUploadTaskInfo backupTaskInfo = this.getBackupTaskInfo(resourceBackup);
         List<FilePreUploadVO> preUpload = backupTaskInfo.getPreUpload();
 
         //没有分块上传
         if (CollectionUtils.size(preUpload) == 1 || CollectionUtils.size(preUpload) == 0) {
-            moveFileRequestVO.setFilelist(JsonUtils.toJson(Stream.of(new MoveFileOperateRequestVO.MoveFileVO(backupTask.getBackupFilePath(), newPath)).toList()));
+            moveFileRequestVO.setFilelist(JsonUtils.toJson(Stream.of(new MoveFileOperateRequestVO.MoveFileVO(resourceBackup.getBackupFilePath(), newPath)).toList()));
             HttpClientUtil.notNeedProxy();
             String formatted = "http://pan.baidu.com/rest/2.0/xpan/file?method=filemanager&access_token=%s&opera=move".formatted(getAccessToken());
             FileOperateResponseVO fileOperateResponseVO = HttpClientUtil.postForm(formatted, moveFileRequestVO, null, FileOperateResponseVO.class);
 
             log.info("{}", JsonUtils.toJson(fileOperateResponseVO));
-            log.info("移动文件成功，源地址：{}，新地址：{}", backupTask.getBackupFilePath(), newPath);
+            log.info("移动文件成功，源地址：{}，新地址：{}", resourceBackup.getBackupFilePath(), newPath);
             fileOperateResponseVO.setNewPath(newPath);
 
 
 //            try {
 //                if (Objects.equals(fileOperateResponseVO.getInfo().get(0).getErrno(), -9)) {
 //                    //文件不存在
-//                    backupTask.setMoveStatus(BackupStatusEnum.BACKUP_FAILED.getType());
-//                    updateBackupTask(backupTask);
+//                    resourceBackup.setMoveStatus(BackupStatusEnum.BACKUP_FAILED.getType());
+//                    updateBackupTask(resourceBackup);
 //                    return;
 //                }
 //
@@ -269,14 +271,14 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
 //                log.error("error is ", e);
 //            }
             if (fileOperateResponseVO.isSuccess()) {
-                backupTask.setOperate(2);
-                backupTask.setOperateStatus(2);
-                backupTask.setBackupFilePath(newPath);
-                updateBackupTask(backupTask);
+                resourceBackup.setOperate(2);
+                resourceBackup.setOperateStatus(2);
+                resourceBackup.setBackupFilePath(newPath);
+                updateBackupTask(resourceBackup);
             } else {
-                backupTask.setOperate(2);
-                backupTask.setOperateStatus(BackupStatusEnum.BACKUP_FAILED.getType());
-                updateBackupTask(backupTask);
+                resourceBackup.setOperate(2);
+                resourceBackup.setOperateStatus(BackupStatusEnum.BACKUP_FAILED.getType());
+                updateBackupTask(resourceBackup);
                 log.error("移动失败:{}", JsonUtils.toJson(fileOperateResponseVO));
             }
         } else {
@@ -289,27 +291,27 @@ public class BaiDuYunService extends FileBackupService<BaiDuYunService.BaiDuYunU
                 FileOperateResponseVO fileOperateResponseVO = HttpClientUtil.postForm(formatted, moveFileRequestVO, null, FileOperateResponseVO.class);
 
                 log.info("{}", JsonUtils.toJson(fileOperateResponseVO));
-                log.info("移动文件成功，源地址：{}，新地址：{}", backupTask.getBackupFilePath(), tempNewPath);
+                log.info("移动文件成功，源地址：{}，新地址：{}", resourceBackup.getBackupFilePath(), tempNewPath);
                 fileOperateResponseVO.setNewPath(tempNewPath);
                 filePreUploadVO.setPath(tempNewPath);
 //                try {
 //                    if (Objects.equals(fileOperateResponseVO.getInfo().get(0).getErrno(), -9)) {
-//                        backupTask.setMoveStatus(BackupStatusEnum.BACKUP_FAILED.getType());
-//                        updateBackupTask(backupTask);
+//                        resourceBackup.setMoveStatus(BackupStatusEnum.BACKUP_FAILED.getType());
+//                        updateBackupTask(resourceBackup);
 //                        return;
 //                    }
 //                } catch (Exception e) {
 //                    log.error("error is ", e);
 //                }
                 if (fileOperateResponseVO.isSuccess()) {
-                    backupTask.setOperate(2);
-                    backupTask.setOperateStatus(2);
-                    backupTask.setBackupFilePath(newPath);
-                    updateBackupTask(backupTask);
+                    resourceBackup.setOperate(2);
+                    resourceBackup.setOperateStatus(2);
+                    resourceBackup.setBackupFilePath(newPath);
+                    updateBackupTask(resourceBackup);
                 } else {
-                    backupTask.setOperate(2);
-                    backupTask.setOperateStatus(3);
-                    updateBackupTask(backupTask);
+                    resourceBackup.setOperate(2);
+                    resourceBackup.setOperateStatus(3);
+                    updateBackupTask(resourceBackup);
                     log.error("移动失败:{}", JsonUtils.toJson(fileOperateResponseVO));
                     return;
                 }
