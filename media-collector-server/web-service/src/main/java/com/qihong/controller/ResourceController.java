@@ -206,7 +206,6 @@ public class ResourceController extends BaseController {
      *
      * @param movieFile
      * @param request
-     * @return
      * @throws IOException
      */
     private ResponseEntity<StreamingResponseBody> getMovieFileStream(MovieFile movieFile, HttpServletRequest request) throws IOException {
